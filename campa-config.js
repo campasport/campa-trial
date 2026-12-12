@@ -16,4 +16,9 @@ window.CAMPA_CONFIG = {
   // website app.campasport.com.au/* and to the Maps Static API only. Leave empty to use the
   // built-in OpenStreetMap tile instead.
   googleMapsKey: "AIzaSyCbXKYC1iNwZtypSk56WDVLjzasEvfNPI0",
+  // TRIAL Sunday game in the database (sql 20261213090000_sunday_game.sql).
+  trialGameId: "c4a9f2d0-5e6b-4d3a-9b1e-20dec2026051",
+  // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
+  // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
+  stripePublishableKey: "",
 };

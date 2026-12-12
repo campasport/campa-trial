@@ -4156,6 +4156,7 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js"></script>
+<script src="campa-live.js"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -4241,7 +4242,7 @@ FIP.vibe=FIP.vibe||'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
 /* A missing key used to print the word undefined inside the icon. */
 const FI=k=>`<svg class="i fi" viewBox="0 0 24 24" aria-hidden="true">${FIP[k]||''}</svg>`;
 const frow=(k,l,ctl)=>`<label class="frow">${FI(k)}<span class="fl">${l}</span>${ctl}</label>`;
-const D0=new Date(2026,10,9);
+const D0=new Date(2026,11,14);
 const dayDate=off=>{const d=new Date(D0);d.setDate(D0.getDate()+off);return d;};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dateLabel=off=>{const d=dayDate(off);return `${DAYS[(d.getDay()+6)%7]} ${d.getDate()} ${MON[d.getMonth()]}`;};
@@ -4530,11 +4531,11 @@ const SPORTS=['all',...['tennis','padel','pickleball','badminton','squash','tabl
   'surfing','swimming','sup','cycling','hiking','trailrun','beachvolley','baseball','ultimate','dodgeball','waterpolo','lacrosse','handball','yoga','bootcamp','roundnet','tenpin','pooldarts','discgolf','croquet'].sort((a,b)=>label(a).localeCompare(label(b)))];
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const gameDate=g=>{const d=new Date(2026,10,9+(g.day||0)+7*(g.week||0));return d;};
+const gameDate=g=>{const d=new Date(2026,11,14+(g.day||0)+7*(g.week||0));return d;};
 const longDate=g=>{const d=gameDate(g);return `${DAYS[g.day%7]} ${d.getDate()} ${MON3[d.getMonth()]}`;};
 /* Within the next seven days a weekday is enough and reads faster. Past that it is
    ambiguous, so the date comes with it (Joseph, 8 Dec 2026). */
-const whenDay=g=>((g.week||0)>0||(gameDate(g)-new Date(2026,10,9+TODAY))/864e5>=7)?longDate(g):DAYS[g.day%7];
+const whenDay=g=>((g.week||0)>0||(gameDate(g)-new Date(2026,11,14+TODAY))/864e5>=7)?longDate(g):DAYS[g.day%7];
 /* A game is past once its start time has gone. The prototype's clock is relative,
    so this is the one place that decides it: every list that says "upcoming" filters
    on it, and the calendar and the group Past tab are what keep the record. */
@@ -4546,7 +4547,7 @@ const isGone=g=>gameEndsIn(g)<-24;                        /* ended over a day ag
 /* Who actually turned up. Falls back to the RSVP list for games nobody marked,
    and says so rather than passing an RSVP off as attendance. */
 const attendedOf=g=>Array.isArray(g.attended)?g.attended:null;
-const hoursUntil=g=>{const d=gameDate(g);const [t,ap]=[g.time.replace(/[ap]m/,''),g.time.slice(-2)];let [h,m]=t.split(':').map(Number);if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;d.setHours(h,m||0,0,0);return (d-new Date(2026,10,9,9,0))/36e5;};
+const hoursUntil=g=>{const d=gameDate(g);const [t,ap]=[g.time.replace(/[ap]m/,''),g.time.slice(-2)];let [h,m]=t.split(':').map(Number);if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;d.setHours(h,m||0,0,0);return (d-new Date(2026,11,14,9,0))/36e5;};
 const TODAY=0; // Monday
 
 /* Trial: a real calendar file instead of a promise. A subscribable feed needs a server to
@@ -5165,7 +5166,7 @@ let when='upcoming';
 const TIMES=[['upcoming','Upcoming'],['today','Today'],['tomorrow','Tomorrow'],['weekend','Weekend']];
 
 /* Shared month calendar (Untitled UI date picker pattern). Dates are day offsets from Mon 9 Nov 2026. */
-const CAL_BASE=new Date(2026,10,9),CAL_MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_BASE=new Date(2026,11,14),CAL_MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function monthCal(el,sel,onPick,maxOff=90){
   const sd=new Date(CAL_BASE);sd.setDate(sd.getDate()+sel);let m0=new Date(sd.getFullYear(),sd.getMonth(),1);
   const minM=new Date(CAL_BASE.getFullYear(),CAL_BASE.getMonth(),1),mx=new Date(CAL_BASE);mx.setDate(mx.getDate()+maxOff);const maxM=new Date(mx.getFullYear(),mx.getMonth(),1);
@@ -6260,7 +6261,7 @@ const cutoffOf=g=>g.cutoff==null?6:+g.cutoff;
 const closeLeft=g=>hoursUntil(g)-cutoffOf(g);
 const repliesClosed=g=>cutoffOf(g)>0&&!isPast(g)&&!g.cancelled&&!g.one&&closeLeft(g)<=0;
 const WD3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function closeAtText(g){const d=new Date(new Date(2026,10,9,9,0).getTime()+closeLeft(g)*36e5);const h=d.getHours(),m=d.getMinutes();return `${WD3[d.getDay()]} ${(h%12)||12}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`;}
+function closeAtText(g){const d=new Date(new Date(2026,11,14,9,0).getTime()+closeLeft(g)*36e5);const h=d.getHours(),m=d.getMinutes();return `${WD3[d.getDay()]} ${(h%12)||12}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`;}
 const cutoffWords=g=>({2:'2 hours before',6:'6 hours before',24:'the day before'})[cutoffOf(g)]||`${cutoffOf(g)} hours before`;
 function closeRow(g){if(g.preview||g.cancelled||g.one||isPast(g)||cutoffOf(g)<=0)return '';const h=closeLeft(g);
   if(h<=0)return `<div class="irow" data-field="close">${DI.lock}<div class="it"><b>Replies closed ${closeAtText(g)}</b><span>${isHost(g)?'Nobody new can join. You can still add a guest.':`The host closed replies ${cutoffWords(g)}`}</span></div></div>`;
@@ -6317,7 +6318,7 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   const pend=[];hosted.forEach(g=>(payOf(g).pending||[]).forEach(n=>pend.push([g,n])));
   const st=gp.app==='verified'?'Payouts on':gp.app==='checking'?'Checking your details':'Not set up';
   const how=[gp.defApp?'In-app payments':'',gp.defBank?'Bank transfer':''].filter(Boolean).join(' and ')||'Not set up';
-  return `<div class="walletcard"><span>Next payout · Mon 16 Nov</span><b>${money(next)}</b><small>To your bank account ending ${gp.bank} · <span class="gpst">${st}</span></small></div>
+  return `<div class="walletcard"><span>Next payout · Mon 21 Dec</span><b>${money(next)}</b><small>To your bank account ending ${gp.bank} · <span class="gpst">${st}</span></small></div>
   <h2 class="sec">What you get from a $16 game</h2>
   <div class="feelines"><div><span>Player pays</span><b>$16.00</b></div><div><span>Campa booking fee (5%)</span><b>−${money(bookingFee(16))}</b></div><div><span>Card fee (1.65% + 30c)</span><b>−${money(cardFee(16))}</b></div><div class="t"><span>You get</span><b>${money(takeHome(16))}</b></div></div>
   <h2 class="sec">Bank transfers to confirm${pend.length?` <span class="tdot">${pend.length}</span>`:''}</h2>
@@ -7687,7 +7688,7 @@ const VIEWS={
     const inv=invites.find(x=>x.group===v.name);
     const g=groups.find(x=>x.name===v.name)||(inv&&{name:inv.group,sport:inv.sport,img:inv.img,organiser:inv.from,members:inv.members,member:false,invited:true,role:'Invited',next:(()=>{const x=games.find(y=>y.group===inv.group);return x?DAYS[x.day%7]+' '+x.time:'';})(),privacy:'Private',about:inv.about||''}); const gs=games.filter(x=>x.group===g.name&&!isPast(x)).sort((a,b)=>a.day-b.day);
     const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const later=[];for(let w=1;w<=3;w++)gs.forEach(x=>{const d=new Date(2026,10,9+x.day+7*w);later.push({g:x,d});});
+    const later=[];for(let w=1;w<=3;w++)gs.forEach(x=>{const d=new Date(2026,11,14+x.day+7*w);later.push({g:x,d});});
     const inviteIcon=`<button class="icon-btn" data-gmenu="${esc(g.name)}" aria-label="More options for ${esc(g.name)}" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>`;
     return {title:g.name,action:inviteIcon,html:`
       <div class="gbanner hero-bleed gcollage">${groupCollage(g)}</div>
@@ -7770,7 +7771,7 @@ const VIEWS={
     const all=groups.filter(g=>g.member); const pool=myGroups.length?myGroups:all;
     if(!pool.length)return {title:'New game',html:`<div class="estate"><p><b>Join a group first</b></p><p class="hint" style="margin:8px 0 16px">Games are posted to a group, so its members hear about them. Join one, or start your own.</p><button class="btn btn-primary btn-block" type="button" onclick="stack.pop();push({type:'create-group'})">Start a group</button></div>`};
     const pre=v.groupname||pool[0].name; const grp0=groups.find(g=>g.name===pre)||{};
-    const d0=new Date(2026,10,9); const dates=[...Array(28)].map((_,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);return d;});
+    const d0=new Date(2026,11,14); const dates=[...Array(28)].map((_,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);return d;});
     const fmtOpts=k=>RACKET[k]?[['Doubles','Doubles'],['Singles','Singles'],['Mixed','Singles and doubles']]:[['Open play','Open play'],['Teams on the day','Teams picked on the day']];
     return {title:isEdit?'Edit game':'New game',html:`
       ${isEdit||PILOT?'':`<div class="seg2" role="group" aria-label="What are you posting"><button type="button" aria-pressed="true">Group game</button><button type="button" aria-pressed="false" onclick="stack.pop();push({type:'lfg'})">1 on 1</button></div>`}
@@ -8706,7 +8707,7 @@ const VIEWS={
   court(v){const ven=VENUES.find(x=>x.id===v.venue);const sp=ven.sports.includes(bookSport)?bookSport:ven.sports[0];
     v.day=v.day??0; v.court=v.court??1; v.dur=v.dur??60;
     const rate=ven.rate[sp], price=rate*v.dur/60;
-    const d0=new Date(2026,10,9), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const d0=new Date(2026,11,14), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     return {title:ven.name,html:`
       <div class="venuehead"><div class="sicon" style="width:52px;height:52px">${ico(sp)}</div><div><b>${ven.name}</b><span>${ven.area} · ${ven.km} km away</span><span>${label(sp)} · ${rate?money(rate)+' per hour':'Free public court'}</span></div></div>
       <h2 class="sec">Day</h2>
@@ -9087,7 +9088,7 @@ function showChat(key,keepFilter){
 
 /* calendar */
 let calView='agenda', calSport='all', calSel=null;
-const BASE=new Date(2026,10,9); // Monday 9 Nov 2026 = TODAY
+const BASE=new Date(2026,11,14); // TRIAL: Monday 14 Dec 2026 = TODAY (was 9 Nov)
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
 function calGames(){
@@ -9106,7 +9107,7 @@ function gamesOn(d){
   const wd=(d.getDay()+6)%7, wk=Math.floor(diff/7);
   return calGames().filter(g=>g.day===wd&&((g.week||0)===wk||(wk>=0&&g.series&&!g.seriesOf&&!g.cancelled&&(g.week||0)<wk&&wk<8)));
 }
-let calWeek=0, calMonth=10;
+let calWeek=0, calMonth=11; /* TRIAL: the app's clock is Mon 14 Dec 2026, so Sunday's game is Sun 20 Dec (fix 13 Dec 2026). */
 let groupJoinFx=null;
 function renderCalendar(){
   const _cg=document.getElementById('calGrid'),_ph=_cg?_cg.offsetHeight:0,_pk=renderCalendar._k,_nk=calView+':'+(calView==='agenda'?calWeek:calMonth);
@@ -9115,8 +9116,8 @@ function renderCalendar(){
   document.getElementById('cfSports').innerHTML=SPORTS.filter(x=>x==='all'||x===calSport||games.some(g=>g.sport===x)).map(x=>`<button class="chip${x===calSport?' on':''}" data-cs="${x}" role="radio" aria-checked="${x===calSport}">${x==='all'?'All games':label(x)}</button>`).join('');
   const grid=document.getElementById('calGrid');
   if(calView==='agenda'){
-    const w0=new Date(2026,10,9+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-8?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWeek===0?'This week':calWeek===1?'Next week':calWeek===-1?'Last week':`Week of ${w0.getDate()} ${MON3[w0.getMonth()]}`}<button class="navb" id="calNext" aria-label="Next week"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
-    grid.innerHTML='<div class="wk" role="group" aria-label="Days this week">'+DAYS.map((d,i)=>{const dt=new Date(2026,10,9+calWeek*7+i);const has=gamesOn(dt).length;
+    const w0=new Date(2026,11,14+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-8?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWeek===0?'This week':calWeek===1?'Next week':calWeek===-1?'Last week':`Week of ${w0.getDate()} ${MON3[w0.getMonth()]}`}<button class="navb" id="calNext" aria-label="Next week"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
+    grid.innerHTML='<div class="wk" role="group" aria-label="Days this week">'+DAYS.map((d,i)=>{const dt=new Date(2026,11,14+calWeek*7+i);const has=gamesOn(dt).length;
       return `<button class="wd${has?' has':''}${i===0?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${d} ${dt.getDate()}${has?', '+has+(has===1?' game':' games'):''}"><small>${d.slice(0,2)}</small><b>${dt.getDate()}</b><i>${calDots(gamesOn(dt))}</i></button>`;}).join('')+'</div>';
   } else {
     const first=new Date(2026,calMonth,1), start=(first.getDay()+6)%7, days=new Date(2026,calMonth+1,0).getDate();
@@ -9130,7 +9131,7 @@ function renderCalendar(){
   calFx(_pk,_nk,_ph);
   // list: selected day, else the next 7 days grouped
   const list=document.getElementById('calList'); let html='';
-  const daysToShow=calSel?[calSel]:calView==='agenda'?[...Array(7)].map((_,i)=>dayKey(new Date(2026,10,9+calWeek*7+i))):[...Array(new Date(2026,calMonth+1,0).getDate())].map((_,i)=>dayKey(new Date(2026,calMonth,i+1)));
+  const daysToShow=calSel?[calSel]:calView==='agenda'?[...Array(7)].map((_,i)=>dayKey(new Date(2026,11,14+calWeek*7+i))):[...Array(new Date(2026,calMonth+1,0).getDate())].map((_,i)=>dayKey(new Date(2026,calMonth,i+1)));
   /* No My games / All games tabs: both are in the one list, yours first, under the same
      grey uppercase heads the rest of the app uses (Joseph, 8 Dec 2026). */
   const block=pred=>{let out='';
@@ -9144,7 +9145,7 @@ function renderCalendar(){
   if(otherHtml) html+='<h2 class="sec">All games</h2>'+otherHtml;
   list.innerHTML=html||emptyState(EI.cal,'No games in this period','Try another week, or change the sport in the filter.');
   const pv=document.getElementById('calPrev'),nx=document.getElementById('calNext');
-  if(pv)pv.onclick=()=>{if(calView==='agenda')calWeek=Math.max(-8,calWeek-1);else calMonth=Math.max(9,calMonth-1);calSel=null;renderCalendar();};
+  if(pv)pv.onclick=()=>{if(calView==='agenda')calWeek=Math.max(-8,calWeek-1);else calMonth=Math.max(10,calMonth-1);calSel=null;renderCalendar();};
   if(nx)nx.onclick=()=>{if(calView==='agenda')calWeek=Math.min(7,calWeek+1);else calMonth=Math.min(11,calMonth+1);calSel=null;renderCalendar();};
 }
 
@@ -9414,13 +9415,13 @@ const MI={reply:'<svg class="i sm" viewBox="0 0 24 24"><path d="M9 17 4 12l5-5"/
   del:'<svg class="i sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'};
 
 /* Message times, WhatsApp style: time in each bubble, a date pill when the day changes. */
-const CHAT_NOW=()=>{const d=new Date(2026,10,9);const n=new Date();d.setHours(n.getHours(),n.getMinutes(),0,0);return d;};
+const CHAT_NOW=()=>{const d=new Date(2026,11,14);const n=new Date();d.setHours(n.getHours(),n.getMinutes(),0,0);return d;};
 function stampChat(c){const ms=c.msgs;if(!ms.length)return;
   if(!c._stamped){c._stamped=1;const end=CHAT_NOW().getTime()-25*60000;const gaps=[34,1210,8,1460,22,3100,15];
     let t=end,j=0;for(let i=ms.length-1;i>=0;i--){if(!ms[i].ts){ms[i].ts=t;}t-=gaps[j++%gaps.length]*60000;}}
   ms.forEach((m,i)=>{if(!m.ts)m.ts=Math.max(CHAT_NOW().getTime(),(i?ms[i-1].ts:0)+60000);});}
 function hm(ts){const d=new Date(ts);let h=d.getHours(),mi=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')}${ap}`;}
-function dayPill(ts){const d=new Date(ts),t=new Date(2026,10,9),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((k(t)-k(d))/864e5);
+function dayPill(ts){const d=new Date(ts),t=new Date(2026,11,14),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((k(t)-k(d))/864e5);
   if(diff===0)return 'Today';if(diff===1)return 'Yesterday';if(diff<7)return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
   return `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${d.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]}`;}
 function chatLogHTML(c){stampChat(c);let last='';

@@ -24,7 +24,7 @@
     rate: "Too many codes asked for. Wait a minute, then try again.",
     not_authorised: "Sign-in emails aren't switched on yet. Tell the organiser.",
     bad_code: "That code didn't work. Check the latest email, or send a new code.",
-    expired: "That code has run out. Send a new one.",
+    expired: "That code didn't work or has run out. Check the latest email, or send a new code.",
     offline: "Can't reach Campa. Check your connection and try again.",
     not_signed_in: "You've been signed out. Put your email in again.",
     name_missing: "Add your first and last name.",
@@ -59,6 +59,7 @@
 
   const api = {
     live,
+    db,
     WORDS,
     async sendCode(email) {
       const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
