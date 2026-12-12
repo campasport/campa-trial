@@ -5418,7 +5418,9 @@ function onecard(g){
    Home › Saved until they have been played (Joseph, 6 Dec 2026). */
 const savedGames=new Set();
 const SAVE_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
-function saveBtn(g){const on=savedGames.has(g.id);return `<span class="savebtn${on?' on':''}" role="button" tabindex="0" data-save="${g.id}" aria-pressed="${on}" aria-label="${on?'Remove '+esc(g.title)+' from Saved':'Save '+esc(g.title)}">${SAVE_I}</span>`;}
+/* TRIAL: no Saved tab, so no save button on game cards (Joseph, 12 Dec 2026). */
+const TRIAL_NO_SAVE=true;
+function saveBtn(g){if(TRIAL_NO_SAVE)return '';const on=savedGames.has(g.id);return `<span class="savebtn${on?' on':''}" role="button" tabindex="0" data-save="${g.id}" aria-pressed="${on}" aria-label="${on?'Remove '+esc(g.title)+' from Saved':'Save '+esc(g.title)}">${SAVE_I}</span>`;}
 let savedSeeded=false;
 function renderSaved(){const el=document.getElementById('savedList');if(!el)return;
   /* Nothing is pre-saved: every ribbon starts as an outline until you save it (Joseph, 6 Dec 2026). */
