@@ -5877,7 +5877,8 @@ function renderWho(){const mg=document.getElementById('myGames');
   if(mt&&filt.who==='mine')mt.textContent='My games';
   const lt=document.getElementById('listTitle');
   if(lt)lt.textContent=filt.who==='other'?'Games near you':'All games';}
-function filtCount(){return (when!=='upcoming'?1:0)+Object.values(filt).filter(Boolean).length;}
+/* Count only filters that differ from their default. "who" defaults to 'all', which is not a filter (fix 12 Dec 2026). */
+function filtCount(){return (when!=='upcoming'?1:0)+Object.entries(filt).filter(([k,v])=>k==='who'?v!=='all':!!v).length;}
 function renderFilt(){const n=filtCount(),b=document.getElementById('filtBadge');b.textContent=n;b.classList.toggle('hidden',!n);
   document.getElementById('filtBtn').setAttribute('aria-label',`Filters${n?', '+n+' on':''}`);
   document.querySelectorAll('[data-f]').forEach(c=>c.setAttribute('aria-pressed',filt[c.dataset.f]));
@@ -10248,7 +10249,7 @@ document.getElementById('filtBg').addEventListener('click',closeFilt);
 document.getElementById('filtGo').addEventListener('click',closeFilt);
 document.getElementById('filtReset').addEventListener('click',()=>{when='upcoming';sortBy='date';Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();});
 /* Same reset, reachable from the empty state so a stray filter is never a dead end. */
-document.addEventListener('click',e=>{if(e.target.closest('#gameClear')){when='upcoming';sortBy='date';sport='all';query='';const q=document.getElementById('q');if(q)q.value='';Object.keys(filt).forEach(k=>filt[k]=false);renderHome();}});
+document.addEventListener('click',e=>{if(e.target.closest('#gameClear')){when='upcoming';sortBy='date';sport='all';query='';const q=document.getElementById('q');if(q)q.value='';Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();}});
 document.addEventListener('click',e=>{
   if(e.target.closest('#sportPickBtn')){document.getElementById('sportPickBg').classList.remove('hidden');document.getElementById('sportPickPop').classList.remove('hidden');document.getElementById('sportPickClose').focus({preventScroll:true});return;}
   if(e.target.closest('#sportPickClose')||e.target.closest('#sportPickDone')||e.target.closest('#sportPickBg')){document.getElementById('sportPickBg').classList.add('hidden');document.getElementById('sportPickPop').classList.add('hidden');const b=document.getElementById('sportPickBtn');if(b)b.focus();return;}
