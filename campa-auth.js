@@ -1,0 +1,234 @@
+// Campa trial: sign-up and sign-in against Supabase (campasport / campa-trial).
+// Prepared for Joseph Spanti, 12 Dec 2026.
+//
+// Email plus a 6-digit code, no passwords. The sign-up screens are the trial page's own;
+// this file only gives them a real backend. Profiles are saved through the
+// save_profile() rule function (migration 20261212010000_signup_profiles.sql).
+//
+// Live only when campa-config.js has a key, supabase-js has loaded, and the page is
+// not running inside the claude.ai preview (which blocks outside connections).
+// Otherwise every screen behaves exactly as the demo did.
+(function () {
+  const C = window.CAMPA_CONFIG || {};
+  const inPreview = /(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname);
+  const forcedDemo = /[?&]demo\b/.test(location.search);
+  const hasKey = !!C.supabasePublishableKey && !/PASTE_/.test(C.supabasePublishableKey);
+  const live = !!(hasKey && !inPreview && !forcedDemo && window.supabase && window.supabase.createClient);
+
+  const db = live ? window.supabase.createClient(C.supabaseUrl, C.supabasePublishableKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  }) : null;
+
+  // Plain words for every error a player can hit during sign-up.
+  const WORDS = {
+    rate: "Too many codes asked for. Wait a minute, then try again.",
+    not_authorised: "Sign-in emails aren't switched on yet. Tell the organiser.",
+    bad_code: "That code didn't work. Check the latest email, or send a new code.",
+    expired: "That code has run out. Send a new one.",
+    offline: "Can't reach Campa. Check your connection and try again.",
+    not_signed_in: "You've been signed out. Put your email in again.",
+    name_missing: "Add your first and last name.",
+    handle_format: "Handles are 3 to 20 letters, numbers, full stops or underscores.",
+    handle_reserved: "That handle is reserved. Try another.",
+    handle_taken: "That handle was just taken. Try another.",
+    dob_missing: "Add your date of birth.",
+    dob_future: "That date hasn't happened yet.",
+    under_age: "You need to be 18 or older to use Campa.",
+    dob_locked: "Your date of birth is already saved and can't be changed.",
+    bad_level: "Pick a level from the list.",
+    bad_gender: "Pick one of the options, or skip it.",
+    terms_missing: "Agree to the terms to carry on.",
+    generic: "Something went wrong. Try again.",
+  };
+  function authErr(e) {
+    if (!e) return "generic";
+    const c = String(e.code || ""), m = String(e.message || "").toLowerCase();
+    if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
+    if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
+    if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
+    if (/failed to fetch|network/.test(m)) return "offline";
+    if (/token|otp|invalid/.test(c + m)) return "bad_code";
+    return "generic";
+  }
+  function rpcErr(e) {
+    const m = String((e && e.message) || "");
+    const k = Object.keys(WORDS).find((w) => m.includes(w));
+    if (k) return k;
+    return /failed to fetch|network/i.test(m) ? "offline" : "generic";
+  }
+
+  const api = {
+    live,
+    WORDS,
+    async sendCode(email) {
+      const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      if (error) throw authErr(error);
+    },
+    async verifyCode(email, token) {
+      const { data, error } = await db.auth.verifyOtp({ email, token, type: "email" });
+      if (error || !data || !data.session) throw authErr(error);
+      return data.session;
+    },
+    async session() {
+      const { data } = await db.auth.getSession();
+      return data && data.session;
+    },
+    async myProfile() {
+      const { data, error } = await db.rpc("my_profile");
+      if (error) throw rpcErr(error);
+      return data || null;
+    },
+    async handleStatus(h) {
+      const { data, error } = await db.rpc("handle_status", { p_handle: h });
+      if (error) throw rpcErr(error);
+      return data;
+    },
+    async saveProfile(p) {
+      const { data, error } = await db.rpc("save_profile", {
+        p_first_name: p.first, p_last_name: p.last, p_handle: p.handle,
+        p_tennis_level: p.level || null, p_dob: p.dob, p_gender: p.gender || null,
+        p_terms_version: p.terms,
+      });
+      if (error) throw rpcErr(error);
+      return data;
+    },
+    async signOut() { await db.auth.signOut(); },
+  };
+  window.CampaAuth = api;
+})();
+
+// ---------------------------------------------------------------------------
+// Glue between the sign-up screens and CampaAuth. These read the page's own
+// globals (ob, me, obRender, toast...) when they run, after the page has loaded.
+// ---------------------------------------------------------------------------
+function obStepIdx(k) { return obSteps().indexOf(k); }
+
+/* Busy state on the screen's Continue button, so nobody taps twice. */
+function obBusy(on, label) {
+  ob._busy = on;
+  const b = document.querySelector('#onb [data-ob="next"].btn-primary, #onb [data-ob="notifyOk"].btn-primary');
+  if (!b) return;
+  if (on) { b.dataset.label = b.innerHTML; b.textContent = label; b.disabled = true; b.setAttribute("aria-busy", "true"); }
+  else { if (b.dataset.label) b.innerHTML = b.dataset.label; b.disabled = false; b.removeAttribute("aria-busy"); }
+}
+
+/* Copy a saved profile into the app's "me". */
+function applyProfile(p) {
+  if (!p) return;
+  me.name = `${p.first_name} ${p.last_name}`.trim();
+  me.first = p.first_name; me.last = p.last_name;
+  me.email = p.email || me.email; me.user = p.handle;
+  if (p.gender) me.gender = p.gender;
+  if (p.date_of_birth) me.dob = p.date_of_birth;
+  if (p.tennis_level && typeof LEVELS !== "undefined") {
+    const i = LEVELS.indexOf(p.tennis_level);
+    if (i >= 0) me.levels = Object.assign({}, me.levels, { tennis: i + 1 });
+  }
+  document.querySelectorAll('[data-view="profile"].avatar,[data-view="profile"] .avatar').forEach((i) => {
+    const im = i.querySelector("img"); i.textContent = myIni(); if (im) i.appendChild(im);
+  });
+}
+
+function obIntoApp(p, welcome) {
+  applyProfile(p); closeOnboarding(); stack = []; goTab("home"); openLinkedGame();
+  if (welcome) setTimeout(() => toast(`Welcome back, ${p.first_name}.`), 300);
+}
+
+/* Email screen, Continue: send a real code. */
+async function obAuthSend(resend) {
+  const email = String(ob.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("Check your email address.", "warn"); return; }
+  ob.email = email;
+  if (!resend) obBusy(true, "Sending code…");
+  try {
+    await CampaAuth.sendCode(email);
+    if (resend) { toast("New code sent."); return; }
+    ob._busy = false; ob.step = obStepIdx("code"); obRender();
+  } catch (k) {
+    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  }
+}
+
+/* Code screen, Continue: check the code, then into the app or on with sign-up. */
+async function obAuthVerify() {
+  const boxes = [...document.querySelectorAll("#onb .onb-code input")];
+  const code = boxes.map((c) => c.value).join("");
+  if (!/^\d{6}$/.test(code)) return;
+  obBusy(true, "Checking…");
+  try {
+    await CampaAuth.verifyCode(ob.email, code);
+    const p = await CampaAuth.myProfile();
+    if (p) { ob._busy = false; obIntoApp(p, true); return; }
+    if (ob.returning) toast("No account for that email yet, so let's set one up.");
+    ob.returning = false; ob._busy = false; ob.step = obStepIdx("terms"); obRender();
+  } catch (k) {
+    obBusy(false);
+    boxes.forEach((c) => (c.value = "")); if (boxes[0]) boxes[0].focus();
+    const b = document.querySelector('#onb [data-ob="next"].btn-primary'); if (b) b.disabled = true;
+    toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  }
+}
+
+/* Leaving the notifications screen: save the profile before the "You're in" screen,
+   so that screen only ever shows once everything is stored. */
+async function obAuthSave() {
+  const d = ob.dob || {};
+  const dob = ob.dobSet && d.y && d.m && d.d ? `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}` : null;
+  obBusy(true, "Saving…");
+  try {
+    const p = await CampaAuth.saveProfile({
+      first: ob.first, last: ob.last, handle: ob.user,
+      level: (ob.levels && ob.levels[TRIAL_SPORT]) || null,
+      dob, gender: ob.gender || null, terms: TERMS_VER,
+    });
+    applyProfile(p); ob._saved = true; ob._busy = false;
+    ob.step = Math.min(ob.step + 1, obSteps().length - 1); obRender();
+  } catch (k) {
+    obBusy(false);
+    const to = STEP_FOR_KEY(k);
+    if (to) { ob.step = obStepIdx(to); obRender(); }
+    toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  }
+}
+function STEP_FOR_KEY(k) {
+  return ({ not_signed_in: "email", name_missing: "name", handle_format: "name", handle_reserved: "name",
+    handle_taken: "name", dob_missing: "dob", dob_future: "dob", under_age: "dob", dob_locked: "dob",
+    bad_level: "level", bad_gender: "gender", terms_missing: "terms" })[k];
+}
+
+/* Name screen: is the handle free? Asked once typing pauses. */
+let _hTimer = 0, _hSeq = 0;
+function obHandleCheck(v, un, hint, btn) {
+  clearTimeout(_hTimer); const seq = ++_hSeq;
+  _hTimer = setTimeout(async () => {
+    let st;
+    try { st = await CampaAuth.handleStatus(v); } catch (k) { st = k === "offline" ? "offline" : "error"; }
+    if (seq !== _hSeq || un.value !== v) return;
+    const msg = { ok: `@${v} is available.`, taken: `@${v} is taken.`, reserved: "That one is reserved. Try another.",
+      format: "Letters, numbers, full stops and underscores only.", offline: CampaAuth.WORDS.offline }[st] || CampaAuth.WORDS.generic;
+    const good = st === "ok";
+    hint.textContent = msg; hint.className = "hint unhint " + (good ? "good" : "bad");
+    ob.user = good ? v : "";
+    const f = document.getElementById("obFirst"), l = document.getElementById("obLast");
+    const okAll = good && f && l && f.value.trim() && l.value.trim();
+    const b = btn(); if (b) { b.disabled = !okAll; b.setAttribute("aria-disabled", String(!okAll)); }
+  }, 350);
+}
+
+/* Opening the page: signed in already? Straight into the app. Signed in but sign-up
+   unfinished? Pick up at the terms screen. Otherwise the normal intro. */
+async function campaBoot() {
+  let s = null, p = null;
+  try { s = await CampaAuth.session(); if (s) p = await CampaAuth.myProfile(); } catch (e) { s = null; }
+  if (s && p) { obIntoApp(p, false); return; }
+  openOnboarding();
+  if (s) { ob.email = s.user.email || ""; ob.step = obStepIdx("terms"); obRender(); }
+}
+
+/* Settings, Sign out. */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest && e.target.closest("[data-signout]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (!CampaAuth.live) { toast("Would sign you out."); return; }
+  await CampaAuth.signOut(); location.reload();
+}, true);
