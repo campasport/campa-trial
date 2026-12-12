@@ -12,4 +12,8 @@
 window.CAMPA_CONFIG = {
   supabaseUrl: "https://pjpkhjuymcrnnnbaekot.supabase.co",
   supabasePublishableKey: "sb_publishable_5BzYJBNTqvcZkTGgl_JmCA_U6_-yOss",
+  // Google Maps key (added 12 Dec 2026). Public by design: restrict it in Google Cloud to the
+  // website app.campasport.com.au/* and to the Maps Static API only. Leave empty to use the
+  // built-in OpenStreetMap tile instead.
+  googleMapsKey: "",
 };
