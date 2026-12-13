@@ -4925,7 +4925,7 @@ function venueInfo(g){
   const sports=(v&&v.sports)||look.sports||[g.sport];
   const area=look.area||(v&&v.area)||g.venue;
   const sp=sports.includes(g.sport)?g.sport:sports[0];
-  const cover=look.cover||(PHOTO[sp]&&PHOTO[sp].srcs[0])||'';
+  const cover=look.cover||(g.img?'img/ev/'+g.img+'.webp':'')||(PHOTO[sp]&&PHOTO[sp].srcs[0])||'';
   const street=vo.street&&!/^Venue agreed/.test(vo.street)?vo.street:area+', Gold Coast QLD';
   let stats='';
   if(v){const r=v.rate[sp];stats=`<div class="pstats"><div><b>${v.courts}</b><span>${v.courts===1?'Court':'Courts'}</span></div><div><b>${r?money(r):'Free'}</b><span>${r?'Per hour':'Public court'}</span></div><div><b>${v.km} km</b><span>Away</span></div></div>`;}
@@ -8395,7 +8395,7 @@ const VIEWS={
       <button class="sheetopt" data-act="Would open WhatsApp with the invite.">WhatsApp</button>
       <button class="sheetopt" data-act="Would open Messages with the invite.">Messages</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};},
-  venue(){const g=current||games[0];const V=venueInfo(g);return {title:'Venue',html:`
+  venue(v){const vg=v&&/^g\d+$/.test(v.venue||'')?games.find(x=>x.id===+v.venue.slice(1)):null;const g=vg||current||games[0];const V=venueInfo(g);return {title:'Venue',html:`
       <div class="vpage">
       <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}</div>
       <div class="vlogo"><span class="vbadge"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
@@ -8407,8 +8407,7 @@ const VIEWS={
       <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${esc(V.street)}</div>
       <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Bookings through the venue's own site</div>
       <div class="vacts">
-      <button class="btn btn-primary btn-block" data-view="book">Book a court in ${BRAND}</button>
-      <button class="btn btn-secondary btn-block" id="ext">Book on the venue's site</button>
+      <button class="btn btn-primary btn-block" id="ext">Book on the venue's site</button>
       <button class="btn btn-secondary btn-block" id="dir">Open in Maps</button>
       </div>
       </div>
@@ -8692,13 +8691,18 @@ const VIEWS={
       <div class="tpane hidden" id="w-host" role="tabpanel">${hubHTML()}      </div>`,
       after(){document.querySelectorAll('#subBody [data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));
         const wh=document.getElementById('w-host');const redraw=()=>{wh.innerHTML=hubHTML();wireHub(wh,redraw);};wireHub(wh,redraw);}};},
-  book(){const vs=VENUES.filter(v=>v.sports.includes(bookSport)).sort((a,b)=>a.km-b.km);
+  /* Trial (Joseph Spanti, 13 Dec 2026): tennis only, and only the venues the group's games are
+     at, real places rather than placeholders. Each opens its venue page, with booking through
+     the venue's own site. */
+  book(){const seen=new Map();
+    games.filter(g=>g.place&&g.place.custom&&!g.cancelled).sort((a,b)=>a.day-b.day).forEach(g=>{const k=g.place.name;
+      if(!seen.has(k))seen.set(k,{g,days:[]});const d=DAYS[g.day%7];if(!seen.get(k).days.includes(d))seen.get(k).days.push(d);});
+    const vs=[...seen.values()];
+    const sub=st=>String(st||'').replace(/\s*QLD.*$/,'').split(',').pop().trim();
     return {title:'Book a court',html:`
-      <div class="previewnote">Venue names and prices are placeholders.</div>
-      <div class="chips" role="group" aria-label="Sport" style="margin-top:12px">${SPORTS.filter(x=>x!=='all').map(k=>`<button class="chip" data-bs="${k}" aria-pressed="${k===bookSport}">${ico(k,'i sm')}${label(k)}</button>`).join('')}</div>
-      <h2 class="sec">${vs.length?`${vs.length} venue${vs.length===1?'':'s'} near ${esc(me.area)}`:`No ${label(bookSport)} venues near ${esc(me.area)} yet`}</h2>
-      <div class="list">${vs.map(v=>{const r=v.rate[bookSport];return `<button class="row" data-view="court" data-venue="${v.id}"><div class="sicon">${ico(bookSport)}</div><div class="main"><b>${v.name}</b><span>${v.area} · ${v.km} km · ${v.courts} courts${v.lights?' · lights':''}</span></div><div class="end"><strong>${r?money(r):'Free'}</strong>${r?'per hour':'public court'}</div></button>`;}).join('')||'<p class="hint notice">No venues for this sport yet.</p>'}</div>`,
-      after(){document.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{bookSport=b.dataset.bs;route();});}};},
+      <h2 class="sec" style="margin-top:4px">${vs.length} venue${vs.length===1?'':'s'} the group plays at</h2>
+      <div class="list">${vs.map(({g,days})=>`<button class="row" data-view="venue" data-venue="g${g.id}"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${esc(g.place.name)}</b><span>${esc(sub(g.place.street))} · ${days.join(', ')} games</span></div>${chevron()}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Courts are booked through each venue's own site.</p>`};},
   court(v){const ven=VENUES.find(x=>x.id===v.venue);const sp=ven.sports.includes(bookSport)?bookSport:ven.sports[0];
     v.day=v.day??0; v.court=v.court??1; v.dur=v.dur??60;
     const rate=ven.rate[sp], price=rate*v.dur/60;
