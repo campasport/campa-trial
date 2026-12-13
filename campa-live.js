@@ -181,7 +181,7 @@ window.addEventListener("load", function () {
     const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
     const methods = [];
-    if (row.accepts_card) methods.push(["card", "Card, Apple Pay or Google Pay", "Pay on Stripe's secure page. You're in as soon as it goes through."]);
+    if (row.accepts_card) methods.push(["card", "Card, Apple Pay or Google Pay", "Pay right here. You're in as soon as it goes through."]);
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
     let pm = methods[0] ? methods[0][0] : null;
     let useCredit = myCredit > 0;
@@ -239,10 +239,16 @@ window.addEventListener("load", function () {
           return;
         }
         if (pm === "card") {
-          go.textContent = "Opening secure payment…";
-          const out = await fn("pay-for-game", { game_id: GID, use_credit: useCredit });
+          go.textContent = "Holding your spot…";
+          const [out] = await Promise.all([
+            fn("pay-for-game", { game_id: GID, use_credit: useCredit, mode: "in_app" }),
+            loadStripe().catch(() => null),
+          ]);
           if (out.already_in) { closePay(); await refresh(); toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in."); return; }
-          location.href = out.url; return;
+          if (out.url) { location.href = out.url; return; }   // older server: Stripe's page
+          if (!out.client_secret) throw new Error("generic");
+          await cardStep(g, out);
+          return;
         }
         go.textContent = "Holding your spot…";
         const { error } = await db.rpc("claim_spot", { p_game: GID, p_method: "payid", p_use_credit: useCredit });
@@ -255,6 +261,138 @@ window.addEventListener("load", function () {
     draw();
     document.getElementById("payBg").classList.remove("hidden");
     const pop = document.getElementById("payPop"); pop.classList.remove("hidden"); pop.focus({ preventScroll: true });
+  }
+
+  /* ------------------------------------------------------------- In-app card payment
+     (13 Dec 2026, Joseph: everything inside Campa, no Stripe pages.) Stripe's card boxes and
+     the Apple Pay / Google Pay button sit inside Campa's own pay sheet, drawn in Campa's
+     colours, type and shapes. Card numbers go straight from those boxes to Stripe. */
+  const FONT_DIR = location.origin + location.pathname.replace(/[^/]*$/, "") + "fonts/";
+  const STRIPE_FONTS = [["regular", 400], ["medium", 500], ["semibold", 600], ["bold", 700]]
+    .map(([f, w]) => ({ family: "Inter", src: `url(${FONT_DIR}inter-${f}.woff)`, weight: String(w), style: "normal", display: "swap" }));
+  const STRIPE_LOOK = {
+    theme: "stripe",
+    labels: "above",
+    variables: {
+      colorPrimary: "#287D6B", colorBackground: "#FFFFFF", colorText: "#021E19",
+      colorTextSecondary: "#434643", colorTextPlaceholder: "#6A6D6B", colorDanger: "#BC3E2B",
+      colorIcon: "#434643", fontFamily: "Inter, system-ui, sans-serif", fontSizeBase: "16px",
+      fontWeightNormal: "400", fontWeightMedium: "600", spacingUnit: "4px", gridRowSpacing: "16px",
+      gridColumnSpacing: "12px", borderRadius: "12px",
+    },
+    rules: {
+      ".Label": { fontSize: "14px", fontWeight: "700", color: "#0E322B", marginBottom: "8px" },
+      ".Input": { border: "1px solid #8A8C8B", boxShadow: "none", padding: "12px", fontSize: "16px", color: "#021E19" },
+      ".Input:hover": { borderColor: "#434643" },
+      ".Input:focus": { borderColor: "#287D6B", boxShadow: "0 0 0 3px rgba(40,125,107,.22)", outline: "none" },
+      ".Input--invalid": { borderColor: "#BC3E2B", boxShadow: "none", color: "#021E19" },
+      ".Error": { color: "#BC3E2B", fontSize: "13px", fontWeight: "500", marginTop: "6px" },
+      ".Tab": { border: "1px solid #C5C7C7", boxShadow: "none" },
+      ".Tab--selected": { borderColor: "#287D6B", backgroundColor: "#F0FDF9", boxShadow: "none" },
+      ".Block": { border: "1px solid #C5C7C7", boxShadow: "none" },
+    },
+  };
+  function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    if (L.stripeLoad) return L.stripeLoad;
+    L.stripeLoad = new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.async = true;
+      s.onload = () => ok(); s.onerror = () => { L.stripeLoad = null; no(new Error("offline")); };
+      document.head.appendChild(s);
+    });
+    return L.stripeLoad;
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Give the held spot back if the player goes back or closes the sheet before paying.
+  async function releaseCard() {
+    const c = L.card; if (!c || !c.live || c.done) return null;
+    c.live = false;
+    try { const r = await fn("pay-for-game", { game_id: GID, release: true }); await refresh(); return r; }
+    catch (e) { await refresh(); return null; }
+  }
+  new MutationObserver(() => {
+    const pop = document.getElementById("payPop");
+    if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) releaseCard();
+  }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
+
+  async function cardStep(g, out) {
+    const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
+    const amt = out.amount, cr = out.credit_used || 0;
+    L.card = { live: true, paying: false, done: false };
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${cr > 0 ? ` after ${money(cr / 100)} credit` : ", price includes fees"}</span></div></div>
+      <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
+      <div id="lpExpress" class="lpexpress"></div>
+      <div class="lpor" id="lpOr" hidden><span>or pay by card</span></div>
+      <div id="lpCard" class="lpcard"><p class="hint" style="text-align:left">Loading the card form…</p></div>
+      <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo" disabled>Pay ${money(amt / 100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
+    const go = document.getElementById("lpGo"), er = document.getElementById("lpErr"), x = document.getElementById("payClose");
+    const showErr = (m) => { er.textContent = m; er.hidden = false; };
+    document.getElementById("lpBack").onclick = async () => {
+      if (L.card.paying) return;
+      document.getElementById("lpBack").disabled = true;
+      await releaseCard();
+      openLivePay(g);
+    };
+    try { await loadStripe(); } catch (e) { showErr(WORDS.offline); return; }
+    const stripe = window.Stripe(C.stripePublishableKey, { stripeAccount: out.account, locale: "en-AU" });
+    const elements = stripe.elements({ clientSecret: out.client_secret, appearance: STRIPE_LOOK, fonts: STRIPE_FONTS, loader: "never" });
+    const express = elements.create("expressCheckout", {
+      buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
+      buttonType: { applePay: "plain", googlePay: "plain" },
+      layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
+      paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
+    });
+    express.on("ready", (ev) => {
+      const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
+      document.getElementById("lpOr").hidden = !any;
+      document.getElementById("lpExpress").hidden = !any;
+    });
+    express.on("confirm", () => pay());
+    express.mount("#lpExpress");
+    const card = elements.create("payment", {
+      layout: { type: "tabs" },
+      wallets: { applePay: "never", googlePay: "never", link: "never" },
+      paymentMethodOrder: ["card"],
+      business: { name: hostFirst },
+    });
+    card.on("ready", () => { go.disabled = false; });
+    card.on("change", () => { er.hidden = true; });
+    card.on("loaderror", () => showErr("Couldn't load the card form. Check your connection and try again."));
+    card.mount("#lpCard");
+
+    async function pay() {
+      if (L.card.paying || L.card.done) return;
+      L.card.paying = true; er.hidden = true;
+      go.disabled = true; go.textContent = "Paying…"; if (x) x.disabled = true;
+      const back = document.getElementById("lpBack"); if (back) back.disabled = true;
+      let res;
+      try {
+        res = await stripe.confirmPayment({
+          elements, clientSecret: out.client_secret, redirect: "if_required",
+          confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1` },
+        });
+      } catch (e) { res = { error: { message: WORDS.offline } }; }
+      if (res.error) {
+        L.card.paying = false; if (x) x.disabled = false; if (back) back.disabled = false;
+        go.disabled = false; go.textContent = `Pay ${money(amt / 100)} and join`;
+        showErr(res.error.type === "validation_error" ? "Check the card details above." : (res.error.message || WORDS.generic));
+        return;
+      }
+      L.card.done = true; L.card.live = false;
+      go.textContent = "Confirming your spot…";
+      let ok = false;
+      for (let i = 0; i < 6 && !ok; i++) {
+        try { ok = !!(await fn("pay-for-game", { game_id: GID, verify: true })).paid; } catch (e) {}
+        if (!ok) await sleep(1500);
+      }
+      L.card.paying = false; if (x) x.disabled = false;
+      closePay(); await refresh();
+      try { replyFx("in"); } catch (e) {}
+      toast(ok ? "Paid. You're going. Your receipt is in your email." : "Payment received. Your spot will show as paid shortly.");
+    }
+    go.onclick = pay;
   }
 
   /* ------------------------------------------------------------- Host panel */
@@ -352,7 +490,31 @@ window.addEventListener("load", function () {
           publishableKey: C.stripePublishableKey,
           fetchClientSecret: async () => (await fn("host-onboarding")).client_secret,
           locale: "en-AU",
-          appearance: { overlays: "dialog", variables: { colorPrimary: "#287D6B", colorText: "#0E322B", borderRadius: "12px", fontFamily: "Inter" } },
+          // Drawn as Campa (13 Dec 2026): Campa's type, greens, borders and corner shapes, and
+          // pop-ups slide up as sheets like the rest of the app.
+          fonts: [["regular", 400], ["medium", 500], ["semibold", 600], ["bold", 700]].map(([f, w]) => ({ family: "Inter", src: `url(${FONT_DIR}inter-${f}.woff)`, weight: String(w) })),
+          appearance: {
+            overlays: "drawer",
+            variables: {
+              fontFamily: "Inter", fontSizeBase: "16px", spacingUnit: "10px",
+              colorPrimary: "#287D6B", colorBackground: "#FFFFFF", colorText: "#021E19",
+              colorSecondaryText: "#434643", colorBorder: "#C5C7C7", colorDanger: "#BC3E2B",
+              offsetBackgroundColor: "#F9FBFC", formBackgroundColor: "#FFFFFF",
+              formHighlightColorBorder: "#287D6B", formAccentColor: "#287D6B",
+              actionPrimaryColorText: "#216053", actionSecondaryColorText: "#434643",
+              buttonPrimaryColorBackground: "#287D6B", buttonPrimaryColorBorder: "#287D6B", buttonPrimaryColorText: "#FFFFFF",
+              buttonSecondaryColorBackground: "#FFFFFF", buttonSecondaryColorBorder: "#C5C7C7", buttonSecondaryColorText: "#0E322B",
+              badgeNeutralColorBackground: "#DFE1E2", badgeNeutralColorText: "#292C28",
+              badgeSuccessColorBackground: "#C0F7EA", badgeSuccessColorText: "#19453D",
+              badgeWarningColorBackground: "#FFF4D6", badgeWarningColorText: "#7A4B00",
+              badgeDangerColorBackground: "#FBE4E0", badgeDangerColorText: "#8E2C1E",
+              borderRadius: "12px", buttonBorderRadius: "9999px", formBorderRadius: "12px",
+              badgeBorderRadius: "9999px", overlayBorderRadius: "20px",
+              overlayBackdropColor: "rgba(2,30,25,.45)",
+              headingXlFontWeight: "700", headingLgFontWeight: "700", headingMdFontWeight: "700",
+              labelMdFontWeight: "700", bodyMdFontWeight: "400",
+            },
+          },
         });
         const form = L.connect.create("account-onboarding");
         form.setOnExit(() => { closePay(); refresh(); toast("Thanks. Stripe will confirm when card payments are on."); });

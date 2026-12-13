@@ -848,6 +848,19 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lphead{font-size:var(--text-sm);font-weight:600;color:var(--text-secondary);margin:16px 0 -8px}
 #liveNote{margin:0 0 16px}
 .lpcheck{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border-secondary);background:var(--bg-secondary,#F9FAFB);border-radius:12px;padding:12px;margin:0 0 12px;font-size:var(--text-sm);text-align:left}.lpcheck b{color:var(--text-strong)}.lpcheck span{color:var(--text-secondary)}
+/* In-app card payment (Joseph Spanti, 13 Dec 2026): Stripe's card boxes and Apple Pay / Google Pay
+   inside Campa's pay sheet. The boxes themselves are styled from campa-live.js (STRIPE_LOOK). */
+.lpback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:8px 0;margin:4px 0 8px;min-height:44px;color:var(--text-brand);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
+.lpback svg{width:18px;height:18px}
+.lpback:disabled{opacity:.45;cursor:default}
+.lpexpress{margin:0 0 4px;min-height:48px}
+.lpexpress[hidden]{display:none}
+.lpor{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--text-tertiary);font-size:var(--text-sm)}
+.lpor::before,.lpor::after{content:"";flex:1;height:1px;background:var(--border-secondary)}
+.lpor[hidden]{display:none}
+.lpcard{min-height:160px;margin:0 0 12px}
+.lpsafe{display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--text-tertiary);text-align:left}
+.lpsafe svg{flex:none;width:16px;height:16px;margin-top:1px}
 #liveHost .row .main span,#liveNote .row .main span{white-space:normal;overflow:visible;text-overflow:clip}
 .pmic{width:34px;height:34px;border-radius:var(--radius-xl);background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--fg-brand);flex:0 0 auto}
 .pmt b{display:block;font-size:var(--text-sm)}.pmt small{font-size:var(--text-xs);color:var(--text-tertiary)}
