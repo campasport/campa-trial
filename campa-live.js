@@ -117,9 +117,9 @@ window.addEventListener("load", function () {
     loaded = true;
     if (isHostLive) {
       try { const { data: cl } = await db.rpc("host_credit_list"); credList = cl || []; } catch (e) { credList = []; }
-      const { data: h } = await db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle();
-      hostAcct = h || null;
     }
+    // Everyone signed in can become a host, so Settings > Get paid needs their own row.
+    try { const { data: h } = await db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle(); hostAcct = h || null; } catch (e) {}
     return true;
   }
   const onGame = () => typeof current !== "undefined" && current && current.id === APP_ID && !document.getElementById("screen-game").classList.contains("hidden");
@@ -423,13 +423,13 @@ window.addEventListener("load", function () {
     const d = document.getElementById("detail"); if (!d) return;
     const old = document.getElementById("liveHost"); if (old) old.remove();
     const going = list.filter((b) => b.status === "in" || holding(b));
-    const ready = hostAcct && hostAcct.charges_enabled;
+    const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
     const sec = document.createElement("section");
     sec.id = "liveHost"; sec.className = "livehost";
     sec.innerHTML = `<h2 class="sec">Payments <small style="font-weight:400;color:var(--text-tertiary)">only you see this</small></h2>
       <div class="list">${going.length ? going.map((b) => `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "credit" ? "Credit · paid" : b.pay_method === "card" ? (b.paid ? "Card · paid" : "Card · paying now") : b.paid ? "PayID · ticked off" : "PayID · not yet ticked"}${b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : ""}</span></div>${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"}" data-lmark="${b.id}" data-to="${!b.paid}" style="min-height:40px;padding:6px 14px">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`).join("") : '<div class="row"><div class="main"><span>Nobody has joined yet.</span></div></div>'}</div>
       <div class="list" style="margin-top:12px">
-        <button type="button" class="row" data-lhost="card"><div class="main"><b>Card payments</b><span>${ready ? "On. Paid out to your bank every Monday." : hostAcct && hostAcct.details_submitted ? "Stripe is checking your details" : "Not set up. Tap to set up with Stripe."}</span></div></button>
+        <button type="button" class="row" data-lhost="card"><div class="main"><b>Card payments</b><span>${ready ? "On. Paid out every Monday. Manage in Get paid." : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Stripe is checking your details" : "Not set up. Tap to set up in Get paid."}</span></div></button>
         <button type="button" class="row" data-lhost="payid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button>
         <button type="button" class="row" data-lhost="give"><div class="main"><b>Give credit</b><span>Instead of a refund, or as a thank you. Only works on your games.</span></div></button>
       </div>
@@ -440,7 +440,7 @@ window.addEventListener("load", function () {
     d.appendChild(sec);
     sec.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked."));
     sec.querySelector('[data-lhost="payid"]').onclick = setPayid;
-    sec.querySelector('[data-lhost="card"]').onclick = openOnboarding;
+    sec.querySelector('[data-lhost="card"]').onclick = () => push({ type: "getpaid" });
     sec.querySelector('[data-lhost="give"]').onclick = giveCredit;
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
   }
@@ -475,24 +475,32 @@ window.addEventListener("load", function () {
     payid = null;
     await act(() => db.rpc("host_set_payid", { p_payid: val }), "PayID saved. Players paying by bank transfer will see it.");
   }
-  function openOnboarding() {
-    if (!C.stripePublishableKey) { toast("Card set-up isn't switched on yet.", "warn"); return; }
-    payOpener = document.activeElement;
-    document.getElementById("payTitle").textContent = "Set up card payments";
-    const b = document.getElementById("payBody");
-    b.innerHTML = '<p class="hint" style="text-align:left;margin:0 0 8px">Stripe checks your ID and bank account so players can pay you by card. Your details go to Stripe, not Campa.</p>'
-      + '<div class="lpcheck" role="note"><b>Check your name and date of birth</b><span>We\u2019ve filled these in from your Campa profile. They must match your photo ID exactly, so use your legal name, not a nickname. Tap Edit in Stripe\u2019s form to change them.</span></div>'
-      + '<div id="lpConnect"><p class="hint">Loading Stripe…</p></div>';
-    document.getElementById("payBg").classList.remove("hidden"); document.getElementById("payPop").classList.remove("hidden");
-    const start = () => {
-      try {
-        L.connect = L.connect || window.StripeConnect.init({
-          publishableKey: C.stripePublishableKey,
-          fetchClientSecret: async () => (await fn("host-onboarding")).client_secret,
-          locale: "en-AU",
-          // Drawn as Campa (13 Dec 2026): Campa's type, greens, borders and corner shapes, and
-          // pop-ups slide up as sheets like the rest of the app.
-          fonts: [["regular", 400], ["medium", 500], ["semibold", 600], ["bold", 700]].map(([f, w]) => ({ family: "Inter", src: `url(${FONT_DIR}inter-${f}.woff)`, weight: String(w) })),
+  /* ------------------------------------------------------------- Get paid, inside Campa
+     (Joseph Spanti, 14 Dec 2026.) Settings > Get paid is the host's home for card payments.
+     Stripe's own screens (set-up form, payouts, payments, bank and details, notices) are shown
+     inside Campa in Campa's style. Hosts have no Stripe login and never leave the app.
+     The game's Card payments row opens this same page. */
+  function loadConnect() {
+    if (window.StripeConnect && window.StripeConnect.init) return Promise.resolve();
+    if (L.connectLoad) return L.connectLoad;
+    L.connectLoad = new Promise((ok, no) => {
+      window.StripeConnect = window.StripeConnect || {};
+      window.StripeConnect.onLoad = () => ok();
+      const s = document.createElement("script"); s.id = "stripeConnectJs"; s.async = true;
+      s.src = "https://connect-js.stripe.com/v1.0/connect.js";
+      s.onload = () => { if (window.StripeConnect && window.StripeConnect.init) ok(); };
+      s.onerror = () => { L.connectLoad = null; no(new Error("offline")); };
+      document.head.appendChild(s);
+    });
+    return L.connectLoad;
+  }
+  function connectInst() {
+    L.connect = L.connect || window.StripeConnect.init({
+      publishableKey: C.stripePublishableKey,
+      fetchClientSecret: async () => (await fn("host-onboarding")).client_secret,
+      locale: "en-AU",
+      // Drawn as Campa: Campa's type, greens, borders and corner shapes; pop-ups slide up as sheets.
+      fonts: [["regular", 400], ["medium", 500], ["semibold", 600], ["bold", 700]].map(([f, w]) => ({ family: "Inter", src: `url(${FONT_DIR}inter-${f}.woff)`, weight: String(w) })),
           appearance: {
             overlays: "drawer",
             variables: {
@@ -515,21 +523,85 @@ window.addEventListener("load", function () {
               labelMdFontWeight: "700", bodyMdFontWeight: "400",
             },
           },
-        });
-        const form = L.connect.create("account-onboarding");
-        form.setOnExit(() => { closePay(); refresh(); toast("Thanks. Stripe will confirm when card payments are on."); });
-        document.getElementById("lpConnect").replaceChildren(form);
-      } catch (e) { console.error(e); toast(word(e), "warn"); }
-    };
-    if (window.StripeConnect && window.StripeConnect.init) return start();
-    window.StripeConnect = window.StripeConnect || {}; window.StripeConnect.onLoad = start;
-    if (!document.getElementById("stripeConnectJs")) {
-      const s = document.createElement("script"); s.id = "stripeConnectJs"; s.async = true;
-      s.src = "https://connect-js.stripe.com/v1.0/connect.js";
-      s.onerror = () => toast("Couldn't load Stripe. Check your connection.", "warn");
-      document.head.appendChild(s);
-    }
+    });
+    return L.connect;
   }
+  const gpState = () => !hostAcct || !hostAcct.stripe_account_id || !hostAcct.no_dashboard ? "none"
+    : !hostAcct.details_submitted ? "started" : !hostAcct.charges_enabled ? "checking" : "on";
+  const CHEV = '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+  const SHIELD = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';
+  const TK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Money: Campa's 5% and Stripe's card fee (1.65% + 30c) come out of the host's round price.
+  const takeHomeCents = (p) => p - Math.round(p * 0.05) - (Math.round(p * 0.0165) + 30);
+  function mountConnect(boxId, tag, setup) {
+    const box = document.getElementById(boxId); if (!box) return;
+    if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
+    loadConnect().then(() => {
+      const el = connectInst().create(tag);
+      if (setup) setup(el);
+      if (document.getElementById(boxId)) document.getElementById(boxId).replaceChildren(el);
+    }).catch(() => { const b2 = document.getElementById(boxId); if (b2) b2.innerHTML = `<p class="hint" style="color:#B42318">${WORDS.offline}</p>`; });
+  }
+  const origGetpaid = VIEWS.getpaid;
+  VIEWS.getpaid = function (v) {
+    if (!loaded) return origGetpaid.apply(this, arguments);
+    const st = gpState(), price = (row && row.price_cents) || 1200;
+    const fee5 = Math.round(price * 0.05), card = Math.round(price * 0.0165) + 30;
+    const rowsOn = [["payouts", "Payouts", "What's coming to your bank, and past payouts"],
+      ["payments", "Payments", "Every player payment. Refund from here."],
+      ["account", "Bank and details", "Change your bank account, name or address"]];
+    const top = st === "on"
+      ? `<div class="walletcard"><span>Card payments</span><b>On</b><small>Paid out every Monday to your bank · <span class="gpst">Payouts on</span></small></div>`
+      : st === "checking"
+      ? `<div class="walletcard"><span>Card payments</span><b>Checking</b><small>Stripe is checking your details, usually within minutes. We'll switch card payments on as soon as it's done.</small></div>`
+      : `<p class="gplead">Let players pay you by card, Apple Pay or Google Pay when they join. Money goes to your bank every Monday. Stripe, Campa's payment partner, checks your identity, as the law requires. About 5 minutes, all inside Campa.</p>
+         <ul class="gptick">${[["Your legal name and date of birth", "As on your photo ID"], ["Your home address", ""], ["Your bank BSB and account number", "Where your payouts go"], ["Photo ID, only if Stripe asks", ""]].map(([a, b2]) => `<li>${TK}<span>${a}${b2 ? `<small>${b2}</small>` : ""}</span></li>`).join("")}</ul>
+         <button type="button" class="btn btn-primary btn-block" id="gpSetup">${st === "started" ? "Carry on setting up" : "Set up card payments"}</button>`;
+    return {
+      title: "Get paid",
+      html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
+        ${st === "on" || st === "checking" ? `<h2 class="sec">Card payments</h2><div class="list">${rowsOn.map(([k, t, d]) => `<button type="button" class="row" data-gps="${k}"><div class="main"><b>${t}</b><span>${d}</span></div>${CHEV}</button>`).join("")}</div>` : ""}
+        <h2 class="sec">What you get from a ${money(price / 100)} spot</h2>
+        <div class="feelines"><div><span>Player pays</span><b>${money(price / 100)}</b></div><div><span>Campa booking fee (5%)</span><b>\u2212${money(fee5 / 100)}</b></div><div><span>Card fee (1.65% + 30c)</span><b>\u2212${money(card / 100)}</b></div><div class="t"><span>You get</span><b>${money(takeHomeCents(price) / 100)}</b></div></div>
+        <h2 class="sec">Bank transfer (PayID)</h2>
+        <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${CHEV}</button></div>
+        <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
+      after() {
+        const su = document.getElementById("gpSetup"); if (su) su.onclick = () => push({ type: "stripe", c: "onboarding" });
+        document.querySelectorAll("[data-gps]").forEach((x) => x.onclick = () => push({ type: "stripe", c: x.dataset.gps }));
+        document.getElementById("gpPayid").onclick = async () => { await setPayid(); if (stack.length && stack[stack.length - 1].type === "getpaid") route(); };
+        if (st !== "none") mountConnect("gpBanner", "notification-banner", (el) => {
+          try { el.setOnNotificationsChange(({ total }) => { const b2 = document.getElementById("gpBanner"); if (b2) b2.classList.toggle("on", total > 0); }); } catch (e) {}
+        });
+        // Status can change while away (Stripe finishes checking); refresh quietly.
+        if (!v._synced) { v._synced = 1; sync().then(() => { if (stack.length && stack[stack.length - 1] === v && gpState() !== st) route(); }); }
+      },
+    };
+  };
+  VIEWS.stripe = function (v) {
+    const T = { onboarding: "Set up card payments", payouts: "Payouts", payments: "Payments", account: "Bank and details" };
+    const TAG = { onboarding: "account-onboarding", payouts: "payouts", payments: "payments", account: "account-management" };
+    const c = TAG[v.c] ? v.c : "account";
+    return {
+      title: T[c],
+      html: `${c === "onboarding" ? '<div class="lpcheck" role="note"><b>Check your name and date of birth</b><span>We\u2019ve filled these in from your Campa profile. They must match your photo ID exactly, so use your legal name, not a nickname. Tap Edit to change them.</span></div>' : ""}
+        <div id="gpConnect" class="gpconnect"><p class="hint" style="text-align:left">Loading\u2026</p></div>`,
+      after() {
+        mountConnect("gpConnect", TAG[c], (el) => {
+          if (c !== "onboarding") return;
+          try { el.setCollectionOptions({ fields: "eventually_due", futureRequirements: "include" }); } catch (e) {}
+          el.setOnExit(async () => {
+            await sync();
+            if (stack.length && stack[stack.length - 1].type === "stripe") { stack.pop(); route(); }
+            const st = gpState();
+            toast(st === "on" ? "Card payments are on." : "Thanks. Stripe is checking your details, usually within minutes.");
+          });
+        });
+      },
+    };
+  };
+  // Kept for older callers: opens Get paid.
+  function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
   /* ------------------------------------------------------------- Start-up */
   // Wait until someone is signed in, then load, handle a return from Stripe, and keep
@@ -552,6 +624,12 @@ window.addEventListener("load", function () {
       toast("Payment cancelled. You haven't been charged.", "warn");
     }
     if (L.pending != null) history.replaceState(null, "", location.pathname + "?game=" + APP_ID);
+    // Links in Stripe's emails to hosts open Get paid, or one of its pages (?gp=payouts).
+    const gp = new URLSearchParams(location.search).get("gp");
+    if (gp) {
+      history.replaceState(null, "", location.pathname);
+      try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
+    }
     setInterval(() => { if (!document.hidden) refresh(); }, 20000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   }, 800);

@@ -850,6 +850,10 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lpcheck{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border-secondary);background:var(--bg-secondary,#F9FAFB);border-radius:12px;padding:12px;margin:0 0 12px;font-size:var(--text-sm);text-align:left}.lpcheck b{color:var(--text-strong)}.lpcheck span{color:var(--text-secondary)}
 /* In-app card payment (Joseph Spanti, 13 Dec 2026): Stripe's card boxes and Apple Pay / Google Pay
    inside Campa's pay sheet. The boxes themselves are styled from campa-live.js (STRIPE_LOOK). */
+/* Get paid inside Campa (Joseph Spanti, 14 Dec 2026): Stripe's notices and screens sit in the page. */
+.gpbanner:empty{display:none}.gpbanner.on{margin:0 0 16px}
+.gpconnect{min-height:240px;margin:0 0 24px}
+#subBody .walletcard + .sec{margin-top:24px}
 .lpback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:8px 0;margin:4px 0 8px;min-height:44px;color:var(--text-brand);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
 .lpback svg{width:18px;height:18px}
 .lpback:disabled{opacity:.45;cursor:default}
