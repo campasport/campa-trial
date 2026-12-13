@@ -47,6 +47,8 @@
 
 .orgname.hostname{display:inline;padding:0;font:inherit;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;background:none;border:0;cursor:pointer}
 .pwshow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-secondary);margin:4px 0 0;min-height:44px}.pwshow input{width:20px;height:20px;accent-color:var(--green-700,#287D6B)}
+/* TRIAL: games that aren't open yet look faded on the group page (Joseph, 13 Dec 2026). */
+#gp-games .is-preview{opacity:.55}#gp-games .is-preview:focus-visible,#gp-games .is-preview:hover{opacity:.8}
 </style>
 <style>
 :root{
@@ -5442,7 +5444,7 @@ function onecard(g){
           : '';
   var price = payOf(g).mode==='free' ? 'Free' : money(dueOf(g));
   var what = esc(g.title.replace(/,?\s*looking for 1$/i,''));
-  return '<button class="onec" data-open="'+g.id+'" aria-label="'+esc(who)+', '+what+'">'
+  return '<button class="onec'+(g.preview?' is-preview':'')+'" data-open="'+g.id+'" aria-label="'+esc(who)+', '+what+'">'
     + '<span class="fw"><span class="fi">'+ini(who)+face(who)+'</span>'
       + '<span class="lv">'+ico(g.sport)+'</span></span>'
     + '<span class="mn">'
@@ -5481,7 +5483,7 @@ function toggleSave(id){const on=!savedGames.has(id);on?savedGames.add(id):saved
 /* Capture phase, so tapping the ribbon never opens the game underneath it. */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopPropagation();e.preventDefault();toggleSave(+b.dataset.save);},true);
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-save]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();toggleSave(+b.dataset.save);}},true);
-function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
+function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
       <div class="banner b-default">
         ${ico(g.sport)}${picCar(g)}
         ${(()=>{const live=!g.cancelled&&!isSched(g),
@@ -5578,6 +5580,10 @@ const TRIAL_GAME=8;
       desc:"All levels are welcome. Your $12 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
+    /* Example 1 on 1 (Joseph, 13 Dec 2026): a member looking for a singles partner. Preview only, not playable. */
+    {...T,id:2010,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'t-gca-group',title:'Singles hit, looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
+      desc:"Social singles for an hour or so, then a coffee if you're keen. I'll book a court once we match and we split it.",
+      in:['Priya']},
     {...T,id:2001,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday night social tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
       desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
     {...T,id:2002,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday night match play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
@@ -7704,7 +7710,7 @@ const VIEWS={
       <div class="ttabs" role="tablist" aria-label="Group sections"><button role="tab" data-pane="gp-games" aria-selected="true" aria-controls="gp-games">Games</button><button role="tab" data-pane="gp-mem" aria-selected="false" aria-controls="gp-mem">Members</button><button role="tab" data-pane="gp-about" aria-selected="false" aria-controls="gp-about">About</button><button role="tab" data-pane="gp-past" aria-selected="false" aria-controls="gp-past">Past</button></div>
       <div class="tpane" id="gp-games" role="tabpanel">
       ${(()=>{const newBtn=g.role==='Organiser'?`<button class="link more" data-view="create-game" data-groupname="${esc(g.name)}">+ New game</button>`:'';
-        const yours=gs.filter(x=>x.mine),more=gs.filter(x=>!x.mine).sort((a,b)=>(a.preview?1:0)-(b.preview?1:0)),MAX=3;
+        const yours=gs.filter(x=>x.mine),more=gs.filter(x=>!x.mine).sort((a,b)=>(a.preview?1:0)-(b.preview?1:0)||(b.one?1:0)-(a.one?1:0)/* the 1 on 1 example shows near the top (13 Dec 2026) */),MAX=3;
         if(!gs.length)return `<h2 class="sec" style="justify-content:space-between;margin-top:8px">Games ${newBtn}</h2>`+emptyState(EI.cal,'No games yet','No games are scheduled in this group.',g.role==='Organiser'?`<button class="btn btn-primary btn-md" data-view="create-game" data-groupname="${esc(g.name)}">Create a game</button>`:'');
         const moreHead=`<h2 class="sec">All games ${more.length>MAX?`<button class="link more" data-moregames aria-expanded="false">See all ${more.length}</button>`:''}</h2>`;
         const moreList=`${more.slice(0,MAX).map(x=>ecard(x)).join('')}${more.length>MAX?`<div class="moregames hidden">${more.slice(MAX).map(x=>ecard(x)).join('')}</div>`:''}`;
