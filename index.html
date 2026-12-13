@@ -26,6 +26,25 @@
 @font-face{font-family:"Inter";src:url("fonts/inter-medium.woff") format("woff");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("fonts/inter-semibold.woff") format("woff");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("fonts/inter-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+
+/* Venue page as a club (Joseph Spanti, 13 Dec 2026): cover photo across the top, the club's logo
+   half over it as a rounded square (people are round, clubs are square), then name, facts and booking. */
+.vcover{position:relative;aspect-ratio:364/168;overflow:hidden;background:var(--bg-brand-secondary);display:flex;align-items:center;justify-content:center;color:var(--fg-brand)}
+.vcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcover svg{width:56px;height:56px;stroke-width:1.5}
+.vlogo{position:relative;height:0;z-index:3}
+.vlogo .vbadge{position:absolute;left:0;top:-44px;width:72px;height:72px;border-radius:18px;overflow:hidden;background:var(--bg-brand-solid);box-shadow:0 0 0 3px var(--bg-primary),0 2px 10px rgba(2,30,24,.14);display:flex;align-items:center;justify-content:center}
+.vlogo .vbadge img{width:100%;height:100%;object-fit:cover;display:block}
+.vlogo .vbadge b{font-family:var(--display);font-size:var(--text-xl);color:var(--text-on-brand);letter-spacing:.02em}
+.vsum{margin:0 0 4px}
+.vsum .vtitle{margin:54px 0 4px!important;text-wrap:balance}
+.vsum .gline{text-wrap:balance}
+.vpage .pstats{margin:12px 0 4px}
+.vpage .meta-row{margin-top:12px;text-wrap:balance}
+.vpage .vacts{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.vpage .vacts .btn{margin:0}
+
+.orgname.hostname{display:inline;padding:0;font:inherit;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;background:none;border:0;cursor:pointer}
 </style>
 <style>
 :root{
@@ -355,7 +374,7 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 .arzb:disabled{opacity:.38;cursor:default}
 .arzloc{border-radius:var(--radius-xl);box-shadow:0 2px 8px rgba(2,30,24,.2);color:var(--action)}
 .arzloc svg{width:17px;height:17px;fill:currentColor;stroke:none}
-.maploc{position:absolute;right:10px;bottom:28px;transition:transform .26s cubic-bezier(.22,.9,.3,1);width:38px;height:38px;border-radius:var(--radius-xl);border:0;background:var(--bg-primary);color:var(--action);box-shadow:0 2px 8px rgba(2,30,24,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.maploc{position:absolute;right:10px;bottom:28px;transition:transform .26s cubic-bezier(.22,.9,.3,1);width:38px;height:38px;border-radius:var(--radius-xl);border:0;background:var(--bg-primary);color:var(--text-primary);box-shadow:0 2px 8px rgba(2,30,24,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .osm{position:absolute;left:8px;bottom:6px;font-size:var(--text-xs);color:var(--text-secondary);background:rgba(255,255,255,.8);padding:1px 4px;border-radius:var(--radius-xs);pointer-events:none}
 .mapbox svg.bg{position:absolute;inset:0;width:100%;height:100%}
 /* Map markers follow the Airbnb pattern, checked against their live Gold Coast map:
@@ -4892,6 +4911,26 @@ const VENUES=[
    the streets are real. In the live app hosts pick a venue from an address search. */
 const VENUE_ST={'Burleigh Heads':'Matilda Street, Burleigh Heads QLD 4220','Robina':'Robina Town Centre Drive, Robina QLD 4226','Southport':'Queen Street, Southport QLD 4215','Nerang':'Price Street, Nerang QLD 4211','Palm Beach':'Eleventh Avenue, Palm Beach QLD 4221','Miami':'Courtside Drive, Miami QLD 4218','Broadbeach':'Old Burleigh Road, Broadbeach QLD 4218','Mermaid Beach':'Pizzey Drive, Mermaid Waters QLD 4218'};
 function venueOf(g){if(g.place&&g.place.custom)return {name:g.place.name,street:g.place.street};if(g.venueOpen)return {name:g.venue+' area',street:'Venue agreed in chat'};const v=VENUES.find(x=>x.area===g.venue);return {name:g.booked?g.booked.ven:v?v.name:g.venue==='Mermaid Beach'?'Mermaid Courts':g.venue,street:VENUE_ST[g.venue]||g.venue+' QLD'};}
+/* How each venue looks on its page. GCA Tennis (Burleigh Waters) hosts the trial's Sunday game:
+   its own logo and court photo, supplied by Joseph Spanti 13 Dec 2026. */
+const VENUE_LOOK={
+  'GCA Tennis':{cover:'img/venue/gca-cover.webp',logo:'img/venue/gca-logo.webp',logoBg:'#222021',alt:'GCA Tennis courts lit up at night',
+    area:'Burleigh Waters',sports:['tennis']}
+};
+function venueMono(n){const w=String(n).replace(/^The\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'')[0]||'').toUpperCase()+((w[1]||'')[0]||'').toUpperCase();}
+function venueInfo(g){
+  const vo=venueOf(g);
+  const v=VENUES.find(x=>x.name===vo.name)||(g.place&&g.place.custom?null:VENUES.find(x=>x.area===g.venue));
+  const look=(v&&VENUE_LOOK[v.id])||VENUE_LOOK[vo.name]||{};
+  const sports=(v&&v.sports)||look.sports||[g.sport];
+  const area=look.area||(v&&v.area)||g.venue;
+  const sp=sports.includes(g.sport)?g.sport:sports[0];
+  const cover=look.cover||(PHOTO[sp]&&PHOTO[sp].srcs[0])||'';
+  const street=vo.street&&!/^Venue agreed/.test(vo.street)?vo.street:area+', Gold Coast QLD';
+  let stats='';
+  if(v){const r=v.rate[sp];stats=`<div class="pstats"><div><b>${v.courts}</b><span>${v.courts===1?'Court':'Courts'}</span></div><div><b>${r?money(r):'Free'}</b><span>${r?'Per hour':'Public court'}</span></div><div><b>${v.km} km</b><span>Away</span></div></div>`;}
+  return {name:vo.name,area,street,sports,sp,cover,alt:look.alt||'',logo:look.logo||'',logoBg:look.logoBg||'',mono:venueMono(vo.name),stats};
+}
 const SLOTS=['6:00am','7:00am','8:00am','9:00am','10:00am','4:00pm','5:00pm','6:00pm','7:00pm','8:00pm'];
 const slotTaken=(v,day,slot,court)=>{const i=SLOTS.indexOf(slot);return ((v.id.charCodeAt(1)*7+day*13+i*7+court*11+i*i)%5)<2;};
 const bookings=[];
@@ -5532,7 +5571,7 @@ const TRIAL_GAME=8;
   const TG='Social Tennis Gold Coast', T={sport:'tennis',group:TG,maybe:[],wait:[],mine:null};
   games.length=0;
   games.push(
-    {...T,id:TRIAL_GAME,img:'t-gca-group',place:{custom:true,name:'GCA Tennis Club',street:'Burleigh Heads QLD 4220',address:'GCA Tennis Club, Burleigh Heads QLD 4220'},title:'Sunday social tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Heads',level:'All levels',cap:16,
+    {...T,id:TRIAL_GAME,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday social tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:16,
       desc:"All levels are welcome. Your $12 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
@@ -5575,17 +5614,23 @@ const HOSTS={
   Nina:{area:'Robina',since:'2024',hosted:33,regulars:20,fill:90,bio:'Old uni crew, now open to anyone. Weekday mornings and a Sunday mix.'},
   'Coastline Tennis Centre':{venue:true,area:'Burleigh Heads',since:'2022',hosted:186,regulars:120,fill:95,bio:'Six courts at Burleigh. Club nights on Tuesday and Thursday, coaching most mornings.'},
   'Nerang Indoor Sports Hall':{venue:true,area:'Nerang',since:'2023',hosted:154,regulars:96,fill:91,bio:'Five indoor courts. Badminton, basketball and volleyball, seven days.'},
-  'Bounce Padel Club':{venue:true,logo:'img/brand/bounce-logo.webp',cover:'img/brand/bounce-court.webp',area:'Robina',since:'2024',hosted:210,regulars:140,fill:93,bio:'Four covered padel courts in Robina. We run social mixers, beginner clinics and a Sunday cup. A placeholder venue for this prototype, not a real business.'}
+  'Bounce Padel Club':{venue:true,logo:'img/brand/bounce-logo.webp',cover:'img/brand/bounce-court.webp',area:'Robina',since:'2024',hosted:210,regulars:140,fill:93,bio:'Four covered padel courts in Robina. We run social mixers, beginner clinics and a Sunday cup. A placeholder venue for this prototype, not a real business.'},
+  /* The trial's real hosts (Joseph Spanti, 13 Dec 2026). No made-up stats or bios: those fill
+     in from real games once they run. Contact details stay off; players use the chat. */
+  'James Deacon':{area:'Gold Coast',role:'Organiser'},
+  'Nicole M':{area:'Gold Coast',role:'Host'},
+  'Shan':{area:'Gold Coast',role:'Host'},
+  'Cameron':{area:'Gold Coast',role:'Host'}
 };
 const following=new Set(['Tom','Mia']); /* two already followed, so the Following list has something in it */
 const FOLLOWERS=['Jo','Priya','Lou','Ava','Ella','Noah','Grace','Liam','Ben'];
 function hostGroups(n){return groups.filter(g=>g.organiser===n).concat(invites.filter(v=>v.from===n&&!groups.some(g=>g.name===v.group)).map(v=>({name:v.group,sport:v.sport,members:v.members,privacy:'Private',invite:true})));}
-function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>gs.includes(g.group)&&!isGone(g)).sort((a,b)=>a.day-b.day);}
+function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)).sort((a,b)=>a.day-b.day);}
 function hostSports(n){return [...new Set(hostGroups(n).flatMap(g=>gSports(g)))];}
 /* Venue and organiser pages open on a cover photo: the venue's own court photo, or the
    organiser's main group photo, with their logo or face half over it (Joseph, 6 Dec 2026). */
 function hostCover(n){const h=HOSTS[n]||{};if(h.cover)return `<img class="ph loaded" src="${h.cover}" alt="">`;
-  const g=hostGroups(n).find(x=>x.img||x.photo||x.photos);return g?pic(g):ico((hostGroups(n)[0]||{}).sport||'tennis');}
+  const g=hostGroups(n).find(x=>x.img||x.photo||x.photos)||hostGames(n).find(x=>x.img||x.photo||x.photos);return g?pic(g):ico((hostGroups(n)[0]||{}).sport||'tennis');}
 const followLabel=on=>on?TICK+'Following':'Follow';
 function followBtn(n){const on=following.has(n);return `<button type="button" class="btn btn-outline btn-sm followbtn" data-follow="${esc(n)}" aria-pressed="${on}">${followLabel(on)}</button>`;}
 function renderOrgs(){const el=document.getElementById('orgList');if(!el)return;
@@ -5961,7 +6006,7 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
    5. Max 3 pending requests at once, and a declined request can't be re-sent for 30 days.
    6. No bulk export, including for organisers. Numbers are fictional (ACMA reserved range). */
 const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491 570 159','0491 570 110','0491 570 313','0491 570 737'];
-const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'}};
+const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
 const ctReq={};let myContact='request',ctOpener=null;
 const myCh={phone:true,wa:true,ig:false},MY_IG='joe.s';const sharedWith=['Sam'],blocked=new Set();const CT_MAX_PENDING=3;
@@ -6416,7 +6461,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     </div>
     <div class="drule"></div>
     ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
-      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':esc(n);
+      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
       return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
@@ -8145,15 +8190,42 @@ const VIEWS={
       </div>`,
       after(){
         const sc=document.getElementById('mapScroll'),inner=document.getElementById('mapInner');
-        const Z=[0.4,0.6,0.8,1];let zi=2;
+        /* Zoom (Joseph Spanti, 13 Dec 2026): + and - step through the levels, and a two-finger
+           pinch or spread zooms smoothly, keeping the spot between your fingers in place.
+           A trackpad pinch (ctrl + wheel) on a computer does the same. */
+        const Z=[0.4,0.6,0.8,1],ZMIN=Z[0],ZMAX=Z[Z.length-1];let z=0.8;
         const centre=(px,py)=>{sc.scrollLeft=px/100*inner.offsetWidth-sc.clientWidth/2;sc.scrollTop=py/100*inner.offsetHeight-sc.clientHeight/2;};
-        const setZ=(k,keep=true)=>{const cx=(sc.scrollLeft+sc.clientWidth/2)/inner.offsetWidth*100,cy=(sc.scrollTop+sc.clientHeight/2)/inner.offsetHeight*100;zi=Math.max(0,Math.min(Z.length-1,k));inner.style.width=W*Z[zi]+'px';inner.style.height=H*Z[zi]+'px';if(keep)centre(cx,cy);};
-        setZ(zi,false);centre(me0[0],me0[1]);
-        document.getElementById('zIn').onclick=()=>setZ(zi+1);document.getElementById('zOut').onclick=()=>setZ(zi-1);
+        /* Zoom to k, holding the map point under (ax,ay) (relative to the map box) still. */
+        const zoomAt=(k,ax,ay)=>{k=Math.max(ZMIN,Math.min(ZMAX,k));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2;}
+          const fx=(sc.scrollLeft+ax)/inner.offsetWidth,fy=(sc.scrollTop+ay)/inner.offsetHeight;
+          z=k;inner.style.width=W*z+'px';inner.style.height=H*z+'px';
+          sc.scrollLeft=fx*inner.offsetWidth-ax;sc.scrollTop=fy*inner.offsetHeight-ay;};
+        const step=d=>{const i=Z.findIndex(v=>v>=z-0.001);const cur=i<0?Z.length-1:i;
+          const nx=d>0?(Z[cur]>z+0.001?cur:cur+1):(Z[cur]<z-0.001?cur:cur-1);zoomAt(Z[Math.max(0,Math.min(Z.length-1,nx))]);};
+        zoomAt(z);centre(me0[0],me0[1]);
+        document.getElementById('zIn').onclick=()=>step(1);document.getElementById('zOut').onclick=()=>step(-1);
         document.getElementById('recentre').onclick=()=>centre(me0[0],me0[1]);
-        let drag=null;sc.addEventListener('pointerdown',e=>{if(e.target.closest('.pin'))return;drag={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};sc.setPointerCapture(e.pointerId);sc.classList.add('grab');});
-        sc.addEventListener('pointermove',e=>{if(!drag)return;sc.scrollLeft=drag.l-(e.clientX-drag.x);sc.scrollTop=drag.t-(e.clientY-drag.y);});
-        const end=()=>{drag=null;sc.classList.remove('grab');};sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+        const pts=new Map();let drag=null,pinch=null;
+        const rel=p=>{const r=sc.getBoundingClientRect();return [p.x-r.left,p.y-r.top];};
+        const startPinch=()=>{const [p,q]=[...pts.values()];const m=rel({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+          pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,z,mx:m[0],my:m[1]};drag=null;};
+        sc.addEventListener('pointerdown',e=>{if(e.target.closest('.pin')&&e.pointerType==='mouse')return;
+          pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{sc.setPointerCapture(e.pointerId);}catch(_){}
+          if(pts.size===2)startPinch();
+          else if(pts.size===1&&!e.target.closest('.pin')){drag={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};sc.classList.add('grab');}});
+        sc.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];const m=rel({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+            zoomAt(pinch.z*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d,pinch.mx,pinch.my);
+            /* moving both fingers together also pans */
+            sc.scrollLeft-=m[0]-pinch.mx;sc.scrollTop-=m[1]-pinch.my;pinch.mx=m[0];pinch.my=m[1];return;}
+          if(!drag)return;sc.scrollLeft=drag.l-(e.clientX-drag.x);sc.scrollTop=drag.t-(e.clientY-drag.y);});
+        const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+          if(pts.size===1){const [p]=[...pts.values()];drag={x:p.x,y:p.y,l:sc.scrollLeft,t:sc.scrollTop};}
+          else if(!pts.size){drag=null;sc.classList.remove('grab');}};
+        sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+        sc.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const [x,y]=rel({x:e.clientX,y:e.clientY});zoomAt(z*Math.exp(-e.deltaY*0.01),x,y);},{passive:false});
+        /* Safari's own pinch would zoom the whole page instead of the map. */
+        ['gesturestart','gesturechange'].forEach(t=>sc.addEventListener(t,e=>e.preventDefault()));
         /* Pins and the card carousel stay in step: tap a pin to bring its card up, swipe the cards to move the map. */
         const cards=document.getElementById('mapCards');
         const pinFor=id=>[...document.querySelectorAll('.mapinner [data-pin]')].find(b=>b.dataset.pin.split(',').includes(String(id)));
@@ -8323,13 +8395,23 @@ const VIEWS={
       <button class="sheetopt" data-act="Would open WhatsApp with the invite.">WhatsApp</button>
       <button class="sheetopt" data-act="Would open Messages with the invite.">Messages</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};},
-  venue(){const g=current||games[0];return {title:'Venue',html:`
-      <h1 class="dtitle">${g.venue}</h1>
-      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${g.venue}, Gold Coast QLD</div>
+  venue(){const g=current||games[0];const V=venueInfo(g);return {title:'Venue',html:`
+      <div class="vpage">
+      <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}</div>
+      <div class="vlogo"><span class="vbadge"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
+      <div class="vsum">
+        <h1 class="dtitle vtitle">${esc(V.name)}</h1>
+        <p class="gline"><b>${esc(V.sports.map(label).join(' & '))}</b> · ${esc(V.area)}</p>
+      </div>
+      ${V.stats}
+      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${esc(V.street)}</div>
       <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Bookings through the venue's own site</div>
+      <div class="vacts">
       <button class="btn btn-primary btn-block" data-view="book">Book a court in ${BRAND}</button>
       <button class="btn btn-secondary btn-block" id="ext">Book on the venue's site</button>
       <button class="btn btn-secondary btn-block" id="dir">Open in Maps</button>
+      </div>
+      </div>
       `,
       after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>toast('Would open Maps with directions.');}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
@@ -8510,22 +8592,22 @@ const VIEWS={
       }};},
   addcard(){return {title:wallet.card?'Replace card':'Add a card',html:`<form id="cardForm" novalidate>${cardFields(false)}<div class="vfoot"><button class="btn btn-primary btn-block" type="submit">Save card</button></div><i class="vsent" aria-hidden="true"></i></form>`,
     after(){const f=document.getElementById('cardForm');cardFormat(f);f.onsubmit=e=>{e.preventDefault();const c=cardRead(f);if(!c)return;const sb=f.querySelector('[type=submit]');busy(sb,'Saving…',()=>{wallet.card=c.label;wallet.exp=c.exp;pop();toast(`${c.label} saved.`);},700);};}};},
-  host(v){const n=v.host,h=HOSTS[n],gr=hostGroups(n),gs=hostGames(n);
+  host(v){const n=v.host,h=HOSTS[n]||{area:'Gold Coast',role:'Organiser'},gr=hostGroups(n),gs=hostGames(n),hin=[...new Set(gs.map(x=>x.group))].map(x=>groups.find(y=>y.name===x)).filter(Boolean);
     return {title:n,html:`
       <div class="hcover hero-bleed">${hostCover(n)}</div>
       <div class="hmerow"><span class="hme${h.venue?' isvenue':''}"><span class="avatar">${ini(n)}${face(n)}</span></span><span id="hostFollow">${followBtn(n)}</span></div>
       <div class="hsum">
         <h1 class="gtitle">${esc(n)}</h1>
-        <p class="gline"><b>${h.venue?'Venue':'Organiser'}</b> · ${esc(h.area)} · ${[...new Set(gr.flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'} · ${h.venue?'Hosting since':'Since'} ${h.since}</p>
+        <p class="gline"><b>${h.venue?'Venue':h.role||'Organiser'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
       </div>
-      <div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
-      <div class="drule" style="margin:16px 0"></div>
-      ${contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}<p class="pq" style="margin:16px 0 12px">${h.bio}</p>
+      ${h.hosted!=null?`<div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
+      <div class="drule" style="margin:16px 0"></div>`:''}
+      ${contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
       
       <h2 class="sec">Upcoming games</h2>
       ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This organiser has nothing scheduled. Follow them to hear when they post.')}
-      <h2 class="sec">Groups ${n} runs</h2>
-      <div class="list">${gr.map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div>${chevron()}</button>`).join('')}</div>
+      <h2 class="sec">${gr.length?`Groups ${esc(n)} runs`:`Groups ${esc(n)} hosts in`}</h2>
+      <div class="list">${(gr.length?gr:hin).map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div>${chevron()}</button>`).join('')}</div>
       <div style="height:16px"></div>`};},
   getpaid(v){const st=v.step||'choose',gp=wallet.gp;v.m=v.m||(gp.defApp?'app':'bank');
     const bar=`<div class="gpsteps" aria-hidden="true"><i class="on"></i><i class="${st!=='choose'?'on':''}"></i><i></i></div>`;
@@ -8842,7 +8924,7 @@ function myChatKeys(scope){
     if(k.startsWith('game-')){const gm=games.find(x=>x.id===+k.slice(5));if(!gm||gm.cancelled)return false;
       c.group=gm.group||null;
       /* A game chat is listed for the people in the game, once someone has said something. */
-      return chatAccess(k)==='full'&&c.msgs.length>0&&(!scope||c.group===scope);}
+      return chatJoined(k)&&c.msgs.length>0&&(!scope||c.group===scope);}
     const grp=c.group||(k.startsWith('grp-')?k.slice(4):null);
     c.group=grp; const g=groups.find(x=>x.name===grp);
     return g&&g.member&&(!scope||grp===scope);});
@@ -8906,7 +8988,7 @@ function chatTabKeys(key){
   const gn=gm?gm.group:(key||'').startsWith('grp-')?key.slice(4):null;
   const gg=gn&&groups.find(x=>x.name===gn);
   if(!gg||!gg.member)return [];
-  const gks=games.filter(x=>x.group===gn&&!x.cancelled&&!isPast(x)&&chatAccess('game-'+x.id)==='full').sort((a,b)=>dkey(a)-dkey(b)).map(x=>'game-'+x.id);
+  const gks=games.filter(x=>x.group===gn&&!x.cancelled&&!isPast(x)&&chatJoined('game-'+x.id)).sort((a,b)=>dkey(a)-dkey(b)).map(x=>'game-'+x.id);
   if(gm&&!gks.includes(key))gks.unshift(key);
   return gks.length?['grp-'+gn,...gks]:[];}
 /* No tabs (Joseph, 6 Dec 2026): a chat matches where you opened it. The group page opens
@@ -8941,14 +9023,25 @@ function sheetMode(list){
 }
 /* Who can see a chat (Joseph, 5 Dec 2026): members always; anyone can read a public
    group's chat but must join to post; a private group's chat stays hidden until your
-   request or invite is accepted. A game chat is open to everyone in the game. */
+   request or invite is accepted.
+   Game chats (Joseph Spanti, 13 Dec 2026): you can message a game before you join or pay,
+   so you can ask questions first. In a public group anyone can post; in a private group
+   (or a private community) you join the group first, and until then the chat stays hidden. */
+const IN_GAME=gm=>['in','wait','offered'].includes(gm.mine)||isHost(gm)||gm.one;
 function chatAccess(key){const gm=key&&key.startsWith('game-')?games.find(x=>x.id===+key.slice(5)):null;
-  if(gm&&(['in','wait','offered'].includes(gm.mine)||isHost(gm)||gm.one))return 'full';
+  if(gm&&IN_GAME(gm))return 'full';
   const gg=gm?groups.find(x=>x.name===gm.group):chatGroup(key);
-  if(gm&&gg&&gg.member)return 'read';
   if(!gg){const gn=gm?gm.group:String(key||'').replace(/^grp-/,'');return invites.some(i=>i.group===gn)?'none':'full';}
+  if(gm){const cm=commOf(gg),priv=gg.privacy==='Private'||!!(cm&&cm.privacy==='Private');
+    return gg.member||!priv?'full':'none';}
   if(gg.member)return 'full';
   return gg.privacy==='Private'?'none':'read';}
+/* A game chat shows in your chat list once you are in the game or have posted in it,
+   not for every public game you could post in. */
+function chatJoined(key){if(!key||!key.startsWith('game-'))return chatAccess(key)==='full';
+  const gm=games.find(x=>x.id===+key.slice(5));if(!gm)return false;
+  if(chatAccess(key)!=='full')return false;
+  const c=chats[key];return IN_GAME(gm)||!!(c&&c.msgs.some(m=>m.who==='You'));}
 function showChat(key,keepFilter){
   sheetMode(false);
   key=chatKey(key);if(key!==sheetKey&&!keepFilter){chatFilter='';chatQ='';hideChatSearch();}
@@ -8982,7 +9075,7 @@ function showChat(key,keepFilter){
   document.getElementById('sheetBody').innerHTML=
     (c.pinned?`<button class="pinned" data-jump aria-label="Pinned by ${esc(c.pinned.by||c.pinned.who)}: ${esc(c.pinned.text)}. Go to message"><span class="pi">${PIN_I}</span><span class="ptxt">${esc(c.pinned.text)}</span></button>`:'')+
     (acc==='none'?`<div class="chatempty"><b>This chat is private</b><span>Only members can see it. Ask to join the group, or accept your invite, to read and post.</span></div>`:
-    `<div class="chatlog">${chatLogHTML(c)||(acc==='read'?`<div class="chatempty"><b>No messages yet</b><span>${key.startsWith('game-')?'Players chat here once they are in.':'Members chat here.'}</span></div>`:'<div class="chatempty"><b>No messages yet</b><span>Say hi to get things going.</span></div>')}</div>`)+
+    `<div class="chatlog">${chatLogHTML(c)||(acc==='read'?`<div class="chatempty"><b>No messages yet</b><span>${key.startsWith('game-')?'Players chat here once they are in.':'Members chat here.'}</span></div>`:(key.startsWith('game-')&&!chatJoined(key)?'<div class="chatempty"><b>No messages yet</b><span>Got a question before you join? Ask the host and players here.</span></div>':'<div class="chatempty"><b>No messages yet</b><span>Say hi to get things going.</span></div>'))}</div>`)+
     (c.msgs.length&&acc==='full'?'<p class="hint" style="text-align:center;margin:12px 0 0">Press and hold a message to react, reply, star'+(pin?' or pin':'')+'.</p>':'');
   renderReplyBar();
   const b=document.getElementById('sheetBody'); b.scrollTop=b.scrollHeight;
@@ -11160,6 +11253,11 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
       if(k==='new')push({type:'create-game'});else if(k==='group')push({type:'create-group'});
       else if(k==='invite'&&g1)openShare({type:'group',name:g1.name});
       else if(k==='msg'&&g1){try{openSheet('grp-'+g1.name,g1.name);}catch(e){toast('Would open the group chat.');}}});}};};
+/* Every organiser and host gets a profile you can open from their name (Joseph Spanti,
+   13 Dec 2026). Anyone without a full profile gets a plain one: no made-up stats. */
+(function fillHosts(){const area=n=>{const g=games.find(x=>x.poster===n||(groups.find(y=>y.name===x.group)||{}).organiser===n);return g?(g.venue||'Gold Coast'):'Gold Coast';};
+  const names=new Set([...groups.map(g=>g.organiser),...games.map(g=>g.poster),...games.flatMap(g=>(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n))]);
+  names.forEach(n=>{if(n&&n!=='You'&&!HOSTS[n])HOSTS[n]={area:area(n),role:groups.some(g=>g.organiser===n)?'Organiser':'Host'};});})();
 (function(){renderNeedsYou();alertSummary();const _rg=renderGroups;renderGroups=function(){_rg.apply(this,arguments);renderNeedsYou();};
   let seen=false;try{seen=localStorage.getItem('onbDone')==='1';}catch(e){}
   /* Deep links for review: ?screen=<name> opens straight onto one screen and skips
