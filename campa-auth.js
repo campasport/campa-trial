@@ -1,7 +1,8 @@
 // Campa trial: sign-up and sign-in against Supabase (campasport / campa-trial).
 // Prepared for Joseph Spanti, 12 Dec 2026.
 //
-// Email plus a 6-digit code, no passwords. The sign-up screens are the trial page's own;
+// Email plus a 6-digit code to confirm it's them, then a password for next time
+// (password added 13 Dec 2026 at Joseph's request; a code still works if it's forgotten). The sign-up screens are the trial page's own;
 // this file only gives them a real backend. Profiles are saved through the
 // save_profile() rule function (migration 20261212010000_signup_profiles.sql).
 //
@@ -38,11 +39,17 @@
     bad_level: "Pick a level from the list.",
     bad_gender: "Pick one of the options, or skip it.",
     terms_missing: "Agree to the terms to carry on.",
+    bad_login: "That email and password don't match. Try again, or email yourself a code instead.",
+    weak_password: "Use at least 8 characters for your password.",
+    same_password: "That's your current password. Pick a new one, or carry on with it.",
     generic: "Something went wrong. Try again.",
   };
   function authErr(e) {
     if (!e) return "generic";
     const c = String(e.code || ""), m = String(e.message || "").toLowerCase();
+    if (/invalid_credentials/.test(c) || /invalid login credentials/.test(m)) return "bad_login";
+    if (/weak_password/.test(c) || /password should be/.test(m)) return "weak_password";
+    if (/same_password/.test(c) || /different from the old/.test(m)) return "same_password";
     if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
     if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
     if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
@@ -69,6 +76,18 @@
       const { data, error } = await db.auth.verifyOtp({ email, token, type: "email" });
       if (error || !data || !data.session) throw authErr(error);
       return data.session;
+    },
+    async signInPassword(email, password) {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error || !data || !data.session) throw authErr(error);
+      return data.session;
+    },
+    async setPassword(password) {
+      const { error } = await db.auth.updateUser({ password, data: { has_password: true } });
+      if (error) throw authErr(error);
+    },
+    hasPassword(session) {
+      const u = session && session.user; return !!(u && u.user_metadata && u.user_metadata.has_password);
     },
     async session() {
       const { data } = await db.auth.getSession();
@@ -157,16 +176,55 @@ async function obAuthVerify() {
   if (!/^\d{6}$/.test(code)) return;
   obBusy(true, "Checking…");
   try {
-    await CampaAuth.verifyCode(ob.email, code);
+    const sess = await CampaAuth.verifyCode(ob.email, code);
     const p = await CampaAuth.myProfile();
-    if (p) { ob._busy = false; obIntoApp(p, true); return; }
+    const needPw = ob.pwReset || !CampaAuth.hasPassword(sess);
+    ob._busy = false;
+    if (p && !needPw) { obIntoApp(p, true); return; }
+    if (p) { ob._pwThen = p; ob.step = obStepIdx("pw"); obRender(); return; }
     if (ob.returning) toast("No account for that email yet, so let's set one up.");
-    ob.returning = false; ob._busy = false; ob.step = obStepIdx("terms"); obRender();
+    ob.returning = false; ob.step = obStepIdx(needPw ? "pw" : "terms"); obRender();
   } catch (k) {
     obBusy(false);
     boxes.forEach((c) => (c.value = "")); if (boxes[0]) boxes[0].focus();
     const b = document.querySelector('#onb [data-ob="next"].btn-primary'); if (b) b.disabled = true;
     toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  }
+}
+
+/* Sign-in screen (I already have an account): email and password. */
+async function obAuthPassword() {
+  const email = String(ob.email || "").trim().toLowerCase();
+  const pw = (document.getElementById("obPw") || {}).value || "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("Check your email address.", "warn"); return; }
+  if (!pw) { toast("Put in your password, or email yourself a code instead.", "warn"); return; }
+  ob.email = email;
+  obBusy(true, "Signing in…");
+  try {
+    await CampaAuth.signInPassword(email, pw);
+    const p = await CampaAuth.myProfile();
+    ob._busy = false;
+    if (p) { obIntoApp(p, true); return; }
+    ob.returning = false; ob.step = obStepIdx("terms"); obRender();
+  } catch (k) {
+    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  }
+}
+
+/* Password screen: save it, then into the app (returning) or on with sign-up (new). */
+async function obAuthSetPw() {
+  const pw = (document.getElementById("obPw") || {}).value || "";
+  if (pw.length < 8) { toast(CampaAuth.WORDS.weak_password, "warn"); return; }
+  obBusy(true, "Saving…");
+  try {
+    try { await CampaAuth.setPassword(pw); }
+    catch (k) { if (k !== "same_password") throw k; }
+    ob._busy = false; ob.pwReset = false;
+    toast("Password saved. Use it with your email next time.");
+    if (ob._pwThen) { const p = ob._pwThen; ob._pwThen = null; obIntoApp(p, true); return; }
+    ob.returning = false; ob.step = obStepIdx("terms"); obRender();
+  } catch (k) {
+    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
   }
 }
 
@@ -223,7 +281,7 @@ async function campaBoot() {
   try { s = await CampaAuth.session(); if (s) p = await CampaAuth.myProfile(); } catch (e) { s = null; }
   if (s && p) { obIntoApp(p, false); return; }
   openOnboarding();
-  if (s) { ob.email = s.user.email || ""; ob.step = obStepIdx("terms"); obRender(); }
+  if (s) { ob.email = s.user.email || ""; ob.step = obStepIdx(CampaAuth.hasPassword(s) ? "terms" : "pw"); obRender(); }
 }
 
 /* Settings, Sign out. */

@@ -46,6 +46,7 @@
 .vpage .vacts .btn{margin:0}
 
 .orgname.hostname{display:inline;padding:0;font:inherit;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;background:none;border:0;cursor:pointer}
+.pwshow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-secondary);margin:4px 0 0;min-height:44px}.pwshow input{width:20px;height:20px;accent-color:var(--green-700,#287D6B)}
 </style>
 <style>
 :root{
@@ -10468,8 +10469,8 @@ let ob=obBlank();
    question with one answer, and its two buttons repeated the pair already on intro. */
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
    players' link makes players; the organiser gets a link with ?host on the end. */
-const OB_STEPS=['intro','email','code','terms','name','level','dob','gender','notify','done'];
-function obSteps(){return OB_STEPS.slice();}
+const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */return (window.CampaAuth&&CampaAuth.live)?s:s.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as
@@ -10522,12 +10523,25 @@ function obRender(){
   if(key==='welcome') h=`<div class="intro-art"><img class="intro-bg" src="img/ill/intro-1.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-brand">${BRAND}</div><div class="intro-panel wel"><h1 id="onbTitle">Let's get you in</h1><p class="lead">Sign up or log in. We send you<br>a code, never a password.</p>
     <div class="onb-foot"><button class="btn btn-primary onb-start" data-ob="via" data-v="email">Get started</button><button class="btn-social" data-ob="via" data-v="email">I already have an account</button>
     <p class="onb-legal">Got a game link? Open it and reply without an account.</p></div>`;
-  if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">We send a 6-digit code to sign you in. There is no password to remember or lose.</p>
+  /* Signing in, live: email and password, with a code as the fallback (13 Dec 2026). */
+  if(key==='email'&&ob.returning&&!ob.useCode&&(window.CampaAuth&&CampaAuth.live)) h=`<h1 id="onbTitle">Welcome back</h1><p class="lead">Sign in with your email and password.</p>
+    <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-required="true"></label>
+    <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="Your password" autocomplete="current-password" aria-required="true"></label>
+    <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
+    <button class="link" style="align-self:flex-start;margin-top:8px" data-ob="usecode">Forgot it, or never set one? Email me a code</button>
+    <div class="onb-foot">${next('Sign in')}</div>`;
+  else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to sign you in. There is no password to remember or lose.'}</p>
     <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="obEmailHint" aria-required="true"></label>
     <p class="hint" id="obEmailHint" role="status">Any email address works. We use it to sign you in and to send game reminders.</p>
     <p class="reqnote"><b>*</b> Required</p>
     <div class="onb-foot">${next('Continue')}</div>`;
-  if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. It signs you in, no password needed.</p>
+  if(key==='pw') h=`<h1 id="onbTitle">${ob._pwThen?'Set a new password':'Create a password'}</h1><p class="lead">Next time, sign in with your email and this password. If you forget it, we email you a code.</p>
+    <input type="text" autocomplete="username" value="${esc(ob.email||'')}" hidden aria-hidden="true">
+    <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" aria-describedby="obPwHint" aria-required="true"></label>
+    <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
+    <p class="hint" id="obPwHint" role="status">At least 8 characters. A phrase you'll remember works well.</p>
+    <div class="onb-foot">${next('Continue')}</div>`;
+  if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It signs you in, no password needed.'}</p>
     <div class="onb-code" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
     <div class="onb-foot">${next('Continue')}</div>`;
   if(key==='name') h=`<h1 id="onbTitle">Set up your profile</h1><p class="lead">Your name is what players see on games. Your handle is how an organiser invites the right you.</p>
@@ -10959,7 +10973,8 @@ function obNext(){obSave();const steps=obSteps();const key=steps[ob.step];
   /* Live sign-in (campa-auth.js): the email sends a real code, the code is checked for real,
      and the profile is saved before the finish screen. The demo keeps its old path. */
   if((window.CampaAuth&&CampaAuth.live)){if(ob._busy)return;
-    if(key==='email'){obAuthSend();return;}
+    if(key==='email'){if(ob.returning&&!ob.useCode)obAuthPassword();else obAuthSend();return;}
+    if(key==='pw'){obAuthSetPw();return;}
     if(key==='code'){obAuthVerify();return;}
     if(key==='notify'&&!ob._saved){obAuthSave();return;}}
   if(key==='code'&&ob.returning){closeOnboarding();stack=[];goTab('home');openLinkedGame();
@@ -11035,6 +11050,7 @@ document.getElementById('onb').addEventListener('input',e=>{if(e.target.id!=='ob
   const none=document.getElementById('obSportNone');const add=document.querySelector('#onb .onb-other');
   if(add)add.innerHTML=`<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${q&&!n?'Add “'+esc(e.target.value.trim().slice(0,30))+'”':'Add your own'}`;
   if(none){none.classList.toggle('hidden',!(q&&!n));none.textContent=q&&!n?'No sport matches that. Add it as your own.':'';}});
+document.getElementById('onb').addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-pwshow]')){const f=document.getElementById('obPw');if(f)f.type=t.checked?'text':'password';}});
 document.getElementById('onb').addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(!b||b.disabled)return;const a=b.dataset.ob,v=b.dataset.v;
   if(a==='via'){ob.via=v;obNext();}
   else if(a==='next'){ob.lvg=null;obNext();}
@@ -11042,7 +11058,8 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
      member, with no sign-up steps and no tour. */
   else if(a==='login'){/* Signing in is the same email and code as signing up. What it skips is
     the profile setup, because they already have one. */
-    ob.returning=true;ob.step=obSteps().indexOf('email');obRender();}
+    ob.returning=true;ob.useCode=false;ob.pwReset=false;ob.step=obSteps().indexOf('email');obRender();}
+  else if(a==='usecode'){obSave();ob.useCode=true;ob.pwReset=true;obAuthSend();}
   else if(a==='back'){obSave();ob.lvg=null;ob.step=Math.max(0,ob.step-1);obRender();}
   else if(a==='sportother'){const q=(document.getElementById('obSportQ')||{}).value||'';openCustomSport(k=>{if(k){if(!ob.sports.includes(k))ob.sports=[...ob.sports,k];obRender();}},q,b);}
   else if(a==='sport'){ob.sports=ob.sports.includes(v)?ob.sports.filter(x=>x!==v):[...ob.sports,v];obRender();}
