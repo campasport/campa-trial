@@ -20,5 +20,5 @@ window.CAMPA_CONFIG = {
   trialGameId: "c4a9f2d0-5e6b-4d3a-9b1e-20dec2026051",
   // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
   // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
-  stripePublishableKey: "",
+  stripePublishableKey: "pk_test_51UlKTtAtOj0YFjsHmxwHpXzTgTbcQ7TWQJ6fy3WQ0DOiwWT1pF54FPzwkas8Rg9XcK6u6REM2PF0MvkKbSABlTSn00HzwzDkSr",
 };
