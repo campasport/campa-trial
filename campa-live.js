@@ -342,7 +342,9 @@ window.addEventListener("load", function () {
     payOpener = document.activeElement;
     document.getElementById("payTitle").textContent = "Set up card payments";
     const b = document.getElementById("payBody");
-    b.innerHTML = '<p class="hint" style="text-align:left;margin:0 0 12px">Stripe checks your ID and bank account so players can pay you by card. Your details go to Stripe, not Campa.</p><div id="lpConnect"><p class="hint">Loading Stripe…</p></div>';
+    b.innerHTML = '<p class="hint" style="text-align:left;margin:0 0 8px">Stripe checks your ID and bank account so players can pay you by card. Your details go to Stripe, not Campa.</p>'
+      + '<div class="lpcheck" role="note"><b>Check your name and date of birth</b><span>We\u2019ve filled these in from your Campa profile. They must match your photo ID exactly, so use your legal name, not a nickname. Tap Edit in Stripe\u2019s form to change them.</span></div>'
+      + '<div id="lpConnect"><p class="hint">Loading Stripe…</p></div>';
     document.getElementById("payBg").classList.remove("hidden"); document.getElementById("payPop").classList.remove("hidden");
     const start = () => {
       try {
