@@ -41,6 +41,10 @@ window.addEventListener("load", function () {
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
     offline: "Can't reach Campa. Check your connection and try again.",
+    remainder_too_small: "The rest is under 50c. Pay it by PayID instead.",
+    credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
+    bad_amount: "Credit can be $1 to $500.",
+    not_your_game: "Only the host can do that.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -50,6 +54,7 @@ window.addEventListener("load", function () {
   };
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
+  let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
 
   async function fn(name, body) {
     const { data: { session } } = await db.auth.getSession();
@@ -77,7 +82,7 @@ window.addEventListener("load", function () {
     if (!who) return false;
     const [{ data: g, error: ge }, { data: bk, error: be }] = await Promise.all([
       db.from("games").select("*").eq("id", GID).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,profiles(first_name,last_name)").eq("game_id", GID).order("created_at"),
+      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,profiles(first_name,last_name)").eq("game_id", GID).order("created_at"),
     ]);
     if (ge || be || !g) return false;
     row = g; list = bk || [];
@@ -100,8 +105,18 @@ window.addEventListener("load", function () {
     p.paid = going.filter((b) => b.paid).map((b) => b._n);
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
+    // Credit is with the game's host, by name.
+    try {
+      const [{ data: c }, { data: hp }] = await Promise.all([
+        db.rpc("my_credit", { p_host: g.host_id }),
+        db.from("profiles").select("first_name,last_name").eq("id", g.host_id).maybeSingle(),
+      ]);
+      myCredit = typeof c === "number" ? c : 0;
+      if (hp) hostFirst = hp.first_name || hostFirst;
+    } catch (e) { myCredit = 0; }
     loaded = true;
     if (isHostLive) {
+      try { const { data: cl } = await db.rpc("host_credit_list"); credList = cl || []; } catch (e) { credList = []; }
       const { data: h } = await db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle();
       hostAcct = h || null;
     }
@@ -126,9 +141,17 @@ window.addEventListener("load", function () {
     const inNow = g.mine === "in";
     if (v === "leavewait") return act(() => db.rpc("cancel_booking", { p_game: GID }), "You left the waitlist.");
     if ((v === "out" || v === "maybe" || v === "in") && inNow) {
-      const paidCard = mine && mine.paid && mine.pay_method === "card";
-      const go = () => act(() => db.rpc("cancel_booking", { p_game: GID }),
-        paidCard ? "You've dropped out. Refunds are up to the organiser." : "You've dropped out. Thanks for letting everyone know.", "warn");
+      const go = async () => {
+        try {
+          const { data: back, error } = await db.rpc("cancel_booking", { p_game: GID });
+          if (error) throw error;
+          await refresh();
+          const cut = (row && row.credit_cutoff_hours) || 24;
+          toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as credit with ${hostFirst} for their next game.`
+            : mine && mine.paid ? `You've dropped out. It's within ${cut} hours of the start, so there's no credit or refund.`
+            : "You've dropped out. Thanks for letting everyone know.", "warn");
+        } catch (e) { toast(word(e), "warn"); }
+      };
       if (typeof inlineDrop === "function") inlineDrop(go); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
       return;
     }
@@ -152,32 +175,48 @@ window.addEventListener("load", function () {
   };
   async function openLivePay(g) {
     payOpener = document.activeElement;
-    const amt = row.price_cents / 100, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot");
-    const org = (groups.find((x) => x.name === g.group) || {}).organiser || "the organiser";
+    try { const { data: c } = await db.rpc("my_credit", { p_host: row.host_id }); if (typeof c === "number") myCredit = c; } catch (e) {}
+    const price = row.price_cents, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot");
+    const org = hostFirst;
+    const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
     const methods = [];
     if (row.accepts_card) methods.push(["card", "Card, Apple Pay or Google Pay", "Pay on Stripe's secure page. You're in as soon as it goes through."]);
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
     let pm = methods[0] ? methods[0][0] : null;
-    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt)}, price includes fees</span></div></div>
-      <div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic">${k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s}</small></span></button>`).join("")}</div>
-      <div id="lpPayid" class="hidden"></div>`;
-    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out in the app so someone else can play. Refunds are up to ${esc(org)}.</p>`;
+    let useCredit = myCredit > 0;
+    const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)}, price includes fees</span></div></div>
+      ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my credit with ${esc(org)}</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
+      <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic">${k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span></button>`).join("")}</div>
+      <div id="lpPayid" class="hidden"></div></div>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as credit with ${esc(org)}.</p>`;
     f.classList.remove("hidden");
     document.getElementById("payPop").classList.add("pop-split");
     const go = document.getElementById("lpGo");
     const draw = async () => {
+      const r = rest(), covered = r === 0;
+      const cr = document.getElementById("lpCredit");
+      if (cr) {
+        cr.setAttribute("aria-checked", String(useCredit));
+        document.getElementById("lpCreditSub").textContent = useCredit
+          ? (covered ? `${money(Math.min(myCredit, price) / 100)} of your ${money(myCredit / 100)} covers this game` : `${money(myCredit / 100)} off, ${money(r / 100)} left to pay`)
+          : `You have ${money(myCredit / 100)}. Turn on to use it.`;
+      }
+      document.getElementById("lpMethods").hidden = covered;
+      const rh = document.getElementById("lpRestHead");
+      rh.hidden = !(useCredit && !covered); rh.textContent = `Pay the other ${money(r / 100)} with`;
       b.querySelectorAll("[data-lpm]").forEach((y) => y.setAttribute("aria-checked", y.dataset.lpm === pm));
       const er = document.getElementById("lpErr"); if (er) er.hidden = true;
       const box = document.getElementById("lpPayid");
-      box.classList.toggle("hidden", pm !== "payid");
-      go.textContent = pm === "payid" ? `I've sent ${money(amt)}` : `Pay ${money(amt)} and join`;
-      go.disabled = !pm;
-      if (pm === "payid") {
-        if (payid === null) { box.innerHTML = '<p class="hint">Getting the PayID…</p>'; const r = await db.rpc("game_payid", { p_game: GID }); payid = (r && r.data) || ""; }
+      box.classList.toggle("hidden", covered || pm !== "payid");
+      go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : `Pay ${money(r / 100)} and join`;
+      go.disabled = !covered && !pm;
+      if (!covered && pm === "payid") {
+        if (payid === null) { box.innerHTML = '<p class="hint">Getting the PayID…</p>'; const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
         const ref = `${(typeof me !== "undefined" && me.first) || ""} ${(typeof me !== "undefined" && me.last) || ""}`.trim() || "Your name";
         box.innerHTML = payid
-          ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(amt)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
+          ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(r / 100)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
              <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. You're on the list straight away, marked unpaid until ${esc(org)} confirms.</p>`
           : `<p class="hint">${esc(org)} hasn't added a PayID yet. Pay by card, or check back soon.</p>`;
         if (!payid) go.disabled = true;
@@ -185,17 +224,28 @@ window.addEventListener("load", function () {
       }
     };
     b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = () => { pm = x.dataset.lpm; draw(); });
+    const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; draw(); };
     go.onclick = async () => {
       go.disabled = true;
+      const covered = rest() === 0;
       try {
+        if (covered) {
+          go.textContent = "Joining…";
+          const { data: bk, error } = await db.rpc("claim_spot", { p_game: GID, p_method: pm || "payid", p_use_credit: true });
+          if (error) throw error;
+          closePay(); await refresh();
+          try { replyFx("in"); } catch (e) {}
+          toast(bk && bk.pay_method === "credit" ? "You're in, paid with credit." : "You're in.");
+          return;
+        }
         if (pm === "card") {
           go.textContent = "Opening secure payment…";
-          const out = await fn("pay-for-game", { game_id: GID });
-          if (out.already_in) { closePay(); await refresh(); toast("You're already in."); return; }
+          const out = await fn("pay-for-game", { game_id: GID, use_credit: useCredit });
+          if (out.already_in) { closePay(); await refresh(); toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in."); return; }
           location.href = out.url; return;
         }
         go.textContent = "Holding your spot…";
-        const { error } = await db.rpc("claim_spot", { p_game: GID, p_method: "payid" });
+        const { error } = await db.rpc("claim_spot", { p_game: GID, p_method: "payid", p_use_credit: useCredit });
         if (error) throw error;
         closePay(); await refresh();
         try { replyFx("in"); } catch (e) {}
@@ -211,9 +261,26 @@ window.addEventListener("load", function () {
   const origDetail = window.renderDetail;
   window.renderDetail = function () {
     const r = origDetail.apply(this, arguments);
-    try { if (loaded && isHostLive && current && current.id === APP_ID) hostPanel(); } catch (e) { console.error(e); }
+    try { if (loaded && current && current.id === APP_ID) { if (isHostLive) hostPanel(); playerNote(); } } catch (e) { console.error(e); }
     return r;
   };
+  /* A player's own credit / refund note when the host cancels. */
+  function playerNote() {
+    const d = document.getElementById("detail"); if (!d) return;
+    const old = document.getElementById("liveNote"); if (old) old.remove();
+    const mine = list.find((b) => b.user_id === who.id);
+    if (!row.cancelled || !mine || !mine.paid || mine.status === "cancelled") return;
+    const cashPaid = row.price_cents - (mine.credit_used_cents || 0);
+    const sec = document.createElement("section"); sec.id = "liveNote";
+    sec.innerHTML = `<div class="list"><div class="row"><div class="main"><b>${mine.refund_requested ? "Refund asked for" : "Game cancelled. You have credit."}</b><span>${mine.refund_requested
+      ? `${esc(hostFirst)} has been told and will refund ${money(cashPaid / 100)} to you.`
+      : `${money(row.price_cents / 100)} is back as credit with ${esc(hostFirst)} for their next game.`}</span></div></div></div>
+      ${!mine.refund_requested && cashPaid > 0 ? `<button type="button" class="btn btn-secondary btn-block" id="lpRefund" style="margin-top:8px">Ask for a ${money(cashPaid / 100)} refund instead</button>` : ""}`;
+    const anchor = d.querySelector(".urgent-card");
+    if (anchor) anchor.after(sec); else d.prepend(sec);
+    const rb = document.getElementById("lpRefund");
+    if (rb) rb.onclick = () => act(() => db.rpc("request_refund", { p_game: GID }), `Done. ${hostFirst} has been asked to refund you.`);
+  }
   function hostPanel() {
     const d = document.getElementById("detail"); if (!d) return;
     const old = document.getElementById("liveHost"); if (old) old.remove();
@@ -222,15 +289,46 @@ window.addEventListener("load", function () {
     const sec = document.createElement("section");
     sec.id = "liveHost"; sec.className = "livehost";
     sec.innerHTML = `<h2 class="sec">Payments <small style="font-weight:400;color:var(--text-tertiary)">only you see this</small></h2>
-      <div class="list">${going.length ? going.map((b) => `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "card" ? (b.paid ? "Card · paid" : "Card · paying now") : b.paid ? "PayID · ticked off" : "PayID · not yet ticked"}</span></div>${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"}" data-lmark="${b.id}" data-to="${!b.paid}" style="min-height:40px;padding:6px 14px">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`).join("") : '<div class="row"><div class="main"><span>Nobody has joined yet.</span></div></div>'}</div>
+      <div class="list">${going.length ? going.map((b) => `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "credit" ? "Credit · paid" : b.pay_method === "card" ? (b.paid ? "Card · paid" : "Card · paying now") : b.paid ? "PayID · ticked off" : "PayID · not yet ticked"}${b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : ""}</span></div>${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"}" data-lmark="${b.id}" data-to="${!b.paid}" style="min-height:40px;padding:6px 14px">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`).join("") : '<div class="row"><div class="main"><span>Nobody has joined yet.</span></div></div>'}</div>
       <div class="list" style="margin-top:12px">
         <button type="button" class="row" data-lhost="card"><div class="main"><b>Card payments</b><span>${ready ? "On. Paid out to your bank every Monday." : hostAcct && hostAcct.details_submitted ? "Stripe is checking your details" : "Not set up. Tap to set up with Stripe."}</span></div></button>
         <button type="button" class="row" data-lhost="payid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button>
+        <button type="button" class="row" data-lhost="give"><div class="main"><b>Give credit</b><span>Instead of a refund, or as a thank you. Only works on your games.</span></div></button>
+      </div>
+      ${credList.length ? `<h2 class="sec" style="margin-top:16px">Credit you owe</h2><div class="list">${credList.map((c) => `<div class="row"><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>${money(c.balance_cents / 100)} credit with you</span></div></div>`).join("")}</div>` : ""}
+      <div class="list" style="margin-top:12px">
+        ${row.cancelled ? '<div class="row"><div class="main"><b>Game cancelled</b><span>Everyone who paid got credit. Anyone can ask for a refund instead.</span></div></div>' : '<button type="button" class="row" data-lhost="cancel"><div class="main"><b style="color:#B42318">Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>'}
       </div>`;
     d.appendChild(sec);
     sec.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked."));
     sec.querySelector('[data-lhost="payid"]').onclick = setPayid;
     sec.querySelector('[data-lhost="card"]').onclick = openOnboarding;
+    sec.querySelector('[data-lhost="give"]').onclick = giveCredit;
+    const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
+  }
+  async function giveCredit() {
+    const people = {};
+    list.filter((b) => b.user_id !== who.id).forEach((b) => { people[b.user_id] = b._n; });
+    credList.forEach((c) => { people[c.user_id] = people[c.user_id] || `${c.first_name} ${(c.last_name || "").slice(0, 1)}.`; });
+    const ids = Object.keys(people);
+    if (!ids.length) { toast("Nobody to give credit to yet. Players show here once they've joined a game of yours.", "warn"); return; }
+    const pick = prompt("Who gets the credit? Type the number:\n" + ids.map((id, i) => `${i + 1}. ${people[id]}`).join("\n"), "1");
+    if (pick == null) return;
+    const id = ids[parseInt(pick, 10) - 1]; if (!id) { toast("Pick a number from the list.", "warn"); return; }
+    const amt = prompt(`How much credit for ${people[id]}? (e.g. 12)`, String(row.price_cents / 100));
+    if (amt == null) return;
+    const cents = Math.round(parseFloat(String(amt).replace(/[^0-9.]/g, "")) * 100);
+    if (!(cents >= 100 && cents <= 50000)) { toast("Credit can be $1 to $500.", "warn"); return; }
+    const note = prompt("Note for your records (optional)", "") || "";
+    await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note }), `${money(cents / 100)} credit given to ${people[id].replace(/\.$/, "")}.`);
+  }
+  async function cancelGame() {
+    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as credit with you, and can ask for a refund instead. This can't be undone.`)) return;
+    try {
+      const { data: n, error } = await db.rpc("host_cancel_game", { p_game: GID });
+      if (error) throw error;
+      await refresh(); toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
+    } catch (e) { toast(word(e), "warn"); }
   }
   async function setPayid() {
     const v = prompt("Your PayID (mobile number, email or ABN) as your bank shows it", (hostAcct && hostAcct.payid) || "");
