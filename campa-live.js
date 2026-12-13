@@ -162,12 +162,13 @@ window.addEventListener("load", function () {
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt)}, price includes fees</span></div></div>
       <div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic">${k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s}</small></span></button>`).join("")}</div>
       <div id="lpPayid" class="hidden"></div>`;
-    f.innerHTML = `<button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out in the app so someone else can play. Refunds are up to ${esc(org)}.</p>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out in the app so someone else can play. Refunds are up to ${esc(org)}.</p>`;
     f.classList.remove("hidden");
     document.getElementById("payPop").classList.add("pop-split");
     const go = document.getElementById("lpGo");
     const draw = async () => {
       b.querySelectorAll("[data-lpm]").forEach((y) => y.setAttribute("aria-checked", y.dataset.lpm === pm));
+      const er = document.getElementById("lpErr"); if (er) er.hidden = true;
       const box = document.getElementById("lpPayid");
       box.classList.toggle("hidden", pm !== "payid");
       go.textContent = pm === "payid" ? `I've sent ${money(amt)}` : `Pay ${money(amt)} and join`;
@@ -199,7 +200,7 @@ window.addEventListener("load", function () {
         closePay(); await refresh();
         try { replyFx("in"); } catch (e) {}
         toast(`You're in. ${org} will tick you off when your transfer lands.`);
-      } catch (e) { toast(word(e), "warn"); go.disabled = false; draw(); }
+      } catch (e) { go.disabled = false; await draw(); const er = document.getElementById("lpErr"); if (er) { er.textContent = word(e); er.hidden = false; } }
     };
     draw();
     document.getElementById("payBg").classList.remove("hidden");
