@@ -11404,7 +11404,7 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
      (the screen-review link), 'auto' opens it until someone finishes it once. */
   const ONB_MODE='always';
   if(ONB_MODE==='never'||/[?&]noonb/.test(location.search)){setTimeout(openLinkedGame,160);return;}
-  if((window.CampaAuth&&CampaAuth.live)){campaBoot();return;}
+  if((window.CampaAuth&&CampaAuth.live)){window.__campaBootP=campaBoot().catch(()=>{});return;}
   if(ONB_MODE==='always'||!seen)openOnboarding();})();
 
 
@@ -11963,9 +11963,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cohost]');
   document.getElementById('splashLine').textContent=SPLASH_LINE;
   const q=location.search;
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
-  const t0=performance.now(),MIN=1400,MAX=3000;
+  /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
+     page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
+  const t0=performance.now(),MIN=1400,MAX=4000;
   const pics=['img/ill/intro-1.webp'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
-  const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]);
+  const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]).then(()=>window.__campaBootP).then(()=>window.__campaSignedIn&&window.__campaLiveP?Promise.race([window.__campaLiveP,new Promise(r=>setTimeout(r,2500))]):null);
   let done=false;
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
     setTimeout(()=>{sp.classList.add('out');sp.setAttribute('aria-busy','false');

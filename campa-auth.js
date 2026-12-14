@@ -279,7 +279,7 @@ function obHandleCheck(v, un, hint, btn) {
 async function campaBoot() {
   let s = null, p = null;
   try { s = await CampaAuth.session(); if (s) p = await CampaAuth.myProfile(); } catch (e) { s = null; }
-  if (s && p) { obIntoApp(p, false); return; }
+  if (s && p) { window.__campaSignedIn = true; obIntoApp(p, false); return; }
   openOnboarding();
   if (s) { ob.email = s.user.email || ""; ob.step = obStepIdx(CampaAuth.hasPassword(s) ? "terms" : "pw"); obRender(); }
 }

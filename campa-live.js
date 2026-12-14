@@ -758,12 +758,14 @@ window.addEventListener("load", function () {
   // Wait until someone is signed in, then load, handle a return from Stripe, and keep
   // the list fresh while the app is open.
   let started = false;
-  const tick = setInterval(async () => {
+  // The splash waits for this first load of live data, so the page isn't drawn twice (14 Dec 2026).
+  let liveReady; window.__campaLiveP = new Promise((r) => { liveReady = r; });
+  const startLive = async () => {
     if (started) return;
     const { data } = await db.auth.getSession();
-    if (!data || !data.session) return;
+    if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
-    await refresh();
+    try { await refresh(); } finally { liveReady(); }
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
       for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
@@ -783,5 +785,7 @@ window.addEventListener("load", function () {
     }
     setInterval(() => { if (!document.hidden) refresh(); }, 20000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-  }, 800);
+  };
+  const tick = setInterval(startLive, 800);
+  startLive();
 });
