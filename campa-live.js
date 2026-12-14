@@ -34,6 +34,12 @@ window.addEventListener("load", function () {
   const APP_ID = typeof TRIAL_GAME !== "undefined" ? TRIAL_GAME : 8;
 
   const WORDS = {
+    not_a_host: "Only hosts of this game can be Paid to. Add them as a co-host first.",
+    payee_needs_payid: "They need to add their PayID in Settings › Get paid first.",
+    payee_needs_card: "They need to set up card payments in Settings › Get paid first.",
+    cant_remove_creator: "The person who made the game can't be removed.",
+    too_many_hosts: "A game can have up to 5 co-hosts.",
+    not_your_group: "Only hosts of this group can give credit.",
     game_full: "Sorry, someone just took the last spot. Join the waitlist and you'll hear if one opens.",
     host_not_ready: "Card payments aren't switched on for this game yet. Pay by PayID instead.",
     game_started: "This game has already started.",
@@ -57,6 +63,8 @@ window.addEventListener("load", function () {
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
+  // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
+  let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
 
   async function fn(name, body) {
     const { data: { session } } = await db.auth.getSession();
@@ -88,7 +96,9 @@ window.addEventListener("load", function () {
     ]);
     if (ge || be || !g) return false;
     row = g; list = bk || [];
-    isHostLive = g.host_id === who.id;
+    payeeId = g.payee_id || g.host_id;
+    try { const { data: hl } = await db.rpc("game_host_list", { p_game: GID }); hostsList = hl || []; } catch (e) { hostsList = []; }
+    isHostLive = g.host_id === who.id || hostsList.some((h) => h.user_id === who.id);
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;
     // Keep names unique on screen (two "Sam K." become "Sam K." and "Sam K. 2").
@@ -107,14 +117,16 @@ window.addEventListener("load", function () {
     p.paid = going.filter((b) => b.paid).map((b) => b._n);
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
-    // Credit is with the game's host, by name.
+    // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
     try {
-      const [{ data: c }, { data: hp }] = await Promise.all([
-        db.rpc("my_credit", { p_host: g.host_id }),
-        db.from("profiles").select("first_name,last_name").eq("id", g.host_id).maybeSingle(),
+      const [{ data: c }, { data: hp }, { data: gr }] = await Promise.all([
+        db.rpc("my_game_credit", { p_game: GID }),
+        db.from("profiles").select("first_name,last_name").eq("id", payeeId).maybeSingle(),
+        g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       myCredit = typeof c === "number" ? c : 0;
       if (hp) hostFirst = hp.first_name || hostFirst;
+      if (gr && gr.name) groupName = gr.name;
     } catch (e) { myCredit = 0; }
     loaded = true;
     if (isHostLive) {
@@ -149,7 +161,7 @@ window.addEventListener("load", function () {
           if (error) throw error;
           await refresh();
           const cut = (row && row.credit_cutoff_hours) || 24;
-          toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as credit with ${hostFirst} for their next game.`
+          toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as credit for any ${groupName} game.`
             : mine && mine.paid ? `You've dropped out. It's within ${cut} hours of the start, so there's no credit or refund.`
             : "You've dropped out. Thanks for letting everyone know.", "warn");
         } catch (e) { toast(word(e), "warn"); }
@@ -189,7 +201,7 @@ window.addEventListener("load", function () {
     let useCredit = myCredit > 0;
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)}, price includes fees</span></div></div>
-      ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my credit with ${esc(org)}</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
+      ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my ${esc(groupName)} credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
       <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic">${k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span></button>`).join("")}</div>
       <div id="lpPayid" class="hidden"></div></div>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as credit with ${esc(org)}.</p>`;
@@ -415,7 +427,7 @@ window.addEventListener("load", function () {
     const sec = document.createElement("section"); sec.id = "liveNote";
     sec.innerHTML = `<div class="list"><div class="row"><div class="main"><b>${mine.refund_requested ? "Refund asked for" : "Game cancelled. You have credit."}</b><span>${mine.refund_requested
       ? `${esc(hostFirst)} has been told and will refund ${money(cashPaid / 100)} to you.`
-      : `${money(row.price_cents / 100)} is back as credit with ${esc(hostFirst)} for their next game.`}</span></div></div></div>
+      : `${money(row.price_cents / 100)} is back as credit for any ${esc(groupName)} game.`}</span></div></div></div>
       ${!mine.refund_requested && cashPaid > 0 ? `<button type="button" class="btn btn-secondary btn-block" id="lpRefund" style="margin-top:8px">Ask for a ${money(cashPaid / 100)} refund instead</button>` : ""}`;
     const anchor = d.querySelector(".urgent-card");
     if (anchor) anchor.after(sec); else d.prepend(sec);
@@ -430,26 +442,67 @@ window.addEventListener("load", function () {
     const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
     const sec = document.createElement("section");
     sec.id = "liveHost"; sec.className = "livehost";
-    sec.innerHTML = `<h2 class="sec">Payments <small style="font-weight:400;color:var(--text-tertiary)">only you see this</small></h2>
-      <div class="list">${going.length ? going.map((b) => `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "credit" ? "Credit · paid" : b.pay_method === "card" ? (b.paid ? "Card · paid" : "Card · paying now") : b.paid ? "PayID · ticked off" : "PayID · not yet ticked"}${b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : ""}</span></div>${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"}" data-lmark="${b.id}" data-to="${!b.paid}" style="min-height:40px;padding:6px 14px">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`).join("") : '<div class="row"><div class="main"><span>Nobody has joined yet.</span></div></div>'}</div>
-      <div class="list" style="margin-top:12px">
-        <button type="button" class="row" data-lhost="card"><div class="main"><b>Card payments</b><span>${ready ? "On. Paid out every Monday. Manage in Get paid." : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Stripe is checking your details" : "Not set up. Tap to set up in Get paid."}</span></div></button>
-        <button type="button" class="row" data-lhost="payid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button>
-        <button type="button" class="row" data-lhost="give"><div class="main"><b>Give credit</b><span>Instead of a refund, or as a thank you. Only works on your games.</span></div></button>
-        <button type="button" class="row" data-lhost="refund"><div class="main"><b>Refund a player</b><span>Card payments go back to their card. PayID: send it yourself, then record it here.</span></div></button>
+    const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+    const I = {
+      card: ico('<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>'),
+      payid: ico('<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>'),
+      give: ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
+      refund: ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+      x: ico('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
+      hosts: ico('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+      chev: ico('<path d="m9 18 6-6-6-6"/>'),
+    };
+    const cash = (b) => b.pay_method === "credit" ? 0 : row.price_cents - (b.credit_used_cents || 0);
+    const paidList = going.filter((b) => b.paid);
+    const collected = paidList.reduce((t, b) => t + cash(b), 0);
+    const toCheck = going.filter((b) => !b.paid && b.pay_method === "payid").length;
+    const left = Math.max(0, (row.capacity || 0) - going.length);
+    const pct = going.length ? Math.round((paidList.length / going.length) * 100) : 0;
+    const ini = (n) => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
+    const hName = (h) => h.user_id === who.id ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
+    const payee = hostsList.find((h) => h.is_payee);
+    const hostsSub = hostsList.length > 1 ? `${hostsList.map(hName).join(", ")} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : "Just you. Add a co-host for when you're away.";
+    const cardSub = ready ? "On · paid out Mondays" : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Being checked" : "Not set up";
+    sec.innerHTML = `<div class="drule"></div><h2 class="dsec lhtitle">Payments <small>Only you see this</small></h2>
+      <div class="lhbal">
+        <span class="lhlab">Collected for this game</span>
+        <b class="lhamt">${money(collected / 100)}</b>
+        <span class="lhmeta">${paidList.length} paid${toCheck ? ` · ${toCheck} to check` : ""} · ${left} spot${left === 1 ? "" : "s"} left</span>
+        <div class="lhbar" role="progressbar" aria-label="Players paid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       </div>
-      ${refunds.length ? `<h2 class="sec" style="margin-top:16px">Refunds asked for</h2><div class="list">${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${money(amt / 100)} · ${b.pay_method === "card" ? "goes back to their card" : "send by bank transfer first"}</span></div><button type="button" class="btn btn-primary" data-lrefund="${b.id}" style="min-height:40px;padding:6px 14px">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
-      ${credList.length ? `<h2 class="sec" style="margin-top:16px">Credit you owe</h2><div class="list">${credList.map((c) => `<div class="row"><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>${money(c.balance_cents / 100)} credit with you</span></div></div>`).join("")}</div>` : ""}
-      <div class="list" style="margin-top:12px">
-        ${row.cancelled ? '<div class="row"><div class="main"><b>Game cancelled</b><span>Everyone who paid got credit. Anyone can ask for a refund instead.</span></div></div>' : '<button type="button" class="row" data-lhost="cancel"><div class="main"><b style="color:#B42318">Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>'}
-      </div>`;
+      <div class="lhacts">
+        <button type="button" data-lhost="give"><span class="lhic">${I.give}</span>Give credit</button>
+        <button type="button" data-lhost="refund"><span class="lhic">${I.refund}</span>Refund</button>
+        <button type="button" data-lhost="payid"><span class="lhic">${I.payid}</span>PayID</button>
+        <button type="button" data-lhost="card"><span class="lhic">${I.card}</span>Card</button>
+      </div>
+      <div class="lhcard">
+        <div class="lhhead">Players</div>
+        ${going.length ? going.map((b) => {
+          const st = b.pay_method === "credit" ? ["Paid", "ok", "Credit"] : b.pay_method === "card" ? (b.paid ? ["Paid", "ok", "Card"] : ["Paying", "wait", "Card"]) : b.paid ? ["Paid", "ok", "PayID"] : ["To check", "wait", "PayID"];
+          const extra = b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : "";
+          return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${st[2]}${extra}</span></div>
+            <div class="lhright"><b>${money(row.price_cents / 100)}</b><span class="lhpill ${st[1]}">${st[0]}</span></div>
+            ${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"} lhmark" data-lmark="${b.id}" data-to="${!b.paid}">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`;
+        }).join("") : '<p class="lhempty">Nobody has joined yet. Payments will show here as players join.</p>'}
+      </div>
+      ${refunds.length ? `<div class="lhcard lhalert"><div class="lhhead">Refunds asked for</div>${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "card" ? "Goes back to their card" : "Send by bank transfer first"}</span></div><div class="lhright"><b>${money(amt / 100)}</b></div><button type="button" class="btn btn-primary lhmark" data-lrefund="${b.id}">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
+      ${credList.length ? `<div class="lhcard"><div class="lhhead">${esc(groupName)} credit</div>${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div>` : ""}
+      <div class="lhcard">
+        <div class="lhhead">Hosts and payments</div>
+        <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Hosts</b><span>${esc(hostsSub)}</span></div>${I.chev}</button>
+        <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${I.chev}</button>
+        <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${I.chev}</button>
+      </div>
+      ${row.cancelled ? '<div class="lhcard"><p class="lhempty"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p></div>' : `<button type="button" class="lhcancel" data-lhost="cancel"><span class="lhic sm">${I.x}</span><div class="main"><b>Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>`}`;
     d.appendChild(sec);
     sec.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked."));
-    sec.querySelector('[data-lhost="payid"]').onclick = setPayid;
-    sec.querySelector('[data-lhost="card"]').onclick = () => push({ type: "getpaid" });
+    sec.querySelectorAll('[data-lhost="payid"],[data-lhost="payid2"]').forEach((x) => x.onclick = setPayid);
+    sec.querySelectorAll('[data-lhost="card"],[data-lhost="card2"]').forEach((x) => x.onclick = () => push({ type: "getpaid" }));
     sec.querySelector('[data-lhost="give"]').onclick = giveCredit;
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     sec.querySelector('[data-lhost="refund"]').onclick = refundPlayer;
+    sec.querySelector('[data-lhost="hosts"]').onclick = () => push({ type: "hosts" });
     sec.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
   }
   /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
@@ -491,10 +544,10 @@ window.addEventListener("load", function () {
     const cents = Math.round(parseFloat(String(amt).replace(/[^0-9.]/g, "")) * 100);
     if (!(cents >= 100 && cents <= 50000)) { toast("Credit can be $1 to $500.", "warn"); return; }
     const note = prompt("Note for your records (optional)", "") || "";
-    await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note }), `${money(cents / 100)} credit given to ${people[id].replace(/\.$/, "")}.`);
+    await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note, p_group: row.group_id }), `${money(cents / 100)} credit given to ${people[id].replace(/\.$/, "")}.`);
   }
   async function cancelGame() {
-    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as credit with you, and can ask for a refund instead. This can't be undone.`)) return;
+    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as ${groupName} credit, and can ask for a refund instead. This can't be undone.`)) return;
     try {
       const { data: n, error } = await db.rpc("host_cancel_game", { p_game: GID });
       if (error) throw error;
@@ -576,6 +629,70 @@ window.addEventListener("load", function () {
     }).catch(() => { const b2 = document.getElementById(boxId); if (b2) b2.innerHTML = `<p class="hint" style="color:#B42318">${WORDS.offline}</p>`; });
   }
   const origGetpaid = VIEWS.getpaid;
+  /* Hosts (Joseph, 14 Dec 2026): co-hosts can manage players and payments, e.g. while the
+     host is away, and any host can switch who players pay ("Paid to"). */
+  async function hostAct(call, msg) {
+    try { const { error } = await call(); if (error) throw error; await sync(); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
+    catch (e) { toast(word(e), "warn"); }
+  }
+  VIEWS.hosts = function () {
+    const me = who && who.id;
+    const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
+    const iAmCreator = row && row.host_id === me;
+    const rows = hostsList.map((h) => {
+      const sub = [h.is_creator ? "Made the game" : "Co-host", !h.has_payid && row.accepts_payid ? "No PayID yet" : ""].filter(Boolean).join(" · ");
+      const right = h.is_payee ? '<span class="lhpill ok">Paid to</span>' : "";
+      const btns = [
+        !h.is_payee ? `<button type="button" class="btn btn-secondary lhmark" data-payee="${h.user_id}">Make Paid to</button>` : "",
+        !h.is_creator ? `<button type="button" class="lhlink" data-rm="${h.user_id}">${h.user_id === me ? "Stop hosting" : "Remove"}</button>` : "",
+      ].join("");
+      return `<div class="lhtx"><span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(nm(h))}</b><span>${esc(sub)}</span></div>${right ? `<div class="lhright">${right}</div>` : ""}${btns ? `<div class="lhbtns">${btns}</div>` : ""}</div>`;
+    }).join("");
+    return {
+      title: "Hosts",
+      html: `<p class="gplead">Hosts can manage this game's players and payments, for example while you're away. Players pay the host marked <b>Paid to</b>.</p>
+        <div class="lhcard" style="margin-top:0">${rows || '<p class="lhempty">Loading hosts…</p>'}</div>
+        <h2 class="sec" style="margin-top:20px">Add a co-host</h2>
+        <label class="field"><span>Search by name</span><input id="hsQ" type="search" autocomplete="off" placeholder="e.g. Nicole" maxlength="40"></label>
+        <div id="hsRes"></div>
+        <p class="hint" style="margin-top:12px">They need to have signed up to Campa. Players who've already paid stay paid to whoever they paid, and hosts settle up between themselves.</p>`,
+      after() {
+        document.querySelectorAll("[data-payee]").forEach((b) => b.onclick = () => {
+          const h = hostsList.find((x) => x.user_id === b.dataset.payee); if (!h) return;
+          if (!confirm(`Players who join from now will pay ${nm(h) === "You" ? "you" : nm(h)}${row.accepts_payid ? " by PayID" : ""}. Anyone who's already paid stays paid to who they paid. Go ahead?`)) return;
+          hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h)}.`);
+        });
+        document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => {
+          const h = hostsList.find((x) => x.user_id === b.dataset.rm); if (!h) return;
+          const self = h.user_id === me;
+          if (!confirm(self ? `Stop hosting ${row.title}? You won't see its payments any more.` : `Remove ${nm(h)} as a co-host?${h.is_payee ? " Players will pay the person who made the game again." : ""}`)) return;
+          await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`);
+          if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+        });
+        const q = document.getElementById("hsQ"), res = document.getElementById("hsRes");
+        let tm = 0, seq = 0;
+        q.oninput = () => {
+          clearTimeout(tm);
+          const v = q.value.trim();
+          if (v.length < 2) { res.innerHTML = ""; return; }
+          tm = setTimeout(async () => {
+            const my = ++seq;
+            const { data } = await db.rpc("find_people", { p_query: v });
+            if (my !== seq) return;
+            const ppl = (data || []).filter((x) => !hostsList.some((h) => h.user_id === x.user_id));
+            res.innerHTML = ppl.length
+              ? `<div class="lhcard">${ppl.map((x) => `<button type="button" class="lhset" data-add="${x.user_id}" data-n="${esc(`${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim())}"><span class="lhav">${esc((x.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.first_name)} ${esc(x.last_initial ? x.last_initial + "." : "")}</b><span>Add as co-host</span></div><span class="lhplus" aria-hidden="true">+</span></button>`).join("")}</div>`
+              : '<p class="hint">No one found. Ask them to sign up first.</p>';
+            res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+              if (!confirm(`Make ${b.dataset.n} a co-host of ${row.title}? They'll be able to manage its players and payments.`)) return;
+              q.value = ""; res.innerHTML = "";
+              hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
+            });
+          }, 250);
+        };
+      },
+    };
+  };
   VIEWS.getpaid = function (v) {
     if (!loaded) return origGetpaid.apply(this, arguments);
     const st = gpState(), price = (row && row.price_cents) || 1200;
