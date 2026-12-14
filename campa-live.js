@@ -45,6 +45,8 @@ window.addEventListener("load", function () {
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $500.",
     not_your_game: "Only the host can do that.",
+    nothing_to_refund: "That player hasn't paid, so there's nothing to refund.",
+    no_card_payment: "Couldn't find that card payment. Try again, or contact Campa.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -82,7 +84,7 @@ window.addEventListener("load", function () {
     if (!who) return false;
     const [{ data: g, error: ge }, { data: bk, error: be }] = await Promise.all([
       db.from("games").select("*").eq("id", GID).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,profiles(first_name,last_name)").eq("game_id", GID).order("created_at"),
+      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,profiles(first_name,last_name)").eq("game_id", GID).order("created_at"),
     ]);
     if (ge || be || !g) return false;
     row = g; list = bk || [];
@@ -336,7 +338,8 @@ window.addEventListener("load", function () {
       openLivePay(g);
     };
     try { await loadStripe(); } catch (e) { showErr(WORDS.offline); return; }
-    const stripe = window.Stripe(C.stripePublishableKey, { stripeAccount: out.account, locale: "en-AU" });
+    // Model B hosts: the payment is on Campa's own Stripe account, so no stripeAccount.
+    const stripe = window.Stripe(C.stripePublishableKey, out.account ? { stripeAccount: out.account, locale: "en-AU" } : { locale: "en-AU" });
     const elements = stripe.elements({ clientSecret: out.client_secret, appearance: STRIPE_LOOK, fonts: STRIPE_FONTS, loader: "never" });
     const express = elements.create("expressCheckout", {
       buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
@@ -424,6 +427,7 @@ window.addEventListener("load", function () {
     const old = document.getElementById("liveHost"); if (old) old.remove();
     const going = list.filter((b) => b.status === "in" || holding(b));
     const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
+    const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
     const sec = document.createElement("section");
     sec.id = "liveHost"; sec.className = "livehost";
     sec.innerHTML = `<h2 class="sec">Payments <small style="font-weight:400;color:var(--text-tertiary)">only you see this</small></h2>
@@ -432,7 +436,9 @@ window.addEventListener("load", function () {
         <button type="button" class="row" data-lhost="card"><div class="main"><b>Card payments</b><span>${ready ? "On. Paid out every Monday. Manage in Get paid." : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Stripe is checking your details" : "Not set up. Tap to set up in Get paid."}</span></div></button>
         <button type="button" class="row" data-lhost="payid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button>
         <button type="button" class="row" data-lhost="give"><div class="main"><b>Give credit</b><span>Instead of a refund, or as a thank you. Only works on your games.</span></div></button>
+        <button type="button" class="row" data-lhost="refund"><div class="main"><b>Refund a player</b><span>Card payments go back to their card. PayID: send it yourself, then record it here.</span></div></button>
       </div>
+      ${refunds.length ? `<h2 class="sec" style="margin-top:16px">Refunds asked for</h2><div class="list">${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="row"><div class="main"><b>${esc(b._n)}</b><span>${money(amt / 100)} · ${b.pay_method === "card" ? "goes back to their card" : "send by bank transfer first"}</span></div><button type="button" class="btn btn-primary" data-lrefund="${b.id}" style="min-height:40px;padding:6px 14px">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
       ${credList.length ? `<h2 class="sec" style="margin-top:16px">Credit you owe</h2><div class="list">${credList.map((c) => `<div class="row"><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>${money(c.balance_cents / 100)} credit with you</span></div></div>`).join("")}</div>` : ""}
       <div class="list" style="margin-top:12px">
         ${row.cancelled ? '<div class="row"><div class="main"><b>Game cancelled</b><span>Everyone who paid got credit. Anyone can ask for a refund instead.</span></div></div>' : '<button type="button" class="row" data-lhost="cancel"><div class="main"><b style="color:#B42318">Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>'}
@@ -443,6 +449,33 @@ window.addEventListener("load", function () {
     sec.querySelector('[data-lhost="card"]').onclick = () => push({ type: "getpaid" });
     sec.querySelector('[data-lhost="give"]').onclick = giveCredit;
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
+    sec.querySelector('[data-lhost="refund"]').onclick = refundPlayer;
+    sec.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
+  }
+  /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
+     the host's share comes back from the host's Stripe balance. PayID: the host sends it by
+     bank transfer, then records it here. If the game is still on, the player's spot is freed. */
+  async function doRefund(b) {
+    if (!b) return;
+    const amt = row.price_cents - (b.credit_used_cents || 0);
+    const card = b.pay_method === "card";
+    const msg = card
+      ? `Refund ${money(amt / 100)} to ${b._n.replace(/\.$/, "")}'s card?${row.cancelled ? "" : " Their spot will be given up."} This can't be undone.`
+      : `Have you sent ${money(amt / 100)} to ${b._n.replace(/\.$/, "")} by bank transfer? Tap OK to record it.${row.cancelled ? "" : " Their spot will be given up."}`;
+    if (!confirm(msg)) return;
+    try {
+      const out = await fn("pay-for-game", { game_id: GID, refund_booking: b.id });
+      await refresh();
+      toast(out.already ? "Already refunded." : card ? `${money(amt / 100)} refunded to their card.` : "Refund recorded.");
+    } catch (e) { toast(word(e), "warn"); }
+  }
+  async function refundPlayer() {
+    const paid = list.filter((b) => b.paid && !b.refunded_at && b.user_id !== who.id && b.pay_method !== "credit");
+    if (!paid.length) { toast("Nobody has paid yet, so there's nothing to refund.", "warn"); return; }
+    const pick = prompt("Who are you refunding? Type the number:\n" + paid.map((b, i) => `${i + 1}. ${b._n} (${b.pay_method === "card" ? "card" : "PayID"}, ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)})`).join("\n"), "1");
+    if (pick == null) return;
+    const b = paid[parseInt(pick, 10) - 1]; if (!b) { toast("Pick a number from the list.", "warn"); return; }
+    await doRefund(b);
   }
   async function giveCredit() {
     const people = {};
