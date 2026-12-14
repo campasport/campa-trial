@@ -84,6 +84,14 @@
 #hsRes .lhcard{margin-top:8px}
 /* TRIAL: the game's bottom action bar is solid white, matching the solid header (Joseph, 14 Dec 2026). Status colours (going, pending, dropping) still apply. */
 body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* TRIAL: compact "No one yet" in Who's playing, so an empty game doesn't take a big block (Joseph, 14 Dec 2026). */
+.estate-row{display:flex;align-items:center;gap:12px;padding:4px 0 0;text-align:left}
+.estate-row .eicon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--grey-100);color:var(--text-secondary);flex:none;margin:0;box-shadow:none}
+.estate-row .eicon svg{width:20px;height:20px}
+.estate-row b{display:block;font-size:var(--text-md);font-weight:600;color:var(--text-primary)}
+.estate-row p{margin:2px 0 0;font-size:var(--text-sm);color:var(--text-tertiary)}
+/* TRIAL (Joseph, 14 Dec 2026): the venue row opens the venue page; the map opens Getting there, with a bigger map. */
+#shareBody .dirmap{height:260px}
 </style>
 <style>
 :root{
@@ -3962,7 +3970,7 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
     <div id="nFollowEmpty" class="hidden"></div>
     <p class="hint" id="nNote">Swipe left to save or delete. Read alerts clear after 90 days; saved ones stay. Choose what you get in Settings.</p>
     <div id="nTrash" class="hidden">
-      <p class="hint notice">Notifications you have read move here after 14 days, and are deleted for good 30 days after that. Swipe left on one to restore it.</p>
+      <p class="hint notice">Notifications you have read move here after 14 days, and are deleted for good 30 days after that. Swipe left on one and tap Restore to bring it back to your Alerts inbox.</p>
       <div class="list" id="trashList">
         <div class="row" style="cursor:default" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="main"><b>Payment confirmed</b><span>Sat social doubles · deletes in 9 days</span></div></div>
         <div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="main"><b>Game details changed</b><span>Wed night hit · deletes in 2 days</span></div></div>
@@ -6519,7 +6527,7 @@ function renderDetail(){setTimeout(fixHeads,0);
          gone; spots left sit in the line under the title and in Who's playing. -->
     <div class="drule dtoprule"></div>
     <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div></div>
-    <button type="button" class="irow venuebtn" data-field="venue" data-dir="${g.id}" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Open in Maps">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div>${chevron()}</button>
+    <button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div>${chevron()}</button>
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}${g.mine==='in'&&payOf(g).mode!=='free'&&iPaid(g)&&!iPending(g)?' <span class="paidmark">'+TICK+'Paid</span>':''}</b><span>${priceParts(g)[1]}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
@@ -6542,7 +6550,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
     <h2 class="dsec">Who's playing</h2>
     ${g.in.length?`<div class="whorow"><span class="avstack lg">${ranked.slice(0,5).map(n=>`<span class="avatar">${ini(n)}${face(n)}</span>`).join('')}</span><div class="it"><b>${g.in.length} of ${g.cap} going</b><span>${spotsText(g)}${g.wait.length&&!/waiting/.test(spotsText(g))?' · '+g.wait.length+' waiting':''}</span></div></div>
-    <button type="button" class="btn btn-secondary btn-block" id="seeAll" style="margin-top:12px">Show all players</button>`:emptyState(EI.users,'No one yet','Be the first to join this game.')}
+    <button type="button" class="btn btn-secondary btn-block" id="seeAll" style="margin-top:12px">Show all players</button>`:`<div class="estate-row"><span class="eicon">${EI.users}</span><div><b>No one yet</b><p>Be the first to join this game.</p></div></div>`}
     ${isHost(g)?`<div id="otPanel"></div>`:''}
     ${isHost(g)&&payOf(g).mode!=='free'?hostPayments(g):''}
     ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?`<button class="btn btn-secondary btn-block" id="buildTeams" style="margin-top:12px">Build ${RACKET[g.sport]?"courts":"teams"} by level</button>`:g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>sent by the host</span></summary><div id="teams"></div></details>`:''}
@@ -6550,7 +6558,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${goodToKnow(g)?`<div class="drule"></div>${goodToKnow(g)}`:''}
     <div class="drule"></div>
     <h2 class="dsec">Where you'll play</h2>
-    <button type="button" class="dmap" data-view="venue" aria-label="${esc(venueOf(g).name)}: courts, parking and booking">${venueMapHTML(g,160)}<span class="dpin">${DI.pin}</span></button>
+    <button type="button" class="dmap" data-dir="${g.id}" aria-label="${esc(venueOf(g).name)}: getting there">${venueMapHTML(g,160)}<span class="dpin">${DI.pin}</span></button>
     <p class="dplace"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></p>
     <p class="dlinks"><button type="button" class="ulink" data-dir="${g.id}">Open in Maps</button><button type="button" class="ulink" data-view="venue">Courts, parking and booking</button></p>`;
   const bar=document.getElementById('rsvpBar');
@@ -6884,7 +6892,7 @@ function openDirections(g){shareOpener=document.activeElement;
   const {name,street:addr}=venueOf(g),q=encodeURIComponent(addr),c=ll.join(',');
   const IC={apple:'<svg class="i" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',google:'<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',waze:'<svg class="i" viewBox="0 0 24 24"><path d="M14 17H5a3 3 0 0 1-3-3c0-6 4.5-10 10-10s10 4 10 9c0 2-1 4-3 4"/><circle cx="8" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',copy:'<svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'};
   document.getElementById('shareTitle').textContent='Getting there';
-  document.getElementById('shareBody').innerHTML=`<div class="dirmap" aria-hidden="true">${venueMapHTML(g,150)}<span class="dirpin"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></div>
+  document.getElementById('shareBody').innerHTML=`<div class="dirmap" aria-hidden="true">${venueMapHTML(g,260)}<span class="dirpin"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></div>
     <p class="diraddr"><b>${esc(name)}</b><span>${esc(addr)}</span>${g.venueNote?`<small>${esc(g.venueNote)}</small>`:''}</p>
     <a class="sheetopt" href="https://maps.apple.com/?address=${q}&ll=${c}" target="_blank" rel="noopener">${IC.apple}Apple Maps</a>
     <a class="sheetopt" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${IC.google}Google Maps</a>
@@ -11937,5 +11945,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cohost]');
   ready.then(hide,hide);setTimeout(hide,MAX);
 })();
 </script>
+<script>
+/* Swipe a toast away: up, or to either side (Joseph, 14 Dec 2026). Tapping it closes it too.
+   While a finger is on it the toast stays put; let go short of the line and it springs back. */
+(function(){
+  const t=document.getElementById('toast');if(!t||typeof toast!=='function')return;
+  const st=document.createElement('style');
+  st.textContent='#toast.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#toast.show.dragging{cursor:grabbing}';
+  document.head.appendChild(st);
+  const reset=()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.classList.remove('dragging');};
+  const base=toast;
+  toast=function(m,kind){reset();return base(m,kind);};
+  const close=(x,y)=>{clearTimeout(t._h);t.style.transition='transform .2s ease-out,opacity .2s ease-out';
+    t.style.transform=`translate(${x}px,${y}px)`;t.style.opacity='0';
+    setTimeout(()=>{t.classList.remove('show');reset();},200);};
+  let sx=0,sy=0,dx=0,dy=0,down=false,moved=false;
+  t.addEventListener('pointerdown',e=>{if(e.target.closest('.tundo'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;dx=dy=0;
+    clearTimeout(t._h);t.style.transition='none';t.classList.add('dragging');try{t.setPointerCapture(e.pointerId);}catch(_){}});
+  t.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+    const y=dy<0?dy:dy*.25; /* resists being pulled down */
+    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,-dy)/120)));});
+  const end=()=>{if(!down)return;down=false;t.classList.remove('dragging');
+    if(!moved){close(0,-80);return;}
+    if(dy<-28)close(dx,-160);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
+    else{t.style.transition='transform .2s ease-out,opacity .2s ease-out';t.style.transform='';t.style.opacity='';
+      clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}};
+  t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+})();
+</script>
+
 </body>
 </html>
