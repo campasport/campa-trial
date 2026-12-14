@@ -92,6 +92,14 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .estate-row p{margin:2px 0 0;font-size:var(--text-sm);color:var(--text-tertiary)}
 /* TRIAL (Joseph, 14 Dec 2026): the venue row opens the venue page; the map opens Getting there, with a bigger map. */
 #shareBody .dirmap{height:260px}
+/* TRIAL court map, matching MAIN (14 Dec 2026): your court light green with an outline; real layouts; taller sheet. */
+.cm .ct.me{fill:var(--green-50)!important;stroke:var(--green-300);stroke-width:2.5}
+.cm .cn.me,.cm .cname.me{fill:var(--text-primary)!important}
+.cm .cn.lay{font-size:22px}.cm .clubt.lay{font-size:16px;text-anchor:middle}
+.cmlegend i.me{background:var(--green-50)!important;border:2px solid var(--green-300)!important}
+.cmsum{margin:0 0 12px!important}
+.share-pop.cmpop{max-height:96%}
+.cmpop .cm{max-height:max(220px,calc(96vh - 450px));max-height:max(220px,calc(96dvh - 450px));width:auto;max-width:100%;margin:0 auto}
 </style>
 <style>
 :root{
@@ -4986,12 +4994,19 @@ const VENUES=[
 /* Street addresses. Venue names in the prototype are fictional, so no real business is shown with made-up prices;
    the streets are real. In the live app hosts pick a venue from an address search. */
 const VENUE_ST={'Burleigh Heads':'Matilda Street, Burleigh Heads QLD 4220','Robina':'Robina Town Centre Drive, Robina QLD 4226','Southport':'Queen Street, Southport QLD 4215','Nerang':'Price Street, Nerang QLD 4211','Palm Beach':'Eleventh Avenue, Palm Beach QLD 4221','Miami':'Courtside Drive, Miami QLD 4218','Broadbeach':'Old Burleigh Road, Broadbeach QLD 4218','Mermaid Beach':'Pizzey Drive, Mermaid Waters QLD 4218'};
+/* Who players pay (Joseph, 14 Dec 2026): the live game names its "Paid to" host, set by
+   campa-live.js; anything else says the organiser. */
+function payToLabel(g,short){const n=g&&g.id===TRIAL_GAME&&window.LIVE_PAYEE_NAME;return n||(short?'organiser':'the organiser');}
 function venueOf(g){if(g.place&&g.place.custom)return {name:g.place.name,street:g.place.street};if(g.venueOpen)return {name:g.venue+' area',street:'Venue agreed in chat'};const v=VENUES.find(x=>x.area===g.venue);return {name:g.booked?g.booked.ven:v?v.name:g.venue==='Mermaid Beach'?'Mermaid Courts':g.venue,street:VENUE_ST[g.venue]||g.venue+' QLD'};}
 /* How each venue looks on its page. GCA Tennis (Burleigh Waters) hosts the trial's Sunday game:
    its own logo and court photo, supplied by Joseph Spanti 13 Dec 2026. */
 const VENUE_LOOK={
   'GCA Tennis':{cover:'img/venue/gca-cover.webp',logo:'img/venue/gca-logo.webp',logoBg:'#222021',alt:'GCA Tennis courts lit up at night',
-    area:'Burleigh Waters',sports:['tennis']}
+    area:'Burleigh Waters',sports:['tennis'],
+    /* Real layout from Joseph Spanti's aerial photos (14 Dec 2026): one strip of 11 courts, the
+       clubhouse in line between courts 5 and 4 (the meet point), numbered from the far right,
+       car park along the bottom. */
+    courts:11,layout:{rows:[[11,10,9,8,7,6,5,'club',4,3,2,1]],clubSpan:2,bottom:'Car park'}}
 };
 function venueMono(n){const w=String(n).replace(/^The\s+/i,'').split(/\s+/).filter(Boolean);return ((w[0]||'')[0]||'').toUpperCase()+((w[1]||'')[0]||'').toUpperCase();}
 function venueInfo(g){
@@ -5121,7 +5136,7 @@ function share(g){const p=payOf(g);return p.mode==='split'?p.amt/Math.max(g.cap,
 function priceText(g,long){const p=payOf(g);
   if(p.mode==='free')return long?'<b>Free</b>':'Free';
   /* Once the organiser has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
-  if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to the organiser by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to organiser'}`;
+  if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
   if(p.mode==='split')return long?`<b>${money(dueOf(g))} each</b>, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
   return long?`<b>${money(p.amt)}</b> per player, paid when you join`:money(p.amt);}
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
@@ -6276,22 +6291,36 @@ function openCourtMap(g,ri=0){
   let rs=myRounds(g);
   if(!rs&&isHost(g)&&teamPlan&&teamPlan.gid===g.id)rs=teamPlan.rounds.map((courts,i)=>({ri:i,t:roundTime(g,i),court:null,partner:[],opp:[],courts:courts.length,host:true}));
   if(!rs)return;shareOpener=document.activeElement;
-  const v=VENUES.find(x=>x.area===g.venue)||{};const N=Math.max(v.courts||4,...rs.map(r=>r.courts));
-  document.getElementById('shareTitle').textContent='Court map';
+  const look=VENUE_LOOK[venueOf(g).name]||{};
+  const v=look.layout?look:(VENUES.find(x=>x.area===g.venue)||{});const N=Math.max(v.courts||4,...rs.map(r=>r.courts));
+  document.getElementById('shareTitle').textContent='Court map';document.getElementById('sharePop').classList.add('cmpop');
   const W=120,H=64,G=16,P=16,top=48,cols=2,rows=Math.ceil(N/cols),VW=P*2+cols*W+(cols-1)*G,VH=top+rows*(H+G)+P-G+28;
+  const LAY=v.layout;
+  /* A venue with a known layout is drawn as it really is: portrait courts in rows, numbered as
+     the club numbers them, with the clubhouse where it actually sits (from MAIN, 14 Dec 2026). */
+  const drawLayout=r=>{const cw=40,ch=88,gp=5,P2=10,rows=LAY.rows,span=LAY.clubSpan||2;
+    const units=Math.max(...rows.map(rw=>rw.reduce((n,c)=>n+(c==='club'?span:1),0)));
+    const LW=P2*2+units*cw+(units-1)*gp,LH=P2+rows.length*(ch+gp*2)+40;
+    let o=`<svg class="cm" viewBox="0 0 ${LW} ${LH}" role="img" aria-label="${esc(venueOf(g).name)}: ${N} courts. ${r.court?'Your court, '+r.court+', is highlighted.':'You are sitting out this round.'}">`;
+    rows.forEach((rw,ri2)=>{let x=P2;const y=P2+ri2*(ch+gp*2);
+      rw.forEach(c=>{if(c==='club'){const w=span*cw+(span-1)*gp;o+=`<rect class="club" x="${x}" y="${y}" width="${w}" height="${ch}" rx="6"/><text class="clubt lay" transform="translate(${x+w/2+6} ${y+ch/2}) rotate(-90)">Clubhouse</text><circle class="meet" cx="${x+w/2}" cy="${y+ch+12}" r="6"/>`;x+=w+gp;return;}
+        const me=r.court===c,grp=c<=r.courts;
+        o+=`<rect class="ct${me?' me':r.host&&grp?' grp':''}" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="6"/><line class="net" x1="${x+5}" y1="${y+ch/2}" x2="${x+cw-5}" y2="${y+ch/2}"/><text class="cn lay${me?' me':''}" x="${x+cw/2}" y="${y+ch/2-12}">${c}</text>`;x+=cw+gp;});});
+    o+=`<text class="clubt lay" x="${LW/2}" y="${LH-4}">${esc(LAY.bottom||'Entrance and car park')}</text></svg>`;return o;};
   const draw=()=>{const r=rs[ri];
     let svg=`<svg class="cm" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(venueOf(g).name)}: ${N} courts. ${r.court?'Your court, '+r.court+', is highlighted.':'You are sitting out this round.'}">`;
     svg+=`<rect class="club" x="${P}" y="12" width="${VW-P*2}" height="24" rx="6"/><text class="clubt" x="${VW/2}" y="28">Clubhouse</text><circle class="meet" cx="${VW-P-14}" cy="24" r="6"/>`;
     for(let i=0;i<N;i++){const cx=P+(i%cols)*(W+G),cy=top+Math.floor(i/cols)*(H+G),n=i+1,me=r.court===n,grp=n<=r.courts;
-      svg+=`<rect class="ct${me?' me':grp?' grp':''}" x="${cx}" y="${cy}" width="${W}" height="${H}" rx="8"/><line class="net" x1="${cx+W/2}" y1="${cy+6}" x2="${cx+W/2}" y2="${cy+H-6}"/>`;
+      svg+=`<rect class="ct${me?' me':r.host&&grp?' grp':''}" x="${cx}" y="${cy}" width="${W}" height="${H}" rx="8"/><line class="net" x1="${cx+W/2}" y1="${cy+6}" x2="${cx+W/2}" y2="${cy+H-6}"/>`;
       svg+=`<text class="cn${me?' me':''}" x="${cx+W/4}" y="${cy+H/2+5}">${n}</text><text class="cname${me?' me':''}" x="${cx+W*3/4}" y="${cy+H/2+4}">${esc(courtName(g,i).length>10?courtName(g,i).slice(0,9)+'…':courtName(g,i))}</text>`;
 }
     svg+=`<text class="clubt" x="${VW/2}" y="${VH-8}">Entrance and car park</text></svg>`;
+    if(LAY)svg=drawLayout(r);
     document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${esc(venueOf(g).name)} · ${longDate(g)}</p>
       ${rs.length>1?`<div class="cmseg" role="group" aria-label="Round">${rs.map(x=>`<button type="button" data-cmr="${x.ri}" aria-pressed="${x.ri===ri}">Round ${x.ri+1} · ${x.t}</button>`).join('')}</div>`:''}
-      <div class="cmwrap">${svg}<div class="cmlegend">${r.host?'<span><i class="grp"></i>Courts in this game</span>':`<span><i class="me"></i>Your court</span>${r.courts>1?'<span><i class="grp"></i>Your game</span>':''}`}<span><i class="meet"></i>Meet point</span></div></div>
+      ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`<span>${r.partner.length?'With '+esc(andList(r.partner))+'. ':''}${r.opp.length?'Against '+esc(andList(r.opp))+'.':''}</span>`:`<span>You're first on next round.</span>`}</div></div>`}
+      <div class="cmwrap">${svg}<div class="cmlegend">${r.host?'<span><i class="grp"></i>Courts in this game</span>':'<span><i class="me"></i>Your court</span>'}<span><i class="meet"></i>Meet point</span></div></div>
       ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees this map with their own court highlighted.</p><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`:`
-      <div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`<span>${r.partner.length?'With '+esc(andList(r.partner))+'. ':''}${r.opp.length?'Against '+esc(andList(r.opp))+'.':''}</span>`:`<span>You're first on next round.</span>`}</div></div>
       <p class="hint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the organiser moves players.</p>
       <button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`}`;
     document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{ri=+b.dataset.cmr;draw();const nb=document.querySelector(`[data-cmr="${ri}"]`);if(nb)nb.focus();});
@@ -6328,7 +6357,7 @@ const durText=g=>{const h=(g.dur||90)/60;return h===1?'1 hour':`${h} hours`;};
 function sentHTML(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>`<span class="sent">${esc(x)}</span>`).join(' ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
-  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to the organiser by bank transfer${(p.paid||[]).includes('You')?'':'. Your spot is held until they confirm it'}`];
+  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} by bank transfer${(p.paid||[]).includes('You')?'':'. Your spot is held until they confirm it'}`];
   if(p.mode==='split')return [`${money(dueOf(g))} each`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
   return [`${money(p.amt)} each`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
@@ -10019,7 +10048,7 @@ function setAreaLabel(a){const n=document.getElementById('setArea');if(n)n.textC
    8 Dec 2026) and the header space went to search. */
 document.getElementById('filtPop').addEventListener('click',e=>{if(e.target.closest('[data-area]')){closeFilt();push({type:'location'});}});
 document.getElementById('setAreaBtn').addEventListener('click',()=>push({type:'location'}));
-function closeShare(){if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
+function closeShare(){document.getElementById('sharePop').classList.remove('cmpop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
   const pop=document.getElementById('sharePop');pop.classList.add('hidden');
   pop.classList.remove('pop-split','pop-scrolls');
   const f=document.getElementById('shareFoot');f.innerHTML='';f.classList.add('hidden');

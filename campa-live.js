@@ -126,6 +126,7 @@ window.addEventListener("load", function () {
       ]);
       myCredit = typeof c === "number" ? c : 0;
       if (hp) hostFirst = hp.first_name || hostFirst;
+      window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && hp.first_name) || null;
       if (gr && gr.name) groupName = gr.name;
     } catch (e) { myCredit = 0; }
     loaded = true;
