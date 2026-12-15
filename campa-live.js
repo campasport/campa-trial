@@ -455,7 +455,20 @@ window.addEventListener("load", function () {
     return { rounds: pl.rounds, bench: pl.bench, built: new Date().toISOString() };
   }
   const shared = () => !!(row && row.courts_shared_at && row.court_draw);
-  const drawNow = () => shared() ? row.court_draw : (isHostLive ? courtDraft : null);
+  /* Hosts work on their own copy. Once courts are shared, edits stay with the host until
+     Share changes, so players keep seeing the last shared courts (MAIN 7.29). A copy made
+     before the latest share is replaced by what was shared. */
+  const sameDraw = (a, b) => !!a && !!b && JSON.stringify([a.rounds, a.bench || []]) === JSON.stringify([b.rounds, b.bench || []]);
+  function hostDraft() {
+    if (shared() && (!courtDraft || courtDraft.base !== row.courts_shared_at)) {
+      courtDraft = { rounds: JSON.parse(JSON.stringify(row.court_draw.rounds)), bench: JSON.parse(JSON.stringify(row.court_draw.bench || [])), base: row.courts_shared_at };
+      try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {}
+    }
+    return courtDraft;
+  }
+  const drawNow = () => isHostLive ? hostDraft() : (shared() ? row.court_draw : null);
+  const changedSinceShare = () => shared() && !!courtDraft && !sameDraw(courtDraft, row.court_draw);
+  let courtEditing = false, swapPick = null, seeRound = 0;
   /* The app's own court map reads teamPlan; give it the draw in on-screen names. */
   function applyDraw(ag) {
     const d = drawNow();
@@ -464,14 +477,25 @@ window.addEventListener("load", function () {
     teamPlan = { gid: APP_ID, roster: [...ag.in].sort().join("|"), rounds: d.rounds.map((cs) => cs.map((c) => ({ A: N(c.A), B: N(c.B) }))),
       bench: (d.bench || []).map(N), per: 4, spare: 0, edited: true };
   }
-  function courtLines(d, ri, mineOnly) {
+  function courtLines(d, ri, mineOnly, edit) {
     const cs = (d.rounds[ri] || []), meId = who && who.id;
+    /* Edit courts (MAIN 7.29): tap one player, then another in the same round, to swap them,
+       including with someone sitting out. */
+    const pl = (id, ci, sd, k) => edit ? `<button type="button" class="lcpl${swapPick === `${ri}|${ci}|${sd}|${k}` ? " sel" : ""}" data-sw="${ri}|${ci}|${sd}|${k}">${esc(nmOf(id))}</button>` : esc(nmOf(id));
+    const side = (a, ci, sd) => (a || []).length ? (a || []).map((id, k) => pl(id, ci, sd, k)).join(edit ? "" : " & ") : "–";
+    const bn = (d.bench || [])[ri] || [];
     return cs.map((c, ci) => {
       const me = [...(c.A || []), ...(c.B || [])].includes(meId);
       if (mineOnly && !me) return "";
-      const side = (a) => esc((a || []).map(nmOf).join(" & ") || "–");
-      return `<div class="lcrow${me ? " me" : ""}"><span class="lcnum">${ci + 1}</span><span class="lcnames">${side(c.A)} <i>v</i> ${side(c.B)}</span></div>`;
-    }).join("") + (((d.bench || [])[ri] || []).length ? `<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">Sitting out: ${esc(d.bench[ri].map(nmOf).join(", "))}</span></div>` : "");
+      return `<div class="lcrow${me ? " me" : ""}${edit ? " edit" : ""}"><span class="lcnum">${ci + 1}</span><span class="lcnames">${side(c.A, ci, "A")} <i>v</i> ${side(c.B, ci, "B")}</span></div>`;
+    }).join("") + (bn.length ? `<div class="lcrow bench${edit ? " edit" : ""}"><span class="lcnum">–</span><span class="lcnames">Sitting out: ${edit ? bn.map((id, k) => pl(id, -1, "bench", k)).join("") : esc(bn.map(nmOf).join(", "))}</span></div>` : "");
+  }
+  function swapPlayers(a, b) {
+    const d = courtDraft, ref = (k) => { const [ri, ci, sd, i] = k.split("|"); const arr = sd === "bench" ? d.bench[+ri] : d.rounds[+ri][+ci][sd]; return [arr, +i, +ri]; };
+    const [x, i, r1] = ref(a), [y, j, r2] = ref(b);
+    if (r1 !== r2) { toast("Swap players within the same round."); return; }
+    [x[i], y[j]] = [y[j], x[i]];
+    try { localStorage.setItem(draftKey(), JSON.stringify(d)); } catch (e) {}
   }
   function courtsPanel() {
     const d0 = document.getElementById("detail"); if (!d0) return;
@@ -492,37 +516,72 @@ window.addEventListener("load", function () {
       }
       h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the organiser</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
     } else {
-      const n = going().length;
-      if (sh) h += `<div class="lcstatus"><span class="lcbadge">${ico('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')}Shared and locked</span><span>Players can see their courts.</span></div>`;
-      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Only hosts see this until you share it.</span></div>`;
-      if (d) h += d.rounds.map((_, ri) => `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${courtLines(d, ri, false)}`).join("");
-      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;
+      const n = going().length, chg = changedSinceShare();
+      const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
+      if (sh && !chg) h += `<div class="lcstatus"><span class="lcbadge">${TICK}Shared with everyone playing</span></div>`;
+      else if (chg) h += `<div class="lcwarn">You've changed the courts since you shared them. Players still see the old courts until you share the changes.</div>`;
+      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts coming soon until you share.</span></div>`;
+      if (d && courtEditing) h += `<p class="lchint">Tap a player, then another player in the same round, to swap them.</p>`;
+      if (d) h += d.rounds.map((_, ri) => `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${courtLines(d, ri, false, courtEditing)}`).join("");
+      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;
       h += `<div class="lcbtns">`;
       if (!d) h += `<button type="button" class="btn btn-primary btn-block" id="lcBuild"${n >= 4 ? "" : " disabled"}>Build courts by level</button>`;
-      else if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button><div class="lcpair"><button type="button" class="btn btn-secondary" id="lcShuffle">Shuffle</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div>`;
-      else h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcMap">Court map</button><button type="button" class="btn btn-secondary" id="lcUnlock">Unlock to change</button></div>`;
+      else if (courtEditing) h += `<button type="button" class="btn btn-primary btn-block" id="lcDone">Done</button>`;
+      else {
+        if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button>`;
+        else if (chg) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share changes</button>`;
+        h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">Edit courts</button><button type="button" class="btn btn-secondary" id="lcShuffle">Shuffle</button></div><button type="button" class="btn btn-secondary btn-block" id="lcMap">Court map</button>`;
+      }
       h += `</div>`;
-      const rows = playerRows || [];
-      const paidTxt = (r) => { const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID"; return r.paid ? `Paid · ${m}` : `Not paid yet · ${m}`; };
-      h += `<details class="lcmore" id="lcMore"${sessionStorage.getItem("lcMoreOpen") ? " open" : ""}><summary>See more <small>${rows.length} player${rows.length === 1 ? "" : "s"} · hosts only</small></summary>
-        ${rows.length ? rows.map((r) => `<div class="lcp"><div class="main"><b>${esc(nmOf(r.user_id))}</b><span>${esc(lvName(r.tennis_level))}</span><span class="lcpay${r.paid ? " ok" : ""}">${paidTxt(r)}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}</div><button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "Checked in" : "Check in"}</button></div>`).join("") : '<p class="lhempty">Nobody is going yet.</p>'}</details>`;
+      /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
+         anyone going who isn't in the courts yet. Payment pills and Check in. */
+      const rows = playerRows || [], byId = {}; rows.forEach((r) => byId[r.user_id] = r);
+      const hostIds = new Set(hostsList.map((x) => x.user_id));
+      const pill = (r) => {
+        const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID";
+        if (r.paid) return `<span class="lcpill ok">Paid · ${m}</span>`;
+        if (hostIds.has(r.user_id)) return `<span class="lcpill grey">Host</span>`;
+        return `<span class="lcpill pend">Pending · ${m}</span>`;
+      };
+      const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
+      const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id);
+        return `<div class="lcp"><span class="lcav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span><div class="main"><b>${esc(nm)}</b><span>${esc(lvName(r.tennis_level))}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}</div><div class="lcpr">${pill(r)}<button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "✓ Checked in" : "Check in"}</button></div></div>`; };
+      let body = "";
+      if (d && d.rounds.length) {
+        if (seeRound >= d.rounds.length) seeRound = 0;
+        const placed = new Set();
+        body += d.rounds.length > 1 ? `<div class="lcseg" role="group" aria-label="Round">${d.rounds.map((_, ri) => `<button type="button" data-seer="${ri}" aria-pressed="${ri === seeRound}">Round ${ri + 1}</button>`).join("")}</div>` : "";
+        (d.rounds[seeRound] || []).forEach((c, ci) => { const ids = [...(c.A || []), ...(c.B || [])]; ids.forEach((x) => placed.add(x));
+          body += `<p class="lcgh">Court ${ci + 1}<small>Round ${seeRound + 1}${rt(seeRound) ? " · " + rt(seeRound) : ""}</small></p>` + ids.map(prow).join(""); });
+        const bn = (d.bench || [])[seeRound] || []; bn.forEach((x) => placed.add(x));
+        if (bn.length) body += `<p class="lcgh">Sitting out</p>` + bn.map(prow).join("");
+        const rest = rows.filter((r) => !placed.has(r.user_id));
+        if (rest.length) body += `<p class="lcgh">Not on the courts yet<small>Joined after the courts were made</small></p>` + rest.map((r) => prow(r.user_id)).join("");
+      } else body += rows.length ? rows.map((r) => prow(r.user_id)).join("") : '<p class="lhempty">Nobody is going yet.</p>';
+      h += `<details class="lcmore" id="lcMore"${sessionStorage.getItem("lcMoreOpen") ? " open" : ""}><summary><span class="lcsum"><b>See more</b><small>Level, payment, check-in and notes. Only hosts see this.</small></span></summary>${body}</details>`;
     }
     const sec = document.createElement("section"); sec.id = "liveCourts"; sec.innerHTML = h;
     const anchor = d0.querySelector("#seeAll") || d0.querySelector(".estate-row");
     if (anchor) anchor.after(sec); else d0.appendChild(sec);
     const $ = (id) => document.getElementById(id);
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
-    if ($("lcBuild")) $("lcBuild").onclick = () => { courtDraft = buildDraw(false); localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Courts built by level. Check them, then share."); };
-    if ($("lcShuffle")) $("lcShuffle").onclick = () => { courtDraft = buildDraw(true); localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Shuffled. Levels stay close on each court."); };
+    if ($("lcBuild")) $("lcBuild").onclick = () => { courtDraft = buildDraw(false); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Courts built by level. Check them, then share."); };
+    if ($("lcShuffle")) $("lcShuffle").onclick = () => { courtDraft = buildDraw(true); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Shuffled. Levels stay close on each court."); };
     if ($("lcShare")) $("lcShare").onclick = () => {
-      if (!confirm(`Share the courts with the ${going().length} players going? They'll get a notice, and the courts are locked until you unlock them.`)) return;
-      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: courtDraft }), "Courts shared. Everyone going has been told.");
+      const again = shared();
+      if (!confirm(again ? `Share the changes with the ${going().length} players going? They'll get a notice.` : `Share the courts with the ${going().length} players going? They'll get a notice.`)) return;
+      const draw = { rounds: courtDraft.rounds, bench: courtDraft.bench || [] };
+      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: draw }), again ? "Changes shared. Everyone playing has been told." : "Courts shared. Everyone playing has been told.");
     };
-    if ($("lcUnlock")) $("lcUnlock").onclick = () => {
-      if (!confirm("Unlock the courts? Players go back to seeing Courts coming soon until you share again.")) return;
-      courtDraft = row.court_draw; localStorage.setItem(draftKey(), JSON.stringify(courtDraft));
-      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: null }), "Unlocked. Players see Courts coming soon until you share again.");
-    };
+    if ($("lcEdit")) $("lcEdit").onclick = () => { courtEditing = true; swapPick = null; renderDetail(); };
+    if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
+    sec.querySelectorAll("[data-sw]").forEach((x) => x.onclick = () => {
+      const k = x.dataset.sw;
+      if (!swapPick) { swapPick = k; renderDetail(); return; }
+      if (swapPick === k) { swapPick = null; renderDetail(); return; }
+      swapPlayers(swapPick, k); swapPick = null; renderDetail();
+    });
+    sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
     if ($("lcNote")) $("lcNote").onclick = () => {
       const t = prompt("Note to the organiser (only the hosts see it). Leave empty to remove it.", myNote || "");
       if (t === null) return;

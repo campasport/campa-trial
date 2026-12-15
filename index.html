@@ -131,6 +131,25 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .cmnames .lcnum{flex:none;width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid var(--border-primary,#C5C7C7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 .cmnames .lcrow.me .lcnum{background:var(--fg-brand-secondary,#287D6B);border-color:transparent;color:#fff}.cmnames i{font-style:normal;color:var(--text-quaternary,#6A6D6B)}
 .cm .pn{font:600 6.5px var(--body,Inter,sans-serif);fill:var(--text-secondary,#434643);text-anchor:middle}.cm .pn.me{fill:var(--green-800,#0E322B);font-weight:700}
+#liveCourts .lcwarn{padding:12px 14px;border-radius:12px;background:#FEF0E6;color:#93370D;font-size:14px;line-height:20px;margin-bottom:4px}
+#liveCourts .lchint{margin:8px 0 0;font-size:14px;color:var(--text-secondary,#434643)}
+#liveCourts .lcrow.edit .lcnames{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#liveCourts .lcpl{border:1px solid var(--border-primary,#C5C7C7);background:#fff;border-radius:999px;padding:6px 10px;font:500 14px/1.2 var(--body,Inter,sans-serif);color:var(--text-primary,#0E322B);cursor:pointer;min-height:32px}
+#liveCourts .lcpl.sel{background:var(--fg-brand-secondary,#287D6B);border-color:transparent;color:#fff}
+#liveCourts .lcmore summary{align-items:flex-start}#liveCourts .lcsum{display:flex;flex-direction:column;gap:2px}#liveCourts .lcsum b{font-size:16px}#liveCourts .lcsum small{font-weight:400;font-size:13px;color:var(--text-tertiary,#5D605D);margin:0}
+#liveCourts .lcmore summary::after{margin-left:auto;flex:none}
+#liveCourts .lcseg{display:flex;gap:4px;margin:0 14px 4px;padding:3px;border-radius:12px;background:var(--bg-tertiary,#DFE1E2)}
+#liveCourts .lcseg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font:600 14px/1 var(--body,Inter,sans-serif);color:var(--text-tertiary,#5D605D);cursor:pointer}
+#liveCourts .lcseg button[aria-pressed="true"]{background:#fff;color:var(--text-primary,#0E322B);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+#liveCourts .lcgh{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:14px 14px 4px;border-top:1px solid var(--border-secondary,#DFE1E2);font-weight:700;font-size:15px;color:var(--text-strong,#021E19)}
+#liveCourts .lcgh small{font-weight:400;font-size:13px;color:var(--text-tertiary,#5D605D)}
+#liveCourts .lcp{border-top:0;align-items:flex-start;padding:10px 14px}
+#liveCourts .lcav{flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg-tertiary,#DFE1E2);color:var(--text-secondary,#434643);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#liveCourts .lcpr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+#liveCourts .lcpill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
+#liveCourts .lcpill.ok{background:var(--bg-brand-soft,#F0FDF9);color:var(--text-brand,#216053)}#liveCourts .lcpill.pend{background:#FEF0E6;color:#93370D}#liveCourts .lcpill.grey{background:var(--bg-tertiary,#DFE1E2);color:var(--text-secondary,#434643)}
+#liveCourts .lcchk{padding:7px 12px;min-height:32px;font-size:13px}
+.cmnames .lcrow.bench{background:none;border-style:dashed;color:var(--text-tertiary,#5D605D)}
 </style>
 <style>
 :root{
@@ -6354,7 +6373,8 @@ function openCourtMap(g,ri=0){
       ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`<span>${r.partner.length?'With '+esc(andList(r.partner)).replace(/\.$/,'')+'. ':''}${r.opp.length?'Against '+esc(andList(r.opp)).replace(/\.$/,'')+'.':''}</span>`:`<span>You're first on next round.</span>`}</div></div>`}
       <div class="cmwrap">${svg}<div class="cmlegend">${r.host?'<span><i class="grp"></i>Courts in this game</span>':'<span><i class="me"></i>Your court</span>'}<span><i class="meet"></i>Meet point</span></div></div>
       ${(()=>{const cs=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[];if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
-        return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}</div>`;})()}
+        const bn=((teamPlan.bench||[])[r.ri])||[];
+        return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
       ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees this map with their own court highlighted.</p><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`:`
       <p class="hint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the organiser moves players.</p>
       <button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`}`;
