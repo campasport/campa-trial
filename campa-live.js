@@ -62,6 +62,7 @@ window.addEventListener("load", function () {
   };
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
+  let playerRows = null, myNote = null, courtDraft = null;
   let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
@@ -92,9 +93,17 @@ window.addEventListener("load", function () {
     if (!who) return false;
     const [{ data: g, error: ge }, { data: bk, error: be }] = await Promise.all([
       db.from("games").select("*").eq("id", GID).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,profiles(first_name,last_name)").eq("game_id", GID).order("created_at"),
+      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,profiles(first_name,last_name,tennis_level)").eq("game_id", GID).order("created_at"),
     ]);
     if (ge || be || !g) return false;
+    /* Weekly repeat (15 Dec 2026): a repeating game that finished 4+ hours ago moves on a
+       week the first time anyone opens the app. The server does the move and is a no-op
+       otherwise. */
+    if (g.repeat_weekly && g.starts_at && !g.cancelled && Date.now() > new Date(g.starts_at).getTime() + 4 * 36e5 && !sync._rolled) {
+      sync._rolled = true;
+      try { await db.rpc("roll_game_forward", { p_game: GID }); } catch (e) {}
+      return sync();
+    }
     row = g; list = bk || [];
     payeeId = g.payee_id || g.host_id;
     try { const { data: hl } = await db.rpc("game_host_list", { p_game: GID }); hostsList = hl || []; } catch (e) { hostsList = []; }
@@ -113,6 +122,15 @@ window.addEventListener("load", function () {
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
     ag.cancelled = !!g.cancelled;
+    /* The date and time come from the server, so a moved or repeated game shows its real day.
+       The app's calendar counts days from Mon 14 Dec 2026. */
+    if (g.starts_at) {
+      const loc = new Date(new Date(g.starts_at).toLocaleString("en-US", { timeZone: "Australia/Brisbane" }));
+      const diff = Math.round((new Date(loc.getFullYear(), loc.getMonth(), loc.getDate()) - new Date(2026, 11, 14)) / 864e5);
+      if (diff >= 0) { ag.day = diff % 7; ag.week = Math.floor(diff / 7); }
+      const hh = loc.getHours(), mm = loc.getMinutes();
+      ag.time = `${hh % 12 || 12}:${String(mm).padStart(2, "0")}${hh < 12 ? "am" : "pm"}`;
+    }
     const p = payOf(ag);
     p.mode = "venue"; p.amt = g.price_cents / 100;
     p.paid = going.filter((b) => b.paid).map((b) => b._n);
@@ -130,6 +148,11 @@ window.addEventListener("load", function () {
       window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && hp.first_name) || null;
       if (gr && gr.name) groupName = gr.name;
     } catch (e) { myCredit = 0; }
+    try {
+      if (isHostLive) { const { data: pl } = await db.rpc("host_player_list", { p_game: GID }); playerRows = pl || []; }
+      else { const { data: nt } = await db.from("booking_notes").select("body").eq("game_id", GID).eq("user_id", who.id).maybeSingle(); myNote = nt ? nt.body : null; }
+    } catch (e) { playerRows = playerRows || []; }
+    applyDraw(ag);
     loaded = true;
     if (isHostLive) {
       try { const { data: cl } = await db.rpc("host_credit_list"); credList = cl || []; } catch (e) { credList = []; }
@@ -412,11 +435,118 @@ window.addEventListener("load", function () {
     go.onclick = pay;
   }
 
+
+  /* ------------------------------------------------------------- Courts (15 Dec 2026)
+     The host builds a court draw by level, then Share courts locks it and tells everyone
+     going. Until then players see "Courts coming soon". Draws are saved by user id, so
+     each phone shows its own name as You. Hosts and co-hosts also get See more: every
+     player's level, payment, check-in and note. */
+  const going = () => list.filter((b) => b.status === "in" || holding(b));
+  const lvNum = (s) => { const i = (typeof LEVELS !== "undefined" ? LEVELS : []).indexOf(s); return i >= 0 ? i + 1 : 3; };
+  const lvName = (s) => s || "Level not set";
+  const nmOf = (id) => { const b = list.find((x) => x.user_id === id); return b ? b._n : "Player"; };
+  const draftKey = () => "campaCourtDraft:" + GID;
+  try { courtDraft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (e) { courtDraft = null; }
+  function buildDraw(shuffle) {
+    const ids = going().map((b) => b.user_id), keep = {};
+    ids.forEach((id) => { const b = list.find((x) => x.user_id === id); keep[id] = LEVEL[id]; LEVEL[id] = lvNum(b && b.profiles && b.profiles.tennis_level) + (shuffle ? Math.random() * 0.9 : 0); });
+    const pl = planTeams({ id: "draw", sport: "tennis", in: ids });
+    ids.forEach((id) => { if (keep[id] === undefined) delete LEVEL[id]; else LEVEL[id] = keep[id]; });
+    return { rounds: pl.rounds, bench: pl.bench, built: new Date().toISOString() };
+  }
+  const shared = () => !!(row && row.courts_shared_at && row.court_draw);
+  const drawNow = () => shared() ? row.court_draw : (isHostLive ? courtDraft : null);
+  /* The app's own court map reads teamPlan; give it the draw in on-screen names. */
+  function applyDraw(ag) {
+    const d = drawNow();
+    if (!d || !Array.isArray(d.rounds)) { if (typeof teamPlan !== "undefined" && teamPlan && teamPlan.gid === APP_ID) teamPlan = null; return; }
+    const N = (a) => (a || []).map(nmOf);
+    teamPlan = { gid: APP_ID, roster: [...ag.in].sort().join("|"), rounds: d.rounds.map((cs) => cs.map((c) => ({ A: N(c.A), B: N(c.B) }))),
+      bench: (d.bench || []).map(N), per: 4, spare: 0, edited: true };
+  }
+  function courtLines(d, ri, mineOnly) {
+    const cs = (d.rounds[ri] || []), meId = who && who.id;
+    return cs.map((c, ci) => {
+      const me = [...(c.A || []), ...(c.B || [])].includes(meId);
+      if (mineOnly && !me) return "";
+      const side = (a) => esc((a || []).map(nmOf).join(" & ") || "–");
+      return `<div class="lcrow${me ? " me" : ""}"><span class="lcnum">${ci + 1}</span><span class="lcnames">${side(c.A)} <i>v</i> ${side(c.B)}</span></div>`;
+    }).join("") + (((d.bench || [])[ri] || []).length ? `<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">Sitting out: ${esc(d.bench[ri].map(nmOf).join(", "))}</span></div>` : "");
+  }
+  function courtsPanel() {
+    const d0 = document.getElementById("detail"); if (!d0) return;
+    const old = document.getElementById("liveCourts"); if (old) old.remove();
+    if (row.cancelled) return;
+    const mine = list.find((b) => b.user_id === who.id), imIn = mine && (mine.status === "in" || holding(mine));
+    if (!isHostLive && !imIn) return;
+    const ag = games.find((x) => x.id === APP_ID); applyDraw(ag);
+    const d = drawNow(), sh = shared(), ico = (p) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const COURT = ico('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><path d="M12 3v18"/>');
+    const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
+    let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
+    if (!isHostLive) {
+      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>${esc(hostFirst)} will share the courts before the game. You'll get a notice when they're out.</span></div></div>`;
+      else {
+        h += d.rounds.map((_, ri) => { const l = courtLines(d, ri, true); return `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${l || '<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">You sit out this round. You’re first on next round.</span></div>'}`; }).join("");
+        h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
+      }
+      h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the organiser</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
+    } else {
+      const n = going().length;
+      if (sh) h += `<div class="lcstatus"><span class="lcbadge">${ico('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')}Shared and locked</span><span>Players can see their courts.</span></div>`;
+      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Only hosts see this until you share it.</span></div>`;
+      if (d) h += d.rounds.map((_, ri) => `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${courtLines(d, ri, false)}`).join("");
+      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;
+      h += `<div class="lcbtns">`;
+      if (!d) h += `<button type="button" class="btn btn-primary btn-block" id="lcBuild"${n >= 4 ? "" : " disabled"}>Build courts by level</button>`;
+      else if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button><div class="lcpair"><button type="button" class="btn btn-secondary" id="lcShuffle">Shuffle</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div>`;
+      else h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcMap">Court map</button><button type="button" class="btn btn-secondary" id="lcUnlock">Unlock to change</button></div>`;
+      h += `</div>`;
+      const rows = playerRows || [];
+      const paidTxt = (r) => { const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID"; return r.paid ? `Paid · ${m}` : `Not paid yet · ${m}`; };
+      h += `<details class="lcmore" id="lcMore"${sessionStorage.getItem("lcMoreOpen") ? " open" : ""}><summary>See more <small>${rows.length} player${rows.length === 1 ? "" : "s"} · hosts only</small></summary>
+        ${rows.length ? rows.map((r) => `<div class="lcp"><div class="main"><b>${esc(nmOf(r.user_id))}</b><span>${esc(lvName(r.tennis_level))}</span><span class="lcpay${r.paid ? " ok" : ""}">${paidTxt(r)}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}</div><button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "Checked in" : "Check in"}</button></div>`).join("") : '<p class="lhempty">Nobody is going yet.</p>'}</details>`;
+    }
+    const sec = document.createElement("section"); sec.id = "liveCourts"; sec.innerHTML = h;
+    const anchor = d0.querySelector("#seeAll") || d0.querySelector(".estate-row");
+    if (anchor) anchor.after(sec); else d0.appendChild(sec);
+    const $ = (id) => document.getElementById(id);
+    if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
+    if ($("lcBuild")) $("lcBuild").onclick = () => { courtDraft = buildDraw(false); localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Courts built by level. Check them, then share."); };
+    if ($("lcShuffle")) $("lcShuffle").onclick = () => { courtDraft = buildDraw(true); localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Shuffled. Levels stay close on each court."); };
+    if ($("lcShare")) $("lcShare").onclick = () => {
+      if (!confirm(`Share the courts with the ${going().length} players going? They'll get a notice, and the courts are locked until you unlock them.`)) return;
+      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: courtDraft }), "Courts shared. Everyone going has been told.");
+    };
+    if ($("lcUnlock")) $("lcUnlock").onclick = () => {
+      if (!confirm("Unlock the courts? Players go back to seeing Courts coming soon until you share again.")) return;
+      courtDraft = row.court_draw; localStorage.setItem(draftKey(), JSON.stringify(courtDraft));
+      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: null }), "Unlocked. Players see Courts coming soon until you share again.");
+    };
+    if ($("lcNote")) $("lcNote").onclick = () => {
+      const t = prompt("Note to the organiser (only the hosts see it). Leave empty to remove it.", myNote || "");
+      if (t === null) return;
+      act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the organiser." : "Note removed.");
+    };
+    const more = $("lcMore"); if (more) more.ontoggle = () => { if (more.open) sessionStorage.setItem("lcMoreOpen", "1"); else sessionStorage.removeItem("lcMoreOpen"); };
+    sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed."));
+    /* Players get a notice the first time they see newly shared courts. */
+    if (!isHostLive && sh) {
+      const k = "campaCourtsSeen:" + GID;
+      if (localStorage.getItem(k) !== row.courts_shared_at) {
+        localStorage.setItem(k, row.courts_shared_at);
+        setTimeout(() => toast("Courts are out. Your court is under Courts on this page."), 400);
+        const l = document.getElementById("nList");
+        if (l && !l.querySelector('[data-courtsout]')) l.insertAdjacentHTML("afterbegin", `<button class="row" data-kind="game" data-open="${APP_ID}" data-courtsout="1" role="status"><div class="sicon">${COURT}</div><div class="main"><b>Courts are out</b><span>${esc(ag.title)} · see your court and who you're playing with</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);
+      }
+    }
+  }
+
   /* ------------------------------------------------------------- Host panel */
   const origDetail = window.renderDetail;
   window.renderDetail = function () {
     const r = origDetail.apply(this, arguments);
-    try { if (loaded && current && current.id === APP_ID) { if (isHostLive) hostPanel(); playerNote(); } } catch (e) { console.error(e); }
+    try { if (loaded && current && current.id === APP_ID) { courtsPanel(); if (isHostLive) hostPanel(); playerNote(); } } catch (e) { console.error(e); }
     return r;
   };
   /* A player's own credit / refund note when the host cancels. */
@@ -494,6 +624,7 @@ window.addEventListener("load", function () {
         <div class="lhhead">Hosts and payments</div>
         <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Hosts</b><span>${esc(hostsSub)}</span></div>${I.chev}</button>
         <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${I.chev}</button>
+        <button type="button" class="lhset" data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"><span class="lhic sm">${ico('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>')}</span><div class="main"><b>Repeat every week</b><span>${row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off. Turn on to run this game every week."}</span></div><span class="lsw" aria-hidden="true"><i></i></span></button>
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${I.chev}</button>
       </div>
       ${row.cancelled ? '<div class="lhcard"><p class="lhempty"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p></div>' : `<button type="button" class="lhcancel" data-lhost="cancel"><span class="lhic sm">${I.x}</span><div class="main"><b>Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>`}`;
@@ -505,6 +636,8 @@ window.addEventListener("load", function () {
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     sec.querySelector('[data-lhost="refund"]').onclick = refundPlayer;
     sec.querySelector('[data-lhost="hosts"]').onclick = () => push({ type: "hosts" });
+    const rp = sec.querySelector('[data-lhost="repeat"]');
+    if (rp) rp.onclick = () => { const on = !row.repeat_weekly; act(() => db.rpc("host_set_repeat", { p_game: GID, p_on: on }), on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off."); };
     sec.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
   }
   /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
