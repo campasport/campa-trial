@@ -144,6 +144,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 #liveCourts .lcgh{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:14px 14px 4px;border-top:1px solid var(--border-secondary,#DFE1E2);font-weight:700;font-size:15px;color:var(--text-strong,#021E19)}
 #liveCourts .lcgh small{font-weight:400;font-size:13px;color:var(--text-tertiary,#5D605D)}
 #liveCourts .lcp{border-top:0;align-items:flex-start;padding:10px 14px}
+#liveCourts .lcmore .lhempty{padding:0 14px 14px}/* lines up with the See more heading (Joseph, 15 Dec 2026) */
 #liveCourts .lcav{flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg-tertiary,#DFE1E2);color:var(--text-secondary,#434643);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 #liveCourts .lcpr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 #liveCourts .lcpill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
@@ -260,6 +261,12 @@ svg.i.sp,svg.i.sm.sp,svg.i.xs.sp{stroke-width:1.65}
 #joinGroup.jgone{height:0!important;margin-top:0!important;margin-bottom:0!important;opacity:0;transform:scale(.6)}
 .gsum .tag.jpop{animation:fxPop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes jspin{to{transform:rotate(360deg)}}
+/* Saving overlay: fades the screen and shows a spinner (Joseph, 15 Dec 2026) */
+.lbusy{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.72);opacity:0;transition:opacity .18s ease;pointer-events:all}
+.lbusy.on{opacity:1}
+.lbspin{width:36px;height:36px;border-radius:50%;border:3px solid var(--border-secondary,#EAECF0);border-top-color:var(--action,#287D6B);animation:jspin .7s linear infinite}
+.lblab{font-size:var(--text-sm);font-weight:600;color:var(--text-secondary)}
+@media (prefers-reduced-motion:reduce){.lbspin{animation-duration:1.6s}}
 #sharePop:focus{outline:none}
 #h-games.fx-refresh{animation:fxRise .4s ease both}
 @media (prefers-reduced-motion:reduce){.arearow,.loc.settle,.loc.settle #locName,#h-games.fx-refresh,.arearow.nudge,.arearow.picked .archeck{animation:none}.loc .locchev{transition:none}}

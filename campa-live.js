@@ -202,6 +202,15 @@ window.addEventListener("load", function () {
       openLivePay(g);
     }
   }
+  /* A faded screen with a spinner while something saves, so it never looks frozen. */
+  function busy(label) {
+    const o = document.createElement("div");
+    o.className = "lbusy"; o.setAttribute("role", "status"); o.setAttribute("aria-live", "polite");
+    o.innerHTML = `<span class="lbspin" aria-hidden="true"></span><span class="lblab">${esc(label)}…</span>`;
+    document.body.appendChild(o);
+    requestAnimationFrame(() => o.classList.add("on"));
+    return () => { o.classList.remove("on"); setTimeout(() => o.remove(), 200); };
+  }
   async function act(call, msg, tone) {
     try { const { error } = await call(); if (error) throw error; await refresh(); toast(msg, tone); }
     catch (e) { toast(word(e), "warn"); }
@@ -698,7 +707,16 @@ window.addEventListener("load", function () {
     sec.querySelector('[data-lhost="refund"]').onclick = refundPlayer;
     sec.querySelector('[data-lhost="hosts"]').onclick = () => push({ type: "hosts" });
     const rp = sec.querySelector('[data-lhost="repeat"]');
-    if (rp) rp.onclick = () => { const on = !row.repeat_weekly; act(() => db.rpc("host_set_repeat", { p_game: GID, p_on: on }), on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off."); };
+    /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
+       fades under a spinner until it's saved (Joseph, 15 Dec 2026). */
+    if (rp) rp.onclick = async () => {
+      if (document.querySelector(".lbusy")) return;
+      const on = !row.repeat_weekly;
+      rp.setAttribute("aria-checked", String(on));
+      const done = busy(on ? "Turning on repeat" : "Turning off repeat");
+      try { await act(() => db.rpc("host_set_repeat", { p_game: GID, p_on: on }), on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off."); }
+      finally { done(); if (rp.isConnected) rp.setAttribute("aria-checked", String(!!row.repeat_weekly)); }
+    };
     sec.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
   }
   /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
