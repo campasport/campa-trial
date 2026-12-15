@@ -6336,11 +6336,9 @@ function openCourtMap(g,ri=0){
     rows.forEach((rw,ri2)=>{let x=P2;const y=P2+ri2*(ch+gp*2);
       rw.forEach(c=>{if(c==='club'){const w=span*cw+(span-1)*gp;o+=`<rect class="club" x="${x}" y="${y}" width="${w}" height="${ch}" rx="6"/><text class="clubt lay" transform="translate(${x+w/2+6} ${y+ch/2}) rotate(-90)">Clubhouse</text><circle class="meet" cx="${x+w/2}" cy="${y+ch+12}" r="6"/>`;x+=w+gp;return;}
         const me=r.court===c,grp=c<=r.courts;
-        /* Players on each court, this round: one pair each side of the net (15 Dec 2026). */
-        const cc=((teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[])[c-1];
-        const fn=n=>{const f=String(n).split(' ')[0];return esc(f.length>7?f.slice(0,6)+'…':f);};
-        const pn=(a,y0)=>(a||[]).map((n,k)=>`<text class="pn${n==='You'?' me':''}" x="${x+cw/2}" y="${y0+k*9}">${fn(n)}</text>`).join('');
-        o+=`<rect class="ct${me?' me':r.host&&grp?' grp':''}" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="6"/><line class="net" x1="${x+5}" y1="${y+ch/2}" x2="${x+cw-5}" y2="${y+ch/2}"/><text class="cn lay${me?' me':''}" x="${x+cw/2}" y="${cc?y+ch/2-24:y+ch/2-12}">${c}</text>${cc?pn(cc.A,y+ch/2-13)+pn(cc.B,y+ch/2+11):''}`;x+=cw+gp;});});
+        /* Names on the courts were too small to read (Joseph, 15 Dec 2026); they are listed
+           under the map instead. */
+        o+=`<rect class="ct${me?' me':r.host&&grp?' grp':''}" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="6"/><line class="net" x1="${x+5}" y1="${y+ch/2}" x2="${x+cw-5}" y2="${y+ch/2}"/><text class="cn lay${me?' me':''}" x="${x+cw/2}" y="${y+ch/2-12}">${c}</text>`;x+=cw+gp;});});
     o+=`<text class="clubt lay" x="${LW/2}" y="${LH-4}">${esc(LAY.bottom||'Entrance and car park')}</text></svg>`;return o;};
   const draw=()=>{const r=rs[ri];
     let svg=`<svg class="cm" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(venueOf(g).name)}: ${N} courts. ${r.court?'Your court, '+r.court+', is highlighted.':'You are sitting out this round.'}">`;
