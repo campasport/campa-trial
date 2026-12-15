@@ -99,6 +99,7 @@ window.addEventListener("load", function () {
     payeeId = g.payee_id || g.host_id;
     try { const { data: hl } = await db.rpc("game_host_list", { p_game: GID }); hostsList = hl || []; } catch (e) { hostsList = []; }
     isHostLive = g.host_id === who.id || hostsList.some((h) => h.user_id === who.id);
+    window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;
     // Keep names unique on screen (two "Sam K." become "Sam K." and "Sam K. 2").
