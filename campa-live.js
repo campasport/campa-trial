@@ -509,7 +509,7 @@ window.addEventListener("load", function () {
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
     if (!isHostLive) {
-      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>${esc(hostFirst)} will share the courts before the game. You'll get a notice when they're out.</span></div></div>`;
+      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>The host is still setting the courts. You'll get an alert when they're up.</span></div></div>`;
       else {
         h += d.rounds.map((_, ri) => { const l = courtLines(d, ri, true); return `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${l || '<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">You sit out this round. You’re first on next round.</span></div>'}`; }).join("");
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
