@@ -586,11 +586,30 @@ window.addEventListener("load", function () {
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
     if ($("lcBuild")) $("lcBuild").onclick = () => { courtDraft = buildDraw(false); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Courts built by level. Check them, then share."); };
     if ($("lcShuffle")) $("lcShuffle").onclick = () => { courtDraft = buildDraw(true); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Shuffled. Levels stay close on each court."); };
-    if ($("lcShare")) $("lcShare").onclick = () => {
+    /* Only players whose court changed hear about it (Joseph, 15 Dec 2026). A player's "court"
+       is, for each round, which court they're on, who's with them and who they're against, or
+       sitting out. The server works out the same thing and sends the notices. */
+    const courtSig = (d, u) => !d || !d.rounds ? "" : d.rounds.map((rnd, ri) => {
+      const ci = rnd.findIndex((c) => (c.A || []).includes(u) || (c.B || []).includes(u));
+      if (ci < 0) return ((d.bench || [])[ri] || []).includes(u) ? "b" : "-";
+      const c = rnd[ci], inA = (c.A || []).includes(u);
+      return `${ci + 1}:${[...((inA ? c.A : c.B) || [])].sort().join(",")}/${[...((inA ? c.B : c.A) || [])].sort().join(",")}`;
+    }).join("|");
+    if ($("lcShare")) $("lcShare").onclick = async () => {
       const again = shared();
-      if (!confirm(again ? `Share the changes with the ${going().length} players going? They'll get a notice.` : `Share the courts with the ${going().length} players going? They'll get a notice.`)) return;
       const draw = { rounds: courtDraft.rounds, bench: courtDraft.bench || [] };
-      act(() => db.rpc("host_share_courts", { p_game: GID, p_draw: draw }), again ? "Changes shared. Everyone playing has been told." : "Courts shared. Everyone playing has been told.");
+      const hs = new Set([row.host_id, ...hostsList.map((x) => x.user_id)]);
+      const players = going().filter((b) => !hs.has(b.user_id));
+      const told = again ? players.filter((b) => courtSig(row.court_draw, b.user_id) !== courtSig(draw, b.user_id)).length : players.length;
+      const who = told === 1 ? "1 player" : `${told} players`;
+      if (!confirm(again ? (told ? `Share the changes? The ${who} whose court changed will get a notice.` : "Share the changes? Nobody's court changed, so no one gets a notice.") : `Share the courts with the ${who} going? They'll get a notice.`)) return;
+      try {
+        const { data: n, error } = await db.rpc("host_share_courts", { p_game: GID, p_draw: draw });
+        if (error) throw error;
+        await refresh();
+        const k = typeof n === "number" ? n : told, kw = k === 1 ? "1 player" : `${k} players`;
+        toast(again ? (k ? `Changes shared. ${kw} whose court changed ${k === 1 ? "has" : "have"} been told.` : "Changes shared. Nobody's court changed, so no one was told.") : `Courts shared. ${kw} ${k === 1 ? "has" : "have"} been told.`);
+      } catch (e) { toast(word(e), "warn"); }
     };
     if ($("lcEdit")) $("lcEdit").onclick = () => { courtEditing = true; swapPick = null; renderDetail(); };
     if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
