@@ -150,6 +150,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 #liveCourts .lcpill.ok{background:var(--bg-brand-soft,#F0FDF9);color:var(--text-brand,#216053)}#liveCourts .lcpill.pend{background:#FEF0E6;color:#93370D}#liveCourts .lcpill.grey{background:var(--bg-tertiary,#DFE1E2);color:var(--text-secondary,#434643)}
 #liveCourts .lcchk{padding:7px 12px;min-height:32px;font-size:13px}
 .cmnames .lcrow.bench{background:none;border-style:dashed;color:var(--text-tertiary,#5D605D)}
+.fillbar{height:8px;border-radius:999px;background:var(--grey-100,#DFE1E2);overflow:hidden;margin-top:14px}.fillbar i{display:block;height:100%;border-radius:inherit;background:var(--green-500,#287D6B);transition:width .4s ease}.fillbar.full i{background:var(--green-700,#19453D)}
 </style>
 <style>
 :root{
@@ -6634,6 +6635,10 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
     <h2 class="dsec">Who's playing</h2>
     ${g.in.length?`<div class="whorow"><span class="avstack lg">${ranked.slice(0,5).map(n=>`<span class="avatar">${ini(n)}${face(n)}</span>`).join('')}</span><div class="it"><b>${g.in.length} of ${g.cap} going</b><span>${spotsText(g)}${g.wait.length&&!/waiting/.test(spotsText(g))?' · '+g.wait.length+' waiting':''}</span></div></div>
+    ${(()=>{/* Fill bar (Joseph, 15 Dec 2026): how full the game is, under the spots line and above
+       Show all players. Replaces the 7 Dec "no going bar" rule for Who's playing only. */
+      const pc=g.cap?Math.min(100,Math.round(g.in.length/g.cap*100)):0;
+      return `<div class="fillbar${pc>=100?' full':''}" role="progressbar" aria-label="${pc}% full" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${Math.max(pc,g.in.length?3:0)}%"></i></div>`;})()}
     <button type="button" class="btn btn-secondary btn-block" id="seeAll" style="margin-top:12px">Show all players</button>`:`<div class="estate-row"><span class="eicon">${EI.users}</span><div><b>No one yet</b><p>Be the first to join this game.</p></div></div>`}
     ${isHost(g)?`<div id="otPanel"></div>`:''}
     ${isHost(g)&&payOf(g).mode!=='free'?hostPayments(g):''}
