@@ -46,6 +46,8 @@ window.addEventListener("load", function () {
     spots_open: "There are still spots open, so you can join now instead.",
     profile_missing: "Finish setting up your profile first, then join.",
     game_not_found: "This game isn't running any more.",
+    removed_by_host: "The host has removed you from this game, so you can't rejoin it.",
+    cant_remove_host: "Hosts can't be removed. Take them off as a co-host first.",
     not_signed_in: "Please sign in again.",
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
@@ -206,6 +208,8 @@ window.addEventListener("load", function () {
     if (v === "maybe") { toast("Maybe isn't used in this trial. Tap I'm in when you're sure."); return; }
     if (v === "out") return origReply(v);
     if (v === "in" || v === "pay") {
+      const me = list.find((b) => who && b.user_id === who.id);
+      if (me && me.status === "removed") return toast(WORDS.removed_by_host, "warn");
       if (g.in.length >= g.cap) return act(() => db.rpc("join_waitlist", { p_game: GID }), "You're on the waitlist. You'll be told if a spot opens. You only pay if you get one.");
       openLivePay(g);
     }
@@ -564,7 +568,7 @@ window.addEventListener("load", function () {
       };
       const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
       const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id);
-        return `<div class="lcp"><span class="lcav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span><div class="main"><b>${esc(nm)}</b><span>${esc(lvName(r.tennis_level))}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}</div><div class="lcpr">${pill(r)}<button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "✓ Checked in" : "Check in"}</button></div></div>`; };
+        return `<div class="lcp"><span class="lcav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span><div class="main"><b>${esc(nm)}</b><span>${esc(lvName(r.tennis_level))}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}${hostIds.has(r.user_id) || r.user_id === row.host_id ? "" : `<button type="button" class="lcrm" data-lcrm="${r.booking_id}" data-n="${esc(nm)}" data-paid="${!!r.paid}">Remove</button>`}</div><div class="lcpr">${pill(r)}<button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "✓ Checked in" : "Check in"}</button></div></div>`; };
       let body = "";
       if (d && d.rounds.length) {
         if (seeRound >= d.rounds.length) seeRound = 0;
@@ -626,6 +630,13 @@ window.addEventListener("load", function () {
       act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the organiser." : "Note removed.");
     };
     const more = $("lcMore"); if (more) more.ontoggle = () => { if (more.open) sessionStorage.setItem("lcMoreOpen", "1"); else sessionStorage.removeItem("lcMoreOpen"); };
+    /* Hosts can remove a player (Joseph, 15 Dec 2026): someone who joined and never paid, a
+       no-show, or anyone else. Paid players get it back as credit; the waitlist hears a spot opened. */
+    sec.querySelectorAll("[data-lcrm]").forEach((x) => x.onclick = () => {
+      const n = x.dataset.n, paid = x.dataset.paid === "true";
+      if (!confirm(`Remove ${n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`)) return;
+      act(() => db.rpc("host_remove_player", { p_booking: x.dataset.lcrm }), `${n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`);
+    });
     sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed."));
     /* Players get a notice the first time they see newly shared courts. */
     if (!isHostLive && sh) {
@@ -651,6 +662,12 @@ window.addEventListener("load", function () {
     const d = document.getElementById("detail"); if (!d) return;
     const old = document.getElementById("liveNote"); if (old) old.remove();
     const mine = list.find((b) => b.user_id === who.id);
+    if (mine && mine.status === "removed") {
+      const rs = document.createElement("section"); rs.id = "liveNote";
+      rs.innerHTML = `<div class="list"><div class="row"><div class="main"><b>You've been removed from this game</b><span>${esc(hostFirst)} removed you, so you can't rejoin it. Anything you paid is back as credit for any ${esc(groupName)} game.</span></div></div></div>`;
+      const an = d.querySelector(".urgent-card"); if (an) an.after(rs); else d.prepend(rs);
+      return;
+    }
     if (!row.cancelled || !mine || !mine.paid || mine.status === "cancelled") return;
     const cashPaid = row.price_cents - (mine.credit_used_cents || 0);
     const sec = document.createElement("section"); sec.id = "liveNote";
