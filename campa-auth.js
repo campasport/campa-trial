@@ -29,6 +29,7 @@
     offline: "Can't reach Campa. Check your connection and try again.",
     not_signed_in: "You've been signed out. Put your email in again.",
     name_missing: "Add your first and last name.",
+    name_chars: "Names can only use letters, spaces, hyphens and apostrophes.",
     handle_format: "Handles are 3 to 20 letters, numbers, full stops or underscores.",
     handle_reserved: "That handle is reserved. Try another.",
     handle_taken: "That handle was just taken. Try another.",
@@ -250,7 +251,7 @@ async function obAuthSave() {
   }
 }
 function STEP_FOR_KEY(k) {
-  return ({ not_signed_in: "email", name_missing: "name", handle_format: "name", handle_reserved: "name",
+  return ({ not_signed_in: "email", name_missing: "name", name_chars: "name", handle_format: "name", handle_reserved: "name",
     handle_taken: "name", dob_missing: "dob", dob_future: "dob", under_age: "dob", dob_locked: "dob",
     bad_level: "level", bad_gender: "gender", terms_missing: "terms" })[k];
 }

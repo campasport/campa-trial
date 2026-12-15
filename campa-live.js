@@ -82,10 +82,15 @@ window.addEventListener("load", function () {
     return out;
   }
 
+  /* Names typed by players are shown in many places, some of them built as HTML. Characters
+     that could turn a name into code are taken out here, where names enter the app
+     (security audit, Joseph Spanti, 15 Dec 2026). An apostrophe becomes ’ so O'Brien still reads right. */
+  const safe = (t) => String(t == null ? "" : t).replace(/[<>"`\\&]/g, "").replace(/'/g, "\u2019").trim();
   const nameOf = (b) => {
     if (who && b.user_id === who.id) return "You";
     const p = b.profiles || {};
-    return `${p.first_name || "Player"} ${(p.last_name || "").slice(0, 1).toUpperCase()}${p.last_name ? "." : ""}`.trim();
+    const f = safe(p.first_name), l = safe(p.last_name);
+    return `${f || "Player"} ${l.slice(0, 1).toUpperCase()}${l ? "." : ""}`.trim();
   };
   const holding = (b) => b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at) > new Date();
 
@@ -147,9 +152,9 @@ window.addEventListener("load", function () {
         g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       myCredit = typeof c === "number" ? c : 0;
-      if (hp) hostFirst = hp.first_name || hostFirst;
-      window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && hp.first_name) || null;
-      if (gr && gr.name) groupName = gr.name;
+      if (hp) hostFirst = safe(hp.first_name) || hostFirst;
+      window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
+      if (gr && gr.name) groupName = safe(gr.name);
     } catch (e) { myCredit = 0; }
     if (payid === null && g.accepts_payid) db.rpc("game_payid", { p_game: GID }).then((q) => { if (q && !q.error && q.data) payid = q.data; }).catch(() => {});
     try {
@@ -750,7 +755,7 @@ window.addEventListener("load", function () {
   async function giveCredit() {
     const people = {};
     list.filter((b) => b.user_id !== who.id).forEach((b) => { people[b.user_id] = b._n; });
-    credList.forEach((c) => { people[c.user_id] = people[c.user_id] || `${c.first_name} ${(c.last_name || "").slice(0, 1)}.`; });
+    credList.forEach((c) => { people[c.user_id] = people[c.user_id] || `${safe(c.first_name)} ${safe(c.last_name).slice(0, 1)}.`; });
     const ids = Object.keys(people);
     if (!ids.length) { toast("Nobody to give credit to yet. Players show here once they've joined a game of yours.", "warn"); return; }
     const pick = prompt("Who gets the credit? Type the number:\n" + ids.map((id, i) => `${i + 1}. ${people[id]}`).join("\n"), "1");
