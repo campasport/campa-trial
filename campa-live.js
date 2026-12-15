@@ -509,7 +509,7 @@ window.addEventListener("load", function () {
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
     if (!isHostLive) {
-      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>The host is still setting the courts. You'll get an alert when they're up.</span></div></div>`;
+      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts not set yet</b><span>The host sets the courts once everyone’s in, close to game day. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
       else {
         h += d.rounds.map((_, ri) => { const l = courtLines(d, ri, true); return `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${l || '<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">You sit out this round. You’re first on next round.</span></div>'}`; }).join("");
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
@@ -520,7 +520,7 @@ window.addEventListener("load", function () {
       const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
       if (sh && !chg) h += `<div class="lcstatus"><span class="lcbadge">${TICK}Shared with everyone playing</span></div>`;
       else if (chg) h += `<div class="lcwarn">You've changed the courts since you shared them. Players still see the old courts until you share the changes.</div>`;
-      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts coming soon until you share.</span></div>`;
+      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts not set yet until you share.</span></div>`;
       if (d && courtEditing) h += `<p class="lchint">Tap a player, then another player in the same round, to swap them.</p>`;
       if (d) h += d.rounds.map((_, ri) => `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${courtLines(d, ri, false, courtEditing)}`).join("");
       else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;

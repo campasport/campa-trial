@@ -11566,7 +11566,7 @@ const TOUR_STEPS=[
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
      lists every player for them. Shown on the live app only, where the Courts section exists. */
   {host:true, liveOnly:true, sel:'#liveCourts', t:'Share courts and See more',
-   b:'On your game, under Courts, build the courts by level and shuffle until you\u2019re happy. Share courts locks them and tells everyone going. Until then players see Courts coming soon. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
+   b:'On your game, under Courts, build the courts by level and shuffle until you\u2019re happy. Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
    before(){stack=[];goTab('home');openGame(TRIAL_GAME);setTimeout(()=>{const el=document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},60);}},
   {sel:'#h-games .ecard', t:"You're all set",
