@@ -1022,6 +1022,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* 8px padding-bottom matches the week bar's 8px margin-top, so the row sits evenly. */
 .calsticky{display:flow-root;position:sticky;top:-16px;z-index:6;background:var(--bg-primary);margin:0 -16px;padding:0 16px 8px;box-shadow:0 6px 16px -6px rgba(2,30,24,.10),0 1px 0 var(--grey-100)}
 .share-pop{max-height:86%;overflow-y:auto;scrollbar-width:none}
+/* Join and pay sits a little taller so PayID details and the button fit without scrolling (Joseph, 15 Dec 2026). */
+#payPop{max-height:94%}
 /* Only the body of a pop-up scrolls; the grip and title stay put. Scrolling the whole
    panel let the title and grip slide up out of view (Joseph, 5 Dec 2026). The body
    takes the panel's side padding as its own so full-bleed rows are not clipped. */

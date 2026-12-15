@@ -148,6 +148,7 @@ window.addEventListener("load", function () {
       window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && hp.first_name) || null;
       if (gr && gr.name) groupName = gr.name;
     } catch (e) { myCredit = 0; }
+    if (payid === null && g.accepts_payid) db.rpc("game_payid", { p_game: GID }).then((q) => { if (q && !q.error && q.data) payid = q.data; }).catch(() => {});
     try {
       if (isHostLive) { const { data: pl } = await db.rpc("host_player_list", { p_game: GID }); playerRows = pl || []; }
       else { const { data: nt } = await db.from("booking_notes").select("body").eq("game_id", GID).eq("user_id", who.id).maybeSingle(); myNote = nt ? nt.body : null; }
@@ -214,7 +215,8 @@ window.addEventListener("load", function () {
   };
   async function openLivePay(g) {
     payOpener = document.activeElement;
-    try { const { data: c } = await db.rpc("my_credit", { p_host: row.host_id }); if (typeof c === "number") myCredit = c; } catch (e) {}
+    /* The sheet draws straight away (Joseph, 15 Dec 2026): credit and the PayID are already
+       loaded with the game, so nothing waits on the server here. */
     const price = row.price_cents, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const org = hostFirst;
     const cut = row.credit_cutoff_hours || 24;
