@@ -3976,6 +3976,76 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 /* Decision rows keep the solid button on the right, the way a pair of choices reads.
    Informational rows stay quiet, so solid green means a decision is waiting on you. */
 #tab-notifications .nacts .btn{flex:0 1 auto;min-width:0}
+
+/* Sports on the home row (Joseph Spanti, 17 Dec 2026, option 3): the same icon tiles as Home, inside the filter.
+   Swipe sideways, tap to turn a sport on or off. Green with a tick = on the row, dashed grey = off. Replaces the second sheet. */
+.srhead{display:flex;align-items:baseline;justify-content:space-between}.srreset{border:0;background:none;font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-brand);padding:4px 0;cursor:pointer}
+/* Hint under the heading (Joseph Spanti, 17 Dec 2026): 13px and darker, with the count picked out. */
+.srhint{margin:-2px 0 4px;font-size:13px;line-height:1.4;color:var(--text-primary)}.srhint b{font-weight:600}
+.srow{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px 4px;padding:6px 16px 0}.srow::-webkit-scrollbar{display:none}
+/* Only the sport row moves sideways (Joseph Spanti, 17 Dec 2026). The row's edge-to-edge bleed made the whole
+   sheet body 16px wider than the sheet, so the chips and headings could be dragged left. The body now spans the
+   sheet's full width with the same 16px inset, and never scrolls sideways. */
+#filtPop .popbody{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;overflow-x:hidden;overscroll-behavior-x:none}
+.srow .cat{position:relative;padding:8px 10px 6px}.srow .cat .ci{position:relative}
+.srow .cat[aria-pressed="false"]{color:var(--text-tertiary,#8a8f8c)}
+/* Off tiles use the same 1px solid line as the unselected chips below (Joseph Spanti, 17 Dec 2026). */
+.srow .cat[aria-pressed="false"] .ci{background:none;border:1px solid var(--border-control);color:var(--text-tertiary,#8a8f8c)}
+.srow .cat[aria-pressed="true"]::after{display:none}
+.srow .cat .tk{position:absolute;right:-4px;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--bg-primary,#fff);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--bg-brand-solid)}
+.srow .cat .ci .tk svg{width:10px!important;height:10px!important;stroke:var(--text-brand)!important;color:var(--text-brand)!important;stroke-width:3.5;fill:none}
+.srow .cat[aria-pressed="false"] .tk{display:none}
+/* Option B (Joseph Spanti, 17 Dec 2026): on = light tile with a dark green tick circle, so it never reads as Home's dark "viewing now" tile. */
+.srow .cat[aria-pressed="true"] .ci{background:var(--bg-brand-soft)!important;color:var(--text-brand)!important}
+.srow .cat[aria-pressed="true"] .ci svg.i{color:var(--text-brand)!important;stroke:var(--text-brand)!important}
+.srow .cat .tk{background:var(--bg-brand-solid)!important;box-shadow:0 0 0 2px var(--bg-primary,#fff)!important}
+.srow .cat .ci .tk svg{stroke:#fff!important;color:#fff!important}
+
+/* ===== 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: Airbnb-style type, three-line game card,
+   sport pickers, alert thumbnail rings. ===== */
+/* Type: one weight lighter, fixed size/line-height pairs, reading text 15/22, game facts stay 16px,
+   section headings bigger but lighter. Measured against airbnb.com.au at 390px. */
+.ecard h3{font-size:18px;line-height:22px;font-weight:650;letter-spacing:-0.01em}
+.ecard .when{font-size:15px;line-height:20px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.ecard .when .cprice{font-size:15px;font-weight:600;color:var(--text-primary)}
+#detail .dtitle{font-weight:650;line-height:30px;letter-spacing:-0.015em;text-wrap:balance}
+#detail .dsum{font-size:14px;line-height:20px}
+#detail h2.dsec{font-size:21px;line-height:26px;font-weight:600;letter-spacing:-0.01em}
+#detail .irow .it b{font-weight:500;font-variant-numeric:tabular-nums}
+#detail .irow .it span{font-size:14px;line-height:20px;color:var(--text-tertiary)}
+#detail .dabout{font-size:15px;line-height:22px;color:var(--text-primary);text-wrap:pretty}
+#detail .orgline .orgtxt,#detail .orgline .orgtxt *{font-size:15px;line-height:20px}
+#detail .orgline b{font-weight:600}
+#detail ul.rules li,#detail ul.rules li span{font-size:15px;line-height:22px}
+#detail .whorow .it b{font-size:16px;font-weight:500}
+#detail .whorow .it span{font-size:14px;line-height:20px;color:var(--text-tertiary)}
+#seeAll{font-weight:600}
+/* Game card: three lines (title; when, where, price; level and type) and a fill bar.
+   The bar label is a fixed column so every bar ends in the same place. */
+.ecard .by{font-size:15px;line-height:20px;font-weight:400;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.ecard .going2{display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:0 8px}
+.ecard .gbar{flex:1;height:4px;border-radius:2px;background:var(--grey-100);overflow:hidden}
+.ecard .gbar i{display:block;height:100%;border-radius:2px;background:var(--green-500)}
+.ecard .glab{flex:0 0 84px;text-align:right;font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ecard .going2.near .glab{color:var(--green-500);font-weight:600}
+.ecard .going2.full .gbar i{background:var(--green-700)}
+.ecard .going2.full .glab{color:var(--text-primary);font-weight:600}
+.ecard .going2.cx .gbar i{background:var(--grey-300)}
+.ecard .going2.cx .glab{color:var(--alert);font-weight:600}
+/* Sport pickers: search, one-line hint, then the filter sheet's swipe row of tiles. */
+.pkwrap .search{margin:0 0 6px}
+.pkwrap .search input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important;border-radius:0!important}
+.pkwrap .pkhint:empty{display:none}
+.pkwrap .pknone{margin:8px 0 0}
+.srow .cat[aria-pressed="true"] .ci{box-shadow:inset 0 0 0 1.5px var(--green-500)}
+.onbsearch{margin:16px 0 0}.onbsearch input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important}
+/* Alerts: square group photos get the same coloured ring as the circles, for the red
+   (urgent) and amber (needs you) alerts only. Drawn over the photo, which used to hide it. */
+#tab-notifications .list .nthumb .gthumb{position:relative}
+#tab-notifications .list .nthumb .nbadge{z-index:2}
+#tab-notifications .list [data-imp="1"] .nthumb .gthumb::after,#tab-notifications .list [data-imp="2"] .nthumb .gthumb::after,
+#tab-notifications .list .nurgent .nthumb .gthumb::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--apricot-300);pointer-events:none;z-index:1}
+#tab-notifications .list .nurgent .nthumb .gthumb::after{box-shadow:inset 0 0 0 2px var(--alert)}
 </style>
 </head>
 <body>
@@ -5678,6 +5748,36 @@ function toggleSave(id){const on=!savedGames.has(id);on?savedGames.add(id):saved
 /* Capture phase, so tapping the ribbon never opens the game underneath it. */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopPropagation();e.preventDefault();toggleSave(+b.dataset.save);},true);
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-save]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();toggleSave(+b.dataset.save);}},true);
+/* Game card lines 3 and 4 (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): level and type as plain
+   text, then a fill bar. "N/M going" normally; "N left" in green at 2 or fewer; "N waiting" when
+   full (the photo tag already says Full). A player who is in sees the count only. */
+function cardLine3(g){const bits=[bandText(g),vibeName(vibeOf(g))];
+  if(g.membersOnly&&typeof memOf==='function'&&memOf(g))bits.push('Members');
+  if(g.tour&&typeof TOUR_FMT!=='undefined'&&TOUR_FMT[g.tour.fmt])bits.push(TOUR_FMT[g.tour.fmt]);
+  return esc(bits.filter(Boolean).join(' \u00b7 '));}
+function cardFill(g){const n=g.in.length,cap=g.cap||1,left=cap-n-(g.offered?1:0),pct=Math.min(100,Math.round(n/cap*100));
+  let cls='',lab;
+  if(g.cancelled){cls=' cx';lab='Cancelled';}
+  else if(g.preview){lab=spotsText(g);}
+  else if(g.one){lab=n<cap?'Looking for 1':`${n}/${cap} players`;}
+  else if(n>=cap){cls=' full';lab=g.wait&&g.wait.length?`${g.wait.length} waiting`:'Full';}
+  else if(g.mine==='in'&&!isHost(g)){lab=`${n}/${cap} going`;}
+  else if(left<=2){cls=' near';lab=`${left} left`;}
+  else lab=`${n}/${cap} going`;
+  return `<div class="going2${cls}"><span class="gbar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="glab">${lab}</span></div>`;}
+/* Sport picker (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): a search box, a one-line hint and the
+   filter sheet's swipe row of sport tiles, picked sports first. Off: 1px solid grey; on: green
+   outline, pale fill and a tick. Replaces walls of wrapping sport pills. */
+const PK_TICK='<span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>';
+function sportPickerHTML(o){const sel=o.selected||[],order=[...sel.filter(k=>o.pool.includes(k)),...o.pool.filter(k=>!sel.includes(k))];
+  return `<label class="search pksearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" class="pkq" placeholder="Search ${o.pool.length} sports" aria-label="Search sports" autocomplete="off"></label>`+
+    `<p class="srhint pkhint">${o.hint||''}</p><div class="srow pkrow" role="group" aria-label="${esc(o.label||'Sports')}">${order.map(k=>`<button type="button" class="cat" ${o.attr}="${k}" aria-pressed="${sel.includes(k)}"><span class="ci">${ico(k,'i sm sp')}${PK_TICK}</span>${label(k)}</button>`).join('')}${o.extra||''}</div><p class="pknone hint hidden">No sport matches that.</p>`;}
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.pkq');if(!q)return;const t=q.value.trim().toLowerCase();
+  if(q.hasAttribute('data-obq')){if(typeof ob!=='undefined')ob.sq=q.value;document.querySelectorAll('.onb-pill[data-ob="sport"]').forEach(b=>b.classList.toggle('hidden',!!t&&!b.textContent.toLowerCase().includes(t)));return;}
+  const wrap=q.closest('.pkwrap');if(!wrap)return;let n=0;
+  wrap.querySelectorAll('.pkrow .cat').forEach(b=>{const m=!t||b.textContent.toLowerCase().includes(t);b.classList.toggle('hidden',!m);if(m)n++;});
+  const row=wrap.querySelector('.pkrow');if(row)row.scrollLeft=0;const no=wrap.querySelector('.pknone');if(no)no.classList.toggle('hidden',n>0);});
+function obHide(k){return typeof ob!=='undefined'&&ob.sq&&!label(k).toLowerCase().includes(ob.sq.trim().toLowerCase())?' hidden':'';}
 function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
       <div class="banner b-default">
         ${ico(g.sport)}${picCar(g)}
@@ -5697,8 +5797,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
       </div>
       <h3>${g.title}</h3>
       <div class="when">${whenDay(g)} · ${g.time} · ${g.venue} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
-      <div class="by">${vibeChip(g)}${esc(g.desc||g.group)}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span style="color:${g.cancelled?'var(--alert)':g.preview?'var(--text-tertiary)':'var(--green-500)'}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
+      <div class="by">${cardLine3(g)}</div>
+      ${cardFill(g)}
     </button>`;}
 function gameMatches(g){return !isSched(g)&&!isPast(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
@@ -8378,7 +8478,7 @@ const VIEWS={
         <!-- Sport sits above the cover on purpose: the stock images are sport specific,
              so the choice has to be made before there is anything sensible to show. -->
         <label class="field"><span>Main sport</span><select name="sport" id="ngSport">${sportOpts('tennis')}</select></label>
-        <div class="field"><span>Other sports (optional)</span><p class="hint" style="margin:0 0 8px">For clubs that run more than one. Games can be any of these.</p><div class="chips ngmore" id="ngMore" role="group" aria-label="Other sports" style="flex-wrap:wrap;margin:0;padding:0"></div></div>
+        <div class="field"><span>Other sports (optional)</span><div class="pkwrap" id="ngMore" style="margin-top:8px"></div></div>
         <div class="field"><span id="ngCovLbl">Cover</span>
           <div class="coverpick" id="ngCover" aria-labelledby="ngCovLbl"></div>
           <p class="hint" id="ngCount" style="margin:8px 0 0"></p>
@@ -8421,13 +8521,11 @@ const VIEWS={
            stock sheet follows the change; an uploaded photo is the organiser's own and
            is left alone. */
         let more=[],moreAll=false;
+        const ngHint=()=>(more.length?`<b>${more.length} selected.</b> `:'')+'For clubs that run more than one. Games can be any of these.';
         const drawMore=()=>{const box=document.getElementById('ngMore');if(!box)return;more=more.filter(k=>k!==sportSel.value);
-          /* 40 chips is a wall: show the common ones and anything picked, the rest on request. */
-          const TOP=['tennis','padel','pickleball','badminton','basketball','volleyball','football','netball'];
-          const pool=SPORTS.filter(k=>k!=='all'&&k!==sportSel.value),list=moreAll?pool:pool.filter(k=>TOP.includes(k)||more.includes(k));
-          box.innerHTML=list.map(k=>`<button type="button" class="chip" data-ngmore="${k}" aria-pressed="${more.includes(k)}">${ico(k,'i sm')}${label(k)}</button>`).join('')+(moreAll?'':`<button type="button" class="chip chipadd" data-ngall="1">Show all ${pool.length}</button>`);};
+          box.innerHTML=sportPickerHTML({pool:SPORTS.filter(k=>k!=='all'&&k!==sportSel.value),selected:more,attr:'data-ngmore',hint:ngHint(),label:'Other sports'});};
         drawMore();
-        document.getElementById('ngMore').onclick=e=>{if(e.target.closest('[data-ngall]')){moreAll=true;drawMore();return;}const b=e.target.closest('[data-ngmore]');if(!b)return;const k=b.dataset.ngmore;more=more.includes(k)?more.filter(x=>x!==k):[...more,k];b.setAttribute('aria-pressed',more.includes(k));};
+        document.getElementById('ngMore').onclick=e=>{const b=e.target.closest('[data-ngmore]');if(!b)return;const k=b.dataset.ngmore;more=more.includes(k)?more.filter(x=>x!==k):[...more,k];b.setAttribute('aria-pressed',more.includes(k));const h=document.querySelector('#ngMore .pkhint');if(h)h.innerHTML=ngHint();};
         sportSel.addEventListener('change',drawMore);
         sportSel.addEventListener('change',()=>{
           if(fromStock!=null){
@@ -8777,7 +8875,7 @@ const VIEWS={
 
       <h2 class="sec">My sports and levels</h2>
       <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span>${chevron()}</button>`;}).join('')||'<p class="hint notice">Add a sport so organisers can match you to the right games.</p>'}</div>
-      ${others.length?`<p class="hint pilot-hide" style="margin:12px 0 8px">Add a sport</p><div class="chips pilot-hide" style="flex-wrap:wrap;margin:0;padding:0">${others.map(k=>`<button class="chip" data-view="sport" data-sport="${k}">${ico(k,'i sm')}${label(k)}</button>`).join('')}<button type="button" class="chip chipadd" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div>`:''}
+      ${others.length?`<div class="pkwrap pilot-hide" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:others,selected:[],attr:'data-view="sport" data-sport',hint:'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`:''}
 
       <h2 class="sec">Cover photo</h2>
       <div id="pfCover">${pfCoverHTML()}</div>
