@@ -38,6 +38,8 @@
     under_age: "You need to be 18 or older to use Campa.",
     dob_locked: "Your date of birth is already saved and can't be changed.",
     bad_level: "Pick a level from the list.",
+    host_has_games: "You run or get paid for upcoming games. Ask Joseph to hand them over to another host, then try again.",
+    paid_upcoming: "You've paid for an upcoming game. Drop out of it first so your credit or refund is sorted, then come back.",
     bad_gender: "Pick one of the options, or skip it.",
     terms_missing: "Agree to the terms to carry on.",
     bad_login: "That email and password don't match. Try again, or email yourself a code instead.",
@@ -114,6 +116,12 @@
       return data;
     },
     async signOut() { await db.auth.signOut(); },
+    /* Delete account (17 Dec 2026): removes the sign-in and everything tied to it. */
+    async deleteAccount() {
+      const { error } = await db.rpc("delete_my_account");
+      if (error) throw rpcErr(error);
+      try { await db.auth.signOut({ scope: "local" }); } catch (e) {}
+    },
   };
   window.CampaAuth = api;
 })();
@@ -292,3 +300,33 @@ document.addEventListener("click", async (e) => {
   if (!CampaAuth.live) { toast("Would sign you out."); return; }
   await CampaAuth.signOut(); location.reload();
 }, true);
+
+/* Delete account, for real in TRIAL (Joseph Spanti, 17 Dec 2026). The screen stays the same;
+   the final confirm now deletes the account on the server, signs out and starts afresh. */
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof VIEWS === "undefined" || !VIEWS.deleteacct) return;
+  const base = VIEWS.deleteacct;
+  VIEWS.deleteacct = function (v) {
+    const view = base(v), after0 = view.after;
+    view.after = function () {
+      if (after0) after0.apply(this, arguments);
+      if (!CampaAuth.live) return;
+      const go = document.getElementById("delGo"); if (!go) return;
+      go.onclick = () => confirmBox("Delete your account?",
+        "This removes your profile, bookings, credit and alerts for good. It cannot be undone.",
+        "Delete my account", async () => {
+          go.disabled = true; go.textContent = "Deleting…";
+          try {
+            await CampaAuth.deleteAccount();
+            toast("Your account has been deleted.");
+            try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+            setTimeout(() => location.replace(location.pathname), 1400);
+          } catch (k) {
+            go.disabled = false; go.textContent = "Delete my account";
+            toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+          }
+        }, true);
+    };
+    return view;
+  };
+});
