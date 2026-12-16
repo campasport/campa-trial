@@ -5677,6 +5677,20 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
     </button>`;}
 function gameMatches(g){return !isSched(g)&&!isPast(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
+/* Redraw a list without flashing (Joseph, 17 Dec 2026: Home went white for a moment after
+   loading). Live data arrives a moment after the page shows; rebuilding the cards made iPhone
+   Safari decode every photo again, which shows as a white flash. Now photos already on
+   screen are moved into the new cards instead of being loaded again. */
+function setHTML(el,html){if(!el)return;
+  const t=document.createElement('template');t.innerHTML=html;const keep=new Map();
+  el.querySelectorAll('img').forEach(i=>{const k=i.getAttribute('src');if(!k)return;if(!keep.has(k))keep.set(k,[]);keep.get(k).push(i);});
+  t.content.querySelectorAll('img').forEach(n=>{const a=keep.get(n.getAttribute('src'));if(!a||!a.length)return;const o=a.shift();
+    const was=o.classList.contains('loaded');[...o.attributes].forEach(x=>{if(!n.hasAttribute(x.name))o.removeAttribute(x.name);});[...n.attributes].forEach(x=>o.setAttribute(x.name,x.value));if(was)o.classList.add('loaded');n.replaceWith(o);});
+  el.replaceChildren(t.content);}
+/* Any photo the browser already has shows straight away, on every screen, instead of
+   flashing the grey loading shimmer for a frame while it waits for onload (17 Dec 2026). */
+(function(){const mark=i=>{if(i.classList&&i.classList.contains('ph')&&!i.classList.contains('loaded')&&i.complete&&i.naturalWidth)i.classList.add('loaded');};
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='IMG')mark(n);else n.querySelectorAll&&n.querySelectorAll('img.ph:not(.loaded)').forEach(mark);}}).observe(document.documentElement,{childList:true,subtree:true});})();
 function renderList(){
   const nx=games.filter(g=>g.mine==='in'&&!g.cancelled&&!isPast(g)).sort((a,b)=>a.day-b.day)[0];
   /* My games sits directly above, so repeating those games here was showing each one twice
@@ -5699,12 +5713,12 @@ function renderList(){
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Change area</button>`);return;}
-  el.innerHTML=list.length?list.map(g=>{let h='';if(sortBy==='date'&&!query){/* trial: preview nights sit under one heading below the live games (Joseph, 16 Dec 2026) */const w=g.preview?'preview':wkKey(g);if(w!==lw){h=`<p class="wkhead">${w==='preview'?'More nights in the group (preview)':wkLabel(w)}</p>`;lw=w;}}return h+ecard(g);}).join('')
+  setHTML(el,list.length?list.map(g=>{let h='';if(sortBy==='date'&&!query){/* trial: preview nights sit under one heading below the live games (Joseph, 16 Dec 2026) */const w=g.preview?'preview':wkKey(g);if(w!==lw){h=`<p class="wkhead">${w==='preview'?'More nights in the group (preview)':wkLabel(w)}</p>`;lw=w;}}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
-       ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`);
+       ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
   if(query){const gs=groups.filter(g=>g.name.toLowerCase().includes(query)||g.sport.includes(query));
-    if(gs.length) el.innerHTML+='<h2 class="sec">Groups</h2><div class="list">'+gs.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}<span class="gsport">${ico(g.sport,'i sm')}</span></div><div class="main"><b>${g.name}</b><span>${g.member?'Member':'Not joined'} · ${mem(g.members)}</span></div></button>`).join('')+'</div>';}
+    if(gs.length){el.innerHTML+='<h2 class="sec">Groups</h2><div class="list">'+gs.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}<span class="gsport">${ico(g.sport,'i sm')}</span></div><div class="main"><b>${g.name}</b><span>${g.member?'Member':'Not joined'} · ${mem(g.members)}</span></div></button>`).join('')+'</div>';}}
   if(mapRefresh&&document.getElementById('mapInner'))mapRefresh();
 }
 const invites=[{group:'Mermaid Beach Tennis',img:'grp-mermaid',sport:'tennis',from:'Priya',members:11,about:'Early Saturday hit at Mermaid Beach courts.'}];
@@ -5878,7 +5892,7 @@ function renderMyGames(){const el=document.getElementById('myGames');if(!el)retu
     el.dataset.quiet=anyOther?'1':'';}
   else if(!mine.length)
     el.innerHTML=out+`<div class="list">${emptyState(EI.search,'Nothing matches','Try another sport, or clear the filter.','<button class="btn btn-secondary btn-md" id="myClear">Clear filter</button>')}</div>`;
-  else el.innerHTML=out;
+  else setHTML(el,out);
   el.querySelectorAll('[data-myf]').forEach(b=>b.onclick=()=>{myFilt.sport=b.dataset.myf;renderMyGames();});
   const hb=el.querySelector('[data-myhost]');
   if(hb)hb.onclick=()=>{myFilt.hosting=!myFilt.hosting;renderMyGames();};
