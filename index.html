@@ -2979,6 +2979,7 @@ h3{font-family:var(--display);font-size:var(--text-md);font-weight:700;line-heig
   color:var(--text-primary);text-align:left;cursor:grab;touch-action:none;
   user-select:none;-webkit-user-select:none;
   transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.me{box-shadow:inset 0 0 0 1.5px var(--action)}.lteams .rule{margin:10px 0 0}#liveCourts .lcpair .btn .i{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
 .plr .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plr:has(.grip){justify-content:flex-start;padding-left:6px;gap:6px}
 .plr:has(.grip) .pn{flex:1 1 auto;min-width:0}
@@ -5225,7 +5226,7 @@ function priceText(g,long){const p=payOf(g);
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
 const iPending=g=>(payOf(g).pending||[]).includes('You');
 const dueOf=g=>{const p=payOf(g);return p.mode==='split'?Math.round(p.amt/Math.max(g.cap,1)*100)/100:p.amt||0;};
-const isHost=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||!!(g.hosts||[]).some(h=>h.n==='You'&&h.st==='yes');
+const isHost=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||!!(g.hosts||[]).some(h=>h.n==='You'&&h.st==='yes')||(window.__liveCourtEdit!=null&&g&&g.id===window.__liveCourtEdit);
 /* Scheduled invites: a repeating week stays hidden from players until N days before, at 9am. Hosts see it with a tag. */
 const isSched=g=>!!g.inviteDays&&!g.sent&&!g.cancelled&&((g.week||0)*7+g.day)-g.inviteDays>0;
 const sendText=g=>{const off=(g.week||0)*7+g.day-g.inviteDays;return `${dateLabel(off)}, 9am`;};
@@ -6640,7 +6641,9 @@ const AI_OPS={
     return `${x} and ${y} are partners every round`;}};
 function aiAsk(text){const g=current;if(!g||!teamPlan)return;const t=' '+text.toLowerCase()+' ';
   const roster=[...new Set(teamPlan.rounds.flat().flatMap(c=>[...c.A,...c.B]).concat((teamPlan.bench||[]).flat()))];
-  const named=roster.filter(n=>n!=='You'&&new RegExp('\\b'+n.toLowerCase()+'\\b').test(t)).concat(/\b(me|myself)\b/.test(t)&&roster.includes('You')?['You']:[]);
+  const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),first=n=>n.split(' ')[0].toLowerCase();
+  const hit=n=>{const full=n.toLowerCase().replace(/\.$/,'');if(new RegExp('\\b'+reEsc(full)+'\\b').test(t))return true;const f=first(n);return roster.filter(x=>first(x)===f).length===1&&new RegExp('\\b'+reEsc(f)+'\\b').test(t);};
+  const named=roster.filter(n=>n!=='You'&&hit(n)).concat(/\b(me|myself)\b/.test(t)&&roster.includes('You')?['You']:[]);
   const ops=[];
   if(/\blevel|\bbalanc|\beven\b/.test(t))ops.push(['level']);
   if(/random|shuffle|mix it|mix up/.test(t))ops.push(['random']);
@@ -7879,7 +7882,7 @@ function navFx(dir,change){
 /* Views that rise from the bottom (a modal on iPhone) rather than slide in from the side. */
 const NAV_UP=['map','location'];
 function push(v){navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
-function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit)leaveCourtEdit(false);}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
+function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit){leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(current,false);}}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
 function route(){setTimeout(fixHeads,0);
   if(!stack.length){goTab(tab);return;}
   const v=stack[stack.length-1];
@@ -8975,8 +8978,8 @@ const VIEWS={
         paintTeams();drawThread();
         document.querySelectorAll('[data-aichip]').forEach(b=>b.onclick=()=>aiAsk(b.dataset.aichip));
         document.getElementById('aiForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('aiText');const t=i.value.trim();if(!t)return;i.value='';aiAsk(t);};
-        document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);pop();};
-        document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);pop();setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. Players can see them now.`),380);};}};},
+        document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(g,false);pop();};
+        document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. Players can see them now.`),380);};}};},
   wallet(){const hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>

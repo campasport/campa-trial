@@ -594,6 +594,65 @@ window.addEventListener("load", function () {
     [x[i], y[j]] = [y[j], x[i]];
     try { localStorage.setItem(draftKey(), JSON.stringify(d)); } catch (e) {}
   }
+  /* Courts the MAIN way (Joseph, 17 Dec 2026): a round switch, each court as a card with the
+     two sides and their levels, your own court open and the rest folded away, then who's
+     sitting out. Hosts change them on MAIN's Edit courts screen, with Ask Campa. */
+  let viewRound = 0;
+  const lvOfId = (id) => { const b = list.find((x) => x.user_id === id); return lvNum(b && b.profiles && b.profiles.tennis_level); };
+  function teamsBlock(d, ag, host) {
+    const meId = who && who.id, rounds = d.rounds || [];
+    if (viewRound >= rounds.length) viewRound = 0;
+    const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
+    const cname = (ci) => { try { return courtName(ag, ci); } catch (e) { return "Court " + (ci + 1); } };
+    const chip = (id) => `<span class="plr${id === meId ? " me" : ""}"><span class="pn">${esc(nmOf(id))}</span><i>${lvOfId(id)}</i></span>`;
+    const sum = (a) => (a || []).reduce((t, id) => t + lvOfId(id), 0);
+    let h = `<div class="teams lteams">`;
+    if (rounds.length > 1) h += `<div class="rseg" role="tablist" aria-label="Rounds">${rounds.map((_, ri) => `<button type="button" role="tab" data-lround="${ri}" aria-selected="${ri === viewRound}">Round ${ri + 1}<small>${rt(ri)}</small></button>`).join("")}</div>`;
+    const cs = rounds[viewRound] || [];
+    const myCi = host ? -1 : cs.findIndex((c) => [...(c.A || []), ...(c.B || [])].includes(meId));
+    let lead = "", more = "";
+    cs.forEach((c, ci) => {
+      const body = `<div class="court${ci === myCi ? " mine" : ""}"><div class="courthd"><b>${esc(cname(ci))}${ci === myCi ? " · You" : ""}</b><span>Levels ${sum(c.A)} v ${sum(c.B)}</span></div>
+        <div class="courtgrid"><div class="side">${(c.A || []).map(chip).join("")}</div><span class="vs" aria-hidden="true">vs</span><div class="side">${(c.B || []).map(chip).join("")}</div></div></div>`;
+      if (ci === myCi || (myCi < 0 && ci === 0)) lead += body; else more += body;
+    });
+    h += lead;
+    if (more) { const n = cs.length - 1; h += `<details class="morecourts"><summary>See ${n} more ${n === 1 ? "court" : "courts"}</summary>${more}</details>`; }
+    const bn = (d.bench || [])[viewRound] || [];
+    h += `<div class="bench${bn.length ? "" : " empty"}"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
+    if (!host && myCi < 0 && bn.includes(meId)) h += `<p class="rule">You sit out this round. You're first on next round.</p>`;
+    h += `<p class="rule">Partners rotate each round, so nobody plays with the same partner twice.</p></div>`;
+    return h;
+  }
+  /* Edit courts opens MAIN's screen: Ask Campa, drag or tap to swap, Undo, Cancel or Save.
+     Saving keeps the change as the host's draft; players see it once it's shared. */
+  let lvKeep = null;
+  function enterCourtEdit() {
+    const ag = games.find((x) => x.id === APP_ID); if (!ag) return;
+    const d = courtDraft || buildDraw(false);
+    courtDraft = d; courtDraft.base = courtDraft.base === undefined ? (row.courts_shared_at || null) : courtDraft.base;
+    lvKeep = {}; going().forEach((b) => { const n = nmOf(b.user_id); lvKeep[n] = LEVEL[n]; LEVEL[n] = lvOfId(b.user_id); });
+    const N = (a) => (a || []).map(nmOf);
+    teamPlan = { gid: APP_ID, roster: [...ag.in].sort().join("|"), rounds: d.rounds.map((cs) => cs.map((c) => ({ A: N(c.A), B: N(c.B) }))), bench: (d.bench || []).map(N), per: 4, spare: 0, edited: true };
+    teamRound = viewRound; teamEdit = false; window.__liveCourtEdit = APP_ID; document.body.classList.add("liveedit");
+    current = ag; push({ type: "editcourts" });
+  }
+  function endCourtEdit() {
+    if (lvKeep) { Object.entries(lvKeep).forEach(([n, v]) => { if (v === undefined) delete LEVEL[n]; else LEVEL[n] = v; }); lvKeep = null; }
+    window.__liveCourtEdit = null; document.body.classList.remove("liveedit");
+  }
+  window.__onCourtEditEnd = function (g, save) {
+    if (!g || g.id !== APP_ID || window.__liveCourtEdit !== APP_ID) return false;
+    if (save && teamPlan) {
+      const idOf = {}; list.forEach((b) => { idOf[nmOf(b.user_id)] = b.user_id; });
+      const I = (a) => (a || []).map((n) => idOf[n]).filter(Boolean);
+      courtDraft = { rounds: teamPlan.rounds.map((cs) => cs.map((c) => ({ A: I(c.A), B: I(c.B) }))), bench: (teamPlan.bench || []).map(I), base: row.courts_shared_at || null };
+      try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {}
+    }
+    endCourtEdit();
+    setTimeout(() => { try { renderDetail(); } catch (e) {} if (save) toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes to share." : "Saved. Share the courts when you're ready."); }, 380);
+    return true;
+  };
   function courtsPanel() {
     const d0 = document.getElementById("detail"); if (!d0) return;
     const old = document.getElementById("liveCourts"); if (old) old.remove();
@@ -603,12 +662,13 @@ window.addEventListener("load", function () {
     const ag = games.find((x) => x.id === APP_ID); applyDraw(ag);
     const d = drawNow(), sh = shared(), ico = (p) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const COURT = ico('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><path d="M12 3v18"/>');
+    const SPARKI = ico('<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>');
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
     if (!isHostLive) {
       if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts not set yet</b><span>The host sets the courts once everyone’s in, close to game day. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
       else {
-        h += d.rounds.map((_, ri) => { const l = courtLines(d, ri, true); return `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${l || '<div class="lcrow bench"><span class="lcnum">–</span><span class="lcnames">You sit out this round. You’re first on next round.</span></div>'}`; }).join("");
+        h += teamsBlock(d, ag, false);
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
       }
       h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the organiser</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
@@ -618,16 +678,14 @@ window.addEventListener("load", function () {
       if (sh && !chg) h += `<div class="lcstatus"><span class="lcbadge">${TICK}Shared with everyone playing</span></div>`;
       else if (chg) h += `<div class="lcwarn">You've changed the courts since you shared them. Players still see the old courts until you share the changes.</div>`;
       else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts not set yet until you share.</span></div>`;
-      if (d && courtEditing) h += `<p class="lchint">Tap a player, then another player in the same round, to swap them.</p>`;
-      if (d) h += d.rounds.map((_, ri) => `<p class="lcround">Round ${ri + 1}${rt(ri) ? " · " + rt(ri) : ""}</p>${courtLines(d, ri, false, courtEditing)}`).join("");
+      if (d) h += teamsBlock(d, ag, true);
       else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;
       h += `<div class="lcbtns">`;
       if (!d) h += `<button type="button" class="btn btn-primary btn-block" id="lcBuild"${n >= 4 ? "" : " disabled"}>Build courts by level</button>`;
-      else if (courtEditing) h += `<button type="button" class="btn btn-primary btn-block" id="lcDone">Done</button>`;
       else {
         if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button>`;
         else if (chg) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share changes</button>`;
-        h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">Edit courts</button><button type="button" class="btn btn-secondary" id="lcShuffle">Shuffle</button></div><button type="button" class="btn btn-secondary btn-block" id="lcMap">Court map</button>`;
+        h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">${SPARKI}Edit courts</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div><p class="lchint">Edit courts lets you ask Campa to rearrange them, or drag players to swap.</p>`;
       }
       h += `</div>`;
       /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
@@ -689,7 +747,8 @@ window.addEventListener("load", function () {
         toast(again ? (k ? `Changes shared. ${kw} whose court changed ${k === 1 ? "has" : "have"} been told.` : "Changes shared. Nobody's court changed, so no one was told.") : `Courts shared. ${kw} ${k === 1 ? "has" : "have"} been told.`);
       } catch (e) { toast(word(e), "warn"); }
     };
-    if ($("lcEdit")) $("lcEdit").onclick = () => { courtEditing = true; swapPick = null; renderDetail(); };
+    if ($("lcEdit")) $("lcEdit").onclick = enterCourtEdit;
+    sec.querySelectorAll("[data-lround]").forEach((x) => x.onclick = () => { viewRound = +x.dataset.lround; renderDetail(); });
     if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
     sec.querySelectorAll("[data-sw]").forEach((x) => x.onclick = () => {
       const k = x.dataset.sw;
