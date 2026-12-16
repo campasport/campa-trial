@@ -6997,14 +6997,15 @@ const MAP_W=990,MAP_H=1254,MAP_X0=7584+197/256,MAP_Y0=4758+186/256;
    campa-config.js and must be restricted to app.campasport.com.au and the Maps Static API.
    With no key, or if Google refuses the image, every map falls back to the OpenStreetMap tile. */
 const GMAP_KEY=((window.CAMPA_CONFIG||{}).googleMapsKey||'').trim();
-/* Map style (Joseph, 16 Dec 2026): soft grey, so the white game pins and the green location
-   button stand out. Land mid-light grey, roads a lighter grey, water a cool grey-blue, quiet labels. */
+/* Map style (Joseph, 16 Dec 2026): the standard Google Maps look, no custom colours. */
 const GMAP_STYLE=''; // standard Google Maps look
 const gStatic=(center,zoom,w,h)=>`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(center)}&zoom=${zoom}&size=${w}x${h}&scale=2&language=en-AU&region=au${GMAP_STYLE}&key=${encodeURIComponent(GMAP_KEY)}`;
 /* The area map behind Home and the area pickers covers exactly the same ground as the tile
    (zoom 12 at double scale = the tile's zoom 13 pixels), so pins and rings still line up. */
 const AREA_MAP_SRC=GMAP_KEY?(()=>{const n=8192,x=MAP_X0+MAP_W/512,y=MAP_Y0+MAP_H/512,lo=x/n*360-180,la=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;return gStatic(la.toFixed(6)+','+lo.toFixed(6),12,MAP_W/2,MAP_H/2);})():'img/map.webp';
-const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp'"`;
+/* The OpenStreetMap credit shows only when the map really falls back to the tile (Joseph, 16 Dec 2026:
+   it was showing over the Google map). Google's own logo is inside its image. */
+const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp';var w=this.closest('.mapwrap'),o=w&&w.querySelector('.osm');if(o)o.hidden=false"`;
 /* A small map centred on the venue, for the game page and Getting there. Google centres it on
    the venue's address; the tile fallback is positioned on the suburb's coordinates. */
 function venueMapHTML(g,boxH){const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],[px,py]=mapXY(ll),sc=.9;
@@ -8416,7 +8417,7 @@ const VIEWS={
       </div>
       <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button></div>
       <button class="maploc" id="recentre" aria-label="Back to your area"><svg class="i sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
-      <span class="osm">&copy; OpenStreetMap contributors</span>
+      <span class="osm"${GMAP_KEY?' hidden':''}>&copy; OpenStreetMap contributors</span>
       <div class="mapcards hidden" id="mapCards" aria-label="Games at the selected venue">
         <div class="mcdismiss"><button type="button" class="mcclose" data-mcclose id="mapCardsClose"></button></div>
         <div class="mctrack" id="mapCardsTrack"></div>
