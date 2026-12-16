@@ -14,24 +14,32 @@
 
 (function () {
   const C = window.CAMPA_CONFIG || {};
-  const GID = C.trialGameId;
+  const LIVE = (C.trialGames && C.trialGames.length) ? C.trialGames : (C.trialGameId ? [{ gid: C.trialGameId, app: 8 }] : []);
   // Stripe sends people back to ?game=<database id>&paid=1. The app's links use its own
-  // id (8), so swap it before the page reads the address.
+  // id, so swap it before the page reads the address.
   const q = new URLSearchParams(location.search);
-  if (GID && q.get("game") === GID) {
+  const back = LIVE.find((e) => e.gid === q.get("game"));
+  if (back) {
     const paid = q.get("paid");
-    history.replaceState(null, "", location.pathname + "?game=8" + (paid != null ? "&paid=" + encodeURIComponent(paid) : ""));
+    history.replaceState(null, "", location.pathname + "?game=" + back.app + (paid != null ? "&paid=" + encodeURIComponent(paid) : ""));
   }
   window.CampaLive = { pending: q.get("paid") };
 })();
 
 window.addEventListener("load", function () {
   const C = window.CAMPA_CONFIG || {};
-  const GID = C.trialGameId;
+  /* Several live games (16 Dec 2026). The code below works on one game at a time: GID and
+     APP_ID point at the game that's open. Opening another live game switches to it and loads
+     it; the others are loaded in the background so their cards show real dates and numbers. */
+  const LIVE = (C.trialGames && C.trialGames.length) ? C.trialGames
+    : (C.trialGameId ? [{ gid: C.trialGameId, app: typeof TRIAL_GAME !== "undefined" ? TRIAL_GAME : 8 }] : []);
+  let GID = LIVE.length ? LIVE[0].gid : null;
   if (!window.CampaAuth || !CampaAuth.live || !CampaAuth.db || !GID) return;
   const db = CampaAuth.db;
   const L = window.CampaLive;
-  const APP_ID = typeof TRIAL_GAME !== "undefined" ? TRIAL_GAME : 8;
+  let APP_ID = LIVE[0].app;
+  const isLiveApp = (id) => LIVE.some((e) => e.app === id);
+  window.__campaLiveApps = LIVE.map((e) => e.app);
 
   const WORDS = {
     not_a_host: "Only hosts of this game can be Paid to. Add them as a co-host first.",
@@ -109,8 +117,8 @@ window.addEventListener("load", function () {
     /* Weekly repeat (15 Dec 2026): a repeating game that finished 4+ hours ago moves on a
        week the first time anyone opens the app. The server does the move and is a no-op
        otherwise. */
-    if (g.repeat_weekly && g.starts_at && !g.cancelled && Date.now() > new Date(g.starts_at).getTime() + 4 * 36e5 && !sync._rolled) {
-      sync._rolled = true;
+    if (g.repeat_weekly && g.starts_at && !g.cancelled && Date.now() > new Date(g.starts_at).getTime() + 4 * 36e5 && !(sync._rolled || (sync._rolled = new Set())).has(GID)) {
+      sync._rolled.add(GID);
       try { await db.rpc("roll_game_forward", { p_game: GID }); } catch (e) {}
       return sync();
     }
@@ -156,6 +164,7 @@ window.addEventListener("load", function () {
       myCredit = typeof c === "number" ? c : 0;
       if (hp) hostFirst = safe(hp.first_name) || hostFirst;
       window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
+      ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
       if (gr && gr.name) groupName = safe(gr.name);
     } catch (e) { myCredit = 0; }
     if (payid === null && g.accepts_payid) db.rpc("game_payid", { p_game: GID }).then((q) => { if (q && !q.error && q.data) payid = q.data; }).catch(() => {});
@@ -173,12 +182,35 @@ window.addEventListener("load", function () {
     return true;
   }
   const onGame = () => typeof current !== "undefined" && current && current.id === APP_ID && !document.getElementById("screen-game").classList.contains("hidden");
-  async function refresh() { if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
+  /* Switch the live code to another game (16 Dec 2026). Clears everything that belongs to
+     one game so nothing leaks from one to the next. */
+  function switchTo(appId) {
+    const e = LIVE.find((x) => x.app === appId);
+    if (!e || (e.gid === GID && e.app === APP_ID)) return false;
+    GID = e.gid; APP_ID = e.app;
+    row = null; list = []; payid = null; playerRows = null; myNote = null; courtDraft = null; loaded = false;
+    hostsList = []; myCredit = 0; payeeId = null;
+    try { courtEditing = false; swapPick = null; seeRound = 0; } catch (x) {}
+    return true;
+  }
+  /* Load every live game once, so each card shows its real date, numbers and your status,
+     then come back to the one that's open. */
+  let syncingAll = false;
+  async function syncAll() {
+    if (syncingAll) return; syncingAll = true;
+    const keep = APP_ID;
+    try {
+      for (const e of LIVE) { if (e.app === keep) continue; switchTo(e.app); try { await sync(); } catch (x) {} }
+    } finally { switchTo(keep); try { await sync(); } catch (x) {} syncingAll = false; }
+    try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
+  }
+  async function refresh() { if (syncingAll) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
 
   /* ------------------------------------------------------------- Player actions */
   const origReply = window.reply;
   window.reply = function (v) {
     const g = typeof current !== "undefined" && current;
+    if (g && isLiveApp(g.id) && (g.id !== APP_ID || !loaded)) { toast("One moment, loading this game…"); return; }
     if (!g || g.id !== APP_ID || !loaded) return origReply.apply(this, arguments);
     liveReply(v, g);
   };
@@ -231,6 +263,7 @@ window.addEventListener("load", function () {
   /* The pay sheet: card through Stripe, or PayID. Uses the app's own sheet and styles. */
   const origOpenPay = window.openPay;
   window.openPay = function (g, mode) {
+    if (g && isLiveApp(g.id) && (g.id !== APP_ID || !loaded) && mode !== "info") { toast("One moment, loading this game…"); return; }
     if (!g || g.id !== APP_ID || !loaded || mode === "info") return origOpenPay.apply(this, arguments);
     openLivePay(g);
   };
@@ -653,6 +686,12 @@ window.addEventListener("load", function () {
   /* ------------------------------------------------------------- Host panel */
   const origDetail = window.renderDetail;
   window.renderDetail = function () {
+    /* Opening a different live game switches to it, loads it, then draws it again. */
+    if (typeof current !== "undefined" && current && isLiveApp(current.id) && current.id !== APP_ID && !syncingAll) {
+      const want = current.id;
+      switchTo(want);
+      sync().then(() => { if (current && current.id === want && APP_ID === want) window.renderDetail(); }).catch(() => {});
+    }
     const r = origDetail.apply(this, arguments);
     try { if (loaded && current && current.id === APP_ID) { courtsPanel(); if (isHostLive) hostPanel(); playerNote(); } } catch (e) { console.error(e); }
     return r;
@@ -1023,6 +1062,7 @@ window.addEventListener("load", function () {
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
     try { await refresh(); } finally { liveReady(); }
+    syncAll();
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
       for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
@@ -1041,6 +1081,7 @@ window.addEventListener("load", function () {
       try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
     }
     setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+    setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   };
   const tick = setInterval(startLive, 800);

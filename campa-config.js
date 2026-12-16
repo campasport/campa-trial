@@ -18,6 +18,14 @@ window.CAMPA_CONFIG = {
   googleMapsKey: "AIzaSyCbXKYC1iNwZtypSk56WDVLjzasEvfNPI0",
   // TRIAL Sunday game in the database (sql 20261213090000_sunday_game.sql).
   trialGameId: "c4a9f2d0-5e6b-4d3a-9b1e-20dec2026051",
+  // TRIAL live games (16 Dec 2026): database id and the app's own id for each. The first is the
+  // default. Sunday 10 Jan is the original game (app 8); 2003 was the Wednesday preview card.
+  trialGames: [
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-20dec2026051", app: 8 },      // Sun 10 Jan, GCA Tennis
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270117", app: 9 },      // Sun 17 Jan, GCA Tennis
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270106", app: 2003 },   // Wed 6 Jan, Miami
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270113", app: 2006 },   // Wed 13 Jan, Miami
+  ],
   // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
   // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
   stripePublishableKey: "pk_test_51UlKTtAtOj0YFjsHmxwHpXzTgTbcQ7TWQJ6fy3WQ0DOiwWT1pF54FPzwkas8Rg9XcK6u6REM2PF0MvkKbSABlTSn00HzwzDkSr",
