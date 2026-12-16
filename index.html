@@ -1208,6 +1208,11 @@ img.ph{transition:opacity .2s}
 #screen-sub.mapmode .mapwrap{position:relative;flex:1;min-height:0}
 #screen-sub.mapmode .mapbox{position:absolute;inset:0}
 .mappins{position:absolute;inset:0}
+.gmap{position:relative;height:420px;border-radius:var(--radius-3xl);overflow:hidden;background:#e5e3df}
+.mapbox.gon{display:none}
+#screen-sub.mapmode .gmap{position:absolute;inset:0;height:100%;border-radius:0}
+.gpins{position:absolute;left:0;top:0}
+.gpins .mappins{position:absolute;left:0;top:0}
 #screen-sub.mapmode .mapbox{height:100%;border-radius:0}
 /* Location button: pinned top right, as in Apple Maps, so it never moves when the game cards open or close. */
 #screen-sub.mapmode .maploc{bottom:auto;top:96px;right:10px;transform:none!important;transition:none}
@@ -7019,6 +7024,20 @@ const gStatic=(center,zoom,w,h)=>`https://maps.googleapis.com/maps/api/staticmap
 const AREA_MAP_SRC=GMAP_KEY?(()=>{const n=8192,x=MAP_X0+MAP_W/512,y=MAP_Y0+MAP_H/512,lo=x/n*360-180,la=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;return gStatic(la.toFixed(6)+','+lo.toFixed(6),12,MAP_W/2,MAP_H/2);})():'img/map.webp';
 /* The OpenStreetMap credit shows only when the map really falls back to the tile (Joseph, 16 Dec 2026:
    it was showing over the Google map). Google's own logo is inside its image. */
+/* Loads Google's interactive map once, for the Home map (17 Dec 2026). A refused key (the
+   Maps JavaScript API not switched on, or the site not allowed) puts the picture map back. */
+let _gm=null;
+function loadGmaps(){if(_gm)return _gm;
+  _gm=new Promise((res,rej)=>{if(window.google&&google.maps&&google.maps.Map)return res(google.maps);
+    const t=setTimeout(()=>rej(new Error('timeout')),9000);
+    window.__gmReady=()=>{clearTimeout(t);res(google.maps);};
+    window.gm_authFailure=()=>{window.__gmBad=true;document.querySelectorAll('.gmap').forEach(b=>b.remove());
+      if(stack.length&&stack.at(-1).type==='map')route();};
+    const sc=document.createElement('script');sc.async=true;
+    sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(GMAP_KEY)+'&v=weekly&language=en-AU&region=AU&loading=async&callback=__gmReady';
+    sc.onerror=()=>{clearTimeout(t);window.__gmBad=true;rej(new Error('load'));};
+    document.head.appendChild(sc);});
+  _gm.catch(()=>{_gm=null;});return _gm;}
 const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp';var w=this.closest('.mapwrap'),o=w&&w.querySelector('.osm');if(o)o.hidden=false"`;
 /* A small map centred on the venue, for the game page and Getting there. Google centres it on
    the venue's address; the tile fallback is positioned on the suburb's coordinates. */
@@ -8414,8 +8433,8 @@ const VIEWS={
     const VENUE=VENUE_LL,W=MAP_W,H=MAP_H,xy=mapXY;
     const me0=xy([-28.0545,153.4335]);
     const pinsHtml=list=>Object.entries(list.reduce((a,g)=>{(a[g.venue]=a[g.venue]||[]).push(g);return a;},{})).map(([v,gs])=>{const p=xy(VENUE[v]||VENUE['Broadbeach']);const g=gs[0];return gs.length>1
-            ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
-            :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
+            ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
+            :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
     const cardsHtml=list=>list.length?list.map(mapCard).join(''):`<div class="mcard empty">${emptyState(EI.search,'No games match','Try another search, clear your filters or zoom out.')}</div>`;
     const list=games.filter(gameMatches);
     return {title:'Games near you',html:`
@@ -8454,6 +8473,7 @@ const VIEWS={
         zoomAt(z);centre(me0[0],me0[1]);
         document.getElementById('zIn').onclick=()=>step(1);document.getElementById('zOut').onclick=()=>step(-1);
         document.getElementById('recentre').onclick=()=>centre(me0[0],me0[1]);
+        let panBy=(l,t,reduce)=>sc.scrollBy({left:l,top:t,behavior:reduce?'auto':'smooth'});
         const pts=new Map();let drag=null,pinch=null;
         const rel=p=>{const r=sc.getBoundingClientRect();return [p.x-r.left,p.y-r.top];};
         const startPinch=()=>{const [p,q]=[...pts.values()];const m=rel({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
@@ -8480,10 +8500,10 @@ const VIEWS={
         const pinFor=id=>[...document.querySelectorAll('.mapinner [data-pin]')].find(b=>b.dataset.pin.split(',').includes(String(id)));
         const mark=(id,pan)=>{document.querySelectorAll('.mapinner [data-pin]').forEach(x=>x.setAttribute('aria-pressed','false'));const b=pinFor(id);if(!b)return;b.setAttribute('aria-pressed','true');
           if(pan){/* centre the pin in the map space left above the cards (and their close button) */
-            const sr=sc.getBoundingClientRect(),cl=document.getElementById('mapCardsClose'),ct=cards.classList.contains('hidden')?sr.bottom:Math.min(cards.getBoundingClientRect().top,cl?cl.getBoundingClientRect().top:1e9);
+            const sr=(document.getElementById('gmap')||sc).getBoundingClientRect(),cl=document.getElementById('mapCardsClose'),ct=cards.classList.contains('hidden')?sr.bottom:Math.min(cards.getBoundingClientRect().top,cl?cl.getBoundingClientRect().top:1e9);
             const vis=Math.max(80,ct-sr.top),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
             const br=b.getBoundingClientRect();
-            sc.scrollBy({left:(br.left+br.width/2)-(sr.left+sr.width/2),top:(br.top+br.height/2)-(sr.top+vis/2),behavior:reduce?'auto':'smooth'});}};
+            panBy((br.left+br.width/2)-(sr.left+sr.width/2),(br.top+br.height/2)-(sr.top+vis/2),reduce);}};
         const track=document.getElementById('mapCardsTrack');
         const closeCards=()=>{cards.classList.remove('up');
           setTimeout(()=>{if(!cards.classList.contains('up')){cards.classList.add('hidden');track.innerHTML='';}},220);
@@ -8570,6 +8590,32 @@ const VIEWS={
         const mq=document.getElementById('mq');
         mq.addEventListener('input',()=>{query=mq.value.trim().toLowerCase();const dq=document.getElementById('q');if(dq)dq.value=mq.value;renderList();});
         document.getElementById('mfiltBtn').onclick=openFilt;
+        /* Interactive Google map (Joseph, 17 Dec 2026): the picture map could only zoom a little
+           and pan within one image. When Google's map script loads, a real map takes its place:
+           pinch, drag anywhere, Google's own zoom range, with the same Campa pins and cards on
+           top. If the key is refused or the script can't load, the picture map simply stays. */
+        if(GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
+          if(!document.body.contains(sc)||document.getElementById('gmap'))return;
+          const ME=[-28.0545,153.4335],LL=a=>({lat:+a[0],lng:+a[1]});
+          const box=document.createElement('div');box.className='gmap';box.id='gmap';box.setAttribute('role','application');box.setAttribute('aria-label','Map of games');
+          sc.after(box);sc.classList.add('gon');
+          const map=new G.Map(box,{center:LL(ME),zoom:12,minZoom:6,maxZoom:19,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
+          class Pins extends G.OverlayView{
+            onAdd(){const old=document.getElementById('mapPins');this.div=document.createElement('div');this.div.className='mapinner gpins';
+              this.div.innerHTML=`<span class="medot" data-ll="${ME.join(',')}" aria-label="Your area"></span><div class="mappins" id="mapPins">${old?old.innerHTML:''}</div>`;
+              if(old)old.remove();this.getPanes().overlayMouseTarget.appendChild(this.div);
+              G.OverlayView.preventMapHitsAndGesturesFrom(this.div.querySelector('#mapPins'));bindPins();}
+            draw(){const pr=this.getProjection();if(!pr||!this.div)return;
+              this.div.querySelectorAll('[data-ll]').forEach(el=>{const [a,b]=el.dataset.ll.split(',');const pt=pr.fromLatLngToDivPixel(new G.LatLng(+a,+b));el.style.left=pt.x+'px';el.style.top=pt.y+'px';});}
+            onRemove(){if(this.div)this.div.remove();}}
+          const ov=new Pins();ov.setMap(map);
+          panBy=(l,t)=>map.panBy(l,t);
+          document.getElementById('zIn').onclick=()=>map.setZoom(map.getZoom()+1);
+          document.getElementById('zOut').onclick=()=>map.setZoom(map.getZoom()-1);
+          document.getElementById('recentre').onclick=()=>{map.panTo(LL(ME));map.setZoom(12);};
+          const base=mapRefresh;mapRefresh=()=>{base();bindPins();ov.draw();};
+          map.addListener('click',()=>{if(!cards.classList.contains('hidden'))closeCards();});
+        }).catch(()=>{});
         const first=cards.querySelector('.mcard[data-open]');if(first)mark(first.dataset.open,false);}};
   },
   location(){
