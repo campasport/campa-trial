@@ -474,7 +474,7 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 .mapbox::-webkit-scrollbar{display:none}
 .mapbox.grab{cursor:grabbing}
 .mapinner{position:relative}
-.mapimg{position:absolute;inset:0;width:100%;height:100%;user-select:none;filter:grayscale(1) contrast(.9) brightness(1.02)}
+.mapimg{position:absolute;inset:0;width:100%;height:100%;user-select:none;filter:grayscale(.6) hue-rotate(-12deg) saturate(.9) contrast(.86) brightness(1.07)}
 .medot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--map-me);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,237,.2);transform:translate(-50%,-50%)}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:var(--bg-primary);border-radius:var(--radius-xl);box-shadow:0 2px 8px rgba(2,30,24,.2);overflow:hidden}
 .mapctl button{width:38px;height:38px;border:0;background:var(--bg-primary);font-size:var(--text-xl);font-weight:700;color:var(--text-primary);cursor:pointer}
@@ -1594,7 +1594,7 @@ h1.hasic{display:flex;align-items:center;gap:12px}
    there is no hard line where the tile stops. */
 .armap{position:relative;height:262px;border-radius:var(--radius-3xl);overflow:hidden;contain:paint;background:var(--map-water);margin:16px 0 14px}
 .armapimg{position:absolute;left:50%;top:50%;width:990px;height:1254px;max-width:none;
-  transform:translate(-50%,-50%) translate(-18px,96px);filter:grayscale(1) contrast(.9) brightness(1.02);user-select:none}
+  transform:translate(-50%,-50%) translate(-18px,96px);filter:grayscale(.6) hue-rotate(-12deg) saturate(.9) contrast(.86) brightness(1.07);user-select:none}
 .arfade{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,transparent 46%,rgba(255,255,255,.55) 100%)}
 .arring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;
@@ -3525,7 +3525,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 #detail .dmap:has(img):before{display:none}
 .dmap{background:var(--map-water)}
 .dmap img,.dirmap img{position:absolute;max-width:none;user-select:none;pointer-events:none}
-.vmtile{filter:grayscale(1) contrast(.9) brightness(1.02)}
+.vmtile{filter:grayscale(.6) hue-rotate(-12deg) saturate(.9) contrast(.86) brightness(1.07)}
 .vmosm{position:absolute;right:6px;bottom:4px;font-size:10px;line-height:1.4;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.75);color:var(--text-secondary);pointer-events:none}
 .vmgoogle{inset:0;width:100%;height:100%;object-fit:cover}
 .dpin{position:absolute;left:50%;top:50%;z-index:1;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--text-primary);display:grid;place-items:center;box-shadow:0 6px 16px rgba(2,30,25,.25)}
@@ -6984,10 +6984,7 @@ const MAP_W=990,MAP_H=1254,MAP_X0=7584+197/256,MAP_Y0=4758+186/256;
 const GMAP_KEY=((window.CAMPA_CONFIG||{}).googleMapsKey||'').trim();
 /* Map style (Joseph, 16 Dec 2026): soft grey, so the white game pins and the green location
    button stand out. Land mid-light grey, roads a lighter grey, water a cool grey-blue, quiet labels. */
-const GMAP_STYLE=['element:geometry|color:0xe4e4e2','element:labels.icon|visibility:off','element:labels.text.fill|color:0x6b6b6b','element:labels.text.stroke|color:0xeeeeec',
-  'feature:administrative|element:geometry|visibility:off','feature:poi|visibility:off','feature:poi.park|visibility:on','feature:poi.park|element:geometry|color:0xd9dcd5','feature:poi.park|element:labels|visibility:off',
-  'feature:road|element:geometry|color:0xf3f3f1','feature:road.highway|element:geometry|color:0xd2d2cf','feature:road.local|element:labels|visibility:off',
-  'feature:transit|visibility:off','feature:water|element:geometry|color:0xc3ccd1','feature:water|element:labels.text.fill|color:0x8a959b'].map(x=>'&style='+encodeURIComponent(x)).join('');
+const GMAP_STYLE=['element:geometry|color:0xeaf2ee','element:labels.icon|visibility:off','element:labels.text.fill|color:0x5d605d','element:labels.text.stroke|color:0xf0fdf9','feature:administrative|element:geometry|visibility:off','feature:poi|visibility:off','feature:poi.park|visibility:on','feature:poi.park|element:geometry|color:0xd3efe5','feature:poi.park|element:labels|visibility:off','feature:landscape.natural|element:geometry|color:0xe3efe9','feature:road|element:geometry|color:0xffffff','feature:road.arterial|element:geometry|color:0xf9fbfc','feature:road.highway|element:geometry|color:0xdfe1e2','feature:road.local|element:labels|visibility:off','feature:transit|visibility:off','feature:water|element:geometry|color:0xc9e2ec','feature:water|element:labels.text.fill|color:0x6a8a98'].map(x=>'&style='+encodeURIComponent(x)).join('');
 const gStatic=(center,zoom,w,h)=>`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(center)}&zoom=${zoom}&size=${w}x${h}&scale=2&language=en-AU&region=au${GMAP_STYLE}&key=${encodeURIComponent(GMAP_KEY)}`;
 /* The area map behind Home and the area pickers covers exactly the same ground as the tile
    (zoom 12 at double scale = the tile's zoom 13 pixels), so pins and rings still line up. */
