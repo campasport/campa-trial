@@ -3546,6 +3546,15 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .vmgoogle{inset:0;width:100%;height:100%;object-fit:cover}
 .dpin{position:absolute;left:50%;top:50%;z-index:1;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--text-primary);display:grid;place-items:center;box-shadow:0 6px 16px rgba(2,30,25,.25)}
 #detail .dpin .di{stroke:#fff;width:22px;height:22px}
+/* Copy address and map cues (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): the venue row's arrow is now a
+   copy icon in CTA green, the rest of the row still opens the venue page; the map pin is CTA green with an
+   Airbnb-style expand button, and tapping the map opens Getting there. */
+#detail .vrow{display:flex;align-items:center;gap:4px;margin:0 0 20px}
+#detail .vrow .irow{margin:0;flex:1;min-width:0}
+#detail .vcopy{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;flex:none;border:0;background:none;padding:0;border-radius:50%;color:var(--action);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail .vcopy:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+#detail .dmap .dpin{background:var(--action)}
+#detail .dexp{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--text-primary);box-shadow:0 2px 8px rgba(2,30,25,.18);pointer-events:none}
 #detail .dplace{margin:14px 0 0}
 #detail .dplace b{display:block;font-size:var(--text-md);line-height:22px;font-weight:600}
 #detail .dplace span{display:block;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary);margin-top:2px}
@@ -6706,7 +6715,7 @@ function renderDetail(){setTimeout(fixHeads,0);
          gone; spots left sit in the line under the title and in Who's playing. -->
     <div class="drule dtoprule"></div>
     <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div></div>
-    <button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div>${chevron()}</button>
+    <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}${g.mine==='in'&&payOf(g).mode!=='free'&&iPaid(g)&&!iPending(g)?' <span class="paidmark">'+TICK+'Paid</span>':''}</b><span>${priceParts(g)[1]}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
@@ -6741,7 +6750,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${goodToKnow(g)?`<div class="drule"></div>${goodToKnow(g)}`:''}
     <div class="drule"></div>
     <h2 class="dsec">Where you'll play</h2>
-    <button type="button" class="dmap" data-dir="${g.id}" aria-label="${esc(venueOf(g).name)}: getting there">${venueMapHTML(g,160)}<span class="dpin">${DI.pin}</span></button>
+    <button type="button" class="dmap" data-dir="${g.id}" aria-label="${esc(venueOf(g).name)}: getting there">${venueMapHTML(g,160)}<span class="dpin">${DI.pin}</span><span class="dexp" aria-hidden="true">${VEXP_I}</span></button>
     <p class="dplace"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></p>
     <p class="dlinks"><button type="button" class="ulink" data-dir="${g.id}">Open in Maps</button><button type="button" class="ulink" data-view="venue">Courts, parking and booking</button></p>`;
   const bar=document.getElementById('rsvpBar');
@@ -7087,6 +7096,16 @@ const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1])
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
 function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
 const mapXY=([la,lo])=>{const n=8192,x=(lo+180)/360*n,y=(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n;return [((x-MAP_X0)*256)/MAP_W*100,((y-MAP_Y0)*256)/MAP_H*100];};
+/* Copy the venue address from the game page (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL). */
+const VCOPY_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  VCOPIED_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  VEXP_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>';
+function fullAddr(g){const st=venueOf(g).street,no=g.place&&g.place.custom?'':((typeof STREET_NO!=='undefined'&&STREET_NO[g.venue])||'');return (no&&!/^\d/.test(st)?no+' ':'')+st;}
+function copyText(t){const old=()=>new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy');}catch(e){}a.remove();r?ok():no();});
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(old);}catch(e){}return old();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copyaddr]');if(!b)return;e.preventDefault();const g=games.find(x=>x.id===+b.dataset.copyaddr);if(!g)return;
+  copyText(fullAddr(g)).then(()=>{b.innerHTML=VCOPIED_I;b.setAttribute('aria-label','Address copied');toast('Address copied.');clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=VCOPY_I;b.setAttribute('aria-label','Copy address');},1500);})
+    .catch(()=>toast("Couldn't copy the address.",'warn'));});
 /* Directions, Airbnb-style: tap the address for a map preview and a choice of maps app. */
 function openDirections(g){shareOpener=document.activeElement;
   const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],[px,py]=mapXY(ll),sc=.9;
