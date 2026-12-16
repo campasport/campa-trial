@@ -308,6 +308,9 @@ window.addEventListener("load", function () {
     if (!g || g.id !== APP_ID || !loaded || mode === "info") return origOpenPay.apply(this, arguments);
     openLivePay(g);
   };
+  const svcFee = (base) => base > 0 ? Math.round(base * 0.0665 + 30) : 0;
+  const APPLE_I = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8C7 7.4 5.6 8.3 4.8 9.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.3-.9-2.3-3.7ZM14.2 5.8c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3Z"/></svg>';
+  const GOOGLE_I = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6Z"/></svg>';
   async function openLivePay(g) {
     payOpener = document.activeElement;
     /* The sheet draws straight away (Joseph, 15 Dec 2026): credit and the PayID are already
@@ -317,14 +320,24 @@ window.addEventListener("load", function () {
     const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
     const methods = [];
-    if (row.accepts_card) methods.push(["card", "Card, Apple Pay or Google Pay", "Pay right here. You're in as soon as it goes through."]);
+    /* Ways to pay (Joseph, 17 Dec 2026): Apple Pay or Google Pay first when the phone has it,
+       then card, then PayID. Card, Apple Pay and Google Pay add the service fee on top
+       ($1.10 on a $12 game); PayID is the host's price only. */
+    const ua = navigator.userAgent || "";
+    let apple = false; try { apple = !!(window.ApplePaySession && ApplePaySession.canMakePayments && ApplePaySession.canMakePayments()); } catch (e) {}
+    const google = !apple && /Android/i.test(ua);
+    if (row.accepts_card && apple) methods.push(["apple", "Apple Pay", "Pay with Face ID or Touch ID. You're in straight away."]);
+    if (row.accepts_card && google) methods.push(["google", "Google Pay", "Pay with your phone. You're in straight away."]);
+    if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
     let pm = methods[0] ? methods[0][0] : null;
     let useCredit = myCredit > 0;
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
-    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)}, price includes fees</span></div></div>
+    const isCardish = (k) => k === "card" || k === "apple" || k === "google";
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)} a spot</span></div></div>
       ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my ${esc(groupName)} credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
-      <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic">${k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span></button>`).join("")}</div>
+      <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
+      <div class="lpsum" id="lpSum" hidden></div>
       <div id="lpPayid" class="hidden"></div></div>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as credit with ${esc(org)}.</p>`;
     f.classList.remove("hidden");
@@ -346,7 +359,12 @@ window.addEventListener("load", function () {
       const er = document.getElementById("lpErr"); if (er) er.hidden = true;
       const box = document.getElementById("lpPayid");
       box.classList.toggle("hidden", covered || pm !== "payid");
-      go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : `Pay ${money(r / 100)} and join`;
+      const fee = svcFee(r), total = r + fee;
+      b.querySelectorAll("[data-lamt]").forEach((y) => { y.textContent = money((isCardish(y.dataset.lamt) ? r + svcFee(r) : r) / 100); });
+      const sum = document.getElementById("lpSum");
+      sum.hidden = covered || !isCardish(pm);
+      if (!sum.hidden) sum.innerHTML = `<div><span>${useCredit && myCredit > 0 ? "Left to pay" : "Game"}</span><b>${money(r / 100)}</b></div><div><span>Service fee</span><b>${money(fee / 100)}</b></div><div class="tot"><span>Total</span><b>${money(total / 100)}</b></div><p>Paying by PayID instead has no service fee.</p>`;
+      go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
         if (payid === null) { box.innerHTML = '<p class="hint">Getting the PayID…</p>'; const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
@@ -374,7 +392,7 @@ window.addEventListener("load", function () {
           toast(bk && bk.pay_method === "credit" ? "You're in, paid with credit." : "You're in.");
           return;
         }
-        if (pm === "card") {
+        if (isCardish(pm)) {
           go.textContent = "Holding your spot…";
           const [out] = await Promise.all([
             fn("pay-for-game", { game_id: GID, use_credit: useCredit, mode: "in_app" }),
@@ -383,7 +401,7 @@ window.addEventListener("load", function () {
           if (out.already_in) { closePay(); await refresh(); toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in."); return; }
           if (out.url) { location.href = out.url; return; }   // older server: Stripe's page
           if (!out.client_secret) throw new Error("generic");
-          await cardStep(g, out);
+          await cardStep(g, out, pm);
           return;
         }
         go.textContent = "Holding your spot…";
@@ -452,15 +470,18 @@ window.addEventListener("load", function () {
     if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) releaseCard();
   }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
 
-  async function cardStep(g, out) {
+  async function cardStep(g, out, via) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
+    const fee = out.fee != null ? out.fee : 0, base = out.base != null ? out.base : amt;
+    const wallet = via === "apple" || via === "google";
     L.card = { live: true, paying: false, done: false };
-    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${cr > 0 ? ` after ${money(cr / 100)} credit` : ", price includes fees"}</span></div></div>
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
       <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
       <div id="lpExpress" class="lpexpress"></div>
       <div class="lpor" id="lpOr" hidden><span>or pay by card</span></div>
-      <div id="lpCard" class="lpcard"><p class="hint" style="text-align:left">Loading the card form…</p></div>
+      ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard" hidden>Pay by card instead</button>` : ""}
+      <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}"><p class="hint" style="text-align:left">Loading the card form…</p></div>
       <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo" disabled>Pay ${money(amt / 100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
     const go = document.getElementById("lpGo"), er = document.getElementById("lpErr"), x = document.getElementById("payClose");
@@ -481,10 +502,18 @@ window.addEventListener("load", function () {
       layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
       paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
     });
+    /* Chose Apple Pay or Google Pay: its button is the main thing, card stays one tap away.
+       Chose Card: just the card boxes. If the wallet isn't set up on this phone, the card
+       boxes show instead. */
+    const cardBox = () => document.getElementById("lpCard");
+    const showCard = () => { const c = cardBox(); if (c) c.classList.remove("lpcwait"); const u = document.getElementById("lpUseCard"); if (u) u.hidden = true; const fb = document.getElementById("lpGo"); if (fb) fb.hidden = false; };
+    if (wallet) { const fb = document.getElementById("lpGo"); if (fb) fb.hidden = true; }
     express.on("ready", (ev) => {
       const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
-      document.getElementById("lpOr").hidden = !any;
-      document.getElementById("lpExpress").hidden = !any;
+      document.getElementById("lpExpress").hidden = !any || via === "card";
+      document.getElementById("lpOr").hidden = !any || wallet || via === "card";
+      if (wallet && !any) { showCard(); toast(`${via === "apple" ? "Apple Pay" : "Google Pay"} isn't set up on this phone, so pay by card here.`); }
+      else if (wallet) { const u = document.getElementById("lpUseCard"); if (u) { u.hidden = false; u.onclick = showCard; } }
     });
     express.on("confirm", () => pay());
     express.mount("#lpExpress");
