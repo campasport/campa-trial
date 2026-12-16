@@ -66,6 +66,14 @@ window.addEventListener("load", function () {
     not_your_game: "Only the host can do that.",
     not_unpaid: "That player has already paid, or isn't paying by PayID.",
     bad_policy: "Pick credit, refund or the player's choice.",
+    too_few_spots: "There are more players in than that. Spots can't go below the number already in.",
+    bad_spots: "Spots can be 2 to 200.",
+    bad_time: "Pick a time that hasn't passed yet.",
+    bad_title: "The name needs 2 to 60 letters.",
+    bad_price: "The price can be $0 to $200.",
+    price_locked: "Someone has already paid, so the price can't change now.",
+    bad_description: "Keep the description under 300 letters.",
+    game_cancelled: "This game has been cancelled.",
     pick_credit_or_refund: "Choose credit or a refund.",
     nothing_to_refund: "That player hasn't paid, so there's nothing to refund.",
     no_card_payment: "Couldn't find that card payment. Try again, or contact Campa.",
@@ -151,6 +159,8 @@ window.addEventListener("load", function () {
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
     ag.cancelled = !!g.cancelled;
+    if (g.title) ag.title = g.title;
+    if (g.description) ag.desc = g.description;
     /* The date and time come from the server, so a moved or repeated game shows its real day.
        The app's calendar counts days from Mon 14 Dec 2026. */
     if (g.starts_at) {
@@ -809,6 +819,7 @@ window.addEventListener("load", function () {
       ${credList.length ? `<div class="lhcard"><div class="lhhead">${esc(groupName)} credit</div>${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div>` : ""}
       <div class="lhcard">
         <div class="lhhead">Hosts and payments</div>
+        ${row.cancelled ? "" : `<button type="button" class="lhset" data-lhost="edit"><span class="lhic sm">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</span><div class="main"><b>Edit game</b><span>Name, time, spots, price and description</span></div>${I.chev}</button>`}
         <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Hosts</b><span>${esc(hostsSub)}</span></div>${I.chev}</button>
         <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${I.chev}</button>
         <button type="button" class="lhset" data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"><span class="lhic sm">${ico('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>')}</span><div class="main"><b>Repeat every week</b><span>${row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off. Turn on to run this game every week."}</span></div><span class="lsw" aria-hidden="true"><i></i></span></button>
@@ -836,6 +847,7 @@ window.addEventListener("load", function () {
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     sec.querySelector('[data-lhost="refund"]').onclick = refundPlayer;
     sec.querySelector('[data-lhost="hosts"]').onclick = () => push({ type: "hosts" });
+    const ed = sec.querySelector('[data-lhost="edit"]'); if (ed) ed.onclick = () => push({ type: "editgame" });
     const rp = sec.querySelector('[data-lhost="repeat"]');
     /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
        fades under a spinner until it's saved (Joseph, 15 Dec 2026). */
@@ -979,6 +991,65 @@ window.addEventListener("load", function () {
     try { const { error } = await call(); if (error) throw error; await sync(); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
     catch (e) { toast(word(e), "warn"); }
   }
+  /* Edit game (Joseph, 17 Dec 2026): hosts change the name, day and time, spots, price and
+     description. Spots can't go below the players already in, and the price is locked once
+     anyone has paid. A new time sends everyone booked in an alert. The place stays as set,
+     because the map and courts are built around it. */
+  const bne = (iso) => { const d = new Date(new Date(iso).getTime() + 10 * 36e5); return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) }; };
+  VIEWS.editgame = function () {
+    if (!row) return { title: "Edit game", html: '<p class="lhempty">Loading…</p>' };
+    const inNow = list.filter((b) => b.status === "in").length;
+    const anyPaid = list.some((b) => b.paid);
+    const w = bne(row.starts_at), today = bne(new Date().toISOString()).date;
+    const price = (row.price_cents / 100).toFixed(2).replace(/\.00$/, "");
+    return {
+      title: "Edit game",
+      html: `<p class="gplead">Changes show for everyone straight away. If you change the day or time, everyone booked in gets an alert.</p>
+        <label class="field"><span>Name</span><input id="egTitle" maxlength="60" autocomplete="off" value="${esc(row.title || "")}"></label>
+        <div class="egrow">
+          <label class="field"><span>Day</span><input id="egDate" type="date" min="${today}" value="${w.date}"></label>
+          <label class="field"><span>Start time</span><input id="egTime" type="time" step="900" value="${w.time}"></label>
+        </div>
+        <div class="egrow">
+          <label class="field"><span>Spots</span><input id="egCap" type="number" inputmode="numeric" min="${Math.max(2, inNow)}" max="200" value="${row.capacity}"></label>
+          <label class="field"><span>Price per player</span><span class="egmoney"><i>$</i><input id="egPrice" type="text" inputmode="decimal" maxlength="6" value="${price}"${anyPaid ? " disabled" : ""}></span></label>
+        </div>
+        <p class="hint">${inNow} ${inNow === 1 ? "player is" : "players are"} in, so spots can't go below ${Math.max(2, inNow)}.${anyPaid ? " The price is locked because someone has already paid." : ""}</p>
+        <label class="field"><span>About this game</span><textarea id="egDesc" rows="4" maxlength="300" placeholder="e.g. Social doubles, all levels welcome. Bring water.">${esc(row.description || "")}</textarea></label>
+        <p class="hint" id="egCount"></p>
+        ${row.venue ? `<p class="hint">Where it's played: ${esc(row.venue)}</p>` : ""}
+        <button type="button" class="btn btn-primary" id="egSave" style="width:100%;margin-top:16px">Save changes</button>`,
+      after() {
+        const $ = (id) => document.getElementById(id), d = $("egDesc"), c = $("egCount");
+        const cnt = () => { c.textContent = `${d.value.length} of 300`; }; cnt(); d.oninput = cnt;
+        $("egSave").onclick = async () => {
+          const title = $("egTitle").value.trim(), cap = parseInt($("egCap").value, 10);
+          const pr = $("egPrice").value.trim().replace(/^\$/, ""), cents = Math.round(parseFloat(pr) * 100);
+          if (title.length < 2) return toast(WORDS.bad_title, "warn");
+          if (!$("egDate").value || !$("egTime").value) return toast(WORDS.bad_time, "warn");
+          if (!(cap >= 2 && cap <= 200)) return toast(WORDS.bad_spots, "warn");
+          if (cap < inNow) return toast(WORDS.too_few_spots, "warn");
+          if (!anyPaid && !(/^\d{1,3}(\.\d{1,2})?$/.test(pr) && cents <= 20000)) return toast(WORDS.bad_price, "warn");
+          const iso = new Date(`${$("egDate").value}T${$("egTime").value}:00+10:00`).toISOString();
+          if (new Date(iso).getTime() <= Date.now()) return toast(WORDS.bad_time, "warn");
+          const moved = new Date(iso).getTime() !== new Date(row.starts_at).getTime();
+          const args = { p_game: GID, p_title: title, p_starts_at: iso, p_venue: null, p_capacity: cap,
+            p_price_cents: anyPaid ? null : cents, p_dropout_policy: null, p_description: d.value.trim() };
+          const go = async () => {
+            const done = busy("Saving");
+            try {
+              const { error } = await db.rpc("host_edit_game", args); if (error) throw error;
+              await sync();
+              toast(moved ? "Saved. Everyone booked in has been told the new time." : "Saved.");
+              if (stack.length && stack[stack.length - 1].type === "editgame") { stack.pop(); route(); }
+            } catch (e) { toast(word(e), "warn"); } finally { done(); }
+          };
+          if (moved && inNow) confirmBox("Change the time?", `The ${inNow} ${inNow === 1 ? "player" : "players"} booked in will get an alert with the new day and time.`, "Save and tell them", go);
+          else go();
+        };
+      },
+    };
+  };
   VIEWS.hosts = function () {
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
