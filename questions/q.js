@@ -1,0 +1,253 @@
+/* Campa questionnaire engine. Prepared for Joseph Spanti, 17 Dec 2026.
+   One question per screen, saved on the phone as you go, sent to Campa's database at the end.
+   Answers go through submit_questionnaire(), which can only add or update a response:
+   nobody can read responses back through the app. */
+(function () {
+  "use strict";
+  const FORM = document.body.dataset.form === "player" ? "player" : "organiser";
+  const CFG = window.CAMPA_CONFIG || {};
+  const KEY = "campaQ:" + FORM;
+  const EMAIL = "joseph@campasport.com.au";
+
+  /* ---------------------------------------------------------------- Questions */
+  const PHOTO = "Got a photo or screenshot? Text it to Joseph, it helps a lot.";
+  const ORG = [
+    { s: "You and your groups", id: "setup", q: "Sketch your setup for me: which nights run, who runs each one, and who is in charge overall?", h: "Is there a hierarchy (a lead organiser, an organiser for each night, helpers)? Who has the final say on rules, prices and new nights?", photo: "A photo of a hand sketch is perfect. Text it to Joseph." },
+    { s: "You and your groups", id: "money_who", q: "Who collects the money for each night, and who takes over when an organiser is away or sick?" },
+    { s: "You and your groups", id: "players", q: "Roughly how many players come in a month, and how many are regulars?", h: "Do people play more than one night?" },
+    { s: "Your game week", id: "week", q: "Take last week's night. List every step from first thinking about it to getting home.", h: "Roughly how long each took, and what you used: notes, spreadsheet, group chat, bank app.", photo: PHOTO },
+    { s: "Your game week", id: "never_again", q: "Which of those steps would you happily never do again, and which do you enjoy doing yourself?" },
+    { s: "Getting players in", id: "spots_open", q: "How and when do spots open for your night?", h: "Would you rather they opened at a set time automatically?" },
+    { s: "Getting players in", id: "waitlist", q: "When the night is full and a spot opens, who should get it?", t: "choice", o: ["Whoever joined the waitlist first", "Everyone on the waitlist is told, first to claim it", "Not sure"], h: "Some people may have changed plans or forgotten by then.", more: "Anything to add?" },
+    { s: "Getting players in", id: "level", q: "Does your night have a minimum playing level?", h: "How do you check new players meet it, and how could the app help when someone doesn't?" },
+    { s: "Getting players in", id: "find_players", q: "How do new players find you now, and what has worked best?", h: "Word of mouth, Facebook, Instagram, something else." },
+    { s: "Getting players in", id: "social", q: "Would your players use sharing a game to bring friends along, or a profile with games played and achievements?", h: "Or would that feel like too much for social tennis?" },
+    { s: "Money", id: "paid_check", q: "Walk me through how you check who has paid and chase those who haven't.", h: "Including which app you open." },
+    { s: "Money", id: "dropouts", q: "What happens now when someone drops out?", h: "How often do you end up sorting it out yourself?" },
+    { s: "Money", id: "payments", q: "In Campa, players pay you by PayID, or by card with a small card fee on top. Card money is paid out to you weekly, on Mondays.", t: "choice", o: ["That suits us", "Mostly, with a tweak", "Not really"], more: "What would you change?" },
+    { s: "On the night", id: "draw", q: "How do you work out who plays who, how many rounds there are, and who sits out when numbers are odd?", h: "What makes a good draw for you: even levels, mixing people up, keeping friends together?", photo: "A photo of last week's draw helps. Text it to Joseph." },
+    { s: "On the night", id: "on_the_spot", q: "Late arrivals, no-shows and bad weather: what do you do on the spot?", h: "And how do you let everyone know?" },
+    { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Do you record scores or winners now?" },
+    { s: "Messages and alerts", id: "talk", q: "Where do players talk to you now?", h: "In Campa, should they be able to message the whole group, or only the organiser?" },
+    { s: "Messages and alerts", id: "reminders", q: "Do the regular group messages help remind people to book?", h: "Which reminders and alerts would help players, and which would annoy them?" },
+    { s: "Stories", id: "best_worst", q: "Tell me about your worst and your best organising nights.", h: "What went wrong, and what made the good one work?" },
+    { s: "Stories", id: "stop_if", q: "Finish this sentence: “I'd stop running these nights if…”" },
+    { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au. Before looking at the walkthrough guide, find your next game, join it and find where to pay.", h: "Where did you hesitate?", link: "https://app.campasport.com.au" },
+    { s: "Trying Campa", id: "try_host", q: "As a host, mark someone paid, build the courts and share them.", h: "What felt slow or confusing?" },
+    { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },
+    { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
+    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $12. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?" },
+    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 44 spots, $12. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Wednesday set-up", id: "wed_cohosts", only: "cameron", q: "Who else should be a co-host for Wednesday, able to mark payments and share courts?" },
+    { s: "Your night's settings", id: "dropout_policy", q: "When someone drops out early enough, what should they get?", t: "choice", o: ["Credit for a future night", "A refund from me", "Their choice"], h: "You can set this differently for each night." },
+    { s: "Your night's settings", id: "unpaid_hours", q: "How long should an unpaid player keep their spot before it's released to the waitlist?", t: "choice", o: ["12 hours", "24 hours", "48 hours", "Until the day before"], more: "Or something else?" },
+    { s: "Your ideas", id: "one_thing", q: "If Campa could only do one thing perfectly, what should it be?", h: "Any other features you'd love, even if they sound small or a bit wild?" },
+    { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
+    { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Text them to Joseph." },
+    { s: "Your ideas", id: "missed", q: "Is there anything I didn't ask that I should have?" },
+    { s: "Anything else", id: "players_say", q: "What do players ask or say most?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
+    { s: "Anything else", id: "comments", q: "Any other comments, feedback or questions?", h: "Write as much as you like." },
+  ];
+  const PLAYER = [
+    { s: "You", id: "found", q: "How did you first find these tennis nights, and how long have you been playing with the group?" },
+    { s: "Booking", id: "booking", q: "How do you find out a night is on and get your spot now?", h: "What's annoying or easy to miss about it?" },
+    { s: "Paying", id: "paying", q: "How do you usually pay?", h: "Has anything ever gone wrong, like paying the wrong amount, forgetting, or not knowing if it arrived?" },
+    { s: "Booking", id: "missed_out", q: "Have you ever missed out on a spot, or had to drop out?", h: "What happened?" },
+    { s: "You", id: "more_often", q: "What would make you play more often?" },
+    { s: "Ideas", id: "useful", q: "Which of these would you find useful?", t: "multi", o: ["A reminder before the game", "A message when a spot opens", "Seeing who else is going", "Seeing your court and partner before you arrive", "Paying by card in the app"] },
+    { s: "Ideas", id: "competition", q: "Do you prefer purely social tennis, or would you join a tournament or competition night now and then?", t: "choice", o: ["Purely social", "Competition now and then", "Both equally"] },
+    { s: "Ideas", id: "more_sports", q: "Would you like to find other sports, events or coaching sessions in the same app?", t: "choice", o: ["Yes", "Maybe", "No, keep it to tennis"], more: "Why?" },
+    { s: "Ideas", id: "loved_apps", q: "Are there any apps you use and love, for sport or anything else?", h: "What do you like about them?" },
+    { s: "Anything else", id: "anything", q: "Anything else you'd like to say, or anything you'd change about the nights?" },
+  ];
+  const WHO = [
+    { v: "james", l: "James", sub: "Sunday social tennis" },
+    { v: "cameron", l: "Cameron", sub: "Wednesday social doubles" },
+  ];
+
+  /* ------------------------------------------------------------------- State */
+  let st = load() || { v: 1, client: rid(), who: "", a: {}, step: 0, sent: false };
+  function rid() { const b = new Uint8Array(12); (crypto || window.msCrypto).getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""); }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode: answers live in memory only */ } }
+
+  const qs = () => (FORM === "player" ? PLAYER : ORG).filter((q) => !q.only || q.only === st.who);
+  /* Steps: 0 intro, [1 who], questions, review, done */
+  function steps() {
+    const list = [{ k: "intro" }];
+    if (FORM === "organiser") list.push({ k: "who" });
+    qs().forEach((q) => list.push({ k: "q", q }));
+    list.push({ k: "review" }, { k: "done" });
+    return list;
+  }
+  const answered = (q) => { const v = st.a[q.id]; if (!v) return false; if (Array.isArray(v.c)) return v.c.length > 0 || !!(v.t && v.t.trim()); return !!((v.c && v.c.length) || (v.t && v.t.trim())); };
+
+  /* ------------------------------------------------------------------ Render */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const I = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    tick: '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>',
+    done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  };
+  let dir = 1;
+  function go(n, d) { dir = d || (n >= st.step ? 1 : -1); st.step = Math.max(0, Math.min(n, steps().length - 1)); save(); render(); window.scrollTo(0, 0); }
+
+  function render() {
+    const S = steps(), step = S[st.step] || S[0], stage = $("#stage");
+    const qList = qs(), qi = step.k === "q" ? qList.indexOf(step.q) : -1;
+    $("#back").hidden = st.step === 0 || step.k === "done";
+    $("#count").textContent = qi >= 0 ? `${qi + 1} of ${qList.length}` : "";
+    const pct = step.k === "intro" ? 0 : step.k === "who" ? 3 : step.k === "q" ? Math.round(((qi + 1) / (qList.length + 1)) * 100) : 100;
+    $("#bar").style.width = pct + "%";
+    $("#bar").parentElement.setAttribute("aria-valuenow", pct);
+    let html = "";
+    if (step.k === "intro") html = introHTML();
+    else if (step.k === "who") html = whoHTML();
+    else if (step.k === "q") html = qHTML(step.q, qi, qList);
+    else if (step.k === "review") html = reviewHTML(qList);
+    else html = doneHTML();
+    stage.innerHTML = `<section class="screen${dir < 0 ? " back-anim" : ""}" aria-live="polite">${html}</section>`;
+    wire(step);
+  }
+
+  function introHTML() {
+    const n = qs().length, started = Object.keys(st.a).length > 0 && !st.sent;
+    const org = FORM === "organiser";
+    return `<div class="hero" style="background-image:url('/img/tennis.webp')"><span class="tag">Social Tennis Gold Coast · Campa trial</span></div>
+      <h1>${org ? "Help shape how Campa runs your nights" : "Help shape Campa"}</h1>
+      <p class="lead">${org
+        ? "Campa is the app you'll be trialling in January. Your answers decide what gets built first, so it saves you real time on game weeks."
+        : "Campa is a new app for booking and running social tennis nights. A few quick questions about how you play now."}</p>
+      <div class="facts"><span>${I.clock}About ${org ? "15" : "5"} minutes</span><span>${I.list}${n} questions</span><span>${I.skip}Skip any</span></div>
+      ${started ? `<div class="resume"><span><b>Welcome back.</b> Your answers are saved on this phone, so you can pick up where you left off.</span></div>` : ""}
+      <p class="hint">Short answers are fine, and real examples beat general ones. If typing is a pain, text Joseph a voice note instead.</p>
+      <div class="actions"><button class="btn btn-primary btn-big" id="go">${started ? "Continue" : "Start"}</button><span class="kbd">press <b>Enter ↵</b></span></div>`;
+  }
+  function whoHTML() {
+    return `<div class="sec">First up</div><h2>Who's filling this in?</h2>
+      <p class="hint">You'll only see the set-up questions for your night.</p>
+      <div class="body opts" role="radiogroup" aria-label="Who's filling this in">${WHO.map((w, i) => `<button type="button" class="opt" role="radio" data-who="${w.v}" aria-checked="${st.who === w.v}"><span class="key">${"AB"[i]}</span><span>${esc(w.l)}<span class="sub">${esc(w.sub)}</span></span>${I.tick}</button>`).join("")}</div>
+      <div class="actions"><button class="btn btn-primary" id="next" ${st.who ? "" : "disabled"}>OK ${I.ok}</button><span class="kbd">press <b>Enter ↵</b></span></div>`;
+  }
+  function qHTML(q, qi, list) {
+    const v = st.a[q.id] || {}, secQs = list.filter((x) => x.s === q.s), si = secQs.indexOf(q);
+    let input = "";
+    if (q.t === "choice" || q.t === "multi") {
+      const multi = q.t === "multi", sel = multi ? v.c || [] : v.c;
+      input = `<div class="opts" role="${multi ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">${q.o.map((o, i) => {
+        const on = multi ? sel.includes(o) : sel === o;
+        return `<button type="button" class="opt" ${multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`} data-o="${esc(o)}"><span class="key">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span>${I.tick}</button>`;
+      }).join("")}</div>${multi ? '<p class="multi-note">Pick as many as you like.</p>' : ""}
+      ${q.more ? `<textarea class="field" id="more" rows="1" placeholder="${esc(q.more)}">${esc(v.t || "")}</textarea>` : ""}`;
+    } else {
+      input = `<textarea class="field" id="txt" rows="1" placeholder="Type your answer here…">${esc(v.t || "")}</textarea>`;
+    }
+    const last = qi === list.length - 1, isText = !(q.t === "choice" || q.t === "multi");
+    return `<div class="qwrap"><span class="qnum">${qi + 1}${I.arrow}</span><div class="qbody">
+      <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
+      <h2 id="qh">${esc(q.q)}</h2>
+      ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
+      ${q.link ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">Open the app in a new tab</a></p>` : ""}
+      ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
+      <div class="body">${input}</div>
+      <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>
+      </div></div>`;
+  }
+  function reviewHTML(list) {
+    const secs = [];
+    list.forEach((q) => { let s = secs.find((x) => x.s === q.s); if (!s) secs.push((s = { s: q.s, qs: [] })); s.qs.push(q); });
+    const total = list.filter(answered).length;
+    return `<div class="sec">Nearly done</div><h2>Ready to send?</h2>
+      <p class="lead">You've answered ${total} of ${list.length}. Tap a section to go back and add more, or send them now.</p>
+      <div class="review">${secs.map((s) => { const n = s.qs.filter(answered).length; return `<button type="button" data-jump="${esc(s.qs[0].id)}"><b>${esc(s.s)}</b><span class="n${n === s.qs.length ? " full" : ""}">${n} of ${s.qs.length}</span></button>`; }).join("")}</div>
+      <div id="err"></div>
+      <div class="actions"><button class="btn btn-primary btn-big" id="send" ${total ? "" : "disabled"}>Send my answers</button></div>`;
+  }
+  function doneHTML() {
+    const name = (WHO.find((w) => w.v === st.who) || {}).l;
+    return `<div class="done-ico">${I.done}</div><h1>Thanks${name ? ", " + esc(name) : ""}. That's really helpful.</h1>
+      <p class="lead">${FORM === "organiser" ? "I'll go through your answers and be in touch before the first trial night." : "Your answers will help shape how Campa works for the group."}</p>
+      <p class="sign">If anything comes to mind later, or you'd rather talk it through, reach out any time at <a href="mailto:${EMAIL}">${EMAIL}</a>.<br><br>Thanks for your help,<br>Joseph Spanti</p>
+      <div class="actions"><button class="btn btn-ghost" id="edit" style="padding-left:0">Change my answers</button></div>`;
+  }
+
+  /* -------------------------------------------------------------------- Wire */
+  function grow(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 3, t.id === "more" ? 44 : 52) + "px"; }
+  function setAns(id, patch) { st.a[id] = Object.assign({}, st.a[id] || {}, patch); save(); }
+  function nextStep() { go(st.step + 1, 1); }
+  function wire(step) {
+    const go_ = $("#go"); if (go_) { go_.onclick = () => go(st.step + 1, 1); go_.focus({ preventScroll: true }); }
+    if (step.k === "who") {
+      document.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => {
+        const changed = st.who && st.who !== b.dataset.who; st.who = b.dataset.who;
+        if (changed) ["sun_details", "sun_cohosts", "wed_details", "wed_cohosts"].forEach((k) => delete st.a[k]);
+        save(); render(); setTimeout(nextStep, 260);
+      });
+      $("#next").onclick = nextStep;
+    }
+    if (step.k === "q") {
+      const q = step.q, t = $("#txt"), more = $("#more");
+      [t, more].forEach((el) => { if (!el) return; grow(el); el.oninput = () => { grow(el); setAns(q.id, { t: el.value }); refreshSkip(q); }; });
+      if (t && matchMedia("(hover:hover)").matches) t.focus({ preventScroll: true });
+      document.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+        const o = b.dataset.o;
+        if (q.t === "multi") { const c = new Set((st.a[q.id] || {}).c || []); c.has(o) ? c.delete(o) : c.add(o); setAns(q.id, { c: [...c] }); b.setAttribute("aria-pressed", c.has(o)); }
+        else { setAns(q.id, { c: o }); document.querySelectorAll("[data-o]").forEach((x) => x.setAttribute("aria-checked", x === b)); b.classList.remove("blink"); void b.offsetWidth; b.classList.add("blink"); if (!q.more) setTimeout(nextStep, 420); }
+        refreshSkip(q);
+      });
+      $("#next").onclick = nextStep;
+      const sk = $("#skip"); if (sk) sk.onclick = nextStep;
+    }
+    if (step.k === "review") {
+      document.querySelectorAll("[data-jump]").forEach((b) => b.onclick = () => { const S = steps(); go(S.findIndex((x) => x.k === "q" && x.q.id === b.dataset.jump), -1); });
+      $("#send").onclick = send;
+    }
+    if (step.k === "done") { $("#edit").onclick = () => { st.sent = false; go(steps().findIndex((x) => x.k === "review"), -1); }; }
+  }
+  function refreshSkip(q) { const sk = $("#skip"); if (sk && answered(q)) sk.remove(); }
+
+  /* Keyboard: Enter moves on (Cmd or Ctrl + Enter inside a text box), letters pick an option. */
+  document.addEventListener("keydown", (e) => {
+    const S = steps(), step = S[st.step];
+    if (e.key === "Enter" && (e.target.tagName !== "TEXTAREA" || e.metaKey || e.ctrlKey)) { const b = $("#next") || $("#go") || $("#send"); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey || !step || (step.k !== "q" && step.k !== "who")) return;
+    const k = e.key.toUpperCase(); if (k.length !== 1 || k < "A" || k > "Z") return;
+    const opts = document.querySelectorAll("[data-o],[data-who]"), o = opts[k.charCodeAt(0) - 65]; if (o) { e.preventDefault(); o.click(); }
+  });
+  $("#back").onclick = () => go(st.step - 1, -1);
+
+  /* -------------------------------------------------------------------- Send */
+  let sending = false;
+  async function send() {
+    if (sending) return; sending = true;
+    const b = $("#send"), err = $("#err"); b.innerHTML = '<span class="spin" aria-hidden="true"></span> Sending'; b.disabled = true; err.innerHTML = "";
+    const answers = qs().filter(answered).map((q) => { const v = st.a[q.id]; return { id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null }; });
+    const who = (WHO.find((w) => w.v === st.who) || {}).l || null;
+    try {
+      if (!CFG.supabaseUrl || !CFG.supabasePublishableKey) throw new Error("not_configured");
+      const r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/submit_questionnaire", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.supabasePublishableKey, Authorization: "Bearer " + CFG.supabasePublishableKey },
+        body: JSON.stringify({ p_form: FORM, p_client: st.client, p_respondent: who, p_answers: answers }),
+      });
+      if (!r.ok) throw new Error("http_" + r.status);
+      st.sent = true; save(); go(steps().length - 1, 1);
+    } catch (e) {
+      err.innerHTML = `<div class="err" role="alert">That didn't send. Your answers are still saved on this phone, so check your connection and try again. If it keeps happening, email <a href="mailto:${EMAIL}" style="color:inherit">${EMAIL}</a>.</div>`;
+      b.disabled = false; b.textContent = "Try again";
+    } finally { sending = false; }
+  }
+
+  /* Already sent on this phone: open on the thank-you screen. */
+  if (st.sent) st.step = steps().length - 1;
+  render();
+})();
