@@ -1300,13 +1300,16 @@ window.addEventListener("load", function () {
   let started = false;
   // The splash waits for this first load of live data, so the page isn't drawn twice (14 Dec 2026).
   let liveReady; window.__campaLiveP = new Promise((r) => { liveReady = r; });
+  // Home waits under a skeleton until every live game has loaded and Home has been drawn
+  // with them (Joseph, 17 Dec 2026), so nothing redraws once it's showing.
+  let liveSettled; window.__campaSettledP = new Promise((r) => { liveSettled = r; });
   const startLive = async () => {
     if (started) return;
     const { data } = await db.auth.getSession();
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
     try { await refresh(); } finally { liveReady(); }
-    syncAll();
+    try { await syncAll(); } catch (x) {} finally { liveSettled(); }
     loadAlerts().catch(() => {});
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
