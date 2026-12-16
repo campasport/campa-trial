@@ -5408,16 +5408,38 @@ function restoreNote(tw){const src=TRASH_SRC.get(tw.dataset.tid),list=document.g
   else{const ic=tw.querySelector('.sicon,.avatar'),b=tw.querySelector('.main b'),sp=tw.querySelector('.main span');addNote(`<button class="row" data-kind="game">${ic?ic.outerHTML:''}<div class="main"><b>${b.textContent}</b><span>${sp.textContent.split(' · ')[0]}</span></div></button>`);const d=list.querySelector('.swipe .unreaddot');if(d&&d.closest('.swipe')===list.querySelector('.swipe')){d.remove();swipeActs(list.querySelector('.swipe'));}}
   tw.remove();const t=TRASH_EL.querySelector('#trashList');if(t&&!t.children.length)t.outerHTML=`<div id="trashList">${emptyState(EI.search,'Trash is empty','Deleted alerts show here for 30 days.')}</div>`;
   updateNBadge();if(typeof applyNoteFilter==='function')applyNoteFilter();toast('Restored to Alerts.');}
+/* Swipe gesture, shared by Alerts and Trash (Joseph, 16 Dec 2026: the old one felt clunky).
+   It locks to sideways only after a clear sideways move, so scrolling never drags a row; it
+   follows the finger with a little give past the end; a quick flick opens or closes; and the
+   tap that ends a swipe never opens the alert or presses a button underneath. */
+function swipeGesture(root,widthOf){
+  const EASE='transform .26s cubic-bezier(.2,.8,.2,1)';
+  let cur=null,id=null,x0=0,y0=0,base=0,dx=0,axis=null,lastX=0,lastT=0,vel=0,quietUntil=0;
+  const set=(w,x,anim)=>{const r=w.querySelector('.swipe-row');if(!r)return;r.style.transition=anim?EASE:'none';r.style.transform=x?`translateX(${x}px)`:'';w.classList.toggle('open',x<0);};
+  const closeAll=ex=>root.querySelectorAll('.swipe.open').forEach(w=>{if(w!==ex)set(w,0,true);});
+  root.addEventListener('pointerdown',e=>{if(e.button>0)return;const w=e.target.closest('.swipe');if(!w||!root.contains(w)||e.target.closest('.swipe-acts'))return;
+    cur=w;id=e.pointerId;x0=lastX=e.clientX;y0=e.clientY;lastT=e.timeStamp;vel=0;dx=0;axis=null;base=w.classList.contains('open')?-widthOf(w):0;});
+  root.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!axis){if(Math.abs(mx)<8&&Math.abs(my)<8)return;axis=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';
+      if(axis==='y'){cur=null;return;}closeAll(cur);try{cur.setPointerCapture(id);}catch(_){}}
+    const W=widthOf(cur);let x=base+mx;
+    if(x<-W)x=-W-(-W-x)*0.25; if(x>0)x=x*0.15; dx=x;
+    const dt=e.timeStamp-lastT;if(dt>0)vel=0.7*((e.clientX-lastX)/dt)+0.3*vel;lastX=e.clientX;lastT=e.timeStamp;
+    set(cur,x,false);e.preventDefault();});
+  const end=e=>{if(!cur||(e&&e.pointerId!==id))return;const w=cur;cur=null;if(axis!=='x')return;
+    quietUntil=root._quiet=performance.now()+250;const W=widthOf(w);
+    const open=vel<-0.35?true:vel>0.35?false:dx<-W*0.4;set(w,open?-W:0,true);};
+  root.addEventListener('pointerup',end);root.addEventListener('pointercancel',end);
+  /* A tap on an open row just closes it. */
+  root.addEventListener('click',e=>{if(performance.now()<quietUntil){e.stopPropagation();e.preventDefault();return;}
+    const w=e.target.closest('.swipe.open');if(w&&!e.target.closest('.swipe-acts')){e.stopPropagation();e.preventDefault();set(w,0,true);}},true);
+  root.addEventListener('focusin',e=>{const w=e.target.closest('.swipe');if(w&&e.target.closest('.sa')){closeAll(w);set(w,-widthOf(w),true);}});
+  return {set,closeAll};
+}
 function initTrashSwipe(){const t0=TRASH_EL.querySelector('#trashList');if(t0)[...t0.children].filter(r=>r.classList.contains('row')).forEach(r=>{const ic=r.querySelector('.sicon'),b=r.querySelector('.main b'),sp=r.querySelector('.main span');r.outerHTML=trashRowHtml(ic?ic.outerHTML:'',b.textContent,sp.textContent);});
-  const W=88;let cur=null,x0=0,dx=0,drag=false,moved=false;
-  const set=(w,x,anim)=>{const r=w.querySelector('.swipe-row');r.style.transition=anim?'transform .2s ease':'none';r.style.transform=`translateX(${x}px)`;w.classList.toggle('open',x<0);};
-  const closeAll=ex=>TRASH_EL.querySelectorAll('.swipe.open').forEach(w=>{if(w!==ex)set(w,0,true);});
-  TRASH_EL.addEventListener('pointerdown',e=>{const w=e.target.closest('.swipe');if(!w||e.target.closest('.swipe-acts'))return;cur=w;x0=e.clientX;dx=0;drag=true;moved=false;closeAll(w);});
-  TRASH_EL.addEventListener('pointermove',e=>{if(!drag||!cur)return;dx=e.clientX-x0+(cur.classList.contains('open')?-W:0);if(Math.abs(e.clientX-x0)>6)moved=true;if(moved)set(cur,Math.max(-W,Math.min(0,dx)),false);});
-  const end=()=>{if(!drag||!cur)return;drag=false;if(moved)set(cur,dx<-W/2.5?-W:0,true);cur=null;};
-  TRASH_EL.addEventListener('pointerup',end);TRASH_EL.addEventListener('pointercancel',end);TRASH_EL.addEventListener('pointerleave',end);
+  if(TRASH_EL.dataset.swipewire)return;TRASH_EL.dataset.swipewire=1;swipeGesture(TRASH_EL,()=>88);
   TRASH_EL.addEventListener('click',e=>{const b=e.target.closest('[data-restore]');if(b){e.stopPropagation();restoreNote(b.closest('.swipe'));}});
-  TRASH_EL.addEventListener('focusin',e=>{const w=e.target.closest('.swipe');if(w&&e.target.closest('.sa')){closeAll(w);set(w,-W,true);}});}
+}
 function initSwipe(){document.querySelectorAll('#tab-notifications > .list').forEach(initSwipeList);}
 function initSwipeList(list){if(!list)return;
   [...list.children].filter(r=>r.dataset.kind&&!r.classList.contains('swipe')&&!r.parentElement.classList.contains('swipe')).forEach(r=>{
@@ -5431,19 +5453,13 @@ function initSwipeList(list){if(!list)return;
      own Accept and Decline handlers, or by swiping to mark read. Needs-you rows are left alone for now: they
      are not swipe-wrapped, so holding their dot would leave no way to clear it (Joseph, 9 Dec 2026). */
   if(!list.dataset.readwire){list.dataset.readwire=1;list.addEventListener('click',e=>{
-    if(e.target.closest('.swipe-acts'))return;const row=e.target.closest('.swipe-row');if(!row||!e.target.closest('button'))return;
+    if(e.target.closest('.swipe-acts')||performance.now()<(list._quiet||0)||e.target.closest('.swipe.open'))return;const row=e.target.closest('.swipe-row');if(!row||!e.target.closest('button'))return;
     const w=row.closest('.swipe')||row;
     if(row.querySelector('.nacts'))return;
     const dot=row.querySelector('.unreaddot');if(!dot)return;dot.remove();swipeActs(row.parentElement);},true);}
   if(list.dataset.swipewire)return;list.dataset.swipewire=1;
-  const WW=w=>w.querySelector('.swipe-acts').offsetWidth||160;let cur=null,x0=0,dx=0,drag=false,moved=false;
-  const set=(w,x,anim)=>{const r=w.querySelector('.swipe-row');r.style.transition=anim?'transform .2s ease':'none';r.style.transform=`translateX(${x}px)`;w.classList.toggle('open',x<0);};
-  const closeAll=ex=>list.querySelectorAll('.swipe.open').forEach(w=>{if(w!==ex)set(w,0,true);});
-  list.addEventListener('pointerdown',e=>{const w=e.target.closest('.swipe');if(!w||e.target.closest('.swipe-acts'))return;cur=w;x0=e.clientX;dx=0;drag=true;moved=false;closeAll(w);});
-  list.addEventListener('pointermove',e=>{if(!drag||!cur)return;const W=WW(cur);dx=e.clientX-x0+(cur.classList.contains('open')?-W:0);if(Math.abs(e.clientX-x0)>6)moved=true;if(moved)set(cur,Math.max(-W,Math.min(0,dx)),false);});
-  const end=()=>{if(!drag||!cur)return;drag=false;const W=WW(cur);if(moved)set(cur,dx<-W/2.5?-W:0,true);cur=null;};
-  list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);list.addEventListener('pointerleave',end);
-  list.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;return;}
+  const WW=w=>w.querySelector('.swipe-acts').offsetWidth||160;const {set,closeAll}=swipeGesture(list,WW);
+  list.addEventListener('click',e=>{
     const b=e.target.closest('.sa');if(!b)return;e.stopPropagation();const w=b.closest('.swipe'),row=w.querySelector('.swipe-row');
     if(b.classList.contains('sa-del')){w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
       if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',(sp?sp.textContent.split(' · ')[0]:'')+' · deletes in 30 days',tid));}
@@ -5451,7 +5467,6 @@ function initSwipeList(list){if(!list)return;
     if(b.classList.contains('sa-save')){const on=w.dataset.saved!=='1';markSaved(w,on);swipeActs(w);set(w,0,true);applyNoteFilter();toast(on?'Saved. Find it under the Saved tab.':'Removed from Saved.');return;}
     const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{const t=row.querySelector('.nchev');t?t.insertAdjacentHTML('beforebegin','<span class="unreaddot" aria-label="Unread"></span>'):row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
-  list.addEventListener('focusin',e=>{const w=e.target.closest('.swipe');if(w&&e.target.closest('.sa')){closeAll(w);set(w,-WW(w),true);}});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tab-notifications .swipe'))closeAll(null);});
 }
 function matchWhen(g){
