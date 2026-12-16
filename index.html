@@ -5204,7 +5204,7 @@ const creditTotal=()=>Object.values(wallet.credits).reduce((a,b)=>a+b,0);
 const refOf=g=>Object.assign({},REF_DEF,payOf(g).ref||{});
 const REF_AS={credit:'as '+'credit',card:'to your card',choice:'as credit or to your card'};
 function refText(g,short){const r=refOf(g);if(r.as==='none')return 'No refunds if you drop out. If the game is cancelled, everyone is refunded in full.';
-  const lead=`Drop out up to ${r.hrs} hours before and keep the full amount as credit with ${g.group}, or get it back on your card less the card and booking fees.`;
+  const lead=`Drop out up to ${r.hrs} hours before and keep the full amount as Campa credit, or get it back on your card less the card and booking fees.`;
   return short?`Full credit, or a card refund less fees, up to ${r.hrs} hours before.`:lead+` After that, ${r.late==='fill'?'refunded only if someone takes your spot from the waitlist':'no refund'}.`;}
 function dropCase(g){const r=refOf(g);if(r.as==='none')return 'none';if(hoursUntil(g)>r.hrs)return 'full';if(r.late!=='fill')return 'none';
   /* "Refunded only if someone takes your spot": when someone is already waiting, they take
@@ -6591,7 +6591,7 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   </div>
   <h2 class="sec">Defaults for new games</h2>
   <div class="set-group">
-    <div class="toggle"><span>Drop-out refunds<small>Players choose full credit with your group, or their card less the card and booking fees</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Refund as credit"></button></div>
+    <div class="toggle"><span>Drop-out refunds<small>Players choose full Campa credit, or their card less the card and booking fees</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Refund as credit"></button></div>
     <div class="toggle"><span>Sell a group pass<small>e.g. 10 games for the price of 9</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Sell a group pass"></button></div>
   </div>`;}
 function wireHub(root,redraw){
@@ -6849,7 +6849,7 @@ function leaveGame(g,prev){
        credit into cash, which the host never received. */
     const c=dropCase(g),r=refOf(g),to=paidBy==='credit'?'credit':(leaveGame.to||'credit'),back=to==='credit'?amt:Math.max(0,Math.round((amt-dropFee(amt))*100)/100);leaveGame.to=null;
     if(c==='full'){if(to==='credit'){wallet.credits[g.group]=creditFor(g)+amt;wallet.history.unshift({t:'Credit: '+g.title,a:amt,d:'Today'});}else wallet.history.unshift({t:'Refund to card: '+g.title,a:back,d:'Today'});
-      setTimeout(()=>toast(to==='credit'?`${money(amt)} credit with ${g.group}, ready for your next game.`:`${money(back)} refunded to ${wallet.card||'your card'}. It can take 3 to 5 business days.`,'warn'),50);}
+      setTimeout(()=>toast(to==='credit'?`${money(amt)} Campa credit, ready for your next game.`:`${money(back)} refunded to ${wallet.card||'your card'}. It can take 3 to 5 business days.`,'warn'),50);}
     else if(c==='fill'){g.refundIfFilled=(g.refundIfFilled||[]).concat('You');g.fillHow='card';setTimeout(()=>toast(`You get ${money(amt)} back only if someone takes your spot.`,'warn'),50);}
     else setTimeout(()=>toast(`You've dropped out. The ${money(amt)} isn't refunded.`,'warn'),50);
     }
@@ -8117,7 +8117,7 @@ const VIEWS={
           <div class="takehome" id="takeHome"></div>
           <p class="hint" id="costHint" style="margin:-4px 0 16px"></p>
           <div id="refBox"><p class="fsub">If a player drops out</p>
-          <label class="field"><span>Refunds for drop-outs</span><select name="refAs" id="refAs">${opts([['choice','Yes: full credit with your group, or card less fees'],['none','No refunds']],'choice')}</select></label>
+          <label class="field"><span>Refunds for drop-outs</span><select name="refAs" id="refAs">${opts([['choice','Yes: full Campa credit, or card less fees'],['none','No refunds']],'choice')}</select></label>
           <div id="refMore"><label class="field"><span>Full refund up to</span><select name="refHrs">${opts([['12','12 hours before'],['24','24 hours before'],['48','48 hours before']],'24')}</select></label>
           <label class="field"><span>After that</span><select name="refLate">${opts([['fill','Only if their spot is filled'],['none','No refund']],'fill')}</select></label></div>
           <p class="hint" style="margin:-4px 0 16px">Players see this before they pay and again if they drop out. If you cancel the game, everyone is refunded in full.</p></div>
@@ -8985,7 +8985,7 @@ const VIEWS={
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>
       <div class="tpane" id="w-pay" role="tabpanel">
-        <div class="walletcard"><span>Game credit</span><b>${money(creditTotal())}</b><small>${Object.entries(wallet.credits).filter(([,v])=>v>0).map(([k,v])=>`${money(v)} with ${esc(k)}`).join(' · ')||'From drop-outs. Credit is kept with the group you paid.'}</small><small>Used first on your next paid game with that group. Ask for it back on your card any time, less the card fee.</small></div>
+        <div class="walletcard"><span>Campa credit</span><b>${money(creditTotal())}</b><small>${Object.entries(wallet.credits).filter(([,v])=>v>0).map(([k,v])=>`${money(v)} with ${esc(k)}`).join(' · ')||'From drop-outs. Credit is kept with the group you paid.'}</small><small>Used first on your next paid game with that group. Ask for it back on your card any time, less the card fee.</small></div>
         <h2 class="sec">Pay with</h2>
         <div class="list"><div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><div class="main"><b>Apple Pay</b><span>Default</span></div></div>
         ${wallet.card?`<div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>${wallet.card}</b><span>Expires ${wallet.exp||'08/28'}</span></div><button class="btn btn-outline btn-sm" id="cardRemove">Remove</button></div>`:''}</div>
@@ -9998,7 +9998,7 @@ function openPay(g,mode){
   b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${g.venue}</span><span>Spot held while you pay</span></div></div>
     <div class="paymethods" role="radiogroup" aria-label="Pay with">
       ${pass?`<button type="button" role="radio" data-pm="pass" aria-checked="true"><span class="pmic">${ico(g.sport,'i sm')}</span><span class="pmt"><b>Group pass</b><small>${pass.left} of ${pass.of} games left</small></span></button>`:''}
-      <button type="button" role="radio" data-pm="credit" aria-checked="${!pass&&creditFor(g)>=total}" ${creditFor(g)<=0?'disabled':''}><span class="pmic">$</span><span class="pmt"><b>Credit with ${esc(g.group)}</b><small>${money(creditFor(g))} available</small></span></button>
+      <button type="button" role="radio" data-pm="credit" aria-checked="${!pass&&creditFor(g)>=total}" ${creditFor(g)<=0?'disabled':''}><span class="pmic">$</span><span class="pmt"><b>Campa credit</b><small>${money(creditFor(g))} available</small></span></button>
       <button type="button" role="radio" data-pm="apple" aria-checked="${!pass&&creditFor(g)<total}"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span class="pmt"><b>Apple Pay</b><small>Face ID</small></span></button>
       <button type="button" role="radio" data-pm="card" aria-checked="false"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span><span class="pmt"><b>${wallet.card||'Debit or credit card'}</b><small>${wallet.card?'Saved card':'Add a new card'}</small></span></button>
       ${p.bank?`<button type="button" role="radio" data-pm="payid" aria-checked="false"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg></span><span class="pmt"><b>Bank transfer</b><small>PayID to the host. Your spot is held until they confirm it</small></span></button>`:''}
@@ -10099,7 +10099,7 @@ function dropConfirm(g,go){
   const warn=c==='full'?'':`<div class="dropwarn ${c}"><b>${c==='none'&&r.as==='none'?'This game has no refunds':`The game starts in ${h} hour${h===1?'':'s'}`}</b><span>${c==='fill'?`It's inside the ${r.hrs}-hour refund window, so you're refunded only if someone from the waitlist takes your spot.`:r.as==='none'?`${esc((groups.find(x=>x.name===g.group)||{}).organiser||'The organiser')} has set no refunds for drop-outs.`:`It's inside the ${r.hrs}-hour refund window, so the ${amt} you paid isn't refunded.`}</span></div>`;
   const due=dueOf(g),fee=dropFee(due);
   const body=c==='full'?(byPass?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You used 1 pass for this game. It goes straight back on your ${esc(g.group)} pass.</p>`
-      :payOf(g).how==='credit'?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt} with credit. It goes straight back as credit with ${esc(g.group)}.</p>`
+      :payOf(g).how==='credit'?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt} with credit. It goes straight back as Campa credit.</p>`
       :`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt}. Choose how you want it back.</p>`):warn;
   const byCredit=payOf(g).how==='credit';
   const btns=c==='full'&&byPass
@@ -10107,7 +10107,7 @@ function dropConfirm(g,go){
     :c==='full'&&byCredit
     ?`<button class="btn btn-primary btn-block" id="cfOk">Drop out and keep ${amt} as credit</button><button class="btn btn-ghost btn-block" id="cfNo">Keep my spot</button>`
     :c==='full'
-    ?`<button type="button" class="sbopt" data-dropto="credit"><span class="refamt">${amt}</span><span><b>Keep as credit</b><span class="tag going sbtag">Full amount</span><small>With ${esc(g.group)}. Ready straight away and used on your next game with them. You can cash it out later.</small></span></button>
+    ?`<button type="button" class="sbopt" data-dropto="credit"><span class="refamt">${amt}</span><span><b>Keep as credit</b><span class="tag going sbtag">Full amount</span><small>Ready straight away and used on your next game. You can cash it out later.</small></span></button>
       <button type="button" class="sbopt" data-dropto="card"><span class="refamt">${money(due-fee)}</span><span><b>Refund to card</b><small>${amt} less ${money(fee)} in card and booking fees, back on ${esc(wallet.card||'your card')} in 3 to 5 business days.</small></span></button>
       <button class="btn btn-ghost btn-block" id="cfNo">Keep my spot</button>`
     :`<button class="btn btn-danger-solid btn-block" id="cfOk">${c==='none'?'Drop out without a refund':c==='fill'?'Drop out anyway':'Drop out'}</button><button class="btn btn-secondary btn-block" id="cfNo">Keep my spot</button>`;

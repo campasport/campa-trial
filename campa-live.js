@@ -255,13 +255,13 @@ window.addEventListener("load", function () {
             if (error) throw error;
             await refresh();
             if (r && r.way === "refund") return toast(`You've dropped out. ${hostFirst} has been asked to refund ${money(r.cents / 100)}.`, "warn");
-            return toast(r && r.cents > 0 ? `You've dropped out. ${money(r.cents / 100)} is back as credit for any ${groupName} game.` : "You've dropped out. Thanks for letting everyone know.", "warn");
+            return toast(r && r.cents > 0 ? `You've dropped out. ${money(r.cents / 100)} is back as Campa credit for your next game.` : "You've dropped out. Thanks for letting everyone know.", "warn");
           }
           const { data: back, error } = await db.rpc("cancel_booking", { p_game: GID });
           if (error) throw error;
           await refresh();
           const cut = (row && row.credit_cutoff_hours) || 24;
-          toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as credit for any ${groupName} game.`
+          toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as Campa credit for your next game.`
             : mine && mine.paid ? `You've dropped out. It's within ${cut} hours of the start, so there's no credit or refund.`
             : "You've dropped out. Thanks for letting everyone know.", "warn");
         } catch (e) { toast(word(e), "warn"); }
@@ -269,7 +269,7 @@ window.addEventListener("load", function () {
       const chooseWay = () => {
         payOpener = document.activeElement;
         document.getElementById("payTitle").textContent = "Credit or a refund?";
-        document.getElementById("payBody").innerHTML = `<p style="font-size:var(--text-sm);margin:0 0 16px">${esc(hostFirst)} lets you choose. Credit can be used for any ${esc(groupName)} game.</p><button class="btn btn-primary btn-block" id="cwCredit">Credit for another night</button><button class="btn btn-secondary btn-block" id="cwRefund">Refund my money</button>`;
+        document.getElementById("payBody").innerHTML = `<p style="font-size:var(--text-sm);margin:0 0 16px">${esc(hostFirst)} lets you choose. Campa credit can be used on your next game.</p><button class="btn btn-primary btn-block" id="cwCredit">Credit for another night</button><button class="btn btn-secondary btn-block" id="cwRefund">Refund my money</button>`;
         document.getElementById("cwCredit").onclick = () => { closePay(); go("credit"); };
         document.getElementById("cwRefund").onclick = () => { closePay(); go("refund"); };
         document.getElementById("payBg").classList.remove("hidden"); document.getElementById("payPop").classList.remove("hidden");
@@ -335,11 +335,11 @@ window.addEventListener("load", function () {
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
     const isCardish = (k) => k === "card" || k === "apple" || k === "google";
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)} a spot</span></div></div>
-      ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my ${esc(groupName)} credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
+      ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my Campa credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
       <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
       <div class="lpsum" id="lpSum" hidden></div>
       <div id="lpPayid" class="hidden"></div></div>`;
-    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as credit with ${esc(org)}.</p>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as Campa credit.</p>`;
     f.classList.remove("hidden");
     document.getElementById("payPop").classList.add("pop-split");
     const go = document.getElementById("lpGo");
@@ -832,7 +832,7 @@ window.addEventListener("load", function () {
     const mine = list.find((b) => b.user_id === who.id);
     if (mine && mine.status === "removed") {
       const rs = document.createElement("section"); rs.id = "liveNote";
-      rs.innerHTML = `<div class="list"><div class="row"><div class="main"><b>You've been removed from this game</b><span>${esc(hostFirst)} removed you, so you can't rejoin it. Anything you paid is back as credit for any ${esc(groupName)} game.</span></div></div></div>`;
+      rs.innerHTML = `<div class="list"><div class="row"><div class="main"><b>You've been removed from this game</b><span>${esc(hostFirst)} removed you, so you can't rejoin it. Anything you paid is back as Campa credit for your next game.</span></div></div></div>`;
       const an = d.querySelector(".urgent-card"); if (an) an.after(rs); else d.prepend(rs);
       return;
     }
@@ -841,7 +841,7 @@ window.addEventListener("load", function () {
     const sec = document.createElement("section"); sec.id = "liveNote";
     sec.innerHTML = `<div class="list"><div class="row"><div class="main"><b>${mine.refund_requested ? "Refund asked for" : "Game cancelled. You have credit."}</b><span>${mine.refund_requested
       ? `${esc(hostFirst)} has been told and will refund ${money(cashPaid / 100)} to you.`
-      : `${money(row.price_cents / 100)} is back as credit for any ${esc(groupName)} game.`}</span></div></div></div>
+      : `${money(row.price_cents / 100)} is back as Campa credit for your next game.`}</span></div></div></div>
       ${!mine.refund_requested && cashPaid > 0 ? `<button type="button" class="btn btn-secondary btn-block" id="lpRefund" style="margin-top:8px">Ask for a ${money(cashPaid / 100)} refund instead</button>` : ""}`;
     const anchor = d.querySelector(".urgent-card");
     if (anchor) anchor.after(sec); else d.prepend(sec);
@@ -904,7 +904,7 @@ window.addEventListener("load", function () {
         }).join("") : '<p class="lhempty">Nobody has joined yet. Payments will show here as players join.</p>'}
       </div>
       ${refunds.length ? `<div class="lhcard lhalert"><div class="lhhead">Refunds asked for</div>${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "card" ? "Goes back to their card" : "Send by bank transfer first"}</span></div><div class="lhright"><b>${money(amt / 100)}</b></div><button type="button" class="btn btn-primary lhmark" data-lrefund="${b.id}">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
-      ${credList.length ? `<div class="lhcard"><div class="lhhead">${esc(groupName)} credit</div>${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div>` : ""}
+      ${credList.length ? `<div class="lhcard"><div class="lhhead">Campa credit</div>${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div>` : ""}
       <div class="lhcard">
         <div class="lhhead">Hosts and payments</div>
         ${row.cancelled ? "" : `<button type="button" class="lhset" data-lhost="edit"><span class="lhic sm">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</span><div class="main"><b>Edit game</b><span>Name, time, spots, price and description</span></div>${I.chev}</button>`}
@@ -991,7 +991,7 @@ window.addEventListener("load", function () {
     await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note, p_group: row.group_id }), `${money(cents / 100)} credit given to ${people[id].replace(/\.$/, "")}.`);
   }
   async function cancelGame() {
-    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as ${groupName} credit, and can ask for a refund instead. This can't be undone.`)) return;
+    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as Campa credit, and can ask for a refund instead. This can't be undone.`)) return;
     try {
       const { data: n, error } = await db.rpc("host_cancel_game", { p_game: GID });
       if (error) throw error;
