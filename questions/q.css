@@ -36,7 +36,7 @@ a{color:var(--mint)}
 .back svg{width:22px;height:22px}
 .mark{font-family:var(--brand);font-weight:800;font-stretch:88%;font-size:22px;letter-spacing:-.02em;color:var(--ink)}
 .mark b{color:var(--mint)}
-.count{margin-left:auto;font-size:13px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums}
+.count{margin-left:auto;font-size:17px;font-weight:400;color:rgba(255,255,255,.62);letter-spacing:.01em;font-variant-numeric:tabular-nums}
 
 /* A screen: the question sits in the middle of the page, like Typeform */
 .stage{flex:1;position:relative;display:flex}

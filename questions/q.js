@@ -152,7 +152,7 @@
       input = `<textarea class="field" id="txt" rows="1" placeholder="Type your answer here…">${esc(v.t || "")}</textarea>`;
     }
     const last = qi === list.length - 1, isText = !(q.t === "choice" || q.t === "multi");
-    return `<div class="qwrap"><span class="qnum">${qi + 1}${I.arrow}</span><div class="qbody">
+    return `<div class="qwrap"><div class="qbody">
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
