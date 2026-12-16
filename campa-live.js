@@ -64,6 +64,9 @@ window.addEventListener("load", function () {
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $500.",
     not_your_game: "Only the host can do that.",
+    not_unpaid: "That player has already paid, or isn't paying by PayID.",
+    bad_policy: "Pick credit, refund or the player's choice.",
+    pick_credit_or_refund: "Choose credit or a refund.",
     nothing_to_refund: "That player hasn't paid, so there's nothing to refund.",
     no_card_payment: "Couldn't find that card payment. Try again, or contact Campa.",
     generic: "Something went wrong. Try again.",
@@ -111,9 +114,17 @@ window.addEventListener("load", function () {
     if (!who) return false;
     const [{ data: g, error: ge }, { data: bk, error: be }] = await Promise.all([
       db.from("games").select("*").eq("id", GID).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,profiles(first_name,last_name,tennis_level)").eq("game_id", GID).order("created_at"),
+      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", GID).order("created_at"),
     ]);
     if (ge || be || !g) return false;
+    /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
+       waitlist the next time anyone opens the game. The server only applies the rule. */
+    const due = (bk || []).some((b) => b.not_received_at && b.status === "in" && !b.paid && Date.now() >= new Date(b.not_received_at).getTime() + (g.unpaid_hours || 24) * 36e5);
+    if (due && !(sync._released || (sync._released = new Set())).has(GID)) {
+      sync._released.add(GID);
+      try { await db.rpc("release_unpaid", { p_game: GID }); } catch (e) {}
+      return sync();
+    }
     /* Weekly repeat (15 Dec 2026): a repeating game that finished 4+ hours ago moves on a
        week the first time anyone opens the app. The server does the move and is a no-op
        otherwise. */
@@ -223,8 +234,19 @@ window.addEventListener("load", function () {
     const inNow = g.mine === "in";
     if (v === "leavewait") return act(() => db.rpc("cancel_booking", { p_game: GID }), "You left the waitlist.");
     if ((v === "out" || v === "maybe" || v === "in") && inNow) {
-      const go = async () => {
+      const cut0 = (row && row.credit_cutoff_hours) || 24;
+      const early = row && Date.now() < new Date(row.starts_at).getTime() - cut0 * 36e5;
+      const askWay = row && row.dropout_policy === "choice" && mine && mine.paid && early;
+      const go = async (want) => {
+        if (askWay && !want) return chooseWay();
         try {
+          if (want || (row && row.dropout_policy === "refund" && mine && mine.paid && early)) {
+            const { data: r, error } = await db.rpc("cancel_booking", { p_game: GID, p_want: want || "refund" });
+            if (error) throw error;
+            await refresh();
+            if (r && r.way === "refund") return toast(`You've dropped out. ${hostFirst} has been asked to refund ${money(r.cents / 100)}.`, "warn");
+            return toast(r && r.cents > 0 ? `You've dropped out. ${money(r.cents / 100)} is back as credit for any ${groupName} game.` : "You've dropped out. Thanks for letting everyone know.", "warn");
+          }
           const { data: back, error } = await db.rpc("cancel_booking", { p_game: GID });
           if (error) throw error;
           await refresh();
@@ -234,7 +256,15 @@ window.addEventListener("load", function () {
             : "You've dropped out. Thanks for letting everyone know.", "warn");
         } catch (e) { toast(word(e), "warn"); }
       };
-      if (typeof inlineDrop === "function") inlineDrop(go); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
+      const chooseWay = () => {
+        payOpener = document.activeElement;
+        document.getElementById("payTitle").textContent = "Credit or a refund?";
+        document.getElementById("payBody").innerHTML = `<p style="font-size:var(--text-sm);margin:0 0 16px">${esc(hostFirst)} lets you choose. Credit can be used for any ${esc(groupName)} game.</p><button class="btn btn-primary btn-block" id="cwCredit">Credit for another night</button><button class="btn btn-secondary btn-block" id="cwRefund">Refund my money</button>`;
+        document.getElementById("cwCredit").onclick = () => { closePay(); go("credit"); };
+        document.getElementById("cwRefund").onclick = () => { closePay(); go("refund"); };
+        document.getElementById("payBg").classList.remove("hidden"); document.getElementById("payPop").classList.remove("hidden");
+      };
+      if (typeof inlineDrop === "function") inlineDrop(() => go()); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
       return;
     }
     if (v === "maybe") { toast("Maybe isn't used in this trial. Tap I'm in when you're sure."); return; }
@@ -255,6 +285,7 @@ window.addEventListener("load", function () {
     requestAnimationFrame(() => o.classList.add("on"));
     return () => { o.classList.remove("on"); setTimeout(() => o.remove(), 200); };
   }
+  const relUntil = (t) => { const h = Math.round((t - Date.now()) / 36e5); if (h <= 0) return "soon"; if (h < 24) return `in ${h} hour${h === 1 ? "" : "s"}`; const d = new Date(t); return "on " + d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) + " at " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).toLowerCase(); };
   async function act(call, msg, tone) {
     try { const { error } = await call(); if (error) throw error; await refresh(); toast(msg, tone); }
     catch (e) { toast(word(e), "warn"); }
@@ -764,11 +795,14 @@ window.addEventListener("load", function () {
       <div class="lhcard">
         <div class="lhhead">Players</div>
         ${going.length ? going.map((b) => {
-          const st = b.pay_method === "credit" ? ["Paid", "ok", "Credit"] : b.pay_method === "card" ? (b.paid ? ["Paid", "ok", "Card"] : ["Paying", "wait", "Card"]) : b.paid ? ["Paid", "ok", "PayID"] : ["To check", "wait", "PayID"];
+          const st = b.pay_method === "credit" ? ["Paid", "ok", "Credit"] : b.pay_method === "card" ? (b.paid ? ["Paid", "ok", "Card"] : ["Paying", "wait", "Card"]) : b.paid ? ["Paid", "ok", "PayID"] : b.not_received_at ? ["Not received", "bad", "PayID"] : ["To check", "wait", "PayID"];
           const extra = b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : "";
           return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${st[2]}${extra}</span></div>
             <div class="lhright"><b>${money(row.price_cents / 100)}</b><span class="lhpill ${st[1]}">${st[0]}</span></div>
-            ${b.pay_method === "payid" ? `<button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"} lhmark" data-lmark="${b.id}" data-to="${!b.paid}">${b.paid ? "Untick" : "Mark paid"}</button>` : ""}</div>`;
+            ${b.pay_method === "payid" ? `<div class="lhbtns"><button type="button" class="btn ${b.paid ? "btn-secondary" : "btn-primary"} lhmark" data-lmark="${b.id}" data-to="${!b.paid}">${b.paid ? "Untick" : "Mark paid"}</button>${!b.paid && b.status === "in" ? (b.not_received_at
+              ? `<button type="button" class="btn btn-secondary lhmark" data-lnr="${b.id}" data-to="false">Undo not received</button>`
+              : `<button type="button" class="btn btn-secondary lhmark" data-lnr="${b.id}" data-to="true">Not received</button>`) : ""}</div>` : ""}
+            ${b.not_received_at && !b.paid ? `<p class="lhnr">Not received. Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : ""}</div>`;
         }).join("") : '<p class="lhempty">Nobody has joined yet. Payments will show here as players join.</p>'}
       </div>
       ${refunds.length ? `<div class="lhcard lhalert"><div class="lhhead">Refunds asked for</div>${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "card" ? "Goes back to their card" : "Send by bank transfer first"}</span></div><div class="lhright"><b>${money(amt / 100)}</b></div><button type="button" class="btn btn-primary lhmark" data-lrefund="${b.id}">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
@@ -778,11 +812,24 @@ window.addEventListener("load", function () {
         <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Hosts</b><span>${esc(hostsSub)}</span></div>${I.chev}</button>
         <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${I.chev}</button>
         <button type="button" class="lhset" data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"><span class="lhic sm">${ico('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>')}</span><div class="main"><b>Repeat every week</b><span>${row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off. Turn on to run this game every week."}</span></div><span class="lsw" aria-hidden="true"><i></i></span></button>
+        <div class="lhset lhpol" role="group" aria-label="When someone drops out early enough"><span class="lhic sm">${I.refund}</span><div class="main"><b>When someone drops out</b><span>${row.dropout_policy ? "Early enough, before " + (row.credit_cutoff_hours || 24) + " hours" : "Not chosen yet. Until you choose, they get credit."}</span>
+          <div class="lhopts">${[["credit", "Credit"], ["refund", "Refund"], ["choice", "Their choice"]].map(([k, l]) => `<button type="button" class="lhopt" data-lpol="${k}" aria-pressed="${row.dropout_policy === k}">${l}</button>`).join("")}</div></div></div>
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${I.chev}</button>
       </div>
       ${row.cancelled ? '<div class="lhcard"><p class="lhempty"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p></div>' : `<button type="button" class="lhcancel" data-lhost="cancel"><span class="lhic sm">${I.x}</span><div class="main"><b>Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>`}`;
     d.appendChild(sec);
     sec.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked."));
+    sec.querySelectorAll("[data-lnr]").forEach((x) => x.onclick = () => {
+      const on = x.dataset.to === "true", b = list.find((y) => y.id === x.dataset.lnr), hrs = row.unpaid_hours || 24;
+      if (!on) return act(() => db.rpc("host_flag_not_received", { p_booking: x.dataset.lnr, p_on: false }), "Undone. They've been told their spot is safe.");
+      confirmBox("Payment not received?", `${esc(b ? b._n : "This player")} will be told you haven't received their ${money(row.price_cents / 100)}. If it still hasn't arrived in ${hrs} hours, their spot goes to the waitlist.`, "Send reminder",
+        () => act(() => db.rpc("host_flag_not_received", { p_booking: x.dataset.lnr, p_on: true }), `Reminder sent. Their spot is released in ${hrs} hours unless it arrives.`));
+    });
+    sec.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
+      const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
+      sec.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
+      act(() => db.rpc("host_set_dropout_policy", { p_game: GID, p_policy: k }), names[k]);
+    });
     sec.querySelectorAll('[data-lhost="payid"],[data-lhost="payid2"]').forEach((x) => x.onclick = setPayid);
     sec.querySelectorAll('[data-lhost="card"],[data-lhost="card2"]').forEach((x) => x.onclick = () => push({ type: "getpaid" }));
     sec.querySelector('[data-lhost="give"]').onclick = giveCredit;
@@ -1050,6 +1097,44 @@ window.addEventListener("load", function () {
   // Kept for older callers: opens Get paid.
   function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
+  /* ------------------------------------------------------------- Alerts */
+  /* Alerts from your games (Joseph, 17 Dec 2026): what the server sends you (not received,
+     spot released, refunds, courts and so on) shows at the top of Alerts, unread until you
+     open it or swipe it read. Reading one marks it read on the server too. */
+  const AL = {
+    not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
+    refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
+    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
+  };
+  const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  const toRead = new Set(); let readT = null;
+  const flushRead = () => { const ids = [...toRead]; toRead.clear(); if (ids.length) db.rpc("mark_alerts_read", { p_ids: ids }).then(() => {}, () => {}); };
+  let alertsWired = false;
+  async function loadAlerts() {
+    const l = document.getElementById("nList"); if (!l || !who) return;
+    const { data, error } = await db.from("notifications").select("id,game_id,kind,body,read,created_at").order("created_at", { ascending: false }).limit(40);
+    if (error || !data) return;
+    const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
+    data.slice().reverse().forEach((n) => {
+      const have = l.querySelector(`[data-nid="${n.id}"]`);
+      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); return; }
+      const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
+      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+    });
+    if (!alertsWired) {
+      alertsWired = true;
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const r of m.removedNodes) {
+          if (r.nodeType === 1 && r.classList && r.classList.contains("unreaddot")) {
+            const row = m.target.closest && m.target.closest("[data-nid]");
+            if (row) { toRead.add(row.dataset.nid); clearTimeout(readT); readT = setTimeout(flushRead, 800); }
+          }
+        }
+      }).observe(l, { childList: true, subtree: true });
+    }
+  }
+
   /* ------------------------------------------------------------- Start-up */
   // Wait until someone is signed in, then load, handle a return from Stripe, and keep
   // the list fresh while the app is open.
@@ -1063,6 +1148,7 @@ window.addEventListener("load", function () {
     started = true; clearInterval(tick);
     try { await refresh(); } finally { liveReady(); }
     syncAll();
+    loadAlerts().catch(() => {});
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
       for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
@@ -1080,7 +1166,7 @@ window.addEventListener("load", function () {
       history.replaceState(null, "", location.pathname);
       try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
     }
-    setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+    setInterval(() => { if (!document.hidden) { refresh(); loadAlerts().catch(() => {}); } }, 20000);
     setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   };
