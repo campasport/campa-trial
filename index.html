@@ -4098,6 +4098,9 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .banner .on:has(.tag.prev){inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.32);border-radius:inherit}
 .banner .tag.prev{font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px;
   background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.45);height:auto;padding:0}
+/* Map card people line stays on one line (Joseph Spanti, 17 Dec 2026): "41 going · 51 left" was breaking over three lines. */
+.mgo .mgot{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgo .stack{flex:none}
+@media (max-width:374px){.mgo .stack{display:none}}
 </style>
 </head>
 <body>
@@ -8121,8 +8124,8 @@ function route(){setTimeout(fixHeads,0);
   if(!v.seen&&!['addcard','location','profile','trash','contactset','follows','starred'].includes(v.type)){v.seen=1;skeleton('screen-sub',document.querySelector('#subBody .hero-bleed')?'screen-sub-hero':null);}
 }
 function chevron(){return '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';}
-function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${priceText(g)}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
-  <span class="mgo">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
+function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
+  <span class="mgo">${avStack(g.in.slice(0,3))}<span class="mgot">${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
 const HOSTING_TAG='<span class="tag host"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Hosting</span>';
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
@@ -8793,6 +8796,8 @@ const VIEWS={
         /* Sport chips only list sports with games right now, each with a live count. Shares the Discover sport choice. */
         const chips=()=>{const base=games.filter(g=>{const keep=sport;sport='all';const ok=gameMatches(g);sport=keep;return ok;});
           const n=k=>k==='all'?base.length:base.filter(g=>g.sport===k).length;
+          /* One sport only (TRIAL is tennis): no sport chips on the map, they only repeat the count (Joseph Spanti, 17 Dec 2026). */
+          const _ms=SPORTS.filter(k=>k!=='all'&&n(k));if(_ms.length<2&&sport==='all'){document.getElementById('mapChips').innerHTML='';return;}
           document.getElementById('mapChips').innerHTML=SPORTS.filter(k=>k==='all'||n(k)||k===sport).map(k=>`<button type="button" class="chip mchip" data-ms="${k}" aria-pressed="${k===sport}">${ico(k,'i sm')}${k==='all'?'All games':label(k)}<span class="mcount">${n(k)}</span></button>`).join('');};
         document.getElementById('mapChips').onclick=e=>{const b=e.target.closest('[data-ms]');if(!b)return;sport=b.dataset.ms;renderHome();b.scrollIntoView({inline:'nearest',block:'nearest'});};
         chips();
