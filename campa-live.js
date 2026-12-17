@@ -1034,7 +1034,7 @@ window.addEventListener("load", function () {
           appearance: {
             overlays: "drawer",
             variables: {
-              fontFamily: "Inter", fontSizeBase: "16px", spacingUnit: "10px",
+              fontFamily: "Inter", fontSizeBase: "16px", spacingUnit: "8px",
               colorPrimary: "#287D6B", colorBackground: "#FFFFFF", colorText: "#021E19",
               colorSecondaryText: "#434643", colorBorder: "#C5C7C7", colorDanger: "#BC3E2B",
               offsetBackgroundColor: "#F9FBFC", formBackgroundColor: "#FFFFFF",
