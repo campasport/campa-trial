@@ -1199,7 +1199,6 @@ window.addEventListener("load", function () {
   VIEWS.getpaid = function (v) {
     if (!loaded) return origGetpaid.apply(this, arguments);
     const st = gpState(), price = (row && row.price_cents) || 1200;
-    const fee5 = Math.round(price * 0.05), card = Math.round(price * 0.0165) + 30;
     const rowsOn = [["payouts", "Payouts", "What's coming to your bank, and past payouts"],
       ["payments", "Payments", "Every player payment. Refund from here."],
       ["account", "Bank and details", "Change your bank account, name or address"]];
@@ -1215,7 +1214,8 @@ window.addEventListener("load", function () {
       html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
         ${st === "on" || st === "checking" ? `<h2 class="sec">Card payments</h2><div class="list">${rowsOn.map(([k, t, d]) => `<button type="button" class="row" data-gps="${k}"><div class="main"><b>${t}</b><span>${d}</span></div>${CHEV}</button>`).join("")}</div>` : ""}
         <h2 class="sec">What you get from a ${money(price / 100)} spot</h2>
-        <div class="feelines"><div><span>Player pays</span><b>${money(price / 100)}</b></div><div><span>Campa booking fee (5%)</span><b>\u2212${money(fee5 / 100)}</b></div><div><span>Card fee (1.65% + 30c)</span><b>\u2212${money(card / 100)}</b></div><div class="t"><span>You get</span><b>${money(takeHomeCents(price) / 100)}</b></div></div>
+        <div class="feelines"><div><span>Your price</span><b>${money(price / 100)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(price) / 100)}</b></div><div><span>Player pays by card</span><b>${money((price + svcFee(price)) / 100)}</b></div><div class="t"><span>You get</span><b>${money(price / 100)}</b></div></div>
+        <p class="hint" style="margin-top:8px">The service fee covers Campa and the card costs, so you keep your full price. Players paying by PayID pay your price only, straight to you.</p>
         <h2 class="sec">Bank transfer (PayID)</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${CHEV}</button></div>
         <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
