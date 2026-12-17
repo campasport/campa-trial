@@ -162,11 +162,11 @@ window.addEventListener("load", function () {
     if (g.title) ag.title = g.title;
     if (g.description) ag.desc = g.description;
     /* The date and time come from the server, so a moved or repeated game shows its real day.
-       The app's calendar counts days from Mon 14 Dec 2026. */
+       The app's calendar counts days from this week's Monday (real date, 17 Dec 2026). */
     if (g.starts_at) {
       const loc = new Date(new Date(g.starts_at).toLocaleString("en-US", { timeZone: "Australia/Brisbane" }));
-      const diff = Math.round((new Date(loc.getFullYear(), loc.getMonth(), loc.getDate()) - new Date(2026, 11, 14)) / 864e5);
-      if (diff >= 0) { ag.day = diff % 7; ag.week = Math.floor(diff / 7); }
+      const diff = Math.round((new Date(loc.getFullYear(), loc.getMonth(), loc.getDate()) - new Date(AY, AM, AD)) / 864e5);
+      ag.day = ((diff % 7) + 7) % 7; ag.week = Math.floor(diff / 7);   // past weeks too, so played games stay in the calendar
       const hh = loc.getHours(), mm = loc.getMinutes();
       ag.time = `${hh % 12 || 12}:${String(mm).padStart(2, "0")}${hh < 12 ? "am" : "pm"}`;
     }
