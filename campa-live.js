@@ -1051,6 +1051,11 @@ window.addEventListener("load", function () {
               overlayBackdropColor: "rgba(2,30,25,.45)",
               headingXlFontWeight: "700", headingLgFontWeight: "700", headingMdFontWeight: "700",
               labelMdFontWeight: "700", bodyMdFontWeight: "400",
+              // Fields and buttons the same size as Campa's own (Joseph, 17 Dec 2026): 48px
+              // fields with 12px padding and a mid-grey border, 48px pill buttons, 14px bold labels.
+              inputFieldPaddingX: "12px", inputFieldPaddingY: "12px", formPlaceholderTextColor: "#6A6D6B",
+              buttonPaddingX: "20px", buttonPaddingY: "12px", buttonLabelFontSize: "16px", buttonLabelFontWeight: "600",
+              labelMdFontSize: "14px", bodyMdFontSize: "16px", bodySmFontSize: "14px",
             },
           },
     });
@@ -1066,7 +1071,7 @@ window.addEventListener("load", function () {
   /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
      lone spinner). A grey outline of the form shows straight away, and the real form fades
      in once it has drawn, so the screen is never empty. */
-  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<p class="cskeltx" role="status">${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p><div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
+  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<p class="cskeltx" role="status"><span class="cspin" aria-hidden="true"></span>${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p><div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
   function mountConnect(boxId, tag, setup) {
     const box = document.getElementById(boxId); if (!box) return;
     if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
