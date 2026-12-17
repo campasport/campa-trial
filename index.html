@@ -4068,6 +4068,14 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .going .sl.near{color:var(--green-500);font-weight:700}
 .going .sl.full{color:var(--text-primary);font-weight:600}
 .going .sl.cx{color:var(--alert);font-weight:600}
+
+/* Game card lines (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): line 2 "when and how much", line 3 "where and who",
+   both 15px so the card reads as title, info, people. The venue is a shade darker than the level. */
+.ecard .lvl{font-size:15px;line-height:20px}
+.ecard .lvl .vn{color:var(--text-secondary-strong)}
+@media (max-width:374px){.ecard .lvl .fmt{display:none}}
+/* No faces yet: hide the empty faces slot so "0 going" lines up with the text above. */
+.going .stack:empty{display:none}
 </style>
 </head>
 <body>
@@ -5817,8 +5825,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
           return (mark?`<span class="price mark">${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
       </div>
       <h3>${g.title}</h3>
-      <div class="when">${whenDay(g)} · ${g.time} · ${g.venue} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
-      <div class="lvl">${esc(bandText(g))}</div>
+      <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
+      <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
       <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
