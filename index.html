@@ -4101,6 +4101,13 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 /* Map card people line stays on one line (Joseph Spanti, 17 Dec 2026): "41 going · 51 left" was breaking over three lines. */
 .mgo .mgot{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgo .stack{flex:none}
 @media (max-width:374px){.mgo .stack{display:none}}
+/* Map skeleton (18 Dec 2026, TRIAL) */
+.mapskel{position:absolute;inset:0;z-index:7;background:var(--bg-primary);overflow:hidden;transition:opacity .3s ease}
+.mapskel.gone{opacity:0;pointer-events:none}
+.mapskel .msk-bg{position:absolute;inset:0;border-radius:0}
+.mapskel .msk-pin{position:absolute;width:84px;height:34px;border-radius:999px;transform:translate(-50%,-50%);background:linear-gradient(90deg,var(--grey-200),var(--grey-100),var(--grey-200));background-size:200% 100%}
+.mapskel .msk-dot{position:absolute;left:50%;top:48%;width:14px;height:14px;border-radius:50%;background:var(--grey-300);transform:translate(-50%,-50%);box-shadow:0 0 0 8px var(--grey-100)}
+@media (prefers-reduced-motion:reduce){.mapskel{transition:none}}
 </style>
 </head>
 <body>
@@ -8654,6 +8661,7 @@ const VIEWS={
       <div class="mapsearch searchrow"><div class="search withfilt"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="mq" type="search" placeholder="Search games or venues" aria-label="Search games on the map" value="${esc(query)}"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="sfilt" id="mfiltBtn" aria-label="Filters"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="mfiltBadge"></span></button></div></div>
       <div class="mapchips" id="mapChips" role="group" aria-label="Filter the map by sport"></div>
       <div class="mapwrap">
+      <div class="mapskel" id="mapSkel" role="status" aria-label="Loading the map"><i class="sk msk-bg"></i><i class="sk msk-pin" style="left:46%;top:30%"></i><i class="sk msk-pin" style="left:30%;top:52%"></i><i class="sk msk-pin" style="left:58%;top:66%"></i><span class="msk-dot"></span></div>
       <div class="mapbox" id="mapScroll" role="group" aria-label="Map of games on the Gold Coast">
         <div class="mapinner" id="mapInner">
           <img class="mapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
@@ -8671,6 +8679,16 @@ const VIEWS={
       </div>`,
       after(){
         const sc=document.getElementById('mapScroll'),inner=document.getElementById('mapInner');
+        /* Map skeleton (Joseph Spanti, 18 Dec 2026, TRIAL): stays over the map until the finished map has drawn,
+           so the picture map, then Google's map, then its tiles never show one after another.
+           Lifts on Google's first full draw, or on the picture map when Google isn't used or fails; 10s at most. */
+        const skel=document.getElementById('mapSkel');let skelDone=false;
+        const liftSkel=()=>{if(skelDone||!skel)return;skelDone=true;skel.classList.add('gone');setTimeout(()=>skel.remove(),320);};
+        window.__liftMapSkel=liftSkel;
+        const img0=inner.querySelector('.mapimg');
+        const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
+        if(!(GMAP_KEY&&!window.__gmBad))onPicture();
+        setTimeout(liftSkel,10000);
         /* Zoom (Joseph Spanti, 13 Dec 2026): + and - step through the levels, and a two-finger
            pinch or spread zooms smoothly, keeping the spot between your fingers in place.
            A trackpad pinch (ctrl + wheel) on a computer does the same. */
@@ -8824,13 +8842,14 @@ const VIEWS={
               this.div.querySelectorAll('[data-ll]').forEach(el=>{const [a,b]=el.dataset.ll.split(',');const pt=pr.fromLatLngToDivPixel(new G.LatLng(+a,+b));el.style.left=pt.x+'px';el.style.top=pt.y+'px';});}
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
+          G.event.addListenerOnce(map,'tilesloaded',()=>setTimeout(liftSkel,120));
           panBy=(l,t)=>map.panBy(l,t);
           document.getElementById('zIn').onclick=()=>map.setZoom(map.getZoom()+1);
           document.getElementById('zOut').onclick=()=>map.setZoom(map.getZoom()-1);
           document.getElementById('recentre').onclick=()=>{map.panTo(LL(ME));map.setZoom(12);};
           const base=mapRefresh;mapRefresh=()=>{base();bindPins();ov.draw();};
           map.addListener('click',()=>{if(!cards.classList.contains('hidden'))closeCards();});
-        }).catch(()=>{});
+        }).catch(()=>{onPicture();});
         const first=cards.querySelector('.mcard[data-open]');if(first)mark(first.dataset.open,false);}};
   },
   location(){
