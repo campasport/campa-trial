@@ -3461,6 +3461,8 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .commprompt .cpico .i{width:17px;height:17px}
 .commprompt .cptx{flex:1;min-width:0;font-size:var(--text-sm);line-height:18px;font-weight:500;color:var(--text-secondary)}
 .commprompt .btn{flex:0 0 auto}
+#detail .alertnudge .cptx,#detail .alertnudge .cptx span{white-space:nowrap!important;text-wrap:nowrap!important}.alertnudge .cptx{overflow:hidden;text-overflow:ellipsis}.alertnudge .anshort{display:none}
+@media (max-width:419px){.alertnudge .anlong{display:none}.alertnudge .anshort{display:inline}}
 .commprompt.cpgrey{background:var(--grey-50)}.commprompt.cpgrey .cpico{background:var(--bg-brand-solid);color:var(--text-on-brand)}.commprompt.cpgrey .cpico .i{stroke:var(--text-on-brand)}.commprompt.cpgrey .cptx{text-wrap:balance}
 .commprompt .cpx{flex:0 0 auto;width:30px;height:30px;border:0;background:none;padding:0;border-radius:50%;
   color:var(--text-tertiary);display:grid;place-items:center;cursor:pointer}
@@ -6715,9 +6717,9 @@ function fixHeads(){document.querySelectorAll('.screen').forEach(sc=>{const t=sc
   const own=[...sc.querySelectorAll('h1')].some(h=>h!==t);if(own){t.removeAttribute('role');t.removeAttribute('aria-level');}else{t.setAttribute('role','heading');t.setAttribute('aria-level','1');}});}
 /* Alerts banner, same style as the calendar sync banner (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL):
    one line, dark bell tile, Turn on and an x. The x hides it for that game only. */
-function alertBanOff(g){try{return (JSON.parse(localStorage.getItem('campaAlertBanOff')||'[]')).includes(String(g.id));}catch(e){return !!g.alertBanOff;}}
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;const id=x.dataset.alertx;const g=games.find(y=>String(y.id)===id);if(g)g.alertBanOff=true;
-  try{const a=JSON.parse(localStorage.getItem('campaAlertBanOff')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('campaAlertBanOff',JSON.stringify(a));}catch(err){}
+/* One message for every game (Joseph Spanti, 17 Dec 2026): alerts are one switch per player, so the x hides it everywhere. */
+function alertBanOff(g){if(window.__alertBanOff)return true;try{return localStorage.getItem('campaAlertBanOff')==='all';}catch(e){return false;}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;window.__alertBanOff=true;try{localStorage.setItem('campaAlertBanOff','all');}catch(err){}
   const b=x.closest('.alertnudge');if(b)b.remove();});
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
@@ -6744,7 +6746,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
-    ${!notifOn&&!g.cancelled&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine)?`<div class="commprompt cpgrey alertnudge" role="region" aria-label="Game alerts"><span class="cpico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="cptx">${g.mine==='wait'?'Get an alert the moment a spot opens':'Get an alert if this game changes'}</span><button type="button" class="btn btn-secondary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="${g.id}" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`:''}
+    ${!notifOn&&!g.cancelled&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine)?`<div class="commprompt cpgrey alertnudge" role="region" aria-label="Game alerts"><span class="cpico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="cptx"><span class="anlong">Get alerts for your games</span><span class="anshort">Get game alerts</span></span><button type="button" class="btn btn-secondary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`:''}
     ${quickNotes(g)}
     <!-- The essentials first: when, where, how much (Joseph, 7 Dec 2026). The going bar is
          gone; spots left sit in the line under the title and in Who's playing. -->
