@@ -5213,9 +5213,9 @@ wallet.declineNext=false;
 {const g3=games.find(x=>x.id===3);if(g3){const i=g3.in.filter(n=>n!=='You');g3.poll={q:'Dinner after?',opts:[{t:"Yes, I'm in",by:i.slice(0,2)},{t:'Maybe',by:i.slice(2,3)},{t:"Can't tonight",by:[]}],multi:false,show:true,closes:'Wed 5:00pm'};}
  const g41=games.find(x=>x.id===41);if(g41){const i=g41.in;g41.poll={q:'Bring a friend next week?',opts:[{t:'Yes, I have someone',by:i.slice(0,4)},{t:'Not this time',by:i.slice(4,6)}],multi:false,show:true,closes:null};}
  [[20,24],[12,24]].forEach(([id,c])=>{const g=games.find(x=>x.id===id);if(g)g.cutoff=c;});}
-/* Demo alert: a spot opens in a full game but the saved card is declined. */
+/* Demo alert: a spot opens in a full game you are waiting for (claim it, 14 Dec 2026). */
 {const g=games.find(x=>x.id===14),l=document.getElementById('nList');
- if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>Payment error</b><span>${g.title} \u00b7 pay by 11:00am to keep it</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
+ if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>A spot just opened</b><span>${g.title} \u00b7 first to claim it plays</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-declined]');if(b)simulateDecline(+b.dataset.declined);},true);
 const takeHome=a=>Math.max(0,Math.round((a-hostFee(a))*100)/100);
 const payOf=g=>PAY[g.id]||(PAY[g.id]={mode:'free'});
@@ -6604,10 +6604,10 @@ function openPollSheet(g){shareOpener=document.activeElement;const P=g.poll;cons
     closeShare();renderDetail();toast(P?'Poll updated.':'Poll posted. Players can vote on the game page.');};
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
 
-/* ---------- Waitlist: a declined card when a spot opens (demo) ---------- */
+/* ---------- Waitlist: a spot opens in a game you are waiting for (demo) ---------- */
 function simulateDecline(id){const g=games.find(x=>x.id===id);if(!g||g.mine==='in')return;g.wait=g.wait.filter(n=>n!=='You');
   if(g.in.length>=g.cap){const org=(groups.find(x=>x.name===g.group)||{}).organiser;const out=[...g.in].reverse().find(n=>n!=='You'&&n!==org);if(out)g.in.splice(g.in.indexOf(out),1);}
-  g.wait.unshift('You');g.mine='wait';g.autoJoin=true;wallet.declineNext=true;offerNext(g);}
+  g.wait.unshift('You');if(!g.wait.includes('Kai'))g.wait.push('Kai');g.mine='wait';offerNext(g);}
 
 /* ---------- Payments page and Get paid (Joseph, 7 Dec 2026) ---------- */
 function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
@@ -6848,21 +6848,14 @@ function openStandby(g){shareOpener=document.activeElement;const amt=money(dueOf
   document.getElementById('sbNo').onclick=closeShare;
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
 function offerNext(g){
-  /* Decided by Joseph, 24 Nov 2026: when a spot opens, the first person on the waitlist gets it
-     automatically. No timed offer to accept. They're told straight away, and can drop out as usual. */
+  /* Changed 14 Dec 2026 (Joseph Spanti): when a spot opens, everyone on the waitlist is told at once
+     and the first to claim it (and pay, on a paid game) gets it. Nobody is added or charged
+     automatically. Replaces the 24 Nov first-in-line rule and the 12 Nov auto-charge. Same as MAIN. */
   if(!g.wait.length||g.in.length>=g.cap) return;
-  const n=g.wait.shift(),pp=payOf(g),amt=dueOf(g);g.offered=null;g.in.push(n);
-  if(n==='You'){g.mine='in';
-    /* The saved card can fail at that moment: expired, or the bank wants the player to approve
-       it. They keep the spot for 2 hours to pay, then it passes to the next person (Joseph,
-       7 Dec 2026). */
-    if(pp.mode==='fixed'&&g.autoJoin&&wallet.declineNext){wallet.declineNext=false;g.chargeFailed=true;g.payBy='11:00am today';
-      toast(`A spot opened for you, but ${wallet.card||'your card'} was declined. Pay ${money(amt)} by 11:00am to keep it.`,'warn');}
-    else if(pp.mode==='fixed'&&g.autoJoin){pp.paid=(pp.paid||[]).concat('You');pp.how='card';wallet.history.unshift({t:g.title,a:-amt,d:'Today'});
-      toast(`A spot opened and you were first on the waitlist. You're in, and ${money(amt)} was charged to ${wallet.card||'your card'}.`);}
-    else toast(pp.mode!=='free'?`A spot opened and you were first on the waitlist. You're in. Pay ${money(amt)} to lock it in.`:"A spot opened and you were first on the waitlist. You're in.");
-    return;}
-  toast(`Spot freed. ${n} was first on the waitlist and is now in.`);
+  g.spotOpen=true;g.offered=null;
+  const pay=payOf(g).mode!=='free'?' and pay':'';
+  if(g.wait.includes('You')){toast(`A spot opened in ${g.title}. Everyone on the waitlist has been told: the first to claim it${pay} gets it.`);return;}
+  toast(`Spot freed. Everyone on the waitlist has been told, and the first to claim it${pay} gets it.`);
 }
 function removeMe(g){
   ['in','maybe','wait'].forEach(k=>{const i=g[k].indexOf('You');if(i>-1)g[k].splice(i,1);});
@@ -6953,8 +6946,13 @@ function drawRsvp(g){
     info=`<b>Spot held</b><span>${g.offered?g.offered.expires:'2 hours'} left to take it</span>`;
     act=btn('in',paid&&!iPaid(g)?'Pay &amp; take spot':'Take the spot');
     sub=link('out','Pass it on');
+  } else if(g.mine==='wait'&&left>0){
+    /* A spot is open and everyone waiting has been told: first to claim it gets it (14 Dec 2026, same as MAIN). */
+    info=`<div class="rrow"><span class="tag wait">Spot open</span><span>First to claim it${paid?' and pay':''} gets it</span></div>`;
+    act=btn('in',paid&&!iPaid(g)?'Pay &amp; claim spot':'Claim the spot');
+    sub=link('leavewait','Leave waitlist');
   } else if(g.mine==='wait'){
-    info=`<div class="rrow"><span class="tag wait">Waitlist #${g.wait.indexOf('You')+1}</span><span>${payOf(g).mode==='fixed'?`Not charged yet. If a spot opens you're added and ${money(dueOf(g))} is charged`:`If a spot opens and you're next, you're in automatically`}</span></div>`;
+    info=`<div class="rrow"><span class="tag wait">Waitlist #${g.wait.indexOf('You')+1}</span><span>${paid?'Not charged. ':''}If a spot opens, everyone waiting is told and the first to claim it gets it</span></div>`;
     act=btn('leavewait','Leave waitlist','btn-outline');
   } else if(!host&&repliesClosed(g)){
     info=`<div class="rrow"><span class="tag closedtag">${DI.lock}Replies closed</span><span>Message the host if you can still play</span></div>`;
@@ -7386,9 +7384,9 @@ function reply(v){
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)){if(prev)reAdd(g,prev);openPay(g,'join');return;}
   if(v==='in'){
-    if(g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){g.in.push('You');g.mine='in';replyFx('in');toast("You're going. See you there.");}
+    if(g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){g.in.push('You');g.mine='in';if(g.in.length>=g.cap)g.spotOpen=false;replyFx('in');toast(prev==='wait'?"You claimed the spot. See you there.":"You're going. See you there.");}
     else if(p.mode==='fixed'&&!reply.standbyOk){if(prev)reAdd(g,prev);openStandby(g);return;}
-    else{reply.standbyOk=false;g.wait.push('You');g.mine='wait';toast(`You're number ${g.wait.length} on the waitlist. ${p.mode==='fixed'? "You're only charged if you get a spot." :p.mode!=='free'?'You only pay if you get a spot.':''}`);}
+    else{reply.standbyOk=false;g.wait.push('You');g.mine='wait';toast(`You're number ${g.wait.length} on the waitlist. ${p.mode==='fixed'? "You're only charged if you claim a spot." :p.mode!=='free'?'You only pay if you claim a spot.':''}`);}
   } else if(v==='maybe'){g.maybe.push('You');g.mine='maybe';toast('Maybe. This does not hold a spot.');}
   else {
     g.mine='out';replyFx('out');toast('Out. Thanks for letting everyone know.','warn');
@@ -10043,7 +10041,7 @@ function openPay(g,mode){
       <div class="bankbox"><div><span>Amount</span><b>${money(p.amt)}</b></div><div><span>PayID</span><b>${org.toLowerCase().replace(/[^a-z0-9]+/g,'')}.${g.group.toLowerCase().split(' ')[0]}@payid.example</b></div><div><span>Reference</span><b>CU${1000+g.id}</b></div></div>
       <button class="btn btn-primary btn-block" id="payGo">I've sent ${money(p.amt)}</button>
       <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':org+' confirms'} it. If it is not confirmed within 24 hours, the spot goes to the next person.</p>`;
-    document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
+    document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
     show2();return;}
   const total=dueOf(g)+FEE;
   t.textContent='Join and pay';
@@ -10094,7 +10092,7 @@ function openPay(g,mode){
   draw();cardFormat(document.getElementById('payCard'));
   document.getElementById('payGo').onclick=e=>{const r=draw();
     if(pm==='payid'){const org=(groups.find(x=>x.name===g.group)||{}).organiser||'the organiser';const pb=e.currentTarget;g.chargeFailed=false;
-      busy(pb,'Holding your spot…',()=>{p.how='payid';p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.mine='in';
+      busy(pb,'Holding your spot…',()=>{p.how='payid';p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';
         btnDone(pb,'Spot held',()=>{closePay();render();toast(org==='You'?'Spot held. Confirm the transfer in Payments.':`Spot held. ${org} will confirm your transfer.`);});},700);return;}
     if((pm==='card'||(r.useCredit&&r.due>0&&restPm==='card'))&&!wallet.card){const c=cardRead(document.getElementById('payCard'));if(!c)return;if(c.save){wallet.card=c.label;wallet.exp=c.exp;}}
     busy(e.currentTarget,r.usePass?'Joining…':'Paying…',()=>{
@@ -10102,7 +10100,7 @@ function openPay(g,mode){
     wallet.history.unshift({t:g.title,a:-(r.usePass?0:total),d:'Today'});
     /* Remember how this spot was paid for, so dropping out gives back the same thing. */
     p.how=r.usePass?'pass':r.useCredit?'credit':'card';
-    p.paid=[...(p.paid||[]),'You']; if(!g.in.includes('You'))g.in.push('You'); g.mine='in'; g.chargeFailed=false;
+    p.paid=[...(p.paid||[]),'You']; if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false; g.mine='in'; g.chargeFailed=false;
     btnDone(e.currentTarget||document.getElementById('payGo'),r.usePass?"You're in":'Paid',()=>{closePay(); render();
     toast(r.usePass?`You're going. ${pass.left} passes left.`:`Paid. You're going. Receipt sent to your email.`);});});};
   show2();
