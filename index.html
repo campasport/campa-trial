@@ -7758,7 +7758,7 @@ function teamsHTML(g){
       +(sent?`<span class="csnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sent to everyone playing</span><button type="button" class="link" id="pushCourts">Send again</button>`
             :`<button type="button" class="btn btn-primary btn-block" id="pushCourts">Send ${RACKET[k]?'courts':'teams'} to players</button>`)
       +`</div>`;}
-  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${RACKET[k]?'<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button></div>':''}<button type="button" class="btn btn-secondary btn-block" id="shareTeams" style="margin-top:8px">Post ${noun} to the game chat</button>`:''}</div>`;
+  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${RACKET[k]?'<div class="courtbtns"><button type="button" class="btn btn-secondary" id="hostMap">Court map</button></div>':''}<button type="button" class="btn btn-secondary btn-block" id="shareTeams" style="margin-top:8px">Post ${noun} to the game chat</button>`:''}</div>`;
   return html;
 }
 
