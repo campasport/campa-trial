@@ -1066,7 +1066,7 @@ window.addEventListener("load", function () {
   /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
      lone spinner). A grey outline of the form shows straight away, and the real form fades
      in once it has drawn, so the screen is never empty. */
-  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div><p class="cskeltx" role="status">${tag === "account-onboarding" ? "Opening Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p>`;
+  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<p class="cskeltx" role="status">${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p><div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
   function mountConnect(boxId, tag, setup) {
     const box = document.getElementById(boxId); if (!box) return;
     if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
