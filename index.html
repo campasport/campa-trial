@@ -5877,7 +5877,7 @@ function renderList(){
      is true, that nothing is running nearby yet, and offers the one action that helps. */
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
-    `<button class="btn btn-primary btn-md" data-view="location">Change area</button>`);return;}
+    `<button class="btn btn-primary btn-md" data-view="location">Edit area</button>`);return;}
   setHTML(el,list.length?list.map(g=>{let h='';if(sortBy==='date'&&!query){/* trial: preview nights sit under one heading below the live games (Joseph, 16 Dec 2026) */const w=g.preview?'preview':wkKey(g);if(w!==lw){h=`<p class="wkhead">${w==='preview'?'More nights in the group (preview)':wkLabel(w)}</p>`;lw=w;}}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
