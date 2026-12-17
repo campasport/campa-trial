@@ -4072,6 +4072,10 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .onec .nm{font-size:16px;line-height:22px;font-weight:600}
 .onec .wh{font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .onec .oprice{margin-left:auto;align-self:center;font-size:15px;font-weight:600;color:var(--text-primary);padding-left:8px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+
+/* Paid at the start of the price detail line (Joseph Spanti, 17 Dec 2026). */
+#detail .irow .it span b.paidmark{display:inline;margin:0;vertical-align:baseline;font-size:inherit;line-height:inherit;letter-spacing:normal;color:var(--green-700);font-weight:600;white-space:nowrap}
+#detail .irow .it span b.paidmark svg{width:14px;height:14px;margin:0 3px 0 0;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -6637,6 +6641,12 @@ const durText=g=>{const h=(g.dur||90)/60;return h===1?'1 hour':`${h} hours`;};
    between the sentences and not in the middle of one (Joseph, 8 Dec 2026). A sentence wider
    than its box still wraps inside itself. */
 function sentHTML(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>`<span class="sent">${esc(x)}</span>`).join(' ');}
+/* Paid on one line (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): the tick and a bold "Paid" start the
+   detail line instead of wrapping under the price, e.g. "✓ Paid to Joseph by bank transfer". */
+function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
+  if(!(g.mine==='in'&&p.mode!=='free'&&iPaid(g)&&!iPending(g)))return d;
+  const m='<b class="paidmark">'+TICK+'Paid</b>';
+  return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
   if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} by bank transfer${(p.paid||[]).includes('You')?'':'. Your spot is held until they confirm it'}`];
@@ -6841,7 +6851,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="drule dtoprule"></div>
     <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div></div>
     <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
-    <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}${g.mine==='in'&&payOf(g).mode!=='free'&&iPaid(g)&&!iPending(g)?' <span class="paidmark">'+TICK+'Paid</span>':''}</b><span>${priceParts(g)[1]}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
+    <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
     ${closeRow(g)}
