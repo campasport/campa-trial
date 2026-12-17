@@ -2262,6 +2262,13 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .venuebtn .vline{font-weight:600}.venuebtn .vstreet{display:block;font-size:var(--text-xs);color:var(--text-secondary);margin-top:2px}
 .venuebtn .vdir{display:block;font-size:var(--text-xs);font-weight:700;color:var(--action);margin-top:2px;text-decoration:underline;text-underline-offset:3px}
 .dirmap{position:relative;height:150px;border-radius:var(--radius-xl);overflow:hidden;background:var(--map-water);margin:4px 0 12px}
+/* Getting there map you can move (18 Dec 2026): Google's map sits over the picture once ready. */
+.dirmap .dirg{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.dirmap.live .dirg{opacity:1}
+.dirmap.live>.dirpin{display:none}
+.dirmap .dirg .dirpin{display:flex}
+.dirmap .dirctl .mapctl{top:10px;right:10px}
+.dirmap .dirctl .maploc{top:96px;bottom:auto;right:10px}
 
 .dirpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);background:var(--action);color:var(--text-on-brand);border-radius:var(--radius-full);width:36px;height:36px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(2,30,24,.3);border:2px solid #fff}
 .diraddr{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;font-size:var(--text-sm)}.diraddr span,.diraddr small{color:var(--text-secondary)}
@@ -7311,7 +7318,41 @@ function openDirections(g){shareOpener=document.activeElement;
     <button type="button" class="sheetopt" id="dirCopy">${IC.copy}Copy address</button>
     `;
   document.getElementById('dirCopy').onclick=()=>{try{navigator.clipboard.writeText(addr);}catch(e){}closeShare();toast('Address copied.');};
-  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
+  dirLive(g);}
+/* Getting there map you can move (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): the picture shows
+   first, then Google's map takes its place once it has found the venue. Drag with one finger,
+   pinch or use + and -; the arrow brings the venue back to the middle. If Google can't load,
+   the picture simply stays. */
+function dirLive(g){
+  if(!GMAP_KEY||window.__gmBad)return;
+  const box=document.querySelector('#shareBody .dirmap');if(!box)return;
+  const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],v=venueOf(g);
+  const addr=(g.place&&g.place.address)||(v.street?(v.name?v.name+', ':'')+v.street:'');
+  loadGmaps().then(G=>{
+    if(!document.body.contains(box)||box.querySelector('.dirg'))return;
+    const el=document.createElement('div');el.className='dirg';el.setAttribute('role','application');el.setAttribute('aria-label','Map of '+(v.name||'the venue'));
+    box.appendChild(el);
+    let at=new G.LatLng(+ll[0],+ll[1]);
+    const map=new G.Map(el,{center:at,zoom:15,minZoom:4,maxZoom:20,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
+    const pin=box.querySelector('.dirpin');
+    class Pin extends G.OverlayView{
+      onAdd(){if(pin)this.getPanes().overlayMouseTarget.appendChild(pin);}
+      draw(){const pr=this.getProjection();if(!pr||!pin)return;const p=pr.fromLatLngToDivPixel(at);pin.style.left=p.x+'px';pin.style.top=p.y+'px';}
+      onRemove(){}}
+    const ov=new Pin();
+    let shown=false;
+    const show=()=>{if(shown||!document.body.contains(box))return;shown=true;
+      map.setCenter(at);ov.setMap(map);box.classList.add('live');box.removeAttribute('aria-hidden');
+      const c=document.createElement('div');c.className='dirctl';
+      c.innerHTML='<div class="mapctl"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">&minus;</button></div><button type="button" class="maploc" aria-label="Back to the venue"><svg class="i sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>';
+      box.appendChild(c);
+      const [zi,zo]=c.querySelectorAll('.mapctl button');
+      zi.onclick=()=>map.setZoom(map.getZoom()+1);zo.onclick=()=>map.setZoom(map.getZoom()-1);
+      c.querySelector('.maploc').onclick=()=>{map.panTo(at);map.setZoom(15);};};
+    G.event.addListenerOnce(map,'tilesloaded',()=>setTimeout(show,addr?700:0));
+    if(addr&&G.Geocoder){try{new G.Geocoder().geocode({address:addr,region:'au'},(r,s)=>{if(s==='OK'&&r&&r[0]){at=r[0].geometry.location;if(shown){map.setCenter(at);ov.draw();}}show();});}catch(e){}}
+  }).catch(()=>{});}
 let calAsked=false,calChoice=null;
 /* Alerts. Web push on iPhone only works once the app is saved to the Home Screen, so the ask explains that step.
    Anyone who says no still gets urgent changes (spot opens, time, venue, cancelled) by email. */
