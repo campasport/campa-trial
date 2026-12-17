@@ -12443,7 +12443,7 @@ function holdHome(){
     function done(){mo.disconnect();r();}mo.observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:['src','class','style']});setTimeout(()=>{clearTimeout(tm);done();},2000);});
   const lift=()=>{if(!w.isConnected)return;home.removeAttribute('aria-busy');w.classList.add('gone');setTimeout(()=>w.remove(),320);};
   addEventListener('resize',place,{passive:true});
-  Promise.race([(async()=>{await window.__campaSettledP;await Promise.race([pics(),T(2500)]);await quiet(220);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})(),T(7000)]).then(lift,lift);
+  Promise.race([(async()=>{await window.__campaSettledP;await Promise.race([pics(),T(2500)]);await quiet(220);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})(),T(15000)/* 18 Dec 2026: up to 15s on a slow connection, so Home never redraws after it shows */]).then(lift,lift);
   /* Leaving Home before it's ready lifts the skeleton straight away. */
   const mo2=new MutationObserver(()=>{if(home.classList.contains('hidden'))lift();});mo2.observe(home,{attributes:true,attributeFilter:['class']});
   window.__homeHoldStart=t0;
