@@ -4093,6 +4093,9 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .ecard .when,.ecard .lvl,.ecard .lvl .vn,.ecard .when .rate{font-size:15px;line-height:20px;font-weight:400;color:var(--grey-700)}
 .ecard .when .cprice{font-weight:700;color:var(--text-strong)}
 .ecard .when .star{width:12px;height:12px;fill:currentColor;vertical-align:-1px;margin-right:2px}
+/* Preview games (Joseph Spanti, 17 Dec 2026, TRIAL): the tag on the photo reads PREVIEW ONLY in the
+   compact display face, capitals and spaced, so it reads as a label rather than a status. */
+.banner .tag.prev{font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
 </style>
 </head>
 <body>
@@ -5440,7 +5443,7 @@ const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M2
 /* Same class as the tick so it inherits the ring's stroke and sizing rules. */
 const TIMER='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4"/><path d="M12 14v-3.5"/><circle cx="12" cy="14" r="7.5"/></svg>';
 function myTag(g){
-  if(g.preview) return '<span class="tag prev">Preview</span>';
+  if(g.preview) return '<span class="tag prev">Preview only</span>';
   if(g.cancelled) return '<span class="tag full">Cancelled</span>';
   if(g.mine==='offered') return '<span class="tag offer"><span class="dot"></span>Spot offered to you</span>';
   if(g.mine==='in'&&iPending(g)) return '<span class="tag pend"><span class="dot"></span>Payment pending</span>';
