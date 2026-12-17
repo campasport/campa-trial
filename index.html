@@ -4108,6 +4108,7 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .mapskel .msk-pin{position:absolute;width:84px;height:34px;border-radius:999px;transform:translate(-50%,-50%);background:linear-gradient(90deg,var(--grey-200),var(--grey-100),var(--grey-200));background-size:200% 100%}
 .mapskel .msk-dot{position:absolute;left:50%;top:48%;width:14px;height:14px;border-radius:50%;background:var(--grey-300);transform:translate(-50%,-50%);box-shadow:0 0 0 8px var(--grey-100)}
 @media (prefers-reduced-motion:reduce){.mapskel{transition:none}}
+.mapchips:empty{display:none}
 </style>
 </head>
 <body>
@@ -8657,8 +8658,8 @@ const VIEWS={
             :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
     const cardsHtml=list=>list.length?list.map(mapCard).join(''):`<div class="mcard empty">${emptyState(EI.search,'No games match','Try another search, clear your filters or zoom out.')}</div>`;
     const list=games.filter(gameMatches);
-    return {title:'Games near you',html:`
-      <div class="mapsearch searchrow"><div class="search withfilt"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="mq" type="search" placeholder="Search games or venues" aria-label="Search games on the map" value="${esc(query)}"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button type="button" class="sfilt" id="mfiltBtn" aria-label="Filters"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="mfiltBadge"></span></button></div></div>
+    /* Map header copied from MAIN (Joseph Spanti, 18 Dec 2026): close, title and filters only; no search bar. */
+    return {title:'Games near you',action:`<button type="button" class="icon-btn hfilt" id="mfiltBtn" aria-label="Sort and filter" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="mfiltBadge"></span></button>`,html:`
       <div class="mapchips" id="mapChips" role="group" aria-label="Filter the map by sport"></div>
       <div class="mapwrap">
       <div class="mapskel" id="mapSkel" role="status" aria-label="Loading the map"><i class="sk msk-bg"></i><i class="sk msk-pin" style="left:46%;top:30%"></i><i class="sk msk-pin" style="left:30%;top:52%"></i><i class="sk msk-pin" style="left:58%;top:66%"></i><span class="msk-dot"></span></div>
@@ -8821,7 +8822,7 @@ const VIEWS={
         chips();
         badge();
         const mq=document.getElementById('mq');
-        mq.addEventListener('input',()=>{query=mq.value.trim().toLowerCase();const dq=document.getElementById('q');if(dq)dq.value=mq.value;renderList();});
+        if(mq)mq.addEventListener('input',()=>{query=mq.value.trim().toLowerCase();const dq=document.getElementById('q');if(dq)dq.value=mq.value;renderList();});
         document.getElementById('mfiltBtn').onclick=openFilt;
         /* Interactive Google map (Joseph, 17 Dec 2026): the picture map could only zoom a little
            and pan within one image. When Google's map script loads, a real map takes its place:
