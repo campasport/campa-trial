@@ -4076,6 +4076,12 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 @media (max-width:374px){.ecard .lvl .fmt{display:none}}
 /* No faces yet: hide the empty faces slot so "0 going" lines up with the text above. */
 .going .stack:empty{display:none}
+
+/* Info lines identical (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): lines 2 and 3 are Inter 15/20, regular, grey-700;
+   the price is the only bold item. */
+.ecard .when,.ecard .lvl,.ecard .lvl .vn,.ecard .when .rate{font-size:15px;line-height:20px;font-weight:400;color:var(--grey-700)}
+.ecard .when .cprice{font-weight:700;color:var(--text-strong)}
+.ecard .when .star{width:12px;height:12px;fill:currentColor;vertical-align:-1px;margin-right:2px}
 </style>
 </head>
 <body>
