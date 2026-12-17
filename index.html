@@ -1181,9 +1181,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .skel{background:var(--bg-secondary);border-radius:var(--radius-3xl);padding:8px 8px 16px;margin:16px 0 4px}
 .skel i{display:block;border-radius:var(--radius-xl);background:linear-gradient(90deg,var(--grey-100),var(--grey-50),var(--grey-100));background-size:200% 100%;animation:shimmer 1.2s linear infinite}
 .skel .s1{height:150px}.skel .s2{height:18px;width:60%;margin:12px 8px 8px}.skel .s3{height:12px;width:40%;margin:0 8px}
-#homeHold{position:fixed;left:0;right:0;z-index:30;background:var(--bg-primary);padding:8px 16px 0;overflow:hidden;transition:opacity .28s ease;pointer-events:auto}
+#homeHold{position:fixed;z-index:30;background:var(--bg-primary);padding:8px 16px 0;overflow:hidden;transition:opacity .28s ease;pointer-events:auto}
 #homeHold.gone{opacity:0;pointer-events:none}
-@media (min-width:600px){#homeHold{left:50%;width:min(100%,480px);transform:translateX(-50%)}}
 #detail .vrow{display:flex;align-items:center;gap:4px;margin:0 0 20px}
 #detail .vrow .irow{margin:0;flex:1;min-width:0}
 #detail .vcopy{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;flex:none;border:0;background:none;padding:0;border-radius:50%;color:var(--action);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -12200,7 +12199,7 @@ function holdHome(){
   window.__homeHeld=true;
   const head=home.querySelector('.homesticky')||home.querySelector('.pagehead'),tabs=document.getElementById('tabs');
   const w=document.createElement('div');w.id='homeHold';w.setAttribute('aria-hidden','true');
-  const place=()=>{const t=head?head.getBoundingClientRect().bottom:0,b=tabs&&!tabs.classList.contains('hidden')?tabs.getBoundingClientRect().top:innerHeight;w.style.top=Math.max(0,t)+'px';w.style.height=Math.max(0,b-Math.max(0,t))+'px';};
+  const place=()=>{const hr=home.getBoundingClientRect(),t=head?head.getBoundingClientRect().bottom:hr.top,b=tabs&&!tabs.classList.contains('hidden')?tabs.getBoundingClientRect().top:hr.bottom;w.style.left=hr.left+'px';w.style.width=hr.width+'px';w.style.top=Math.max(hr.top,t)+'px';w.style.height=Math.max(0,b-Math.max(hr.top,t))+'px';};
   w.innerHTML=SK.card()+SK.card()+SK.list(2,'sq');place();document.body.appendChild(w);[0,60,150,400,900,1600].forEach(ms=>setTimeout(()=>{if(w.isConnected)place();},ms));home.setAttribute('aria-busy','true');
   const T=(ms)=>new Promise(r=>setTimeout(r,ms)),t0=performance.now();
   const pics=()=>{const vh=innerHeight;const im=[...home.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<vh*1.5;});
