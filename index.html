@@ -4001,23 +4001,9 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 .srow .cat .tk{background:var(--bg-brand-solid)!important;box-shadow:0 0 0 2px var(--bg-primary,#fff)!important}
 .srow .cat .ci .tk svg{stroke:#fff!important;color:#fff!important}
 
-/* ===== 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: three-line game card,
+/* ===== 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL:
    sport pickers, alert thumbnail rings. ===== */
-.ecard h3{font-size:18px;line-height:22px;font-weight:650;letter-spacing:-0.01em}
-.ecard .when{font-size:15px;line-height:20px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
-.ecard .when .cprice{font-size:15px;font-weight:600;color:var(--text-primary)}
-/* Game card: three lines (title; when, where, price; level and type) and a fill bar.
-   The bar label is a fixed column so every bar ends in the same place. */
-.ecard .by{font-size:15px;line-height:20px;font-weight:400;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-.ecard .going2{display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:0 8px}
-.ecard .gbar{flex:1;height:4px;border-radius:2px;background:var(--grey-100);overflow:hidden}
-.ecard .gbar i{display:block;height:100%;border-radius:2px;background:var(--green-500)}
-.ecard .glab{flex:0 0 84px;text-align:right;font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ecard .going2.near .glab{color:var(--green-500);font-weight:600}
-.ecard .going2.full .gbar i{background:var(--green-700)}
-.ecard .going2.full .glab{color:var(--text-primary);font-weight:600}
-.ecard .going2.cx .gbar i{background:var(--grey-300)}
-.ecard .going2.cx .glab{color:var(--alert);font-weight:600}
+/* Game card: three-line card with fill bar reverted 17 Dec 2026 (Joseph Spanti); the card keeps its earlier layout. */
 /* Sport pickers: search, one-line hint, then the filter sheet's swipe row of tiles. */
 .pkwrap .search{margin:0 0 6px}
 .pkwrap .search input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important;border-radius:0!important}
@@ -4055,15 +4041,7 @@ span.lhbtn{cursor:default}
 .lhsheet .act .ic{width:40px;height:40px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;color:var(--green-700);flex:none}
 .lhsheet .act.red .ic{background:var(--red-50,#FEF3F2);color:var(--alert)}
 
-/* 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: hybrid margins, sentence-case headings, 1 on 1 price. */
-/* Margins: feeds (Home, Groups, Calendar, Alerts, Settings) stay 16px; the game page and every page that slides
-   in (forms, profiles, venue and group pages) get 20px. Edge-to-edge parts bleed the extra 4px too. */
-#screen-game,#screen-sub{padding-left:20px;padding-right:20px}
-:is(#screen-game,#screen-sub) :is(.chips,.cats,.srow,.groups-row,.mapchips){margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
-:is(#screen-game,#screen-sub) .swipe{margin-left:-20px;margin-right:-20px}
-:is(#screen-game,#screen-sub) :is(.hero-bleed,.sk.hero,.guestpage .gbanner){margin-left:-20px;margin-right:-20px}
-:is(#screen-game,#screen-sub) .detail-head{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
-:is(#screen-game,#screen-sub) .vfoot{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+/* 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: sentence-case headings, 1 on 1 price. Side margins stay 16px everywhere. */
 /* Section labels: sentence-case headings instead of small capitals, like the game page's section headings.
    Inside sheets they step down to 17px. */
 h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-size:19px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary)}
@@ -5826,8 +5804,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
       </div>
       <h3>${g.title}</h3>
       <div class="when">${whenDay(g)} · ${g.time} · ${g.venue} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
-      <div class="by">${cardLine3(g)}</div>
-      ${cardFill(g)}
+      <div class="by">${vibeChip(g)}${esc(g.desc||g.group)}</div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span style="color:${g.cancelled?'var(--alert)':g.preview?'var(--text-tertiary)':'var(--green-500)'}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
     </button>`;}
 function gameMatches(g){return !isSched(g)&&!isPast(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
