@@ -1063,13 +1063,27 @@ window.addEventListener("load", function () {
   const TK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // Money: Campa's 5% and Stripe's card fee (1.65% + 30c) come out of the host's round price.
   const takeHomeCents = (p) => p - Math.round(p * 0.05) - (Math.round(p * 0.0165) + 30);
+  /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
+     lone spinner). A grey outline of the form shows straight away, and the real form fades
+     in once it has drawn, so the screen is never empty. */
+  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div><p class="cskeltx" role="status">${tag === "account-onboarding" ? "Opening Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p>`;
   function mountConnect(boxId, tag, setup) {
     const box = document.getElementById(boxId); if (!box) return;
     if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
+    box.innerHTML = CONNECT_SKEL(tag);
     loadConnect().then(() => {
       const el = connectInst().create(tag);
       if (setup) setup(el);
-      if (document.getElementById(boxId)) document.getElementById(boxId).replaceChildren(el);
+      const b2 = document.getElementById(boxId); if (!b2) return;
+      if (tag === "notification-banner") { b2.replaceChildren(el); return; }
+      const hold = document.createElement("div"); hold.className = "cwait"; hold.appendChild(el); b2.appendChild(hold);
+      let shown = false;
+      const show = () => { if (shown) return; shown = true; try { ro.disconnect(); } catch (e) {} const b3 = document.getElementById(boxId); if (!b3) return; b3.querySelectorAll(".cskel,.cskeltx").forEach((x) => x.remove()); hold.classList.remove("cwait"); hold.classList.add("cin"); };
+      // Drawn = the form has grown past a loading strip.
+      const ro = new ResizeObserver(() => { if (el.getBoundingClientRect().height > 180) setTimeout(show, 150); });
+      ro.observe(el);
+      try { el.setOnLoadError && el.setOnLoadError(() => { show(); }); } catch (e) {}
+      setTimeout(show, 15000);
     }).catch(() => { const b2 = document.getElementById(boxId); if (b2) b2.innerHTML = `<p class="hint" style="color:#B42318">${WORDS.offline}</p>`; });
   }
   const origGetpaid = VIEWS.getpaid;
