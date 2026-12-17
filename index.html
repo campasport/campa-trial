@@ -1181,6 +1181,18 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .skel{background:var(--bg-secondary);border-radius:var(--radius-3xl);padding:8px 8px 16px;margin:16px 0 4px}
 .skel i{display:block;border-radius:var(--radius-xl);background:linear-gradient(90deg,var(--grey-100),var(--grey-50),var(--grey-100));background-size:200% 100%;animation:shimmer 1.2s linear infinite}
 .skel .s1{height:150px}.skel .s2{height:18px;width:60%;margin:12px 8px 8px}.skel .s3{height:12px;width:40%;margin:0 8px}
+#homeHold{position:fixed;z-index:30;background:var(--bg-primary);padding:8px 16px 0;overflow:hidden;transition:opacity .28s ease;pointer-events:auto}
+#homeHold.gone{opacity:0;pointer-events:none}
+#detail .vrow{display:flex;align-items:center;gap:4px;margin:0 0 20px}
+#detail .vrow .irow{margin:0;flex:1;min-width:0}
+#detail .vcopy{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;flex:none;border:0;background:none;padding:0;border-radius:50%;color:var(--action);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail .vcopy:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.cskel{display:flex;flex-direction:column;gap:8px;padding:4px 0 0}
+.cskel .sk.cl{height:12px;width:34%;margin-top:10px}.cskel .sk.cf{height:48px;border-radius:12px}.cskel .sk.cf.half{width:55%}.cskel .sk.cb{height:48px;border-radius:24px;margin-top:18px}
+.cskeltx{margin:4px 0 6px;text-align:left;font-size:var(--text-sm);font-weight:600;color:var(--text-secondary)}
+.cskeltx{display:flex;align-items:center;gap:8px}.cspin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--grey-100,#E5E7E7);border-top-color:var(--action,#287D6B);animation:cspin .8s linear infinite}@keyframes cspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.cspin{animation-duration:2.4s}}
+.cwait{position:absolute;left:-9999px;top:0;width:100%;opacity:0;pointer-events:none}.gpconnect{position:relative}
+.cin{animation:cin .25s ease both}@keyframes cin{from{opacity:0}to{opacity:1}}
 .skhid{display:none!important}
 .skwrap{padding-top:8px}
 .sk{display:block;background:linear-gradient(90deg,var(--grey-100) 0%,var(--grey-50) 50%,var(--grey-100) 100%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:var(--radius-sm)}
@@ -2243,10 +2255,6 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 #payBody .hint{margin-top:12px}
 #costMore{padding:0 16px 12px}
 .fsub{font-weight:700;font-size:var(--text-sm);margin:0 0 8px;color:var(--text-primary)}
-.alertnudge{display:flex;align-items:flex-start;gap:12px;background:var(--bg-secondary);border:1px solid var(--border-secondary);border-radius:var(--radius-xl);padding:12px;margin:0 0 12px}
-.alertnudge .an-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--sel-bg);color:var(--action);display:flex;align-items:center;justify-content:center}
-.alertnudge .an-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--text-sm)}.alertnudge .an-t small{color:var(--text-tertiary);font-size:var(--text-xs)}
-.alertnudge .btn{align-self:flex-start;margin-top:8px}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
 .venuebtn{width:100%;border:0;background:none;padding:0;font:inherit;font-size:var(--text-sm);text-align:left;cursor:pointer;align-items:flex-start}.venuebtn>svg{margin-top:1px}
@@ -3453,6 +3461,9 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .commprompt .cpico .i{width:17px;height:17px}
 .commprompt .cptx{flex:1;min-width:0;font-size:var(--text-sm);line-height:18px;font-weight:500;color:var(--text-secondary)}
 .commprompt .btn{flex:0 0 auto}
+#detail .alertnudge .cptx,#detail .alertnudge .cptx span{white-space:nowrap!important;text-wrap:nowrap!important}.alertnudge .cptx{overflow:hidden;text-overflow:ellipsis}.alertnudge .anshort{display:none}
+@media (max-width:419px){.alertnudge .anlong{display:none}.alertnudge .anshort{display:inline}}
+.commprompt.cpgrey{background:var(--grey-50)}.commprompt.cpgrey .cpico{background:var(--bg-brand-solid);color:var(--text-on-brand)}.commprompt.cpgrey .cpico .i{stroke:var(--text-on-brand)}.commprompt.cpgrey .cptx{text-wrap:balance}
 .commprompt .cpx{flex:0 0 auto;width:30px;height:30px;border:0;background:none;padding:0;border-radius:50%;
   color:var(--text-tertiary);display:grid;place-items:center;cursor:pointer}
 .commprompt .cpx:hover{background:var(--bg-tertiary)}
@@ -4438,8 +4449,8 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="campa-auth.js"></script>
-<script src="campa-live.js"></script>
+<script src="campa-auth.js?v=202612171214"></script>
+<script src="campa-live.js?v=202612171214"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5296,9 +5307,9 @@ wallet.declineNext=false;
 {const g3=games.find(x=>x.id===3);if(g3){const i=g3.in.filter(n=>n!=='You');g3.poll={q:'Dinner after?',opts:[{t:"Yes, I'm in",by:i.slice(0,2)},{t:'Maybe',by:i.slice(2,3)},{t:"Can't tonight",by:[]}],multi:false,show:true,closes:'Wed 5:00pm'};}
  const g41=games.find(x=>x.id===41);if(g41){const i=g41.in;g41.poll={q:'Bring a friend next week?',opts:[{t:'Yes, I have someone',by:i.slice(0,4)},{t:'Not this time',by:i.slice(4,6)}],multi:false,show:true,closes:null};}
  [[20,24],[12,24]].forEach(([id,c])=>{const g=games.find(x=>x.id===id);if(g)g.cutoff=c;});}
-/* Demo alert: a spot opens in a full game but the saved card is declined. */
+/* Demo alert: a spot opens in a full game you are waiting for (claim it, 14 Dec 2026). */
 {const g=games.find(x=>x.id===14),l=document.getElementById('nList');
- if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>Payment error</b><span>${g.title} \u00b7 pay by 11:00am to keep it</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
+ if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>A spot just opened</b><span>${g.title} \u00b7 first to claim it plays</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-declined]');if(b)simulateDecline(+b.dataset.declined);},true);
 const takeHome=a=>Math.max(0,Math.round((a-hostFee(a))*100)/100);
 const payOf=g=>PAY[g.id]||(PAY[g.id]={mode:'free'});
@@ -5823,7 +5834,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
              state, so Hosting and Playing are told apart by the word alone. */
           mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
           st=mark?'':(g.one&&!myTag(g)&&!isHost(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
-          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${priceText(g)}</span>`;
+          /* The photo tag carries the price alone (card version B): who it's paid to is on the game page. */
+          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${payOf(g).mode==='venue'?money(payOf(g).amt):priceText(g)}</span>`;
           /* One tag only, top-left (Joseph, 6 Dec 2026): your part in the game first (Hosting,
              Playing), then a status (Full, Cancelled, waitlist), otherwise the price. The price
              is always on the date line too. The save ribbon owns the top-right corner. */
@@ -6718,10 +6730,10 @@ function openPollSheet(g){shareOpener=document.activeElement;const P=g.poll;cons
     closeShare();renderDetail();toast(P?'Poll updated.':'Poll posted. Players can vote on the game page.');};
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
 
-/* ---------- Waitlist: a declined card when a spot opens (demo) ---------- */
+/* ---------- Waitlist: a spot opens in a game you are waiting for (demo) ---------- */
 function simulateDecline(id){const g=games.find(x=>x.id===id);if(!g||g.mine==='in')return;g.wait=g.wait.filter(n=>n!=='You');
   if(g.in.length>=g.cap){const org=(groups.find(x=>x.name===g.group)||{}).organiser;const out=[...g.in].reverse().find(n=>n!=='You'&&n!==org);if(out)g.in.splice(g.in.indexOf(out),1);}
-  g.wait.unshift('You');g.mine='wait';g.autoJoin=true;wallet.declineNext=true;offerNext(g);}
+  g.wait.unshift('You');if(!g.wait.includes('Kai'))g.wait.push('Kai');g.mine='wait';offerNext(g);}
 
 /* ---------- Payments page and Get paid (Joseph, 7 Dec 2026) ---------- */
 function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
@@ -6830,6 +6842,12 @@ function gone(){return {title:'Game',html:emptyState(EI.cal,"This game isn't ava
    title (audit, 7 Dec 2026). */
 function fixHeads(){document.querySelectorAll('.screen').forEach(sc=>{const t=sc.querySelector('.title[data-hd],.title[role=heading]');if(!t)return;t.dataset.hd='1';
   const own=[...sc.querySelectorAll('h1')].some(h=>h!==t);if(own){t.removeAttribute('role');t.removeAttribute('aria-level');}else{t.setAttribute('role','heading');t.setAttribute('aria-level','1');}});}
+/* Alerts banner, same style as the calendar sync banner (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL):
+   one line, dark bell tile, Turn on and an x. The x hides it for that game only. */
+/* One message for every game (Joseph Spanti, 17 Dec 2026): alerts are one switch per player, so the x hides it everywhere. */
+function alertBanOff(g){if(window.__alertBanOff)return true;try{return localStorage.getItem('campaAlertBanOff')==='all';}catch(e){return false;}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;window.__alertBanOff=true;try{localStorage.setItem('campaAlertBanOff','all');}catch(err){}
+  const b=x.closest('.alertnudge');if(b)b.remove();});
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
@@ -6855,7 +6873,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
-    ${!notifOn&&!g.cancelled&&['in','wait','offered'].includes(g.mine)?`<div class="alertnudge"><span class="an-ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="an-t"><b>${g.mine==='wait'?'Know the moment a spot opens':'Hear if this game changes'}</b><small>Alerts are off. We only send urgent ones about games you're in.</small><button class="btn btn-secondary btn-sm" id="alertOn">Turn on alerts</button></span></div>`:''}
+    ${!notifOn&&!g.cancelled&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine)?`<div class="commprompt cpgrey alertnudge" role="region" aria-label="Game alerts"><span class="cpico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="cptx"><span class="anlong">Get alerts for your games</span><span class="anshort">Get game alerts</span></span><button type="button" class="btn btn-secondary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`:''}
     ${quickNotes(g)}
     <!-- The essentials first: when, where, how much (Joseph, 7 Dec 2026). The going bar is
          gone; spots left sit in the line under the title and in Who's playing. -->
@@ -6871,7 +6889,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
     <div class="gprog">
-    ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. ${payOf(g).mode==='fixed'?"Join the waitlist and you won't be charged unless you get a spot. If someone drops out you're added and charged automatically, and we tell you straight away.":`Join the waitlist. If someone drops out, the first person on the list gets the spot automatically and we tell you straight away${payOf(g).mode!=='free'?". You only pay once you're in":''}.`}</p>`}
+    ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
     <div class="drule"></div>
     ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
@@ -6954,29 +6972,22 @@ function reAdd(g,prev){if(prev==='in')g.in.push('You');else if(prev==='maybe')g.
    Charging up front and refunding was rejected: each refund costs the host Stripe's fee and ties up the player's money. */
 function openStandby(g){shareOpener=document.activeElement;const amt=money(dueOf(g)),card=wallet.card||'your saved card';
   document.getElementById('shareTitle').textContent='Join the waitlist';
-  document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you get a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
-    <ol class="sbsteps"><li><b>Someone drops out</b><span>The next person on the waitlist gets the spot.</span></li><li><b>You're added automatically</b><span>${amt} is charged to ${esc(card)} at that moment, not before.</span></li><li><b>We tell you straight away</b><span>You get an alert and an email, so you always know you're playing.</span></li></ol>
-    <ul class="sblist"><li>Leave the waitlist any time before a spot opens and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
+  document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you claim a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
+    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert and an email at the same time.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
+    <ul class="sblist"><li>Leave the waitlist any time and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
     <button type="button" class="btn btn-primary btn-block" id="sbGo">Join the waitlist</button><button type="button" class="btn btn-ghost btn-block" id="sbNo">Not now</button>`;
   document.getElementById('sbGo').onclick=()=>{g.autoJoin=true;closeShare();reply.standbyOk=true;reply('in');};
   document.getElementById('sbNo').onclick=closeShare;
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
 function offerNext(g){
-  /* Decided by Joseph, 24 Nov 2026: when a spot opens, the first person on the waitlist gets it
-     automatically. No timed offer to accept. They're told straight away, and can drop out as usual. */
+  /* Changed 14 Dec 2026 (Joseph Spanti): when a spot opens, everyone on the waitlist is told at once
+     and the first to claim it (and pay, on a paid game) gets it. Nobody is added or charged
+     automatically. Replaces the 24 Nov first-in-line rule and the 12 Nov auto-charge. Same as MAIN. */
   if(!g.wait.length||g.in.length>=g.cap) return;
-  const n=g.wait.shift(),pp=payOf(g),amt=dueOf(g);g.offered=null;g.in.push(n);
-  if(n==='You'){g.mine='in';
-    /* The saved card can fail at that moment: expired, or the bank wants the player to approve
-       it. They keep the spot for 2 hours to pay, then it passes to the next person (Joseph,
-       7 Dec 2026). */
-    if(pp.mode==='fixed'&&g.autoJoin&&wallet.declineNext){wallet.declineNext=false;g.chargeFailed=true;g.payBy='11:00am today';
-      toast(`A spot opened for you, but ${wallet.card||'your card'} was declined. Pay ${money(amt)} by 11:00am to keep it.`,'warn');}
-    else if(pp.mode==='fixed'&&g.autoJoin){pp.paid=(pp.paid||[]).concat('You');pp.how='card';wallet.history.unshift({t:g.title,a:-amt,d:'Today'});
-      toast(`A spot opened and you were first on the waitlist. You're in, and ${money(amt)} was charged to ${wallet.card||'your card'}.`);}
-    else toast(pp.mode!=='free'?`A spot opened and you were first on the waitlist. You're in. Pay ${money(amt)} to lock it in.`:"A spot opened and you were first on the waitlist. You're in.");
-    return;}
-  toast(`Spot freed. ${n} was first on the waitlist and is now in.`);
+  g.spotOpen=true;g.offered=null;
+  const pay=payOf(g).mode!=='free'?' and pay':'';
+  if(g.wait.includes('You')){toast(`A spot opened in ${g.title}. Everyone on the waitlist has been told: the first to claim it${pay} gets it.`);return;}
+  toast(`Spot freed. Everyone on the waitlist has been told, and the first to claim it${pay} gets it.`);
 }
 function removeMe(g){
   ['in','maybe','wait'].forEach(k=>{const i=g[k].indexOf('You');if(i>-1)g[k].splice(i,1);});
@@ -7067,8 +7078,13 @@ function drawRsvp(g){
     info=`<b>Spot held</b><span>${g.offered?g.offered.expires:'2 hours'} left to take it</span>`;
     act=btn('in',paid&&!iPaid(g)?'Pay &amp; take spot':'Take the spot');
     sub=link('out','Pass it on');
+  } else if(g.mine==='wait'&&left>0){
+    /* A spot is open and everyone waiting has been told: first to claim it gets it (14 Dec 2026, same as MAIN). */
+    info=`<div class="rrow"><span class="tag wait">Spot open</span><span>First to claim it${paid?' and pay':''} gets it</span></div>`;
+    act=btn('in',paid&&!iPaid(g)?'Pay &amp; claim spot':'Claim the spot');
+    sub=link('leavewait','Leave waitlist');
   } else if(g.mine==='wait'){
-    info=`<div class="rrow"><span class="tag wait">Waitlist #${g.wait.indexOf('You')+1}</span><span>${payOf(g).mode==='fixed'?`Not charged yet. If a spot opens you're added and ${money(dueOf(g))} is charged`:`If a spot opens and you're next, you're in automatically`}</span></div>`;
+    info=`<div class="rrow"><span class="tag wait">Waitlist #${g.wait.indexOf('You')+1}</span><span>${paid?'Not charged. ':''}If a spot opens, everyone waiting is told and the first to claim it gets it</span></div>`;
     act=btn('leavewait','Leave waitlist','btn-outline');
   } else if(!host&&repliesClosed(g)){
     info=`<div class="rrow"><span class="tag closedtag">${DI.lock}Replies closed</span><span>Message the host if you can still play</span></div>`;
@@ -7242,7 +7258,8 @@ const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1])
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
 function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
 const mapXY=([la,lo])=>{const n=8192,x=(lo+180)/360*n,y=(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n;return [((x-MAP_X0)*256)/MAP_W*100,((y-MAP_Y0)*256)/MAP_H*100];};
-/* Copy the venue address from the game page (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL). */
+/* Copy address (from MAIN, Joseph Spanti, 17 Dec 2026): the venue row's arrow is a copy icon;
+   the rest of the row still opens the venue page. */
 const VCOPY_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
   VCOPIED_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
   VEXP_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>';
@@ -7499,9 +7516,9 @@ function reply(v){
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)){if(prev)reAdd(g,prev);openPay(g,'join');return;}
   if(v==='in'){
-    if(g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){g.in.push('You');g.mine='in';replyFx('in');toast("You're going. See you there.");}
+    if(g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){g.in.push('You');g.mine='in';if(g.in.length>=g.cap)g.spotOpen=false;replyFx('in');toast(prev==='wait'?"You claimed the spot. See you there.":"You're going. See you there.");}
     else if(p.mode==='fixed'&&!reply.standbyOk){if(prev)reAdd(g,prev);openStandby(g);return;}
-    else{reply.standbyOk=false;g.wait.push('You');g.mine='wait';toast(`You're number ${g.wait.length} on the waitlist. ${p.mode==='fixed'? "You're only charged if you get a spot." :p.mode!=='free'?'You only pay if you get a spot.':''}`);}
+    else{reply.standbyOk=false;g.wait.push('You');g.mine='wait';toast(`You're number ${g.wait.length} on the waitlist. ${p.mode==='fixed'? "You're only charged if you claim a spot." :p.mode!=='free'?'You only pay if you claim a spot.':''}`);}
   } else if(v==='maybe'){g.maybe.push('You');g.mine='maybe';toast('Maybe. This does not hold a spot.');}
   else {
     g.mine='out';replyFx('out');toast('Out. Thanks for letting everyone know.','warn');
@@ -10174,7 +10191,7 @@ function openPay(g,mode){
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
       <div><span>If you drop out</span><b>${p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>When you're going</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you get a spot. If one opens you're added and charged automatically, and told straight away.</b></div>
+      <div><span>When you're going</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.</b></div>
       <div><span>If the game is cancelled</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
@@ -10184,7 +10201,7 @@ function openPay(g,mode){
       <div class="bankbox"><div><span>Amount</span><b>${money(p.amt)}</b></div><div><span>PayID</span><b>${org.toLowerCase().replace(/[^a-z0-9]+/g,'')}.${g.group.toLowerCase().split(' ')[0]}@payid.example</b></div><div><span>Reference</span><b>CU${1000+g.id}</b></div></div>
       <button class="btn btn-primary btn-block" id="payGo">I've sent ${money(p.amt)}</button>
       <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':org+' confirms'} it. If it is not confirmed within 24 hours, the spot goes to the next person.</p>`;
-    document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
+    document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
     show2();return;}
   const total=dueOf(g)+FEE;
   t.textContent='Join and pay';
@@ -10235,7 +10252,7 @@ function openPay(g,mode){
   draw();cardFormat(document.getElementById('payCard'));
   document.getElementById('payGo').onclick=e=>{const r=draw();
     if(pm==='payid'){const org=(groups.find(x=>x.name===g.group)||{}).organiser||'the organiser';const pb=e.currentTarget;g.chargeFailed=false;
-      busy(pb,'Holding your spot…',()=>{p.how='payid';p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.mine='in';
+      busy(pb,'Holding your spot…',()=>{p.how='payid';p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';
         btnDone(pb,'Spot held',()=>{closePay();render();toast(org==='You'?'Spot held. Confirm the transfer in Payments.':`Spot held. ${org} will confirm your transfer.`);});},700);return;}
     if((pm==='card'||(r.useCredit&&r.due>0&&restPm==='card'))&&!wallet.card){const c=cardRead(document.getElementById('payCard'));if(!c)return;if(c.save){wallet.card=c.label;wallet.exp=c.exp;}}
     busy(e.currentTarget,r.usePass?'Joining…':'Paying…',()=>{
@@ -10243,7 +10260,7 @@ function openPay(g,mode){
     wallet.history.unshift({t:g.title,a:-(r.usePass?0:total),d:'Today'});
     /* Remember how this spot was paid for, so dropping out gives back the same thing. */
     p.how=r.usePass?'pass':r.useCredit?'credit':'card';
-    p.paid=[...(p.paid||[]),'You']; if(!g.in.includes('You'))g.in.push('You'); g.mine='in'; g.chargeFailed=false;
+    p.paid=[...(p.paid||[]),'You']; if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false; g.mine='in'; g.chargeFailed=false;
     btnDone(e.currentTarget||document.getElementById('payGo'),r.usePass?"You're in":'Paid',()=>{closePay(); render();
     toast(r.usePass?`You're going. ${pass.left} passes left.`:`Paid. You're going. Receipt sent to your email.`);});});};
   show2();
@@ -11012,7 +11029,7 @@ function obRender(){
   if(key==='intro'){const SL=[
       ['tennis-2','Find a game near you','Social games near you, posted by local organisers. Filter by level and time.',['Sat 8:00am · Burleigh','2 spots left']],
       ['pickleball-3','Tap In. That\'s it.','Skip the group chat scroll.<br>One tap and your spot is saved.',['You\'re in','4 of 4 going']],
-      ['basketball-2','Dropouts, sorted','Someone drops out and the next person<br>on the waitlist gets the spot.',['A spot opened for you','Waitlist #1']],
+      ['basketball-2','Dropouts, sorted','Someone drops out and everyone<br>on the waitlist hears straight away.',['A spot just opened','Claim it']],
       ['volleyball-1','Organise, no chasing','Post once. Numbers, reminders,<br>payments and courts are handled.',['Courts by level','Paid $10']]];
     const IMGS=['intro-1','intro-2','intro-3','intro-4'];
     h=`<div class="intro-brand">${BRAND}</div>
@@ -12364,6 +12381,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cohost]');
 })();
 </script>
 <script>
+/* Home skeleton hold (Joseph, 17 Dec 2026): after the splash, a signed-in player sees a
+   skeleton over Home until the live games have loaded, Home has been drawn with them, the
+   photos on screen have decoded and nothing on Home has changed for a moment. Then the
+   skeleton fades and the finished page is underneath, so nothing flashes or redraws.
+   The page is drawn and loads underneath the whole time; never more than 7 seconds. */
+function holdHome(){
+  if(!window.__campaSignedIn||!window.__campaSettledP||window.__homeHeld)return;
+  const home=document.getElementById('tab-home');if(!home||home.classList.contains('hidden'))return;
+  window.__homeHeld=true;
+  const head=home.querySelector('.homesticky')||home.querySelector('.pagehead'),tabs=document.getElementById('tabs');
+  const w=document.createElement('div');w.id='homeHold';w.setAttribute('aria-hidden','true');
+  const place=()=>{const hr=home.getBoundingClientRect(),t=head?head.getBoundingClientRect().bottom:hr.top,b=tabs&&!tabs.classList.contains('hidden')?tabs.getBoundingClientRect().top:hr.bottom;w.style.left=hr.left+'px';w.style.width=hr.width+'px';w.style.top=Math.max(hr.top,t)+'px';w.style.height=Math.max(0,b-Math.max(hr.top,t))+'px';};
+  w.innerHTML=SK.card()+SK.card()+SK.list(2,'sq');place();document.body.appendChild(w);[0,60,150,400,900,1600].forEach(ms=>setTimeout(()=>{if(w.isConnected)place();},ms));home.setAttribute('aria-busy','true');
+  const T=(ms)=>new Promise(r=>setTimeout(r,ms)),t0=performance.now();
+  const pics=()=>{const vh=innerHeight;const im=[...home.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<vh*1.5;});
+    return Promise.all(im.map(i=>i.complete&&i.naturalWidth?(i.decode?i.decode().catch(()=>{}):null):new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});})));};
+  const quiet=(ms)=>new Promise(r=>{let tm=setTimeout(done,ms);const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(done,ms);});
+    function done(){mo.disconnect();r();}mo.observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:['src','class','style']});setTimeout(()=>{clearTimeout(tm);done();},2000);});
+  const lift=()=>{if(!w.isConnected)return;home.removeAttribute('aria-busy');w.classList.add('gone');setTimeout(()=>w.remove(),320);};
+  addEventListener('resize',place,{passive:true});
+  Promise.race([(async()=>{await window.__campaSettledP;await Promise.race([pics(),T(2500)]);await quiet(220);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})(),T(7000)]).then(lift,lift);
+  /* Leaving Home before it's ready lifts the skeleton straight away. */
+  const mo2=new MutationObserver(()=>{if(home.classList.contains('hidden'))lift();});mo2.observe(home,{attributes:true,attributeFilter:['class']});
+  window.__homeHoldStart=t0;
+}
+</script>
+<script>
 /* Splash timing: at least 1.4s so the name can be read, until fonts and the first
    onboarding pictures are ready, and never more than 3s on a slow connection. */
 (function(){
@@ -12379,7 +12423,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cohost]');
   const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]).then(()=>window.__campaBootP).then(()=>window.__campaSignedIn&&window.__campaLiveP?Promise.race([window.__campaLiveP,new Promise(r=>setTimeout(r,2500))]):null);
   let done=false;
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
-    setTimeout(()=>{sp.classList.add('out');sp.setAttribute('aria-busy','false');
+    setTimeout(()=>{try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');
       setTimeout(()=>sp.classList.add('gone'),500);
       const f=document.querySelector('#onb:not(.hidden) h1');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}},wait);};
   ready.then(hide,hide);setTimeout(hide,MAX);

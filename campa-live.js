@@ -1080,7 +1080,7 @@ window.addEventListener("load", function () {
           appearance: {
             overlays: "drawer",
             variables: {
-              fontFamily: "Inter", fontSizeBase: "16px", spacingUnit: "10px",
+              fontFamily: "Inter", fontSizeBase: "16px", spacingUnit: "8px",
               colorPrimary: "#287D6B", colorBackground: "#FFFFFF", colorText: "#021E19",
               colorSecondaryText: "#434643", colorBorder: "#C5C7C7", colorDanger: "#BC3E2B",
               offsetBackgroundColor: "#F9FBFC", formBackgroundColor: "#FFFFFF",
@@ -1097,6 +1097,11 @@ window.addEventListener("load", function () {
               overlayBackdropColor: "rgba(2,30,25,.45)",
               headingXlFontWeight: "700", headingLgFontWeight: "700", headingMdFontWeight: "700",
               labelMdFontWeight: "700", bodyMdFontWeight: "400",
+              // Fields and buttons the same size as Campa's own (Joseph, 17 Dec 2026): 48px
+              // fields with 12px padding and a mid-grey border, 48px pill buttons, 14px bold labels.
+              inputFieldPaddingX: "12px", inputFieldPaddingY: "12px", formPlaceholderTextColor: "#6A6D6B",
+              buttonPaddingX: "20px", buttonPaddingY: "12px", buttonLabelFontSize: "16px", buttonLabelFontWeight: "600",
+              labelMdFontSize: "14px", bodyMdFontSize: "16px", bodySmFontSize: "14px",
             },
           },
     });
@@ -1109,13 +1114,27 @@ window.addEventListener("load", function () {
   const TK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   // Money: Campa's 5% and Stripe's card fee (1.65% + 30c) come out of the host's round price.
   const takeHomeCents = (p) => p - Math.round(p * 0.05) - (Math.round(p * 0.0165) + 30);
+  /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
+     lone spinner). A grey outline of the form shows straight away, and the real form fades
+     in once it has drawn, so the screen is never empty. */
+  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<p class="cskeltx" role="status"><span class="cspin" aria-hidden="true"></span>${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p><div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
   function mountConnect(boxId, tag, setup) {
     const box = document.getElementById(boxId); if (!box) return;
     if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
+    box.innerHTML = CONNECT_SKEL(tag);
     loadConnect().then(() => {
       const el = connectInst().create(tag);
       if (setup) setup(el);
-      if (document.getElementById(boxId)) document.getElementById(boxId).replaceChildren(el);
+      const b2 = document.getElementById(boxId); if (!b2) return;
+      if (tag === "notification-banner") { b2.replaceChildren(el); return; }
+      const hold = document.createElement("div"); hold.className = "cwait"; hold.appendChild(el); b2.appendChild(hold);
+      let shown = false;
+      const show = () => { if (shown) return; shown = true; try { ro.disconnect(); } catch (e) {} const b3 = document.getElementById(boxId); if (!b3) return; b3.querySelectorAll(".cskel,.cskeltx").forEach((x) => x.remove()); hold.classList.remove("cwait"); hold.classList.add("cin"); };
+      // Drawn = the form has grown past a loading strip.
+      const ro = new ResizeObserver(() => { if (el.getBoundingClientRect().height > 180) setTimeout(show, 150); });
+      ro.observe(el);
+      try { el.setOnLoadError && el.setOnLoadError(() => { show(); }); } catch (e) {}
+      setTimeout(show, 15000);
     }).catch(() => { const b2 = document.getElementById(boxId); if (b2) b2.innerHTML = `<p class="hint" style="color:#B42318">${WORDS.offline}</p>`; });
   }
   const origGetpaid = VIEWS.getpaid;
@@ -1245,7 +1264,6 @@ window.addEventListener("load", function () {
   VIEWS.getpaid = function (v) {
     if (!loaded) return origGetpaid.apply(this, arguments);
     const st = gpState(), price = (row && row.price_cents) || 1200;
-    const fee5 = Math.round(price * 0.05), card = Math.round(price * 0.0165) + 30;
     const rowsOn = [["payouts", "Payouts", "What's coming to your bank, and past payouts"],
       ["payments", "Payments", "Every player payment. Refund from here."],
       ["account", "Bank and details", "Change your bank account, name or address"]];
@@ -1261,7 +1279,8 @@ window.addEventListener("load", function () {
       html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
         ${st === "on" || st === "checking" ? `<h2 class="sec">Card payments</h2><div class="list">${rowsOn.map(([k, t, d]) => `<button type="button" class="row" data-gps="${k}"><div class="main"><b>${t}</b><span>${d}</span></div>${CHEV}</button>`).join("")}</div>` : ""}
         <h2 class="sec">What you get from a ${money(price / 100)} spot</h2>
-        <div class="feelines"><div><span>Player pays</span><b>${money(price / 100)}</b></div><div><span>Campa booking fee (5%)</span><b>\u2212${money(fee5 / 100)}</b></div><div><span>Card fee (1.65% + 30c)</span><b>\u2212${money(card / 100)}</b></div><div class="t"><span>You get</span><b>${money(takeHomeCents(price) / 100)}</b></div></div>
+        <div class="feelines"><div><span>Your price</span><b>${money(price / 100)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(price) / 100)}</b></div><div><span>Player pays by card</span><b>${money((price + svcFee(price)) / 100)}</b></div><div class="t"><span>You get</span><b>${money(price / 100)}</b></div></div>
+        <p class="hint" style="margin-top:8px">The service fee covers Campa and the card costs, so you keep your full price. Players paying by PayID pay your price only, straight to you.</p>
         <h2 class="sec">Bank transfer (PayID)</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div>${CHEV}</button></div>
         <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
@@ -1346,13 +1365,16 @@ window.addEventListener("load", function () {
   let started = false;
   // The splash waits for this first load of live data, so the page isn't drawn twice (14 Dec 2026).
   let liveReady; window.__campaLiveP = new Promise((r) => { liveReady = r; });
+  // Home waits under a skeleton until every live game has loaded and Home has been drawn
+  // with them (Joseph, 17 Dec 2026), so nothing redraws once it's showing.
+  let liveSettled; window.__campaSettledP = new Promise((r) => { liveSettled = r; });
   const startLive = async () => {
     if (started) return;
     const { data } = await db.auth.getSession();
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
     try { await refresh(); } finally { liveReady(); }
-    syncAll();
+    try { await syncAll(); } catch (x) {} finally { liveSettled(); }
     loadAlerts().catch(() => {});
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
