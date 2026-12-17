@@ -224,6 +224,8 @@ window.addEventListener("load", function () {
       for (const e of LIVE) { if (e.app === keep) continue; switchTo(e.app); try { await sync(); } catch (x) {} }
     } finally { switchTo(keep); try { await sync(); } catch (x) {} syncingAll = false; }
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
+    /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
+    try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
   }
   async function refresh() { if (syncingAll) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
 
@@ -296,8 +298,13 @@ window.addEventListener("load", function () {
     return () => { o.classList.remove("on"); setTimeout(() => o.remove(), 200); };
   }
   const relUntil = (t) => { const h = Math.round((t - Date.now()) / 36e5); if (h <= 0) return "soon"; if (h < 24) return `in ${h} hour${h === 1 ? "" : "s"}`; const d = new Date(t); return "on " + d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) + " at " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).toLowerCase(); };
+  /* Host actions (Undo payment, Confirm, Not received) used to look like they did nothing when the
+     background reload of all games was running: the change saved, but the screen was not redrawn,
+     so Paid stayed Paid (Joseph Spanti, 17 Dec 2026). Now each action waits for that reload to finish,
+     then reloads and redraws this game. */
+  const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   async function act(call, msg, tone) {
-    try { const { error } = await call(); if (error) throw error; await refresh(); toast(msg, tone); }
+    try { await waitForSync(); const { error } = await call(); if (error) throw error; await waitForSync(); await refresh(); toast(msg, tone); }
     catch (e) { toast(word(e), "warn"); }
   }
 
