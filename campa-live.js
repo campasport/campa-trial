@@ -115,36 +115,60 @@ window.addEventListener("load", function () {
   };
   const holding = (b) => b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at) > new Date();
 
-  /* Pull the game and its bookings, then copy them into the app's own game 8. */
-  async function sync() {
-    const { data: u } = await db.auth.getUser();
-    who = u && u.user;
-    if (!who) return false;
-    const [{ data: g, error: ge }, { data: bk, error: be }] = await Promise.all([
-      db.from("games").select("*").eq("id", GID).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", GID).order("created_at"),
+  /* Pull the game and its bookings, then copy them into the app's own game.
+     Faster start (Joseph Spanti, 18 Dec 2026, TRIAL): everything for a game is fetched in two rounds
+     instead of one request after another, the signed-in user comes from the saved session instead of
+     a server call each time, and syncAll fetches every live game at the same time, then applies them
+     one by one. Same data, same rules; only the waiting is shorter. */
+  async function whoNow() {
+    const { data } = await db.auth.getSession();
+    who = data && data.session && data.session.user;
+    if (!who) { const { data: u } = await db.auth.getUser(); who = u && u.user; }
+    return who;
+  }
+  async function fetchGame(gid, _again) {
+    const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR] = await Promise.all([
+      db.from("games").select("*").eq("id", gid).maybeSingle(),
+      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", gid).order("created_at"),
+      db.rpc("game_host_list", { p_game: gid }).then((r) => r, () => ({ data: null })),
+      db.rpc("my_game_credit", { p_game: gid }).then((r) => r, () => ({ data: null })),
+      db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: undefined })),
     ]);
-    if (ge || be || !g) return false;
+    if (ge || be || !g) return null;
     /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
        waitlist the next time anyone opens the game. The server only applies the rule. */
     const due = (bk || []).some((b) => b.not_received_at && b.status === "in" && !b.paid && Date.now() >= new Date(b.not_received_at).getTime() + (g.unpaid_hours || 24) * 36e5);
-    if (due && !(sync._released || (sync._released = new Set())).has(GID)) {
-      sync._released.add(GID);
-      try { await db.rpc("release_unpaid", { p_game: GID }); } catch (e) {}
-      return sync();
+    if (due && !_again && !(sync._released || (sync._released = new Set())).has(gid)) {
+      sync._released.add(gid);
+      try { await db.rpc("release_unpaid", { p_game: gid }); } catch (e) {}
+      return fetchGame(gid, true);
     }
     /* Weekly repeat (15 Dec 2026): a repeating game that finished 4+ hours ago moves on a
        week the first time anyone opens the app. The server does the move and is a no-op
        otherwise. */
-    if (g.repeat_weekly && g.starts_at && !g.cancelled && Date.now() > new Date(g.starts_at).getTime() + 4 * 36e5 && !(sync._rolled || (sync._rolled = new Set())).has(GID)) {
-      sync._rolled.add(GID);
-      try { await db.rpc("roll_game_forward", { p_game: GID }); } catch (e) {}
-      return sync();
+    if (g.repeat_weekly && g.starts_at && !g.cancelled && Date.now() > new Date(g.starts_at).getTime() + 4 * 36e5 && !_again && !(sync._rolled || (sync._rolled = new Set())).has(gid)) {
+      sync._rolled.add(gid);
+      try { await db.rpc("roll_game_forward", { p_game: gid }); } catch (e) {}
+      return fetchGame(gid, true);
     }
-    row = g; list = bk || [];
-    payeeId = g.payee_id || g.host_id;
-    try { const { data: hl } = await db.rpc("game_host_list", { p_game: GID }); hostsList = hl || []; } catch (e) { hostsList = []; }
-    isHostLive = g.host_id === who.id || hostsList.some((h) => h.user_id === who.id);
+    const hl = (hlR && !hlR.error && hlR.data) || [];
+    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id);
+    const payee = g.payee_id || g.host_id;
+    const [hpR, grR, plR, ntR, clR] = await Promise.all([
+      db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
+      g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      host ? Promise.resolve({ data: null }) : db.from("booking_notes").select("body").eq("game_id", gid).eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: null })),
+      host ? db.rpc("host_credit_list").then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+    ]);
+    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data };
+  }
+  function applyGame(d) {
+    const g = d.g;
+    row = g; list = d.bk;
+    payeeId = d.payee;
+    hostsList = d.hl;
+    isHostLive = d.host;
     window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;
@@ -176,31 +200,26 @@ window.addEventListener("load", function () {
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
-    try {
-      const [{ data: c }, { data: hp }, { data: gr }] = await Promise.all([
-        db.rpc("my_game_credit", { p_game: GID }),
-        db.from("profiles").select("first_name,last_name").eq("id", payeeId).maybeSingle(),
-        g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle() : Promise.resolve({ data: null }),
-      ]);
-      myCredit = typeof c === "number" ? c : 0;
-      if (hp) hostFirst = safe(hp.first_name) || hostFirst;
-      window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
-      ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
-      if (gr && gr.name) groupName = safe(gr.name);
-    } catch (e) { myCredit = 0; }
-    if (payid === null && g.accepts_payid) db.rpc("game_payid", { p_game: GID }).then((q) => { if (q && !q.error && q.data) payid = q.data; }).catch(() => {});
-    try {
-      if (isHostLive) { const { data: pl } = await db.rpc("host_player_list", { p_game: GID }); playerRows = pl || []; }
-      else { const { data: nt } = await db.from("booking_notes").select("body").eq("game_id", GID).eq("user_id", who.id).maybeSingle(); myNote = nt ? nt.body : null; }
-    } catch (e) { playerRows = playerRows || []; }
+    myCredit = typeof d.c === "number" ? d.c : 0;
+    const hp = d.hp;
+    if (hp) hostFirst = safe(hp.first_name) || hostFirst;
+    window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
+    ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
+    if (d.gr && d.gr.name) groupName = safe(d.gr.name);
+    if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
+    if (isHostLive) { playerRows = d.pl || []; credList = d.cl || []; }
+    else { myNote = d.nt ? d.nt.body : null; }
     applyDraw(ag);
     loaded = true;
-    if (isHostLive) {
-      try { const { data: cl } = await db.rpc("host_credit_list"); credList = cl || []; } catch (e) { credList = []; }
-    }
     // Everyone signed in can become a host, so Settings > Get paid needs their own row.
-    try { const { data: h } = await db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle(); hostAcct = h || null; } catch (e) {}
+    if (d.ha !== undefined) hostAcct = d.ha || null;
     return true;
+  }
+  async function sync() {
+    if (!(await whoNow())) return false;
+    const d = await fetchGame(GID);
+    if (!d) return false;
+    return applyGame(d);
   }
   const onGame = () => typeof current !== "undefined" && current && current.id === APP_ID && !document.getElementById("screen-game").classList.contains("hidden");
   /* Switch the live code to another game (16 Dec 2026). Clears everything that belongs to
@@ -221,8 +240,14 @@ window.addEventListener("load", function () {
     if (syncingAll) return; syncingAll = true;
     const keep = APP_ID;
     try {
-      for (const e of LIVE) { if (e.app === keep) continue; switchTo(e.app); try { await sync(); } catch (x) {} }
-    } finally { switchTo(keep); try { await sync(); } catch (x) {} syncingAll = false; }
+      if (!(await whoNow())) return;
+      // Every live game at once, then each is copied into the app in turn (18 Dec 2026).
+      const all = await Promise.all(LIVE.map((e) => fetchGame(e.gid).catch(() => null)));
+      LIVE.forEach((e, i) => { if (e.app === keep || !all[i]) return; switchTo(e.app); try { applyGame(all[i]); } catch (x) {} });
+      switchTo(keep);
+      const k = LIVE.findIndex((e) => e.app === keep);
+      if (k >= 0 && all[k]) { try { applyGame(all[k]); } catch (x) {} }
+    } finally { switchTo(keep); syncingAll = false; }
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
     try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
@@ -1380,8 +1405,8 @@ window.addEventListener("load", function () {
     const { data } = await db.auth.getSession();
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
-    try { await refresh(); } finally { liveReady(); }
-    try { await syncAll(); } catch (x) {} finally { liveSettled(); }
+    // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
+    try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { liveReady(); liveSettled(); }
     loadAlerts().catch(() => {});
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
