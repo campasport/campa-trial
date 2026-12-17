@@ -3979,6 +3979,26 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 /* Decision rows keep the solid button on the right, the way a pair of choices reads.
    Informational rows stay quiet, so solid green means a decision is waiting on you. */
 #tab-notifications .nacts .btn{flex:0 1 auto;min-width:0}
+/* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL). */
+.ecard .when{font-size:15px;line-height:20px}
+.ecard .when .cprice{font-size:15px}
+.ecard .lvl{padding:0 8px;font-size:var(--text-sm);line-height:20px;color:var(--text-tertiary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Spacing: 6px under the title, the two info lines close together, 6px before the faces row. */
+.ecard h3{margin-bottom:6px}
+.ecard .going{margin-top:6px}
+.going .sl{color:var(--text-tertiary);font-weight:500}
+.going .sl.near{color:var(--green-500);font-weight:700}
+.going .sl.full{color:var(--text-primary);font-weight:600}
+.going .sl.cx{color:var(--alert);font-weight:600}
+/* Game card lines (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): line 2 "when and how much", line 3 "where and who",
+   both 15px so the card reads as title, info, people. */
+.ecard .lvl{font-size:15px;line-height:20px}
+/* No faces yet: hide the empty faces slot so "0 going" lines up with the text above. */
+.going .stack:empty{display:none}
+/* Info lines identical (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): lines 2 and 3 are Inter 15/20, regular, grey-700;
+   the price is the only bold item. */
+.ecard .when,.ecard .lvl,.ecard .lvl .vn{font-size:15px;line-height:20px;font-weight:400;color:var(--grey-700)}
+.ecard .when .cprice{font-weight:700;color:var(--text-strong)}
 </style>
 </head>
 <body>
@@ -5691,7 +5711,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
              state, so Hosting and Playing are told apart by the word alone. */
           mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
           st=mark?'':(g.one&&!myTag(g)&&!isHost(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
-          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${priceText(g)}</span>`;
+          /* The photo tag carries the price alone (card version B): who it's paid to is on the game page. */
+          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${payOf(g).mode==='venue'?money(payOf(g).amt):priceText(g)}</span>`;
           /* One tag only, top-left (Joseph, 6 Dec 2026): your part in the game first (Hosting,
              Playing), then a status (Full, Cancelled, waitlist), otherwise the price. The price
              is always on the date line too. The save ribbon owns the top-right corner. */
@@ -5699,10 +5720,18 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
           return (mark?`<span class="price mark">${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
       </div>
       <h3>${g.title}</h3>
-      <div class="when">${whenDay(g)} · ${g.time} · ${g.venue} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
-      <div class="by">${vibeChip(g)}${esc(g.desc||g.group)}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span style="color:${g.cancelled?'var(--alert)':g.preview?'var(--text-tertiary)':'var(--green-500)'}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
+      <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
+      <div class="lvl">${cardLevel(g)}</div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
     </button>`;}
+/* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · price;
+   venue · level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
+   and turns bold green only when 3 or fewer are left, so green means "nearly full". Copied from MAIN; the host
+   star rating is MAIN only and left out here. */
+function spotsCls(g){if(g.cancelled)return 'sl cx';if(g.preview)return 'sl';const left=g.cap-g.in.length-(g.offered?1:0);
+  return left<=0?'sl full':left<=3?'sl near':'sl';}
+/* Line 3 is "where and who" (Joseph Spanti, 17 Dec 2026): venue, then level. */
+function cardLevel(g){return `<span class="vn">${esc(g.venue)}</span> · `+esc(bandText(g));}
 function gameMatches(g){return !isSched(g)&&!isPast(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
 /* Redraw a list without flashing (Joseph, 17 Dec 2026: Home went white for a moment after
@@ -6728,7 +6757,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
     <div class="gprog">
-    ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. ${payOf(g).mode==='fixed'?"Join the waitlist and you won't be charged unless you get a spot. If someone drops out you're added and charged automatically, and we tell you straight away.":`Join the waitlist. If someone drops out, the first person on the list gets the spot automatically and we tell you straight away${payOf(g).mode!=='free'?". You only pay once you're in":''}.`}</p>`}
+    ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
     <div class="drule"></div>
     ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
@@ -6811,9 +6840,9 @@ function reAdd(g,prev){if(prev==='in')g.in.push('You');else if(prev==='maybe')g.
    Charging up front and refunding was rejected: each refund costs the host Stripe's fee and ties up the player's money. */
 function openStandby(g){shareOpener=document.activeElement;const amt=money(dueOf(g)),card=wallet.card||'your saved card';
   document.getElementById('shareTitle').textContent='Join the waitlist';
-  document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you get a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
-    <ol class="sbsteps"><li><b>Someone drops out</b><span>The next person on the waitlist gets the spot.</span></li><li><b>You're added automatically</b><span>${amt} is charged to ${esc(card)} at that moment, not before.</span></li><li><b>We tell you straight away</b><span>You get an alert and an email, so you always know you're playing.</span></li></ol>
-    <ul class="sblist"><li>Leave the waitlist any time before a spot opens and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
+  document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you claim a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
+    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert and an email at the same time.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
+    <ul class="sblist"><li>Leave the waitlist any time and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
     <button type="button" class="btn btn-primary btn-block" id="sbGo">Join the waitlist</button><button type="button" class="btn btn-ghost btn-block" id="sbNo">Not now</button>`;
   document.getElementById('sbGo').onclick=()=>{g.autoJoin=true;closeShare();reply.standbyOk=true;reply('in');};
   document.getElementById('sbNo').onclick=closeShare;
@@ -10004,7 +10033,7 @@ function openPay(g,mode){
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
       <div><span>If you drop out</span><b>${p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>When you're going</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you get a spot. If one opens you're added and charged automatically, and told straight away.</b></div>
+      <div><span>When you're going</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.</b></div>
       <div><span>If the game is cancelled</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
@@ -10842,7 +10871,7 @@ function obRender(){
   if(key==='intro'){const SL=[
       ['tennis-2','Find a game near you','Social games near you, posted by local organisers. Filter by level and time.',['Sat 8:00am · Burleigh','2 spots left']],
       ['pickleball-3','Tap In. That\'s it.','Skip the group chat scroll.<br>One tap and your spot is saved.',['You\'re in','4 of 4 going']],
-      ['basketball-2','Dropouts, sorted','Someone drops out and the next person<br>on the waitlist gets the spot.',['A spot opened for you','Waitlist #1']],
+      ['basketball-2','Dropouts, sorted','Someone drops out and everyone<br>on the waitlist hears straight away.',['A spot just opened','Claim it']],
       ['volleyball-1','Organise, no chasing','Post once. Numbers, reminders,<br>payments and courts are handled.',['Courts by level','Paid $10']]];
     const IMGS=['intro-1','intro-2','intro-3','intro-4'];
     h=`<div class="intro-brand">${BRAND}</div>
