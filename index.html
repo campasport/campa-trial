@@ -4607,8 +4607,8 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
   <nav class="tabs" aria-label="Main" id="tabs">
     <button data-tab="home" aria-current="page"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v10.5a1.5 1.5 0 0 0 1.5 1.5H10v-6h4v6h3.5a1.5 1.5 0 0 0 1.5-1.5V9"/></svg></span>Home</button>
     <button data-tab="notifications"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="nBadge" aria-hidden="true"></span></span>Alerts</button>
-    <button data-tab="calendar"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg></span>Calendar</button>
     <button data-tab="groups"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="badge hidden" id="gBadge" style="background:var(--fg-brand-secondary)"></span></span>Community</button>
+    <button data-tab="calendar"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg></span>Calendar</button>
     <button data-tab="settings"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Settings</button>
 </nav>
 </div>
@@ -12246,14 +12246,14 @@ const TOUR_STEPS=[
    b:'News from your groups: new games, offers, a spot opening up, or a change to the time or court. You choose what you get in Settings.',
    cta:'Next',
    before(){stack=[];goTab('notifications');}},
-  {sel:'#tabs [data-tab="calendar"]', t:'Calendar shows the weeks ahead',
-   b:'The games you are in, day by day. Turn on calendar sync and they appear on your phone too.',
-   cta:'Next',
-   before(){stack=[];goTab('calendar');}},
   {sel:'#tabs [data-tab="groups"]', t:'Groups: find games by who runs them',
    b:()=>'The other way to find games: by organiser, club or venue. For this trial there is one group, '+tourGroup()+', with its members, all its games and the group chat.',
    cta:'Next',
    before(){stack=[];goTab('groups');}},
+  {sel:'#tabs [data-tab="calendar"]', t:'Calendar shows the weeks ahead',
+   b:'The games you are in, day by day. Turn on calendar sync and they appear on your phone too.',
+   cta:'Next',
+   before(){stack=[];goTab('calendar');}},
   /* Paying and dropping out (15 Dec 2026): the first trial game is PayID only, with credit
      for drop-outs 24 hours or more before. Card payments are not on yet, so the tour does
      not promise them. */
