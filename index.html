@@ -2282,6 +2282,7 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .diraddr{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;font-size:var(--text-sm)}.diraddr span,.diraddr small{color:var(--text-secondary)}
 .diraddr small{font-size:var(--text-xs)}
 .dirmap+.diraddr~a.sheetopt,a.sheetopt{color:var(--text-primary);text-decoration:none}
+.sheetopt.copied .i{color:var(--text-brand)}
 .dirosm{text-align:right;margin-top:8px;font-size:var(--text-xs)}
 .mapchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px}.mapchips::-webkit-scrollbar{display:none}
 .mchip .mcount{font-size:var(--text-xs);color:var(--text-tertiary);font-weight:700}
@@ -2423,8 +2424,9 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .morecourts{margin:4px 0 0}
 .morecourts>summary{list-style:none;cursor:pointer;font-size:var(--text-sm);font-weight:600;color:var(--fg-brand);padding:10px 0;display:flex;align-items:center;gap:6px}
 .morecourts>summary::-webkit-details-marker{display:none}
-.morecourts>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .18s ease}
-.morecourts[open]>summary::after{transform:rotate(-135deg);margin-top:2px}
+.morecourts>summary .mcchev{width:18px;height:18px;margin-left:auto;flex:none;transition:transform .18s ease}.morecourts[open]>summary .mcchev{transform:rotate(180deg)}
+.morecourts>summary .mcless,.morecourts[open]>summary .mcmore{display:none}.morecourts[open]>summary .mcless{display:inline}
+
 @media (prefers-reduced-motion:reduce){.morecourts>summary::after{transition:none}}
 .courthd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
 .courthd b{font-size:var(--text-md);font-weight:600;color:var(--text-strong)}
@@ -5613,8 +5615,7 @@ function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&
   if(!gr.length&&!notes.length)return '';
   return `${gr.length?`<h2 class="dsec">Things to know</h2>${rulesList(gr)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
 function cardStatus(g){if(isSched(g))return 'Invite '+sendShort(g);
-  const t=myTag(g), h=isHost(g)?HOSTING_TAG:'';
-  if(h&&t)return h+t; if(t)return t; if(h)return h;
+  const yt=yoursTag(g);if(yt)return yt;
 const left=g.cap-g.in.length-(g.offered?1:0);
   if(left<=0)return `<span class="tag full">Full · join waitlist</span>`;
   /* No "N spots left" chip here: the row at the foot of the card already says it,
@@ -7449,7 +7450,10 @@ function openDirections(g){shareOpener=document.activeElement;
     <a class="sheetopt" href="https://waze.com/ul?q=${q}&ll=${c}&navigate=yes" target="_blank" rel="noopener">${IC.waze}Waze</a>
     <button type="button" class="sheetopt" id="dirCopy">${IC.copy}Copy address</button>
     `;
-  document.getElementById('dirCopy').onclick=()=>{try{navigator.clipboard.writeText(addr);}catch(e){}closeShare();toast('Address copied.');};
+  /* Copy stays in the sheet: the icon turns into a tick for a moment and the toast confirms (Joseph, 18 Dec 2026). */
+  document.getElementById('dirCopy').onclick=e=>{const b=e.currentTarget;try{navigator.clipboard.writeText(addr);}catch(err){}
+    b.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Address copied';b.classList.add('copied');toast('Address copied.');
+    clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.innerHTML=IC.copy+'Copy address';b.classList.remove('copied');}},2000);};
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   dirLive(g);}
 /* Getting there map you can move (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): the picture shows
@@ -7960,10 +7964,13 @@ function teamsHTML(g){
       if(lead) html+=body; else moreHtml+=body;
     });
     if(moreHtml){const n=courts.length-1;
-      html+=`<details class="morecourts"><summary>See ${n} more ${n===1?(RACKET[k]?'court':'team'):(RACKET[k]?'courts':'teams')}</summary>${moreHtml}</details>`;
+      const w=n===1?(RACKET[k]?'court':'team'):(RACKET[k]?'courts':'teams');
+      /* Open, it says what tapping does next, with a proper chevron (Joseph, 18 Dec 2026). */
+      html+=`<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${moreHtml}</details>`;
       moreHtml='';}
     const bn=(pl.bench||[])[ri]||[];
-    html+=`<div class="bench${bn.length?'':' empty'}">
+    /* Players can't move anyone, so an empty bench (a drop zone for hosts) isn't shown to them (Joseph, 18 Dec 2026). */
+    if(bn.length||ed)html+=`<div class="bench${bn.length?'':' empty'}">
         <p class="courtlab">Sitting out this round${bn.length>1?', in order':''}</p>
         <div class="benchrow" data-zone="1" data-ri="${ri}" data-ci="-1" data-sd="BENCH">${
           bn.length?bn.map(n=>chip(n,ri,-1,'BENCH')).join(''):'<span class="benchnil">Everybody is on</span>'}</div>
@@ -8310,6 +8317,8 @@ function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" d
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
 const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
+/* Hosting and playing is one tag with one tick, as on the game cards (Joseph, 18 Dec 2026). */
+const yoursTag=g=>{const mt=myTag(g),h=isHost(g);if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
    number an organiser actually wants afterwards is who turned up. */
 function pastRow(g){
@@ -8322,7 +8331,7 @@ function pastRow(g){
       <span class="gcs-sub"><span>${g.cancelled?'Cancelled':who}</span></span></div>
     ${chevron()}</button>`;
 }
-function gameCardSmall(g){const mt=myTag(g),ht=isHost(g)?HOSTING_TAG:'',t=ht+mt;return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${g.title}</b><span>${DAYS[g.day%7]} ${g.time} · ${g.venue}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${(ht||mt)?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div>${chevron()}</button>`;}
+function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${g.title}</b><span>${DAYS[g.day%7]} ${g.time} · ${g.venue}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div>${chevron()}</button>`;}
 function opts(arr,sel){return arr.map(([v,l])=>`<option value="${v}"${v==sel?' selected':''}>${l}</option>`).join('');}
 
 const VIEWS={

@@ -678,9 +678,10 @@ window.addEventListener("load", function () {
       if (ci === myCi || (myCi < 0 && ci === 0)) lead += body; else more += body;
     });
     h += lead;
-    if (more) { const n = cs.length - 1; h += `<details class="morecourts"><summary>See ${n} more ${n === 1 ? "court" : "courts"}</summary>${more}</details>`; }
+    if (more) { const n = cs.length - 1; const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
     const bn = (d.bench || [])[viewRound] || [];
-    h += `<div class="bench${bn.length ? "" : " empty"}"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
+    /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
+    if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
     if (!host && myCi < 0 && bn.includes(meId)) h += `<p class="rule">You sit out this round. You're first on next round.</p>`;
     h += `<p class="rule">Partners rotate each round, so nobody plays with the same partner twice.</p></div>`;
     return h;
