@@ -3092,7 +3092,8 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 
 .paylines.infolist>div{display:block;padding:12px 0;border-bottom:1px solid var(--border-secondary)}
 .paylines.infolist>div:last-child{border-bottom:0}
-.paylines.infolist span{display:block;font-size:var(--text-sm);color:var(--text-tertiary);margin-bottom:4px}
+/* Labels match the Sort and filter section labels (Joseph Spanti, 18 Dec 2026): grey capitals, 12px 600, spaced. */
+.paylines.infolist span{display:block;font:600 12px/18px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:4px}
 .paylines.infolist b{display:block;text-align:left;font-weight:400;color:var(--text-primary);font-size:var(--text-md);line-height:var(--lh-md)}
 .secure{font-size:var(--text-xs);color:var(--text-tertiary);line-height:var(--lh-xs)}
 .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
@@ -4253,6 +4254,19 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
    (the "meta" step), people line 13 / 18 (the "detail" step). Title stays 20. Was 15 / 15 / 14. */
 .ecard .when,.ecard .when .cprice,.ecard .when .rate,.ecard .lvl,.ecard .lvl .vn{font-size:14px;line-height:20px}
 .ecard .going,.ecard .going .sl{font-size:13px;line-height:18px}
+/* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
+.mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}
+@media (prefers-reduced-motion:reduce){.mapwrap .gmap{transition:none}}
+/* "… See more" at the end of the last line, on the right, like Facebook (Joseph Spanti, 18 Dec 2026, TRIAL).
+   Four lines show; the link sits over the end of line four with a fade behind it. Open, "See less" sits under the text. */
+.dawrap{position:relative}
+.dabout.clamp{display:block;-webkit-line-clamp:unset;max-height:calc(var(--dalh,24px)*4);overflow:hidden}
+.dmore{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:var(--text-md);line-height:var(--dalh,24px);color:var(--text-primary)}
+.dmore:not(.open){position:absolute;right:0;bottom:0;padding-left:40px;background:linear-gradient(90deg,rgba(255,255,255,0),var(--bg-primary) 36px)}
+.dmore .dmtx{font-weight:600;color:var(--text-tertiary)}
+.dmore.open{display:block;margin:0 0 12px}.dmore.open .dmdots{display:none}
+.dmore.hidden{display:none}
+.dmore:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -7073,7 +7087,7 @@ function renderDetail(){setTimeout(fixHeads,0);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
       return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
-    ${g.desc?`<p class="dbody dabout clamp" id="dAbout">${esc(g.desc)}</p><button type="button" class="link dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout">Read more</button>`:''}
+    ${g.desc?`<div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div>`:''}
     <div class="drule"></div>
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
     <h2 class="dsec">Who's playing</h2>
@@ -7111,10 +7125,10 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Long descriptions (organisers paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
   {const da=document.getElementById('dAbout'),dm=document.getElementById('dAboutMore');
-   if(da&&dm){requestAnimationFrame(()=>{const lh=parseFloat(getComputedStyle(da).lineHeight)||24;
+   if(da&&dm){requestAnimationFrame(()=>{const lh=parseFloat(getComputedStyle(da).lineHeight)||24;da.parentElement.style.setProperty('--dalh',lh+'px');
        /* Hiding one or two lines behind a link is worse than showing them. */
        if(da.scrollHeight<=lh*6+2){da.classList.remove('clamp');dm.classList.add('hidden');}else dm.classList.remove('hidden');});
-     dm.onclick=()=>{const open=da.classList.toggle('clamp')===false;dm.textContent=open?'Show less':'Read more';dm.setAttribute('aria-expanded',open);};}}
+     dm.onclick=()=>{const open=da.classList.toggle('clamp')===false;dm.classList.toggle('open',open);dm.querySelector('.dmtx').textContent=open?'See less':'See more';dm.setAttribute('aria-expanded',open);};}}
   const nm=document.getElementById('nightMap'); if(nm) nm.addEventListener('click',()=>openCourtMap(g));
   document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.note;if(g.sentNotes&&g.sentNotes[k]){unsendNote(g,k);return;}sendNote(g,k);}));
   const sn=document.getElementById('sendNow'); if(sn) sn.addEventListener('click',()=>orgTool(g,'send'));
@@ -7397,6 +7411,11 @@ function loadGmaps(){if(_gm)return _gm;
     sc.onerror=()=>{clearTimeout(t);window.__gmBad=true;rej(new Error('load'));};
     document.head.appendChild(sc);});
   _gm.catch(()=>{_gm=null;});return _gm;}
+/* Quicker Home map (Joseph Spanti, 18 Dec 2026): once Home has loaded, Google's map code downloads quietly
+   in the background, so opening the map doesn't wait for it. */
+(function(){const go=()=>{try{if(typeof GMAP_KEY!=='undefined'&&GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}};
+  const later=()=>setTimeout(()=>('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:4000}):go(),1500);
+  if(window.__campaSettledP&&window.__campaSettledP.then)window.__campaSettledP.then(later,later);else window.addEventListener('load',later);})();
 const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp';var w=this.closest('.mapwrap'),o=w&&w.querySelector('.osm');if(o)o.hidden=false"`;
 /* A small map centred on the venue, for the game page and Getting there. Google centres it on
    the venue's address; the tile fallback is positioned on the suburb's coordinates. */
@@ -8880,6 +8899,9 @@ const VIEWS={
         const img0=inner.querySelector('.mapimg');
         const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
         if(!(GMAP_KEY&&!window.__gmBad))onPicture();
+        /* Quicker map (Joseph Spanti, 18 Dec 2026): the skeleton waits at most 1.5s for Google. After that the
+           picture map shows and Google's map fades in over it once it has drawn, so there's no long grey wait. */
+        else setTimeout(onPicture,1500);
         setTimeout(liftSkel,10000);
         /* Zoom (Joseph Spanti, 13 Dec 2026): + and - step through the levels, and a two-finger
            pinch or spread zooms smoothly, keeping the spot between your fingers in place.
@@ -9023,7 +9045,7 @@ const VIEWS={
           if(!document.body.contains(sc)||document.getElementById('gmap'))return;
           const ME=[-28.0545,153.4335],LL=a=>({lat:+a[0],lng:+a[1]});
           const box=document.createElement('div');box.className='gmap';box.id='gmap';box.setAttribute('role','application');box.setAttribute('aria-label','Map of games');
-          sc.after(box);sc.classList.add('gon');
+          sc.after(box);
           const map=new G.Map(box,{center:LL(ME),zoom:12,minZoom:6,maxZoom:19,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
           class Pins extends G.OverlayView{
             onAdd(){const old=document.getElementById('mapPins');this.div=document.createElement('div');this.div.className='mapinner gpins';
@@ -9034,7 +9056,10 @@ const VIEWS={
               this.div.querySelectorAll('[data-ll]').forEach(el=>{const [a,b]=el.dataset.ll.split(',');const pt=pr.fromLatLngToDivPixel(new G.LatLng(+a,+b));el.style.left=pt.x+'px';el.style.top=pt.y+'px';});}
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
-          G.event.addListenerOnce(map,'tilesloaded',()=>setTimeout(liftSkel,120));
+          // The picture map stays underneath until Google's map has faded in, then is hidden.
+          const reveal=()=>{if(box.classList.contains('gin'))return;box.classList.add('gin');setTimeout(liftSkel,120);setTimeout(()=>sc.classList.add('gon'),400);};
+          G.event.addListenerOnce(map,'tilesloaded',reveal);
+          setTimeout(reveal,8000);
           panBy=(l,t)=>map.panBy(l,t);
           document.getElementById('zIn').onclick=()=>map.setZoom(map.getZoom()+1);
           document.getElementById('zOut').onclick=()=>map.setZoom(map.getZoom()-1);
@@ -10441,9 +10466,9 @@ function openPay(g,mode){
   const t=document.getElementById('payTitle'), b=document.getElementById('payBody');
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
-      <div><span>If you drop out</span><b>${p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>When you're going</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.</b></div>
-      <div><span>If the game is cancelled</span><b>Everyone is refunded automatically.</b></div></div>
+      <div><span>Dropping out</span><b>${p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
+      <div><span>Your spot</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.</b></div>
+      <div><span>Cancelled game</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
   if(p.mode==='venue'){t.textContent='Pay the organiser';const grp=groups.find(x=>x.name===g.group)||{};const org=grp.organiser||'the organiser';
