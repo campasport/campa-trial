@@ -6732,7 +6732,7 @@ function nightHTML(g){
   const rs=myRounds(g);const unit=g.sport==='golf'?'Group':g.sport==='bowls'?'Rink':'Court';
   let body='';
   if(rs){
-    body=rs.map(r=>r.court?`<div class="nround"><div class="ncourt"><small>${unit}</small><b>${r.court}</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+' · ':''}${r.t}</b>${r.partner.length?`<span class="cmpart">Playing partner is ${esc(r.partner.join(' & '))}</span>`:''}${r.opp.length?`<span>Against ${esc(r.opp.join(' & '))}</span>`:''}</div></div>`
+    body=rs.map(r=>r.court?`<div class="nround"><div class="ncourt"><small>${unit}</small><b>${r.court}</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+' · ':''}${r.t}</b>${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}</div></div>`
       :`<div class="nround"><div class="ncourt off"><small>Rest</small><b>–</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+' · ':''}${r.t}</b><span>Sitting out this round. You're first back on court next round.</span></div></div>`).join('')
       +(rs.length>1?'<p class="nempty">New court-mates every round.</p>':'')
       +`<button type="button" class="btn btn-secondary btn-block nmapbtn" id="nightMap"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Show me on the court map</button>`;
@@ -6782,6 +6782,8 @@ function unsendNote(g,k){
   const c=ensureChat('game-'+g.id);const i=c.msgs.indexOf(msg);if(i>=0)c.msgs.splice(i,1);
   delete g.sentNotes[k];toast('Undone. Your note is gone from the game chat.');renderDetail();
 }
+/* Court line (Joseph Spanti, 18 Dec 2026): "You & Ella vs Kai & Ben", replacing "Playing partner is Ella" / "Against Kai & Ben" (matches MAIN). */
+function vsLine(r){const a=['You'].concat(r.partner||[]).join(' & '),b=(r.opp||[]).join(' & ');return b?a+' vs '+b:(r.partner&&r.partner.length?a:'');}
 function openCourtMap(g,ri=0){
   /* Hosts see the map too, with every court in the game marked (Joseph, 6 Dec 2026). */
   let rs=myRounds(g);
@@ -6816,7 +6818,7 @@ function openCourtMap(g,ri=0){
     if(LAY)svg=drawLayout(r);
     document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${esc(venueOf(g).name)} · ${longDate(g)}</p>
       ${rs.length>1?`<div class="cmseg" role="group" aria-label="Round">${rs.map(x=>`<button type="button" data-cmr="${x.ri}" aria-pressed="${x.ri===ri}">Round ${x.ri+1} · ${x.t}</button>`).join('')}</div>`:''}
-      ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`${r.partner.length?`<span class="cmpart">Playing partner is ${esc(r.partner.join(' & '))}</span>`:''}${r.opp.length?`<span>Against ${esc(r.opp.join(' & '))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
+      ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
       <div class="cmwrap">${svg}<div class="cmlegend">${r.host?'<span><i class="grp"></i>Courts in this game</span>':'<span><i class="me"></i>Your court</span>'}<span><i class="meet"></i>Meet point</span></div></div>
       ${(()=>{const cs=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[];if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
         const bn=((teamPlan.bench||[])[r.ri])||[];
