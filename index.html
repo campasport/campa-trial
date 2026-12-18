@@ -49,6 +49,9 @@
 .pwshow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-secondary);margin:4px 0 0;min-height:44px}.pwshow input{width:20px;height:20px;accent-color:var(--green-700,#287D6B)}
 /* TRIAL: games that aren't open yet look faded wherever they show: Home and the group page (Joseph, 13-14 Dec 2026). */
 .is-preview{opacity:.55}.is-preview:focus-visible,.is-preview:hover{opacity:.8}
+/* Preview game cards (Joseph Spanti, 18 Dec 2026, TRIAL): the photo stays full strength under a dark tint so
+   PREVIEW ONLY reads clearly; only the text below the photo is faded. */
+.ecard.is-preview{opacity:1}.ecard.is-preview>:not(.banner){opacity:.55}.ecard.is-preview:hover>:not(.banner),.ecard.is-preview:focus-visible>:not(.banner){opacity:.8}
 /* TRIAL host Payments panel, Wise/Revolut style (Joseph, 14 Dec 2026) */
 .lhtitle{display:flex;align-items:baseline;gap:8px}.lhtitle small{font-family:var(--body);font-variation-settings:normal;font-size:var(--text-xs);font-weight:500;color:var(--text-tertiary);letter-spacing:.02em}
 .lhbal{background:var(--green-800);color:#fff;border-radius:var(--radius-4xl);padding:20px 20px 18px}
@@ -4095,7 +4098,7 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .ecard .when .star{width:12px;height:12px;fill:currentColor;vertical-align:-1px;margin-right:2px}
 /* Preview games (Joseph Spanti, 17 Dec 2026, TRIAL): PREVIEW ONLY in white in the centre of the photo,
    compact display face, capitals and spaced. No tag box. */
-.banner .on:has(.tag.prev){inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.32);border-radius:inherit}
+.banner .on:has(.tag.prev){inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit}
 .banner .tag.prev{font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px;
   background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.45);height:auto;padding:0}
 /* Map card people line stays on one line (Joseph Spanti, 17 Dec 2026): "41 going · 51 left" was breaking over three lines. */
