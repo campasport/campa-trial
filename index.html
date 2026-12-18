@@ -7411,7 +7411,8 @@ const PLACE_STR=p=>`${p[0]} ${p[1]}${p[2]?' '+p[2]:''}`;
 /* Rank: whole name starts with the query, then any word in it, then anywhere. */
 function searchPlaces(q,n=8){q=q.trim().toLowerCase();if(!q)return [];const sc=p=>{const nm=p[0].toLowerCase(),all=(PLACE_STR(p)).toLowerCase();return nm.startsWith(q)?0:nm.split(' ').some(w=>w.startsWith(q))?1:all.includes(q)?2:9;};
   return AU_PLACES.map(p=>[sc(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1][0].length-b[1][0].length).slice(0,n).map(x=>PLACE_STR(x[1]));}
-const AREA_KM=[5,10,15,25,50,100]; /* up to 100 km (Joseph, 5 Dec 2026) */
+/* Distance 1 to 150 km (Joseph Spanti, 18 Dec 2026; was 5 to 100). TRIAL steps through these with + and -. */
+const AREA_KM=[1,2,5,10,15,25,50,100,150];
 const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h));};
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
 function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
@@ -11492,7 +11493,7 @@ function obRender(){
      slider for the distance. The map asset only spans about 17km, so the ring is a
      proportional device rather than a surveyed overlay; the label carries the real
      number. A map SDK in the real build draws it to scale. */
-  if(key==='area'){const AR=[2,5,10,20,50,100],ai=Math.max(0,AR.indexOf(ob.radius)),where=ob.areas[0]||'your area';
+  if(key==='area'){const AR=AREA_KM,ai=Math.max(0,AR.indexOf(ob.radius)),where=ob.areas[0]||'your area';
   /* Ask for location as soon as this step opens (Joseph, 7 Dec 2026). If they say no, or the
      phone can't get a fix, the grey map and suburb search are the way in. */
   if(!ob.areas.length&&ob.loc==null&&!ob.locAsked){ob.locAsked=true;setTimeout(obAskLoc,450);}
@@ -11573,7 +11574,7 @@ function obRender(){
   /* Play area slider: the ring, the label and the stored radius move together. */
   const arMap=el.querySelector('#arMap');
   if(arMap&&arMap.querySelector('.arzoom')){
-    const AR=[2,5,10,20,50,100], ring=el.querySelector('#arRing'), lab=el.querySelector('#arLabel');
+    const AR=AREA_KM, ring=el.querySelector('#arRing'), lab=el.querySelector('#arLabel');
     let i=Math.max(0,AR.indexOf(ob.radius)); if(i<0)i=0;
     const paintAr=()=>{const km=AR[i];
       ob.radius=km;
