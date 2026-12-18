@@ -164,6 +164,8 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .fillbar{height:8px;border-radius:999px;background:var(--grey-100,#DFE1E2);overflow:hidden;margin-top:14px}.fillbar i{display:block;height:100%;border-radius:inherit;background:var(--green-500,#287D6B);transition:width .4s ease}.fillbar.full i{background:var(--green-700,#19453D)}
 /* Same gap under the bar as between the Who's playing heading and "9 of 44 going" (Joseph, 15 Dec 2026). */
 .fillbar+#seeAll{margin-top:16px!important}
+/* Calendar swipe (18 Dec 2026): sideways swipes go to the app, up and down still scroll. */
+#calGrid{touch-action:pan-y}
 </style>
 <style>
 :root{
@@ -9753,6 +9755,23 @@ function renderCalendar(){
 /* Calendar motion. Arrows slide the dates the way you are going; opening the month
    drops its rows in from the week, top to bottom, while the day letters stay exactly
    where they were; closing it eases the height back. Nothing moves on first paint. */
+/* Swipe the calendar (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): swipe the week strip or the
+   month grid left for the next week or month, right for the previous one, like the arrows. */
+(()=>{let x0=null,y0=0,t0=0,moved=false;
+  const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;x0=x;y0=y;t0=Date.now();moved=false;};
+  const end=(x,y)=>{if(x0===null)return;const dx=x-x0,dy=y-y0;x0=null;
+    if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>800)return;
+    const b=document.getElementById(dx<0?'calNext':'calPrev');if(!b||b.disabled)return;
+    moved=true;setTimeout(()=>{moved=false;},400);b.click();};
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY,e.target);},{passive:true});
+  document.addEventListener('touchend',e=>{const t=e.changedTouches[0];end(t.clientX,t.clientY);},{passive:true});
+  document.addEventListener('touchcancel',()=>{x0=null;},{passive:true});
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)start(e.clientX,e.clientY,e.target);});
+  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e.clientX,e.clientY);});
+  /* a mouse drag that turned the page should not also tap the day it started on */
+  document.addEventListener('click',e=>{if(moved&&e.target.closest('#calGrid')){e.preventDefault();e.stopPropagation();}moved=false;},true);
+})();
+
 function calFx(prev,key,prevH){
   renderCalendar._k=key;
   if(!prev||prev===key)return;
