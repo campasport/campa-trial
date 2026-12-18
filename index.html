@@ -172,6 +172,20 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 /* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
 .banner .price.mark .tick{width:12px;height:12px;stroke-width:1.5}
 .banner .price.mark{-webkit-backdrop-filter:none;backdrop-filter:none}/* solid tag: the frosted blur only thickened its tick */
+
+/* Alerts Sort and filter (Joseph Spanti, 18 Dec 2026, proposal): the same folding sections, header
+   toggle, pinned Clear all / Show N alerts and spacing rhythm as the games filter. */
+#nfiltPop{max-height:92%}
+#nfiltPop>.share-head{grid-template-columns:40px 1fr 40px}
+#nfiltPop>.share-head h2{grid-column:2;grid-row:1}
+#nfiltPop>.share-head #nxAll{grid-column:1;grid-row:1;justify-self:start;background:var(--bg-primary)}
+#nfiltPop .share-head .icon-btn{border:1px solid var(--line);border-radius:50%;color:var(--action);width:40px;height:40px}
+#nfiltPop>.popbody{padding-top:0;margin-top:0!important}
+#nfiltPop:focus{outline:none}
+#nxBody>.fx:last-child{border-bottom:0}
+#nfiltPop .popfoot.fxfoot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#nfiltDone{min-width:0;padding:0 24px}
+.fxtile[aria-pressed="true"]{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid);font-weight:600}
 </style>
 <style>
 :root{
@@ -4514,18 +4528,9 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
   <div class="share-bg hidden" id="nfiltBg"></div>
   <div class="share-pop pop-split hidden" id="nfiltPop" role="dialog" aria-modal="true" aria-labelledby="nfiltTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="share-head"><h2 id="nfiltTitle">Filter alerts</h2><button class="icon-btn" id="nfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="popbody"><h3 class="fh">Show</h3><div class="fchips" role="radiogroup" aria-label="Which alerts to show" id="nfKind">
-      <button class="chip on" data-nf="all" role="radio" aria-checked="true">All</button>
-      <button class="chip" data-nf="game" role="radio" aria-checked="false">Games</button>
-      <button class="chip" data-nf="group" role="radio" aria-checked="false">Groups</button>
-      <button class="chip" data-nf="following" role="radio" aria-checked="false">People</button>
-      <button class="chip" data-nf="saved" role="radio" aria-checked="false">Saved</button></div>
-      <h3 class="fh">Order</h3><div class="fchips" role="radiogroup" aria-label="Order alerts by" id="nfOrder">
-        <button class="chip on" data-norder="urgency" role="radio" aria-checked="true">Most urgent</button>
-        <button class="chip" data-norder="time" role="radio" aria-checked="false">Newest first</button></div>
-    </div>
-    <div class="popfoot"><button class="btn btn-secondary" id="nfiltClear">Clear</button><button class="btn btn-primary" id="nfiltDone">Done</button></div>
+    <div class="share-head"><button type="button" class="icon-btn" id="nxAll" aria-label="Expand all"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true" id="nxAllIc"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button><h2 id="nfiltTitle">Sort and filter</h2><button class="icon-btn" id="nfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="popbody" id="nxBody"><section class="fx" data-nx="sort"><button type="button" class="fxh" aria-expanded="false" aria-controls="nxb-sort"><span class="fxl">Sort by</span><span class="fxv" data-nxv="sort"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="nxb-sort" role="group" aria-label="Sort by"><div class="fxswipe" role="radiogroup" aria-label="Order alerts by" id="nfOrder"><button type="button" class="fxpill" data-norder="urgency" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Most urgent</button><button type="button" class="fxpill" data-norder="time" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Newest first</button></div></div></section><section class="fx" data-nx="show"><button type="button" class="fxh" aria-expanded="false" aria-controls="nxb-show"><span class="fxl">Show</span><span class="fxv" data-nxv="show"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="nxb-show" role="group" aria-label="Show"><div class="fxseg" role="radiogroup" aria-label="Which alerts to show"><button type="button" class="chip on" data-nxread="all" role="radio" aria-checked="true">All</button><button type="button" class="chip" data-nxread="unread" role="radio" aria-checked="false">Unread</button><button type="button" class="chip" data-nxread="read" role="radio" aria-checked="false">Read</button></div></div></section><section class="fx" data-nx="type"><button type="button" class="fxh" aria-expanded="false" aria-controls="nxb-type"><span class="fxl">Type</span><span class="fxv" data-nxv="type"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="nxb-type" role="group" aria-label="Type"><div class="fxtiles three" role="group" aria-label="Alert type"><button type="button" class="fxtile" data-nxtype="game" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8"/><path d="M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg><span>Games</span></button><button type="button" class="fxtile" data-nxtype="group" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Groups</span></button><button type="button" class="fxtile" data-nxtype="following" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>People</span></button></div><p class="fxsum muted">Pick any. None picked shows every type.</p></div></section><section class="fx" data-nx="when"><button type="button" class="fxh" aria-expanded="false" aria-controls="nxb-when"><span class="fxl">When</span><span class="fxv" data-nxv="when"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="nxb-when" role="group" aria-label="When"><div class="fxswipe" role="radiogroup" aria-label="When"><button type="button" class="fxpill" data-nxwhen="any" role="radio">Any time</button><button type="button" class="fxpill" data-nxwhen="today" role="radio">Today</button><button type="button" class="fxpill" data-nxwhen="week" role="radio">This week</button><button type="button" class="fxpill" data-nxwhen="older" role="radio">Older</button></div></div></section><section class="fx" data-nx="only"><button type="button" class="fxh" aria-expanded="false" aria-controls="nxb-only"><span class="fxl">Show only</span><span class="fxv" data-nxv="only"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="nxb-only" role="group" aria-label="Show only"><div class="fxswipe" role="group" aria-label="Show only"><button type="button" class="fxpill" data-nxonly="urgent" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Needs you</button><button type="button" class="fxpill" data-nxonly="host" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11V7a7 7 0 0 1 14 0v4"/><path d="M4 11v6a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6"/></svg>Hosting</button><button type="button" class="fxpill" data-nxonly="play" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></svg>Playing</button></div><p class="fxsum muted">Pick any. Alerts must match all you pick.</p></div></section></div>
+    <div class="popfoot fxfoot"><button type="button" class="fxclear" id="nfiltClear">Clear all</button><button class="btn btn-primary" id="nfiltDone">Show alerts</button></div>
   </div>
   <div class="share-bg hidden" id="cfiltBg"></div>
   <div class="share-pop pop-split hidden" id="cfiltPop" role="dialog" aria-modal="true" aria-labelledby="cfiltTitle">
@@ -5712,15 +5717,27 @@ function sectionNotes(){
   {const lh=document.getElementById('nLatestHead');if(lh)lh.classList.add('hidden');}
   hl.classList.toggle('nsplit',both);}
 let nFilt='all',nOrder='urgency';
+/* Alerts filter state (18 Dec 2026). */
+let nx={read:'all',types:[],when:'any',only:[]};
+const nxMins=w=>{const e=w.querySelector('.ntime');const t=e?((e.dataset&&e.dataset.t)||e.textContent||''):'';const n=parseFloat(t)||0;return /now/.test(t)?0:/m$/.test(t)?n:/h$/.test(t)?n*60:/d$/.test(t)?n*1440:/w$/.test(t)?n*10080:99999;};
+const nxPass=r=>{const unread=!!r.querySelector('.unreaddot'),urgent=!!(r.classList.contains('nurgent')||r.querySelector('.nurgent')),m=nxMins(r);
+  if(nFilt==='saved'&&r.dataset.saved!=='1')return false;if(nFilt!=='all'&&nFilt!=='saved'&&r.dataset.kind!==nFilt)return false;
+  if(nx.read==='unread'&&!unread)return false;if(nx.read==='read'&&unread)return false;
+  if(nx.types.length&&!nx.types.includes(r.dataset.kind))return false;
+  if(nx.when==='today'&&m>=1440)return false;if(nx.when==='week'&&m>=10080)return false;if(nx.when==='older'&&m<10080)return false;
+  for(const o of nx.only){if(o==='urgent'&&!urgent)return false;if(o==='saved'&&r.dataset.saved!=='1')return false;if((o==='host'||o==='play')&&(r.dataset.nrole||'play')!==o)return false;}
+  return true;};
+const nxCount=()=>(nx.read!=='all'?1:0)+(nx.types.length?1:0)+(nx.when!=='any'?1:0)+nx.only.length+(nFilt!=='all'?1:0);
 function applyNoteFilter(){
   const f=nFilt;
-  let shown=0;document.querySelectorAll('#tab-notifications > .list [data-kind]').forEach(r=>{const h=f==='saved'?r.dataset.saved!=='1':(f!=='all'&&r.dataset.kind!==f);r.classList.toggle('hidden',h);if(!h)shown++;});
+  let shown=0;document.querySelectorAll('#tab-notifications > .list [data-kind]').forEach(r=>{const h=!nxPass(r);r.classList.toggle('hidden',h);if(!h)shown++;});
+  if(typeof nxPaint==='function')nxPaint(shown);
   /* No divider under the last alert you can see, even when filtered rows sit after it (Joseph, 6 Dec 2026). */
   document.querySelectorAll('#tab-notifications > .list').forEach(l=>{const vis=[...l.children].filter(w=>!w.classList.contains('hidden'));l.querySelectorAll('.lastvis').forEach(w=>w.classList.remove('lastvis'));if(vis.length)vis[vis.length-1].classList.add('lastvis');});
   const sc=document.getElementById('nSavedCount');if(sc){const n=document.querySelectorAll('#tab-notifications > .list [data-saved="1"]').length;sc.textContent=n||'';sc.classList.toggle('hidden',!n);}
-  const em=document.getElementById('nFollowEmpty'),empty=(f==='following'||f==='saved')&&!shown;
+  const em=document.getElementById('nFollowEmpty'),empty=!shown&&(f!=='all'||nxCount()>0);
   em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
-  em.innerHTML=!empty?'':f==='saved'?emptyState('<svg class="i" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>','Nothing saved yet','Swipe left on a notification you\'ve read and tap Save. Saved ones stay until you remove them.'):emptyState(EI.users,'No updates from people you follow','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>');}
+  em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):f==='saved'?emptyState('<svg class="i" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>','Nothing saved yet','Swipe left on a notification you\'ve read and tap Save. Saved ones stay until you remove them.'):emptyState(EI.users,'No updates from people you follow','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>');}
 /* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread, Save (or Unsave) and Delete.
    Saved notifications get a bookmark next to the time, appear under the Saved tab and are never cleared automatically. */
 const SA_I={read:'<path d="M20 6 9 17l-5-5"/>',unread:'<circle cx="12" cy="12" r="4"/>',save:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',del:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
@@ -6522,6 +6539,7 @@ function openFilt(){filtOpener=document.activeElement;renderFilt();document.getE
    they do on Home and Groups rather than in a row of their own (Joseph, 8 Dec 2026). */
 let nfiltOpener=null,cfiltOpener=null;
 function openNFilt(){nfiltOpener=document.activeElement;document.getElementById('nfiltBg').classList.remove('hidden');document.getElementById('nfiltPop').classList.remove('hidden');document.getElementById('nfiltClose').focus({preventScroll:true});}
+{const _o=openNFilt;openNFilt=function(){_o();const p=document.getElementById('nfiltPop');if(!p.hasAttribute('tabindex'))p.setAttribute('tabindex','-1');p.focus({preventScroll:true});nxPaint();};}
 /* Default order, when nothing is filtered or sorted: red urgent first, then yellow needs
    attention, then everything else by time. Inside the two coloured bands, by how much the
    thing matters, and anything of equal weight falls through to time as well
@@ -6553,19 +6571,47 @@ function sortLatest(){
     rows.forEach(r=>l.appendChild(r));});
   applyNoteFilter();}
 
+
+/* ---- Alerts Sort and filter (Joseph Spanti, 18 Dec 2026, proposal) ---- */
+var NX_KEYS=['sort','show','type','when','only'],NX_DEFAULT=['sort','show','type'];
+var nxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.alertFilterOpen')||'null');if(Array.isArray(v))return v.filter(k=>NX_KEYS.includes(k));}catch(e){}return NX_DEFAULT.slice();})();
+function nxSave(){try{localStorage.setItem('campa.alertFilterOpen',JSON.stringify(nxOpen));}catch(e){}}
+function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on=nxOpen.includes(el.dataset.nx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+  const any=NX_KEYS.some(k=>!nxOpen.includes(k)),b=document.getElementById('nxAll');if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('nxAllIc').innerHTML=any?'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>':'<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>';}}
+function nxClear(){nFilt='all';nx={read:'all',types:[],when:'any',only:[]};nOrder='urgency';renderNeedsYou();sortLatest();applyNoteFilter();}
+function nxPaint(shown){const $=id=>document.getElementById(id);if(!$('nxBody')||!window.NX_KEYS)return;
+  if(shown==null)shown=[...document.querySelectorAll('#tab-notifications > .list [data-kind]')].filter(r=>!r.classList.contains('hidden')).length;
+  const TN={game:'Games',group:'Groups',following:'People'},ON={urgent:'Needs you',host:'Hosting',play:'Playing',saved:'Saved'};
+  const V={sort:nOrder==='time'?'Newest first':'Most urgent',show:{all:'All',unread:'Unread',read:'Read'}[nx.read],
+    type:nx.types.length?nx.types.map(t=>TN[t]).join(', '):'All types',when:{any:'Any time',today:'Today',week:'This week',older:'Older'}[nx.when],
+    only:!nx.only.length?'Any':nx.only.length===1?ON[nx.only[0]]:ON[nx.only[0]]+' +'+(nx.only.length-1)};
+  document.querySelectorAll('[data-nxv]').forEach(e=>e.textContent=V[e.dataset.nxv]);
+  document.querySelectorAll('#nfOrder [data-norder]').forEach(b=>{const on=b.dataset.norder===nOrder;b.setAttribute('aria-checked',on);b.setAttribute('aria-pressed',on);});
+  document.querySelectorAll('[data-nxread]').forEach(b=>{const on=b.dataset.nxread===nx.read;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+  document.querySelectorAll('[data-nxtype]').forEach(b=>b.setAttribute('aria-pressed',nx.types.includes(b.dataset.nxtype)));
+  document.querySelectorAll('[data-nxwhen]').forEach(b=>{const on=b.dataset.nxwhen===nx.when;b.setAttribute('aria-checked',on);b.setAttribute('aria-pressed',on);});
+  document.querySelectorAll('[data-nxonly]').forEach(b=>b.setAttribute('aria-pressed',nx.only.includes(b.dataset.nxonly)));
+  const n=nxCount();$('nfiltClear').disabled=!n&&nOrder==='urgency';$('nfiltDone').textContent=shown?`Show ${shown} alert${shown>1?'s':''}`:'No alerts match';
+  const bd=$('nfiltBadge');if(bd){bd.classList.toggle('hidden',!n);bd.textContent=n||'';}
+  nxSync();}
 function closeNFilt(){document.getElementById('nfiltBg').classList.add('hidden');document.getElementById('nfiltPop').classList.add('hidden');if(nfiltOpener&&nfiltOpener.focus)nfiltOpener.focus();}
 function setNFilt(v){nFilt=v;document.querySelectorAll('#nfKind [data-nf]').forEach(b=>{const on=b.dataset.nf===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
-  const b=document.getElementById('nfiltBadge');if(b)b.classList.toggle('hidden',v==='all');if(b)b.textContent=v==='all'?'':'1';applyNoteFilter();}
+  applyNoteFilter();}
 function openCFilt(){cfiltOpener=document.activeElement;renderCalendar();document.getElementById('cfiltBg').classList.remove('hidden');document.getElementById('cfiltPop').classList.remove('hidden');document.getElementById('cfiltClose').focus({preventScroll:true});}
 function closeCFilt(){document.getElementById('cfiltBg').classList.add('hidden');document.getElementById('cfiltPop').classList.add('hidden');if(cfiltOpener&&cfiltOpener.focus)cfiltOpener.focus();}
 document.addEventListener('click',e=>{
   if(e.target.closest('#nfiltBtn')){openNFilt();return;}
   if(e.target.closest('#nfiltClose')||e.target.closest('#nfiltDone')||e.target.closest('#nfiltBg')){closeNFilt();return;}
-  if(e.target.closest('#nfiltClear')){setNFilt('all');return;}
-  const nk=e.target.closest('#nfKind [data-nf]');if(nk){setNFilt(nk.dataset.nf);return;}
+  if(e.target.closest('#nfiltClear')){nxClear();return;}
+  const nr=e.target.closest('[data-nxread]');if(nr){nx.read=nr.dataset.nxread;applyNoteFilter();return;}
+  const nt=e.target.closest('[data-nxtype]');if(nt){const v=nt.dataset.nxtype;nx.types=nx.types.includes(v)?nx.types.filter(x=>x!==v):nx.types.concat(v);applyNoteFilter();return;}
+  const nw=e.target.closest('[data-nxwhen]');if(nw){nx.when=nw.dataset.nxwhen;applyNoteFilter();return;}
+  const nq=e.target.closest('[data-nxonly]');if(nq){const v=nq.dataset.nxonly;nx.only=nx.only.includes(v)?nx.only.filter(x=>x!==v):nx.only.concat(v);if(v==='host'&&nx.only.includes('play'))nx.only=nx.only.filter(x=>x!=='play');if(v==='play'&&nx.only.includes('host'))nx.only=nx.only.filter(x=>x!=='host');applyNoteFilter();return;}
+  const nh=e.target.closest('#nxBody .fxh');if(nh){const k=nh.parentElement.dataset.nx;nxOpen=nxOpen.includes(k)?nxOpen.filter(x=>x!==k):nxOpen.concat(k);nxSave();nxSync();return;}
+  if(e.target.closest('#nxAll')){const any=NX_KEYS.some(k=>!nxOpen.includes(k));nxOpen=any?NX_KEYS.slice():[];nxSave();nxSync();return;}
   const no=e.target.closest('#nfOrder [data-norder]');if(no){nOrder=no.dataset.norder;
     document.querySelectorAll('#nfOrder [data-norder]').forEach(x=>{const on=x===no;x.classList.toggle('on',on);x.setAttribute('aria-checked',on);});
-    renderNeedsYou();sortLatest();return;}
+    renderNeedsYou();sortLatest();nxPaint();return;}
   if(e.target.closest('#cfiltBtn')){openCFilt();return;}
   if(e.target.closest('#cfiltClose')||e.target.closest('#cfiltDone')||e.target.closest('#cfiltBg')){closeCFilt();return;}
   if(e.target.closest('#cfiltClear')){calSport='all';renderCalendar();const b=document.getElementById('cfiltBadge');if(b)b.classList.add('hidden');return;}
@@ -12048,7 +12094,7 @@ function renderNeedsYou(){const el=document.getElementById('needsYou');if(!el)re
      section above the list was saying the same thing twice (Joseph, 8 Dec 2026). These are
      host to-dos, so they join the Hosting list as rows like any other alert. */
   const hl=document.getElementById('nHostList');if(!hl)return;
-  hl.querySelectorAll('[data-ny]').forEach(x=>x.remove());
+  /* Rows may have moved into the main list: clear them wherever they are, or each re-sort added copies (18 Dec 2026). */document.querySelectorAll('#tab-notifications [data-ny]').forEach(x=>x.remove());
   const items=needsYouItems();
   const imps={'Payments to confirm':1,'Below the minimum':1,'Spots to fill':3};
   /* The bar, its two labels and the when-pill were three more things to read on a card that
