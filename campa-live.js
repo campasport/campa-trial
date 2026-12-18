@@ -740,7 +740,7 @@ window.addEventListener("load", function () {
       else if (chg) h += `<div class="lcwarn">You've changed the courts since you shared them. Players still see the old courts until you share the changes.</div>`;
       else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts not set yet until you share.</span></div>`;
       if (d) h += teamsBlock(d, ag, true);
-      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : "You need at least 4 players going to build courts."}</span></div></div>`;
+      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : `${n} of 4 players going. Courts can be built once 4 are in.`}</span></div></div>`;
       h += `<div class="lcbtns">`;
       if (!d) h += `<button type="button" class="btn btn-primary btn-block" id="lcBuild"${n >= 4 ? "" : " disabled"}>Build courts by level</button>`;
       else {
