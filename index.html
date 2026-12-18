@@ -4109,6 +4109,8 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .mapskel .msk-dot{position:absolute;left:50%;top:48%;width:14px;height:14px;border-radius:50%;background:var(--grey-300);transform:translate(-50%,-50%);box-shadow:0 0 0 8px var(--grey-100)}
 @media (prefers-reduced-motion:reduce){.mapskel{transition:none}}
 .mapchips:empty{display:none}
+.stsearch{margin:0 0 16px}.stnone{font-size:var(--text-sm);color:var(--text-tertiary);margin:8px 0 16px;text-wrap:pretty}
+.stcount{font-size:var(--text-xs);font-weight:600;color:var(--text-tertiary);margin:0 0 10px}.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.stgrid .stile{position:relative;aspect-ratio:4/3;border-radius:var(--radius-xl);overflow:hidden;border:0;padding:0;background:var(--bg-secondary)}.stgrid .stile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stgrid .stile[aria-pressed="true"]{box-shadow:0 0 0 3px var(--action)}
 </style>
 </head>
 <body>
@@ -10600,6 +10602,33 @@ const STOCK_PH={
   volleyball:['g6','g13','s18','s19','s20','s21','s22','s23','s24','s25'],
   badminton:['g7','g14','s26'],
   football:['g5','g12']};
+/* Stock image search (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL). Each image has a few plain words;
+   the search bar in the picker matches them across every sport. Add new images and their words here
+   (Joseph is building the full image folder). Sport names and "photo" / "illustration" are added automatically. */
+const STOCK_TAGS={
+  g1:'blue hard court doubles players action',g8:'serve action player green court',g15:'player shadow green court action',
+  g16:'handshake friends people social smile net',g17:'player court day social racquet',
+  s1:'racquet ball clay court grass close up',s2:'racquet ball bench close up',s3:'ball clay court player background',
+  s4:'shoes feet racquet ball clay court close up',s5:'wall orange two players walking',s6:'blue court aerial above players',
+  s7:'aerial above courts green trees',s8:'serve player green fence',s9:'pattern racquets balls pink orange flat lay',
+  s10:'stadium courts empty venue',g10:'padel court glass players day',g2:'padel night indoor player back',
+  s11:'padel player green wall indoor',s12:'padel indoor players court',g3:'paddle ball net close up orange',
+  s13:'paddle ball player legs dark night',s14:'group friends social balls smile colourful',s15:'aerial above court blue players',
+  g4:'outdoor court hoop players park',g11:'aerial above court player',s16:'player dribble outdoor park',s17:'ball court close up blue',
+  g6:'beach sand net players sea day',g13:'sunset silhouette net players',s18:'ball close up indoor court',s19:'beach sand ball close up',
+  s20:'sunset jump spike net player',s21:'sunset silhouette beach sea group',s22:'sky net players blue day',s23:'block net jump players sky',
+  s24:'jump player sky palm trees',s25:'net close up blue sky',g7:'indoor jump smash player night',g14:'indoor night players court',
+  s26:'shuttlecock racquet park grass sunset outdoor',g5:'pitch field night lights goals',g12:'goal net sunset silhouette'};
+function stockWords(kind,f,sport){return ((kind==='ill'?'illustration drawing art ':'photo photograph ')+sport+' '+(STOCK_TAGS[f]||'')).toLowerCase();}
+function stockFind(q){
+  const words=q.toLowerCase().split(/[\s,]+/).filter(Boolean),ill=[],ph=[];
+  const hit=(t)=>words.every(w=>t.split(' ').some(x=>x.startsWith(w)));
+  Object.keys(STOCK_PH).forEach(sp=>{
+    [1,2,3,4,5].forEach(n=>{const f=sp+'-'+n;if(hit(stockWords('ill',f,sp))&&!ill.includes(f))ill.push(f);});
+    STOCK_PH[sp].forEach(f=>{if(hit(stockWords('ph',f,sp))&&!ph.includes(f))ph.push(f);});});
+  return {ill,ph};
+}
+function stockTile(id,src,current){return `<button type="button" class="stile" data-st="${esc(id)}" aria-pressed="${id===current}" aria-label="Image ${esc(id.split(':')[1])}"><img src="${src}.webp" alt="" loading="lazy"></button>`;}
 function stockCol(title,srcs,current,kind){
   const tiles=srcs.map(f=>{
     const id=kind+':'+f;
@@ -10834,12 +10863,18 @@ function openStock(sport,current,done,upload){
       obIcon('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>')}</span><span class="main"><b>Upload your own</b><span>From your camera roll</span></span>${chevron()}</button>
       <p class="rpintro">Or pick one of ours. ${esc(label(sport))} images, free to use.</p>`
      :`<p class="rpintro">${esc(label(sport))} images, free to use in your game.</p>`)+
-    `<div class="stock2">`+
-      stockCol('Illustrations',[1,2,3,4,5].map(n=>sport+'-'+n),current,'ill')+
-      stockCol('Photographs',STOCK_PH[sport]||[],current,'ph')+
-    `</div>`;
-  document.querySelectorAll('#shareBody [data-st]').forEach(b=>b.onclick=()=>{
-    const n=b.dataset.st;closeShare();setTimeout(()=>done(n),180);});
+    `<div class="search withfilt stsearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="stq" type="search" placeholder="Search images, e.g. night, beach" aria-label="Search stock images" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`+
+    `<div id="stockGrid"></div>`;
+  const grid=document.getElementById('stockGrid');
+  const show=(q)=>{
+    if(!q){grid.innerHTML=`<div class="stock2">`+stockCol('Illustrations',[1,2,3,4,5].map(n=>sport+'-'+n),current,'ill')+stockCol('Photographs',STOCK_PH[sport]||[],current,'ph')+`</div>`;}
+    else{const r=stockFind(q);grid.innerHTML=(r.ill.length||r.ph.length)
+      ?`<p class="stcount" role="status">${r.ill.length+r.ph.length} image${r.ill.length+r.ph.length===1?'':'s'}</p><div class="stgrid">`+
+        r.ill.map(f=>stockTile('ill:'+f,'img/ill/'+f,current)).join('')+r.ph.map(f=>stockTile('ph:'+f,'img/ev/'+f,current)).join('')+`</div>`
+      :`<p class="stnone" role="status">No images match “${esc(q)}”. Try another word, like court, night or sunset.</p>`;}
+    grid.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const n=b.dataset.st;closeShare();setTimeout(()=>done(n),180);});};
+  show('');
+  document.getElementById('stq').addEventListener('input',e=>show(e.target.value.trim()));
   const up=document.querySelector('#shareBody [data-stup]');
   if(up)up.onclick=()=>{closeShare();setTimeout(upload,180);};
   document.getElementById('shareBg').classList.remove('hidden');
