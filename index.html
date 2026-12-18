@@ -5519,6 +5519,8 @@ function share(g){const p=payOf(g);return p.mode==='split'?p.amt/Math.max(g.cap,
 function priceText(g,long){const p=payOf(g);
   if(p.mode==='free')return long?'<b>Free</b>':'Free';
   /* Once the organiser has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
+  /* Host wording (Joseph Spanti, 18 Dec 2026): a host reading their own game sees it from their side. */
+  if(p.mode==='venue'&&long&&isHost(g))return `<b>${money(p.amt)}</b> per player, paid to you. Bank transfers hold a spot until you confirm them in Payments.`;
   if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
   if(p.mode==='split')return long?`<b>${money(dueOf(g))} each</b>, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
   return long?`<b>${money(p.amt)}</b> per player, paid when you join`:money(p.amt);}
@@ -10449,8 +10451,8 @@ function openPay(g,mode){
   const t=document.getElementById('payTitle'), b=document.getElementById('payBody');
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
-      <div><span>Dropping out</span><b>${p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>Your spot</span><b>${p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>Free to join. You're never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.</b></div>
+      <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
+      <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
       <div><span>Cancelled game</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
