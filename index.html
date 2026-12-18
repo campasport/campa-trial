@@ -2349,7 +2349,8 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .nnote span{flex:1}
 /* A sent note stays on one line: the label shortens before "Sent" wraps (Joseph, 18 Dec 2026). */
 .nnote>span:not(.nsent){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nnote.isdone{cursor:pointer}
+/* A sent note looks pressed, like a selected tile, until it is undone (Joseph, 18 Dec 2026). */
+.nnote.isdone{cursor:pointer;background:var(--bg-brand-soft);border-color:var(--bg-brand-solid);box-shadow:inset 0 0 0 1px var(--bg-brand-solid)}.nnote.isdone svg.i{color:var(--text-brand)}.nnote.isdone .nsent{color:var(--text-brand)}
 .nundo{flex:none;border:0;background:none;padding:8px 4px 8px 8px;margin:-8px -4px -8px 0;font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--fg-brand-secondary,#287D6B);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 .nnote .nsent{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--text-secondary);font-weight:600}
 .nnote .nsent .tick{width:14px;height:14px}
@@ -2426,6 +2427,9 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .morecourts>summary::-webkit-details-marker{display:none}
 .morecourts>summary .mcchev{width:18px;height:18px;margin-left:auto;flex:none;transition:transform .18s ease}.morecourts[open]>summary .mcchev{transform:rotate(180deg)}
 .morecourts>summary .mcless,.morecourts[open]>summary .mcmore{display:none}.morecourts[open]>summary .mcless{display:inline}
+/* The courts sit inside the Courts dropdown, whose summary rules reached this one too: its angled arrow and grey text. */
+.grules .morecourts>summary::after,.morecourts>summary::after{content:none;display:none}
+.grules .morecourts>summary span{font-weight:600;color:inherit}
 
 @media (prefers-reduced-motion:reduce){.morecourts>summary::after{transition:none}}
 .courthd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
@@ -4196,6 +4200,10 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .fxtile:focus-visible,.fxpill:focus-visible,.fxbar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* Pills that swipe sideways */
 .fxswipe{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;touch-action:pan-x}
+/* Sideways rows fade at the edge that has more to see, so the cut-off pill reads as "swipe for more" without extra words (Joseph, 18 Dec 2026). */
+.fxswipe.sfR{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+.fxswipe.sfL{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 48px),transparent)}
+.fxswipe.sfL.sfR{-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 .fxswipe::-webkit-scrollbar{display:none}
 .fxpill{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--grey-200);border-radius:999px;font:500 14px var(--body);color:var(--text-primary);white-space:nowrap}
 .fxpill .i{width:16px;height:16px;color:var(--text-brand)}
@@ -6687,7 +6695,7 @@ function nightNotes(g){const gear=GEAR[g.sport];const sent=g.sentNotes||{};
   /* A sent note can be taken back with Undo (Joseph, 15 Dec 2026). */
   const row=(k,label)=>{const done=sent[k];const ic=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${NOTE_IC[k]}</svg>`;
     /* One line: tap a sent note again to take it back; the toast says so (Joseph, 18 Dec 2026). */
-    return `<button type="button" class="nnote${k==='out'?' out':''}${done?' isdone':''}" data-note="${k}"${done?` aria-label="${label}, sent. Tap to take it back."`:''}>${ic}<span>${label}</span>${done?`<span class="nsent">${TICK}Sent</span>`:''}</button>`;};
+    return `<button type="button" class="nnote${k==='out'?' out':''}${done?' isdone':''}" data-note="${k}" aria-pressed="${!!done}"${done?` aria-label="${label}, sent. Tap to take it back."`:''}>${ic}<span>${label}</span>${done?`<span class="nsent">${TICK}Sent</span>`:''}</button>`;};
   /* Running late joins the other things you tell the organiser, instead of sitting on its
      own under the title. One place to say anything about tonight (Joseph, 8 Dec 2026). */
   return `<div class="nnotes"><p class="nlab">Let the organiser know</p>
@@ -12793,6 +12801,13 @@ function holdHome(){
       clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}};
   t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
 })();
+
+/* Edge fades on sideways pill rows: updated on scroll, and after any tap that may have opened or redrawn one. */
+(function(){const fade=el=>{const w=el.scrollWidth-el.clientWidth;el.classList.toggle('sfL',el.scrollLeft>2);el.classList.toggle('sfR',w>2&&el.scrollLeft<w-2);};
+  const all=()=>document.querySelectorAll('.fxswipe').forEach(fade);
+  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('fxswipe'))fade(t);},true);
+  document.addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(all)),true);
+  window.addEventListener('resize',all);})();
 </script>
 
 </body>
