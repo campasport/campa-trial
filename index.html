@@ -172,6 +172,38 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 /* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
 .banner .price.mark .tick{width:12px;height:12px;stroke-width:1.5}
 .banner .price.mark{-webkit-backdrop-filter:none;backdrop-filter:none}/* solid tag: the frosted blur only thickened its tick */
+
+/* Calendar filter (18 Dec 2026): the Home filter sheet's rules, for the calendar sheet. */
+#cfiltPop>.sheet-grip,#gfiltPop>.sheet-grip{position:sticky;top:0;z-index:6;margin:0 -16px;width:auto;height:14px;border-radius:0;background:linear-gradient(var(--grey-200),var(--grey-200)) center 8px/40px 4px no-repeat,var(--bg-primary)}
+#cfiltPop>.share-head,#gfiltPop>.share-head{position:sticky;top:14px;z-index:6;background:var(--bg-primary)}
+#cfiltPop.pop-split>.popbody,#gfiltPop.pop-split>.popbody{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:20px}
+#cfiltPop>.popbody::-webkit-scrollbar,#gfiltPop>.popbody::-webkit-scrollbar{display:none}
+#cfiltPop.pop-split>.popfoot,#gfiltPop.pop-split>.popfoot{box-shadow:inset 0 1px 0 var(--grey-100)}
+#cfiltPop .popbody{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;overflow-x:hidden;overscroll-behavior-x:none}
+#cfiltPop{height:92%;max-height:92%}
+#cfiltPop>.share-head h2{grid-column:2}
+#cfiltPop:focus{outline:none}
+#cfiltPop .share-head .icon-btn{border:1px solid var(--line);border-radius:50%;color:var(--action);width:40px;height:40px}
+#cfiltPop .share-head{grid-template-columns:40px 1fr 40px}
+#cfiltPop>.popbody{padding-top:0;margin-top:0!important}
+#cfBody>.fx:last-child{border-bottom:0}
+#cfBody .srow{gap:8px;margin:0 -16px;padding:6px 16px 0}
+#cfBody .srow .cat,.fxgrid .cat{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex:0 0 auto;font:500 12px/16px var(--body);color:var(--text-primary)!important;text-align:center;padding:0}
+#cfBody .srow .cat .ci,.fxgrid .cat .ci{width:52px;height:52px;border-radius:14px;box-shadow:none!important;display:flex;align-items:center;justify-content:center;position:relative}
+#cfBody .srow .cat .ci svg.i,.fxgrid .cat .ci svg.i{width:24px;height:24px}
+#cfBody .srow .cat[aria-pressed="true"] .ci,.fxgrid .cat[aria-pressed="true"] .ci{background:var(--bg-brand-soft)!important;border:1px solid var(--green-200,#91f1da)}
+#cfBody .srow .cat[aria-pressed="false"] .ci,.fxgrid .cat[aria-pressed="false"] .ci{background:var(--bg-primary)!important;border:1px solid var(--grey-200);color:var(--text-brand)!important}
+#cfBody .srow .cat[aria-pressed="false"] .ci svg.i,.fxgrid .cat[aria-pressed="false"] .ci svg.i{color:var(--text-brand)!important;stroke:var(--text-brand)!important}
+#cfBody .srow .cat[aria-pressed="false"] .tk,.fxgrid .cat[aria-pressed="false"] .tk{display:none!important}
+#cfBody .srow .cat::after,.fxgrid .cat::after{display:none!important}
+#cfBody .srow .cat:focus-visible .ci,.fxgrid .cat:focus-visible .ci{outline:2px solid var(--focus);outline-offset:2px}
+#cfiltPop .popfoot.fxfoot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#cfiltPop .popfoot.fxfoot.one{display:block}
+
+#cfBody .srhint{margin:6px 0 0;font-size:var(--text-xs);color:var(--text-tertiary)}
+/* Two short sections: the sheet fits its content instead of standing at Home's full height. */
+#cfiltPop{height:auto!important;min-height:0!important}
+#cfBody>.fx:has(+.fx.hidden:last-child){border-bottom:0}
 </style>
 <style>
 :root{
@@ -4531,8 +4563,12 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
   <div class="share-pop pop-split hidden" id="cfiltPop" role="dialog" aria-modal="true" aria-labelledby="cfiltTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="share-head"><h2 id="cfiltTitle">Filter calendar</h2><button class="icon-btn" id="cfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="popbody"><h3 class="fh">Sport</h3><div class="fchips" role="radiogroup" aria-label="Filter by sport" id="cfSports"></div></div>
-    <div class="popfoot"><button class="btn btn-secondary" id="cfiltClear">Clear</button><button class="btn btn-primary" id="cfiltDone">Done</button></div>
+    <!-- Same sheet as Home's filter, with only what helps your own schedule (Joseph, 18 Dec 2026). Its own settings: Home's filters never hide a game you're in. -->
+    <div class="popbody" id="cfBody">
+      <section class="fx open" data-cf="show"><button type="button" class="fxh" aria-expanded="true" aria-controls="cfb-show"><span class="fxl">Show</span><span class="fxv" id="cfvShow"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="cfb-show" role="group" aria-label="Show"><div class="fxseg" role="radiogroup" aria-label="Show"><button type="button" class="chip" data-cshow="all" role="radio">All</button><button type="button" class="chip" data-cshow="host" role="radio">Hosting</button><button type="button" class="chip" data-cshow="play" role="radio">Playing</button></div></div></section>
+      <section class="fx open" data-cf="sports"><button type="button" class="fxh" aria-expanded="true" aria-controls="cfb-sports"><span class="fxl">Sports</span><span class="fxv" id="cfvSports"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="cfb-sports" role="group" aria-label="Sports"><div class="srow" id="cfSports" role="group" aria-label="Sports"></div><p class="srhint">Tap sports to show only those. None ticked shows every sport.</p></div></section>
+    </div>
+    <div class="popfoot fxfoot"><button type="button" class="fxclear" id="cfiltClear">Clear all</button><button class="btn btn-primary" id="cfiltDone">Show games</button></div>
   </div>
   <div class="share-pop pop-split hidden" id="filtPop" role="dialog" aria-modal="true" aria-labelledby="filtTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
@@ -6568,7 +6604,7 @@ document.addEventListener('click',e=>{
     renderNeedsYou();sortLatest();return;}
   if(e.target.closest('#cfiltBtn')){openCFilt();return;}
   if(e.target.closest('#cfiltClose')||e.target.closest('#cfiltDone')||e.target.closest('#cfiltBg')){closeCFilt();return;}
-  if(e.target.closest('#cfiltClear')){calSport='all';renderCalendar();const b=document.getElementById('cfiltBadge');if(b)b.classList.add('hidden');return;}
+  if(e.target.closest('#cfiltClear')){calShow='all';calSp=[];renderCalendar();return;}
 });
 function closeFilt(){document.getElementById('filtBg').classList.add('hidden');document.getElementById('filtPop').classList.add('hidden');if(filtOpener&&filtOpener.focus)filtOpener.focus();}
 
@@ -9864,12 +9900,23 @@ function showChat(key,keepFilter){
 }
 
 /* calendar */
-let calView='agenda', calSport='all', calSel=null;
+let calView='agenda', calSport='all', calSel=null, calShow='all', calSp=[];
 const BASE=new Date(AY,AM,AD); // this week's Monday (real date, 17 Dec 2026)
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+function cfPaint(){const $=id=>document.getElementById(id);if(!$('cfSports'))return;
+  const have=SPORTS.filter(x=>x!=='all'&&(calSp.includes(x)||games.some(g=>g.sport===x&&!g.cancelled)));
+  $('cfSports').innerHTML=have.map(x=>{const on=calSp.includes(x);return `<button class="cat" type="button" data-cs="${x}" aria-pressed="${on}" aria-label="${label(x)}, ${on?'shown':'not picked'}"><span class="ci">${ico(x,'i sm')}<span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></span>${label(x)}</button>`;}).join('');
+  document.querySelector('#cfBody [data-cf=sports]').classList.toggle('hidden',have.length<2);/* one sport only (TRIAL): nothing to pick */
+  document.querySelectorAll('#cfBody [data-cshow]').forEach(b=>{const on=b.dataset.cshow===calShow;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+  $('cfvShow').textContent={all:'All',host:'Hosting',play:'Playing'}[calShow];
+  $('cfvSports').textContent=calSp.length?calSp.map(label).join(', '):'All sports';
+  const n=calGames().filter(g=>!isPast(g)).length;$('cfiltDone').textContent=n?`Show ${n} ${n===1?'game':'games'}`:'No games match';
+  const k=(calShow!=='all'?1:0)+(calSp.length?1:0);$('cfiltClear').disabled=!k;
+  const cb=$('cfiltBadge');if(cb){cb.classList.toggle('hidden',!k);cb.textContent=k||'';}
+  const fb=$('cfiltBtn');if(fb)fb.setAttribute('aria-label',`Filter calendar${k?', '+k+' on':''}`);}
 function calGames(){
-  return games.filter(g=>(calSport==='all'||g.sport===calSport)&&!g.cancelled);
+  return games.filter(g=>(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
 }
 // Sample games repeat weekly, so the month view shows a realistic schedule.
 /* Calendar dot: one per day that has games, whatever the number. Green if you're going or hosting that day, grey otherwise. */
@@ -9891,7 +9938,7 @@ function renderCalendar(){
   const _cg=document.getElementById('calGrid'),_ph=_cg?_cg.offsetHeight:0,_pk=renderCalendar._k,_nk=calView+':'+(calView==='agenda'?calWeek:calMonth);
   document.getElementById('vAgenda').setAttribute('aria-pressed',String(calView==='agenda'));
   document.getElementById('vMonth').setAttribute('aria-pressed',String(calView==='month'));
-  document.getElementById('cfSports').innerHTML=SPORTS.filter(x=>x==='all'||x===calSport||games.some(g=>g.sport===x)).map(x=>`<button class="chip${x===calSport?' on':''}" data-cs="${x}" role="radio" aria-checked="${x===calSport}">${x==='all'?'All games':label(x)}</button>`).join('');
+  cfPaint();
   const grid=document.getElementById('calGrid');
   if(calView==='agenda'){
     const w0=new Date(AY,AM,AD+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-8?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWeek===0?'This week':calWeek===1?'Next week':calWeek===-1?'Last week':`Week of ${w0.getDate()} ${MON3[w0.getMonth()]}`}<button class="navb" id="calNext" aria-label="Next week"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
@@ -10169,7 +10216,9 @@ document.addEventListener('click',e=>{
   const ck=e.target.closest('[data-chatkey]'); if(ck){showChat(ck.dataset.chatkey);return;}
   const sc=e.target.closest('[data-sheetchat]'); if(sc){showChat(sc.dataset.sheetchat);return;}
   const sg=e.target.closest('[data-sheetgame]'); if(sg){closeSheet();openGame(sg.dataset.sheetgame);return;}
-  const cs=e.target.closest('[data-cs]'); if(cs){calSport=cs.dataset.cs;renderCalendar();const cb=document.getElementById('cfiltBadge');if(cb){cb.classList.toggle('hidden',calSport==='all');cb.textContent=calSport==='all'?'':'1';}return;}
+  const cs=e.target.closest('[data-cs]'); if(cs){const x=cs.dataset.cs;calSp=calSp.includes(x)?calSp.filter(y=>y!==x):[...calSp,x];renderCalendar();return;}
+  const csh=e.target.closest('[data-cshow]'); if(csh){calShow=csh.dataset.cshow;renderCalendar();return;}
+  const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const sec=cfh.parentElement,on=!sec.classList.contains('open');sec.classList.toggle('open',on);cfh.setAttribute('aria-expanded',on);return;}
   const cd=e.target.closest('[data-cd]'); if(cd){calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
   const vw=e.target.closest('[data-view]'); if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
