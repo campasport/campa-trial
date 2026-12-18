@@ -169,6 +169,8 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .fillbar+#seeAll{margin-top:16px!important}
 /* Calendar swipe (18 Dec 2026): sideways swipes go to the app, up and down still scroll. */
 #calGrid{touch-action:pan-y}
+/* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
+.banner .price.mark .tick{width:12px;height:12px;stroke-width:3}
 </style>
 <style>
 :root{
@@ -5995,7 +5997,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
              Playing), then a status (Full, Cancelled, waitlist), otherwise the price. The price
              is always on the date line too. The save ribbon owns the top-right corner. */
           const st1=st&&st!==HOSTING_TAG?st.replace(HOSTING_TAG,''):st;
-          return (mark?`<span class="price mark">${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
+          return (mark?`<span class="price mark">${TICK}${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
       </div>
       <h3>${g.title}</h3>
       <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
@@ -8300,7 +8302,8 @@ function chevron(){return '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6
 function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
   <span class="mgo">${avStack(g.in.slice(0,3))}<span class="mgot">${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
-const HOSTING_TAG='<span class="tag host"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Hosting</span>';
+/* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
+const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
    number an organiser actually wants afterwards is who turned up. */
 function pastRow(g){
