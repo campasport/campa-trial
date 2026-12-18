@@ -4123,6 +4123,117 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .mapchips:empty{display:none}
 .stsearch{margin:0 0 16px}.stnone{font-size:var(--text-sm);color:var(--text-tertiary);margin:8px 0 16px;text-wrap:pretty}
 .stcount{font-size:var(--text-xs);font-weight:600;color:var(--text-tertiary);margin:0 0 10px}.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.stgrid .stile{position:relative;aspect-ratio:4/3;border-radius:var(--radius-xl);overflow:hidden;border:0;padding:0;background:var(--bg-secondary)}.stgrid .stile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stgrid .stile[aria-pressed="true"]{box-shadow:0 0 0 3px var(--action)}
+/* Sort and filter, D3 (Joseph Spanti, 18 Dec 2026, MAIN, copied to TRIAL 18 Dec 2026): every section folds, each person's open
+   sections are remembered, one toggle in the header opens or folds them all, and the footer
+   stays pinned. One spacing rhythm: header rows 18px, 20px under each section, 16px between
+   blocks, 12px above summary lines, 8px above slider end labels. */
+#filtPop{height:92%;max-height:92%}
+#filtPop>.share-head h2{grid-column:2}
+#filtPop .share-head #fxAll{grid-column:1}
+#filtPop .share-head #fxAll,#fxSports .share-head #fxSpBack{grid-row:1;justify-self:start;background:var(--bg-primary)}
+#fxSports .share-head #fxSpBack{grid-column:1}
+#fxSports .share-head h2{grid-row:1}
+#filtPop:focus{outline:none}
+.fxgrid .cat .ci,.fxgrid .cat .ci svg.i{color:var(--text-brand)!important;stroke:var(--text-brand)!important}
+.fxgrid .cat .ci .tk svg{stroke:#fff!important;color:#fff!important}
+#filtPop .share-head .icon-btn{border:1px solid var(--line);border-radius:50%;color:var(--action);width:40px;height:40px}
+#filtPop .share-head{grid-template-columns:40px 1fr 40px}
+#filtPop>.popbody{padding-top:0;margin-top:0!important}
+.fx{border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}
+/* A divider only separates two things: the last section has no line, so it never doubles up with the footer's line (Joseph, 18 Dec 2026). */
+#fxBody>.fx:last-child{border-bottom:0}
+.fxh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:18px 0;cursor:pointer}
+.fxh:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.fxl{flex:1;font:600 12px/18px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)}
+.fxv{font:600 14px/20px var(--body);color:var(--text-primary);text-align:right;min-width:0}
+.fxv small{font-weight:400;color:var(--text-tertiary);font-size:14px}
+.fxchev{color:var(--action);flex:0 0 auto;transition:transform .2s}
+.fxh[aria-expanded="true"] .fxchev{transform:rotate(180deg)}
+.fx[data-fx="sports"] .fxh{align-items:center}
+.fx[data-fx="sports"] .fxh .fxl{display:flex;flex-direction:column;gap:4px}
+.fx[data-fx="sports"] .fxv{display:none}
+.fxsportsum{font:400 14px/20px var(--body);letter-spacing:0;text-transform:none;color:var(--text-tertiary)}
+.fxsportsum b{font-weight:600;color:var(--text-primary);font-size:15px}
+.fxb{padding:0 0 20px}
+.fx:not(.open) .fxb{display:none}
+.fxsum{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.fxsum b{color:var(--text-primary);font-weight:600}
+.fxsum.muted{font-size:13px}
+.fxlink{all:unset;cursor:pointer;color:var(--action);font:600 14px var(--body);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.fxlink:disabled{color:var(--grey-400,#919392);cursor:default}
+.fxlink:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.fxhelp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.fxhelp .srhint,.fxhelp .fxsum{margin:0;font-size:13px;color:var(--text-tertiary)}
+/* Games: one segmented control */
+.fxseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px}
+.fxseg .chip{height:44px;border:0;border-radius:10px;justify-content:center;font-weight:500;background:none;padding:0 6px}
+.fxseg .chip.on{background:var(--bg-brand-soft);box-shadow:inset 0 0 0 2px var(--bg-brand-solid);font-weight:600}
+/* Location */
+.fxarea{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border:1px solid var(--grey-200);border-radius:12px;font-size:14px;color:var(--text-tertiary)}
+.fxarea>span:first-of-type{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxarea b{color:var(--text-primary);font-weight:600;font-size:15px}
+.fxarea .i{color:var(--text-brand)}
+.fxarea .fxlink{padding:0}
+.fxarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fxmap{position:relative;height:200px;margin:16px 0 0;border-radius:16px;overflow:hidden;background:var(--map-water)}
+.fxmap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none}
+.fxring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:var(--ar,120px);height:var(--ar,120px);background:rgba(40,125,107,.14);border:2px solid var(--green-500);transition:width .18s ease,height .18s ease;z-index:2}
+#fxKmWrap{margin-top:16px}
+#fxKmWrap .lvends{margin-top:8px}
+/* Tiles: Time of day and Game type are one height */
+.fxtiles{display:grid;gap:8px}.fxtiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}.fxtiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fxtile{all:unset;box-sizing:border-box;cursor:pointer;height:76px;border:1px solid var(--grey-200);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font:500 13px/16px var(--body);color:var(--text-primary);padding:0 2px}
+.fxtile small{font-size:12px;line-height:14px;color:var(--text-tertiary)}
+.fxtile .i{width:22px;height:22px;color:var(--text-brand);margin-bottom:2px}
+.fxtile[aria-checked="true"]{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid);font-weight:600}
+.fxtile:focus-visible,.fxpill:focus-visible,.fxbar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Pills that swipe sideways */
+.fxswipe{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;touch-action:pan-x}
+.fxswipe::-webkit-scrollbar{display:none}
+.fxpill{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--grey-200);border-radius:999px;font:500 14px var(--body);color:var(--text-primary);white-space:nowrap}
+.fxpill .i{width:16px;height:16px;color:var(--text-brand)}
+.fxpill[aria-pressed="true"],.fxpill[aria-checked="true"]{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid);font-weight:600;padding:0 13px}
+/* Sports row inside the sheet: switched-off sports have no tick (Joseph, 18 Dec 2026) */
+#fxBody .srow{gap:8px;margin:0 -16px;padding:6px 16px 0}
+#fxBody .srow .cat,.fxgrid .cat{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex:0 0 auto;font:500 12px/16px var(--body);color:var(--text-primary)!important;text-align:center;padding:0}
+#fxBody .srow .cat .ci,.fxgrid .cat .ci{width:52px;height:52px;border-radius:14px;box-shadow:none!important;display:flex;align-items:center;justify-content:center;position:relative}
+#fxBody .srow .cat .ci svg.i,.fxgrid .cat .ci svg.i{width:24px;height:24px}
+#fxBody .srow .cat[aria-pressed="true"] .ci,.fxgrid .cat[aria-pressed="true"] .ci{background:var(--bg-brand-soft)!important;border:1px solid var(--green-200,#91f1da)}
+#fxBody .srow .cat[aria-pressed="false"] .ci,.fxgrid .cat[aria-pressed="false"] .ci{background:var(--bg-primary)!important;border:1px solid var(--grey-200);color:var(--text-brand)!important}
+#fxBody .srow .cat[aria-pressed="false"] .ci svg.i,.fxgrid .cat[aria-pressed="false"] .ci svg.i{color:var(--text-brand)!important;stroke:var(--text-brand)!important}
+.fxgrid .cat .tk{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--bg-brand-solid);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg-primary)}
+.fxgrid .cat .tk svg{width:10px;height:10px;stroke:#fff;stroke-width:3.5;fill:none}
+#fxBody .srow .cat[aria-pressed="false"] .tk,.fxgrid .cat[aria-pressed="false"] .tk{display:none!important}
+#fxBody .srow .cat::after,.fxgrid .cat::after{display:none!important}
+#fxBody .srow .cat:focus-visible .ci,.fxgrid .cat:focus-visible .ci{outline:2px solid var(--focus);outline-offset:2px}
+/* Price */
+.fxhist{display:flex;align-items:flex-end;gap:3px;height:72px;margin:16px 14px 0}
+.fxhist i{flex:1;border-radius:2px 2px 0 0;background:var(--grey-200);min-height:3px}
+.fxhist i.on{background:var(--green-500)}
+.fxrange{position:relative;height:28px;margin:16px 14px 0}
+.fxrtrack{position:absolute;left:0;right:0;top:13px;height:2px;background:var(--grey-200);border-radius:2px}
+.fxrtrack i{position:absolute;top:0;height:2px;background:var(--bg-brand-solid)}
+.fxrange input{position:absolute;left:-14px;right:-14px;width:calc(100% + 28px);top:0;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.fxrange input::-webkit-slider-runnable-track{background:none;height:28px}
+.fxrange input::-moz-range-track{background:none}
+.fxrange input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--grey-300,#c5c7c7);box-shadow:0 2px 6px rgba(2,30,25,.18);cursor:grab}
+.fxrange input::-moz-range-thumb{pointer-events:auto;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--grey-300,#c5c7c7);box-shadow:0 2px 6px rgba(2,30,25,.18);cursor:grab}
+.fxrange input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--focus);outline-offset:2px}
+.fxends{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-tertiary)}
+/* Skill level bars: unselected grey, selected in the selected-tab style */
+.fxbars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end}
+.fxbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+.fxbar span{display:block;border-radius:8px;background:var(--grey-100,#eceeef);border:1px solid var(--grey-300,#c5c7c7)}
+.fxbar b{font:500 12px var(--body);color:var(--text-tertiary)}
+.fxbar[aria-pressed="true"] span{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid)}
+.fxbar[aria-pressed="true"] b{color:var(--text-primary);font-weight:600}
+/* Footer: Clear all and Show games, always pinned */
+#filtPop .popfoot.fxfoot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#filtPop .popfoot.fxfoot.one{display:block}
+.fxclear{all:unset;cursor:pointer;font:600 16px var(--body);color:var(--action);text-decoration:underline;text-underline-offset:3px;padding:12px 0}
+.fxclear:disabled{color:var(--grey-400,#919392);cursor:default}
+.fxclear:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+#filtGo{min-width:0;padding:0 24px}
 /* Game card type, option A (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): date and place lines 14 / 20
    (the "meta" step), people line 13 / 18 (the "detail" step). Title stays 20. Was 15 / 15 / 14. */
 .ecard .when,.ecard .when .cprice,.ecard .when .rate,.ecard .lvl,.ecard .lvl .vn{font-size:14px;line-height:20px}
@@ -4396,17 +4507,9 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
   </div>
   <div class="share-pop pop-split hidden" id="filtPop" role="dialog" aria-modal="true" aria-labelledby="filtTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="share-head"><h2 id="filtTitle">Sort and filter</h2><button class="icon-btn" id="filtClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="popbody">
-    <h3 class="fh hidden">Sports on the home row</h3><button type="button" class="pickrow hidden" id="sportPickBtn" aria-haspopup="dialog"><span class="pkt"><b>Choose sports</b><span id="sportPickSub">All sports</span></span><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-    <h3 class="fh">Games</h3><div class="fchips" role="radiogroup" aria-label="Which games to show"><button class="chip on" data-who="all" role="radio" aria-checked="true">Show all</button><button class="chip" data-who="mine" role="radio" aria-checked="false">Only my games</button><button class="chip" data-who="other" role="radio" aria-checked="false">Other games</button></div>
-    <h3 class="fh">Sort by</h3><div class="fchips" role="radiogroup" aria-label="Sort games by"><button class="chip" data-sort="date">Soonest</button><button class="chip" data-sort="spots">Most spots left</button><button class="chip" data-sort="price">Lowest price</button><button class="chip" data-sort="az">A to Z</button></div>
-    <h3 class="fh">When</h3><div class="fchips" role="group" aria-label="When" id="times"></div>
-    <h3 class="fh">Vibe</h3><div class="fchips" role="group" aria-label="Vibe"><button class="chip" data-f="vsocial" aria-pressed="false">Social</button><button class="chip" data-f="vmixed" aria-pressed="false">Mixed</button><button class="chip" data-f="vcomp" aria-pressed="false">Competitive</button></div>
-    <h3 class="fh pilot-hide">Game type</h3><div class="fchips pilot-hide" role="group" aria-label="Game type"><button class="chip" data-f="one" aria-pressed="false">1 on 1</button><button class="chip" data-f="grp" aria-pressed="false">Group games</button></div>
-    <h3 class="fh">Show only</h3><div class="fchips" role="group" aria-label="Show only"><button class="chip" data-f="spots" aria-pressed="false">Has spots</button><button class="chip" data-f="free" aria-pressed="false">Free</button><button class="chip" data-f="beg" aria-pressed="false">Beginner friendly</button></div>
-    </div><div class="popfoot"><button class="btn btn-primary btn-block" id="filtGo">Show games</button>
-    <button class="btn btn-ghost btn-block" id="filtReset">Reset filters</button></div>
+    <div class="share-head"><button type="button" class="icon-btn" id="fxAll" aria-label="Expand all"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true" id="fxAllIc"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button><h2 id="filtTitle">Sort and filter</h2><button class="icon-btn" id="filtClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="popbody" id="fxBody"><section class="fx" data-fx="games"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-games"><span class="fxl">Games</span><span class="fxv" data-fxv="games"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-games" role="group" aria-label="Games"><div class="fxseg" role="radiogroup" aria-label="Which games to show"><button type="button" class="chip on" data-who="all" role="radio" aria-checked="true">Show all</button><button type="button" class="chip" data-who="mine" role="radio" aria-checked="false">My games</button><button type="button" class="chip" data-who="other" role="radio" aria-checked="false">Other games</button></div></div></section><section class="fx" data-fx="tod"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-tod"><span class="fxl">Time of day</span><span class="fxv" data-fxv="tod"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-tod" role="group" aria-label="Time of day"><div class="fxtiles four" role="radiogroup" aria-label="Time of day"><button type="button" class="fxtile" data-tod="any" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Any</span><small>All day</small></button><button type="button" class="fxtile" data-tod="am" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5"/><path d="m8 6 4 2 4-2"/><path d="M4 18h16"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M2 21h20"/></svg><span>Morning</span><small>Before 12pm</small></button><button type="button" class="fxtile" data-tod="pm" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Afternoon</span><small>12 to 5pm</small></button><button type="button" class="fxtile" data-tod="eve" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Evening</span><small>After 5pm</small></button></div></div></section><section class="fx" data-fx="gtype"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-gtype"><span class="fxl">Game type</span><span class="fxv" data-fxv="gtype"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-gtype" role="group" aria-label="Game type"><div class="fxtiles three" role="radiogroup" aria-label="Game type"><button type="button" class="fxtile" data-gtype="any" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Any</span></button><button type="button" class="fxtile" data-gtype="grp" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Group games</span></button><button type="button" class="fxtile" data-gtype="one" role="radio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.5 8.5 7 7"/></svg><span>1 on 1</span></button></div></div></section><section class="fx" data-fx="sort"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-sort"><span class="fxl">Sort by</span><span class="fxv" data-fxv="sort"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-sort" role="group" aria-label="Sort by"><div class="fxswipe" role="radiogroup" aria-label="Sort games by"><button type="button" class="fxpill" data-sort="date"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Soonest</button><button type="button" class="fxpill" data-sort="near"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Closest</button><button type="button" class="fxpill" data-sort="spots"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Most spots left</button><button type="button" class="fxpill" data-sort="price"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Lowest price</button><button type="button" class="fxpill" data-sort="az"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/></svg>A to Z</button></div></div></section><section class="fx" data-fx="price"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-price"><span class="fxl">Price per player</span><span class="fxv" data-fxv="price"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-price" role="group" aria-label="Price per player"><div class="fxswipe" role="radiogroup" aria-label="Price per player" id="fxPrices"></div><div class="fxhist" id="fxHist" aria-hidden="true"></div><div class="fxrange" id="fxRange"><span class="fxrtrack" aria-hidden="true"><i id="fxRFill"></i></span><input type="range" min="0" max="30" step="1" id="fxPMin" aria-label="Lowest price per player"><input type="range" min="0" max="30" step="1" id="fxPMax" aria-label="Highest price per player"></div><div class="fxends" aria-hidden="true"><span>Free</span><span>$30+</span></div><p class="fxsum" id="fxPriceSum" role="status"></p></div></section><section class="fx" data-fx="lv"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-lv"><span class="fxl">Skill level</span><span class="fxv" data-fxv="lv"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-lv" role="group" aria-label="Skill level"><div class="fxbars" role="group" aria-label="Skill level"><button type="button" class="fxbar" data-f="lv1" aria-pressed="false" aria-label="Level 1"><span style="height:20px"></span><b>1</b></button><button type="button" class="fxbar" data-f="lv2" aria-pressed="false" aria-label="Level 2"><span style="height:28px"></span><b>2</b></button><button type="button" class="fxbar" data-f="lv3" aria-pressed="false" aria-label="Level 3"><span style="height:36px"></span><b>3</b></button><button type="button" class="fxbar" data-f="lv4" aria-pressed="false" aria-label="Level 4"><span style="height:44px"></span><b>4</b></button><button type="button" class="fxbar" data-f="lv5" aria-pressed="false" aria-label="Level 5"><span style="height:52px"></span><b>5</b></button></div><p class="fxsum" id="fxLvSum"></p></div></section><section class="fx" data-fx="vibe"><button type="button" class="fxh" aria-expanded="false" aria-controls="fxb-vibe"><span class="fxl">Vibe</span><span class="fxv" data-fxv="vibe"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="fxb-vibe" role="group" aria-label="Vibe"><div class="fxswipe" role="group" aria-label="Vibe"><button type="button" class="fxpill" data-f="vsocial" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Social</button><button type="button" class="fxpill" data-f="vmixed" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>Mixed</button><button type="button" class="fxpill" data-f="vcomp" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Competitive</button></div></div></section></div>
+    <div class="popfoot fxfoot"><button type="button" class="fxclear" id="filtReset">Clear all</button><button class="btn btn-primary" id="filtGo">Show games</button></div>
   </div>
   <div class="sheet-bg hidden" id="docBg"></div>
   <div class="share-pop docpop hidden" id="docPop" role="dialog" aria-modal="true" aria-labelledby="docTitle">
@@ -5307,13 +5410,19 @@ const POS={cricket:['Any','Batter','Bowler','All-rounder','Wicketkeeper'],netbal
 const CHECK=[['How long have you played?',['Just starting','Under 2 years','2 to 5 years','5 years or more']],['How do rallies usually go?',['A few shots at a time','I can keep a steady rally','I can change pace and direction','I control the point']],['Do you play competition?',['No','Social comps only','Club competition','Higher level competition']],['How often do you play?',['Now and then','Twice a month','Weekly','Several times a week']]];
 let tab='home', stack=[];
 let sport='all', day=null, query='', current=null;
-const filt={spots:false,free:false,beg:false,one:false,grp:false,vsocial:false,vmixed:false,vcomp:false,who:'all'};
+const filt={spots:false,free:false,beg:false,one:false,grp:false,vsocial:false,vmixed:false,vcomp:false,lv1:false,lv2:false,lv3:false,lv4:false,lv5:false,who:'all'};
 let shownSports=[];let sortBy='date',gSortBy='next';
 const dkey=g=>(g.week||0)*7+g.day,spotsLeft=g=>g.cap-g.in.length,priceOf=g=>payOf(g).mode==='free'?0:dueOf(g);
-const SORTS={date:(a,b)=>dkey(a)-dkey(b),spots:(a,b)=>spotsLeft(b)-spotsLeft(a)||dkey(a)-dkey(b),price:(a,b)=>priceOf(a)-priceOf(b)||dkey(a)-dkey(b),az:(a,b)=>a.title.localeCompare(b.title)};
+const SORTS={date:(a,b)=>dkey(a)-dkey(b),spots:(a,b)=>spotsLeft(b)-spotsLeft(a)||dkey(a)-dkey(b),price:(a,b)=>priceOf(a)-priceOf(b)||dkey(a)-dkey(b),az:(a,b)=>a.title.localeCompare(b.title),near:(a,b)=>distKm(a)-distKm(b)||dkey(a)-dkey(b)};
+/* Closest (from MAIN, 18 Dec 2026): straight-line distance from the player's area to the game's suburb. */
+function myLL(){const L=Object.assign({},PLACE_LL,VENUE_LL);return L[((typeof ob==='object'&&ob&&ob.areas)||[])[0]]||L[me.area]||VENUE_LL['Burleigh Heads']||[-28.09,153.45];}
+function distKm(g){const v=VENUE_LL[g.venue];return v?kmBetween(myLL(),v):9999;}
 const gNextKey=g=>{const d=DAYS.indexOf(String(g.next||'').split(' ')[0]);return d<0?99:d;};
 const GSORTS={next:(a,b)=>gNextKey(a)-gNextKey(b),az:(a,b)=>a.name.localeCompare(b.name),members:(a,b)=>b.members-a.members};
-const passFilt=g=>(!filt.spots||g.in.length<g.cap)&&(!filt.free||payOf(g).mode==='free')&&(!filt.beg||(b=>!b||b[0]<=2)(bandOf(g)))&&(!filt.one||!!g.one)&&(!filt.grp||!g.one)&&vibePass(g);
+const todOf=g=>{const t=g.time||'';let h=parseInt(t,10)||0;const pm=/pm$/.test(t);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0;return h<12?'am':h<17?'pm':'eve';};
+const pricePass=g=>{const p=priceOf(g);return p>=pMin&&(pMax>=30||p<pMax+1);};
+const passFilt=g=>(tod==='any'||todOf(g)===tod)&&pricePass(g)&&(!filt.spots||g.in.length<g.cap)&&(!filt.free||payOf(g).mode==='free')&&(!filt.beg||(b=>!b||b[0]<=2)(bandOf(g)))&&(!filt.one||!!g.one)&&(!filt.grp||!g.one)&&vibePass(g)&&levelPass(g);
+function levelPass(g){const on=[1,2,3,4,5].filter(i=>filt['lv'+i]);if(!on.length)return true;const b=bandOf(g);return !b||on.some(i=>i>=b[0]&&i<=b[1]);}
 /* Picking both chips, or neither, means no vibe preference rather than no results. */
 function vibePass(g){/* Social, Mixed and Competitive are the same three a host picks from when posting
   (Joseph, 11 Dec 2026). None ticked shows everything; otherwise a game shows when its vibe is ticked. */
@@ -5508,6 +5617,8 @@ const left=g.cap-g.in.length-(g.offered?1:0);
      stays, because that one carries an action the foot of the card does not. */
   return '';}
 let when='upcoming';
+/* Sort and filter (from MAIN, 18 Dec 2026): time of day and a price range per player. */
+let tod='any',pMin=0,pMax=30;
 const TIMES=[['upcoming','Upcoming'],['today','Today'],['tomorrow','Tomorrow'],['weekend','Weekend']];
 
 /* Shared month calendar (Untitled UI date picker pattern). Dates are day offsets from Mon 9 Nov 2026. */
@@ -5673,7 +5784,7 @@ const myIni=()=>{const w=String(me.name||'').trim().split(/\s+/).filter(Boolean)
 const ini=n=>n==='You'||n===me.name?myIni():(typeof HOSTS!=='undefined'&&HOSTS[n]&&HOSTS[n].venue)?String(n).split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():String(n).slice(0,2).toUpperCase();
 function avStack(names){return '<span class="stack">'+names.slice(0,3).map(n=>`<span title="${esc(n)}">${ini(n)}${face(n)}</span>`).join('')+'</span>';}
 function renderChips(){
-  document.getElementById('times').innerHTML=TIMES.map(([k,l])=>`<button class="chip time" data-w="${k}" aria-pressed="${k===when}">${l}</button>`).join('');
+  if(document.getElementById('times'))document.getElementById('times').innerHTML=TIMES.map(([k,l])=>`<button class="chip time" data-w="${k}" aria-pressed="${k===when}">${l}</button>`).join('');
   {const live=games.filter(g=>!isSched(g)&&!g.cancelled&&!isPast(g));
    const have=SPORTS.filter(x=>x==='all'||live.some(g=>g.sport===x));
    if(sport!=='all'&&!have.includes(sport))sport='all';
@@ -6364,14 +6475,15 @@ function renderWho(){const mg=document.getElementById('myGames');
   const lt=document.getElementById('listTitle');
   if(lt)lt.textContent=filt.who==='other'?'Games near you':'All games';}
 /* Count only filters that differ from their default. "who" defaults to 'all', which is not a filter (fix 12 Dec 2026). */
-function filtCount(){return (when!=='upcoming'?1:0)+Object.entries(filt).filter(([k,v])=>k==='who'?v!=='all':!!v).length;}
-function renderFilt(){const n=filtCount(),b=document.getElementById('filtBadge');b.textContent=n;b.classList.toggle('hidden',!n);
+function filtCount(){return (when!=='upcoming'?1:0)+(tod!=='any'?1:0)+(pMin>0||pMax<30?1:0)+Object.entries(filt).filter(([k,v])=>k==='who'?v!=='all':!!v).length;}
+function renderFilt(){fxPaint();const n=filtCount(),b=document.getElementById('filtBadge');b.textContent=n;b.classList.toggle('hidden',!n);
   document.getElementById('filtBtn').setAttribute('aria-label',`Filters${n?', '+n+' on':''}`);
   document.querySelectorAll('[data-f]').forEach(c=>c.setAttribute('aria-pressed',filt[c.dataset.f]));
   document.querySelectorAll('[data-sort]').forEach(c=>{c.setAttribute('aria-pressed',c.dataset.sort===sortBy);c.setAttribute('role','radio');c.setAttribute('aria-checked',c.dataset.sort===sortBy);});
-  const c=document.getElementById('mapInner')?games.filter(gameMatches).length:document.querySelectorAll('#gameList .ecard').length;document.getElementById('filtGo').textContent=c?`Show ${c} game${c>1?'s':''}`:'No games match yet';}
+  const c=document.getElementById('mapInner')?games.filter(gameMatches).length:document.querySelectorAll('#gameList .ecard').length;document.getElementById('filtGo').textContent=c?`Show ${c} game${c>1?'s':''}`:'No games match yet';
+  {const cl=document.getElementById('filtReset');if(cl)cl.disabled=!n&&sortBy==='date';}}
 let filtOpener=null;
-function openFilt(){filtOpener=document.activeElement;renderFilt();document.getElementById('filtBg').classList.remove('hidden');document.getElementById('filtPop').classList.remove('hidden');document.getElementById('filtClose').focus({preventScroll:true});}
+function openFilt(){filtOpener=document.activeElement;renderFilt();document.getElementById('filtBg').classList.remove('hidden');const fp=document.getElementById('filtPop');fp.classList.remove('hidden');if(!fp.hasAttribute('tabindex'))fp.setAttribute('tabindex','-1');fp.focus({preventScroll:true});fxSyncOpen();}
 /* Alerts and Calendar get their own filter, in the page head, so the controls sit where
    they do on Home and Groups rather than in a row of their own (Joseph, 8 Dec 2026). */
 let nfiltOpener=null,cfiltOpener=null;
@@ -11011,9 +11123,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElemen
 document.getElementById('filtClose').addEventListener('click',closeFilt);
 document.getElementById('filtBg').addEventListener('click',closeFilt);
 document.getElementById('filtGo').addEventListener('click',closeFilt);
-document.getElementById('filtReset').addEventListener('click',()=>{when='upcoming';sortBy='date';Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();});
+document.getElementById('filtReset').addEventListener('click',()=>{when='upcoming';sortBy='date';tod='any';pMin=0;pMax=30;Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();});
 /* Same reset, reachable from the empty state so a stray filter is never a dead end. */
-document.addEventListener('click',e=>{if(e.target.closest('#gameClear')){when='upcoming';sortBy='date';sport='all';query='';const q=document.getElementById('q');if(q)q.value='';Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();}});
+document.addEventListener('click',e=>{if(e.target.closest('#gameClear')){when='upcoming';sortBy='date';tod='any';pMin=0;pMax=30;sport='all';query='';const q=document.getElementById('q');if(q)q.value='';Object.keys(filt).forEach(k=>filt[k]=(k==='who'?'all':false));document.querySelectorAll('#filtPop [data-who]').forEach(b=>{const on=b.dataset.who==='all';b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();}});
 document.addEventListener('click',e=>{
   if(e.target.closest('#sportPickBtn')){document.getElementById('sportPickBg').classList.remove('hidden');document.getElementById('sportPickPop').classList.remove('hidden');document.getElementById('sportPickClose').focus({preventScroll:true});return;}
   if(e.target.closest('#sportPickClose')||e.target.closest('#sportPickDone')||e.target.closest('#sportPickBg')){document.getElementById('sportPickBg').classList.add('hidden');document.getElementById('sportPickPop').classList.add('hidden');const b=document.getElementById('sportPickBtn');if(b)b.focus();return;}
@@ -11025,7 +11137,65 @@ document.addEventListener('click',e=>{
     if(!shownSports.length)shownSports=[];
     renderHome();return;}
 });
-document.getElementById('filtPop').addEventListener('click',e=>{const wh=e.target.closest('[data-who]');if(wh){filt.who=wh.dataset.who;wh.parentElement.querySelectorAll('[data-who]').forEach(b=>{const on=b===wh;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();return;}const ty=e.target.closest('[data-f=one],[data-f=grp]');if(ty){const k=ty.dataset.f,o=k==='one'?'grp':'one';filt[k]=!filt[k];if(filt[k])filt[o]=false;renderHome();return;}const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;renderHome();return;}const c=e.target.closest('[data-f]');if(c){filt[c.dataset.f]=!filt[c.dataset.f];renderHome();}});
+document.getElementById('filtPop').addEventListener('click',e=>{const gt=e.target.closest('[data-gtype]');if(gt){const v=gt.dataset.gtype;filt.one=v==='one';filt.grp=v==='grp';renderHome();return;}
+  const td=e.target.closest('[data-tod]');if(td){tod=td.dataset.tod;renderHome();return;}
+  const pp=e.target.closest('[data-pband]');if(pp){const b=FX_PB.find(x=>x[0]===pp.dataset.pband);pMin=b[2];pMax=b[3];renderHome();return;}
+  const wh=e.target.closest('[data-who]');if(wh){filt.who=wh.dataset.who;wh.parentElement.querySelectorAll('[data-who]').forEach(b=>{const on=b===wh;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});renderHome();return;}const ty=e.target.closest('[data-f=one],[data-f=grp]');if(ty){const k=ty.dataset.f,o=k==='one'?'grp':'one';filt[k]=!filt[k];if(filt[k])filt[o]=false;renderHome();return;}const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;renderHome();return;}const c=e.target.closest('[data-f]');if(c){filt[c.dataset.f]=!filt[c.dataset.f];renderHome();}});
+/* ---- Sort and filter D3 (Joseph Spanti, 18 Dec 2026, MAIN; TRIAL copy without Location and Sports row) ----
+   Ten folding sections. Each person's open sections are kept for next time; the header
+   toggle opens every section while any is folded, and folds them all once all are open. */
+var FX_KEYS=['games','tod','gtype','sort','price','lv','vibe'];
+var FX_DEFAULT=['games','tod','gtype','sort'];
+var FX_WHEN={upcoming:'Any time',today:'Today',tomorrow:'Tomorrow',weekend:'This weekend'};
+var FX_PB=[['any','Any',0,30],['free','Free',0,0],['u10','Under $10',0,9],['10to20','$10 to $20',10,20],['20p','$20+',20,30]];
+var FX_SORT={date:'Soonest',near:'Closest',spots:'Most spots left',price:'Lowest price',az:'A to Z'};
+var FX_UP='<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',FX_DN='<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>';
+var fxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.filterOpen')||'null');if(Array.isArray(v))return v.filter(k=>FX_KEYS.includes(k));}catch(e){}return FX_DEFAULT.slice();})();
+var fxSave=()=>{try{localStorage.setItem('campa.filterOpen',JSON.stringify(fxOpen));}catch(e){}};
+var fxVisibleKeys=()=>FX_KEYS.filter(k=>{const el=document.querySelector(`#fxBody .fx[data-fx="${k}"]`);return el&&el.offsetParent!==null;});
+function fxSyncOpen(){
+  document.querySelectorAll('#fxBody .fx').forEach(el=>{const on=fxOpen.includes(el.dataset.fx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+  const vis=fxVisibleKeys(),any=vis.some(k=>!fxOpen.includes(k)),b=document.getElementById('fxAll');
+  if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('fxAllIc').innerHTML=any?FX_UP:FX_DN;}
+}
+var fxRange=(a,b)=>{const p=FX_PB.find(x=>x[2]===a&&x[3]===b);if(p)return p[0]==='any'?'Any price':p[1];
+  return `${a?'$'+a:'Free'} to ${b>=30?'$30+':'$'+b}`;};
+function fxPaint(){if(!window.FX_READY)return;
+  const $=id=>document.getElementById(id);if(!$('fxBody'))return;
+  const km=+me.radius||15;
+  /* header values */
+  const lvOn=[1,2,3,4,5].filter(i=>filt['lv'+i]),vib=[['vsocial','Social'],['vmixed','Mixed'],['vcomp','Competitive']].filter(v=>filt[v[0]]).map(v=>v[1]);
+  const V={games:{all:'Show all',mine:'My games',other:'Other games'}[filt.who],loc:`${esc(me.area)} · ${km} km`,
+    tod:{any:'Any',am:'Morning',pm:'Afternoon',eve:'Evening'}[tod],gtype:filt.one?'1 on 1':filt.grp?'Group games':'Any',
+    sort:FX_SORT[sortBy]||'Soonest',when:FX_WHEN[when]||'Any time',price:fxRange(pMin,pMax),
+    lv:!lvOn.length?'Any level':lvOn.length===1?'Level '+lvOn[0]:(lvOn[lvOn.length-1]-lvOn[0]===lvOn.length-1?`Levels ${lvOn[0]} to ${lvOn[lvOn.length-1]}`:'Levels '+lvOn.join(', ')),
+    vibe:vib.length?vib.join(', '):'Any'};
+  document.querySelectorAll('[data-fxv]').forEach(e=>{e.innerHTML=V[e.dataset.fxv]||'';});
+  /* games */
+  document.querySelectorAll('#fxBody [data-who]').forEach(b=>{const on=b.dataset.who===filt.who;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+  /* tiles */
+  document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-checked',b.dataset.tod===tod));
+  const gv=filt.one?'one':filt.grp?'grp':'any';document.querySelectorAll('[data-gtype]').forEach(b=>b.setAttribute('aria-checked',b.dataset.gtype===gv));
+  /* price */
+  $('fxPrices').innerHTML=FX_PB.map(([k,l,a,b])=>`<button type="button" class="fxpill" data-pband="${k}" role="radio" aria-checked="${a===pMin&&b===pMax}">${l}</button>`).join('');
+  {/* Every live game on the platform, not just this area or these filters (Joseph, 18 Dec 2026). */const live=games.filter(g=>!isSched(g)&&!isPast(g)&&!g.cancelled),bins=new Array(16).fill(0),ps=live.map(priceOf).sort((a,b)=>a-b);
+   ps.forEach(p=>bins[Math.min(15,Math.floor(p/2))]++);const mx=Math.sqrt(Math.max(1,...bins));
+   $('fxHist').innerHTML=bins.map((c,i)=>{const lo=i*2,hi=i===15?99:i*2+1.99;return `<i class="${hi>=pMin&&(pMax>=30||lo<=pMax)?'on':''}" style="height:${Math.max(3,Math.round(Math.sqrt(c)/mx*72))}px"></i>`;}).join('');
+   const q=f=>ps.length?Math.round(ps[Math.min(ps.length-1,Math.floor(f*ps.length))]):0,lo=q(.25),hi=q(.75);
+   $('fxPriceSum').innerHTML=`<b>${fxRange(pMin,pMax)}</b> · most games on Campa are ${lo?'$'+lo:'free'} to $${hi}`;}
+  $('fxPMin').value=pMin;$('fxPMax').value=pMax;$('fxRFill').style.cssText=`left:${pMin/30*100}%;right:${100-pMax/30*100}%`;
+  $('fxPMin').setAttribute('aria-valuetext',pMin?'$'+pMin:'Free');$('fxPMax').setAttribute('aria-valuetext',pMax>=30?'$30 or more':'$'+pMax);
+  /* levels */
+  $('fxLvSum').innerHTML=`<b>${V.lv}</b> · 1 is new to the sport, 5 is competitive`;
+  /* sort pills are painted by renderFilt via [data-sort]; full sports page if open */
+  fxSyncOpen();}
+document.getElementById('fxBody').addEventListener('click',e=>{const h=e.target.closest('.fxh');if(!h)return;const k=h.parentElement.dataset.fx;
+  fxOpen=fxOpen.includes(k)?fxOpen.filter(x=>x!==k):fxOpen.concat(k);fxSave();fxSyncOpen();if(typeof haptic==='function')haptic('tap');});
+document.getElementById('fxAll').addEventListener('click',()=>{const vis=fxVisibleKeys(),any=vis.some(k=>!fxOpen.includes(k));
+  fxOpen=any?FX_KEYS.slice():[];fxSave();fxSyncOpen();});
+['fxPMin','fxPMax'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{let a=+document.getElementById('fxPMin').value,b=+document.getElementById('fxPMax').value;
+  if(a>b){if(id==='fxPMin')a=b;else b=a;}pMin=a;pMax=b;renderHome();}));
+window.FX_READY=true;renderFilt();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('filtPop').classList.contains('hidden'))closeFilt();});
 
 document.getElementById('createBtn').addEventListener('click',()=>push({type:'create-game'}));
