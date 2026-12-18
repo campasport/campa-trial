@@ -4312,6 +4312,8 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .dmore.open{display:block;margin:0 0 12px}.dmore.open .dmdots{display:none}
 .dmore.hidden{display:none}
 .dmore:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.gpins .pin[hidden]{display:none!important}
+html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 </style>
 </head>
 <body>
@@ -7501,6 +7503,40 @@ function loadGmaps(){if(_gm)return _gm;
 (function(){const go=()=>{try{if(typeof GMAP_KEY!=='undefined'&&GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}};
   const later=()=>setTimeout(()=>('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:4000}):go(),1500);
   if(window.__campaSettledP&&window.__campaSettledP.then)window.__campaSettledP.then(later,later);else window.addEventListener('load',later);})();
+          /* Overlapping pins merge (Joseph Spanti, 19 Dec 2026): zoomed out, pins that would sit on top of each
+             other become one "N games" pin at their middle; zooming in splits them again. Tapping the merged
+             pin shows all its games' cards. */
+/* No page zoom on the map (Joseph Spanti, 19 Dec 2026). On a phone a pinch that misses Google's map can zoom the
+   whole page, leaving the header and its close button off screen. While the map is open: the page can't be pinch-
+   or double-tap-zoomed (Google's map still zooms itself), and if the page is already zoomed it snaps back to 1. */
+let _mzOn=false;
+const _mzStop=e=>{if(_mzOn)e.preventDefault();};
+document.addEventListener('gesturestart',_mzStop,{passive:false});document.addEventListener('gesturechange',_mzStop,{passive:false});
+document.addEventListener('touchmove',e=>{if(_mzOn&&e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('#gmap')))e.preventDefault();},{passive:false});
+function mapZoomLock(on){
+  _mzOn=!!on;const m=document.querySelector('meta[name=viewport]');if(!m)return;
+  if(!m.dataset.base)m.dataset.base=m.getAttribute('content');
+  m.setAttribute('content',on?m.dataset.base+', maximum-scale=1, user-scalable=no':m.dataset.base);
+  document.documentElement.classList.toggle('mzlock',!!on);
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(_mzOn&&visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]');m.setAttribute('content',m.dataset.base+', maximum-scale=1, user-scalable=no, initial-scale=1');}});
+function clusterPins(root){
+            const pins=[...root.querySelectorAll('.pin[data-pin]')];
+            pins.forEach(p=>{if(p.dataset.o==null){p.dataset.o=p.innerHTML;p.dataset.op=p.dataset.pin;p.dataset.ol=p.getAttribute('aria-label')||'';p.dataset.oc=p.className;}
+              p.innerHTML=p.dataset.o;p.dataset.pin=p.dataset.op;p.setAttribute('aria-label',p.dataset.ol);p.className=p.dataset.oc;p.hidden=false;});
+            const pos=pins.map(p=>({p,x:parseFloat(p.style.left)||0,y:parseFloat(p.style.top)||0,w:p.offsetWidth||110}));
+            const groups=[];
+            pos.forEach(o=>{const g=groups.find(g=>g.some(q=>Math.abs(q.x-o.x)<(q.w+o.w)/2+6&&Math.abs(q.y-o.y)<46));g?g.push(o):groups.push([o]);});
+            groups.forEach(g=>{if(g.length<2)return;
+              const ids=[...new Set(g.flatMap(o=>o.p.dataset.op.split(',')))];
+              const gs=ids.map(id=>games.find(x=>String(x.id)===id)).filter(Boolean);
+              const lead=g[0].p;
+              lead.style.left=(g.reduce((s,o)=>s+o.x,0)/g.length)+'px';lead.style.top=(g.reduce((s,o)=>s+o.y,0)/g.length)+'px';
+              lead.dataset.pin=ids.join(',');lead.className='pin multi gmerged';
+              lead.innerHTML=[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')+ids.length+' games';
+              lead.setAttribute('aria-label',ids.length+' games in this area. Zoom in to see each place.');
+              g.slice(1).forEach(o=>o.p.hidden=true);});
+}
 const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp';var w=this.closest('.mapwrap'),o=w&&w.querySelector('.osm');if(o)o.hidden=false"`;
 /* A small map centred on the venue, for the game page and Getting there. Google centres it on
    the venue's address; the tile fallback is positioned on the suburb's coordinates. */
@@ -8387,7 +8423,7 @@ const NAV_UP=['map','location'];
 function push(v){navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
 function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit){leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(current,false);}}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
 function route(){setTimeout(fixHeads,0);
-  if(!stack.length){goTab(tab);return;}
+  if(!stack.length){mapZoomLock(false);goTab(tab);return;}
   const v=stack[stack.length-1];
   /* A link to something that has gone (a deleted group, a cancelled-and-removed game, an
      old invite) used to open a blank page with no title. It now says so, with Back. */
@@ -8405,6 +8441,7 @@ function route(){setTimeout(fixHeads,0);
   document.getElementById('subBody').innerHTML=view.html;
   document.getElementById('screen-sub').scrollTop=0;
   document.getElementById('screen-sub').classList.toggle('mapmode',v.type==='map');
+  mapZoomLock(v.type==='map');
   /* A screen that rises from the bottom closes with a cross, like the chat, not a back arrow. */
   {const sb=document.getElementById('subBack'),up=NAV_UP.includes(v.type);
    sb.innerHTML=up?'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';
@@ -9138,7 +9175,8 @@ const VIEWS={
               if(old)old.remove();this.getPanes().overlayMouseTarget.appendChild(this.div);
               G.OverlayView.preventMapHitsAndGesturesFrom(this.div.querySelector('#mapPins'));bindPins();}
             draw(){const pr=this.getProjection();if(!pr||!this.div)return;
-              this.div.querySelectorAll('[data-ll]').forEach(el=>{const [a,b]=el.dataset.ll.split(',');const pt=pr.fromLatLngToDivPixel(new G.LatLng(+a,+b));el.style.left=pt.x+'px';el.style.top=pt.y+'px';});}
+              this.div.querySelectorAll('[data-ll]').forEach(el=>{const [a,b]=el.dataset.ll.split(',');const pt=pr.fromLatLngToDivPixel(new G.LatLng(+a,+b));el.style.left=pt.x+'px';el.style.top=pt.y+'px';});
+              clusterPins(this.div);}
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
           // The picture map stays underneath until Google's map has faded in, then is hidden.
