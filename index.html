@@ -7174,7 +7174,8 @@ function seatsHTML(g,ranked){
   const all=[...filled,...opens];if(vs)all.splice(vs,0,'<span class="seatvs" aria-hidden="true">vs</span>');
   const wl=g.wait.length?` · <button type="button" class="seatwait" id="seeWait">${g.wait.length} waiting</button>`:'';
   return `<div class="seats${vs?' duo':''}" role="group" aria-label="${g.in.length} of ${g.cap} spots taken">${all.join('')}</div>
-    <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled?'':' · '}${g.cancelled?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>`;}
+    <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled?'':' · '}${g.cancelled?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2||big?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>
+    ${big&&g.in.length?`<button type="button" class="btn btn-secondary btn-block" data-seemore style="margin-top:14px">Show all players</button>`:''}`;}
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
