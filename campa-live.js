@@ -885,6 +885,10 @@ window.addEventListener("load", function () {
     const d = document.getElementById("detail"); if (!d) return;
     const old = document.getElementById("liveHost"); if (old) old.remove();
     const going = list.filter((b) => b.status === "in" || holding(b));
+    /* Who still has to be checked comes first, then card payments under way, then everyone who has paid.
+       Within each, the order they joined (Joseph Spanti, 19 Dec 2026, TRIAL). */
+    const payRank = (b) => b.paid ? 2 : b.pay_method === "payid" ? 0 : 1;
+    const rows = going.slice().sort((a, b) => payRank(a) - payRank(b));
     const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
     const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
     const sec = document.createElement("section");
@@ -924,7 +928,7 @@ window.addEventListener("load", function () {
       ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="lhq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
       <div class="lhcard lhplist">
         <div class="lhhead">Players · <span class="lhcount">${going.length}</span></div>
-        ${going.length ? going.map((b) => {
+        ${rows.length ? rows.map((b) => {
           /* One row per player (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): name, then the amount in bold and how
              they paid; on the right Confirm or a Paid tag with a tick, the same size; then a three-dot menu. */
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
