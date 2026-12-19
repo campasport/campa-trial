@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b3 · 20 Dec 2026
+
 - Chat on a group's page sits above the Join bar. It was hidden behind it for people who hadn't joined.
 - The Alerts badge goes down as soon as an alert is read, opened or deleted, and shows the real number instead of 9+. Every alert now has Read and Delete.
 - Filter sheets can be folded again, one section at a time or all at once with the button at the top left. They start open.
