@@ -1704,7 +1704,7 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 /* A location pin stands on the centre point, tip on the centre. */
 .ardot::after{content:'';position:absolute;left:50%;bottom:50%;width:34px;height:38px;transform:translateX(-50%);
   bottom:calc(50% - 19px);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 38'%3E%3Cpath d='M31 15c0 10.5-14 21-14 21S3 25.5 3 15a14 14 0 0 1 28 0Z' fill='%23287D6B' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='15' r='5.25' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 38'%3E%3Cpath d='M31 15c0 10.5-14 21-14 21S3 25.5 3 15a14 14 0 0 1 28 0Z' fill='%230E322B' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='15' r='5.25' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .armap:not(.empty):not(.off){cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.armap.panning{cursor:grabbing}
 .armap.panning .arring{transition:none}
@@ -3279,7 +3279,8 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
 .rsvp-bar{transition:background-color .34s cubic-bezier(.32,.72,0,1),border-top-color .34s cubic-bezier(.32,.72,0,1)}
 /* Held opaque for the length of a content swap, whatever colour the bar is. */
 .rsvp-bar.past{background:var(--bg-secondary)!important;border-top:1px solid var(--border-secondary)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.rsvp-bar.past .rbar{opacity:.6}
+/* Played games: the text stays muted, but Rate game is a live action and keeps full colour (Joseph Spanti, 19 Dec 2026). */
+.rsvp-bar.past .rinfo{opacity:.6}
 .rsvp-bar.past .pring{background:var(--grey-400)!important}
 .rsvp-bar.past .ptxt{display:flex;flex-direction:column;min-width:0}.rsvp-bar.past .ptxt b{font-family:var(--display);font-size:var(--text-lg);line-height:1.15;color:var(--text-primary)}
 .rsvp-bar.past .ptxt > span{font-size:var(--text-xs);color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4411,6 +4412,8 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .homesticky .ttabs{margin-top:0!important;margin-bottom:12px!important}
 .homesticky .cats .cat{padding-top:8px!important}
 .calbar{margin-top:11px}
+/* Every location pin is dark green, like the game page map (Joseph Spanti, 19 Dec 2026). */
+.dirpin{background:var(--green-800)!important}
 </style>
 </head>
 <body>
