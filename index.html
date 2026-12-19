@@ -1402,6 +1402,14 @@ nav.tabs .ico{width:48px;height:28px}
 /* Home header hides while scrolling down and returns on any scroll up. */
 .homesticky{transition:transform .25s ease}
 .homesticky.tucked{transform:translateY(-100%)}
+/* The title, filter and + come back with the tabs and sport row on any scroll up, and slide away
+   with them on the way down (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL). */
+#tab-home>.pagehead{position:sticky;top:-16px;z-index:7;background:var(--bg-primary);margin:-16px -16px 0;padding:20px 16px 12px;transition:transform .25s ease}
+#tab-home>.pagehead.tucked{transform:translateY(-100%)}
+#tab-home>.pagehead:not(:has(+ .homesticky)){box-shadow:0 6px 16px -6px rgba(2,30,24,.10),0 1px 0 var(--grey-100)}
+#tab-home>.homesticky{top:calc(var(--phh,68px) - 16px)}
+#tab-home>.homesticky.tucked{transform:translateY(calc(-100% - var(--phh,68px) + 16px))}
+@media (prefers-reduced-motion:reduce){#tab-home>.pagehead{transition:none}}
 @media (prefers-reduced-motion:reduce){.homesticky{transition:none}}
 
 /* Sliding selection pill: one pill glides between tabs with a soft spring and a brief stretch (iOS liquid glass, Instagram feel). */
@@ -7586,6 +7594,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copyaddr]'
   copyText(fullAddr(g)).then(()=>{b.innerHTML=VCOPIED_I;b.setAttribute('aria-label','Address copied');toast('Address copied.');clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=VCOPY_I;b.setAttribute('aria-label','Copy address');},1500);})
     .catch(()=>toast("Couldn't copy the address.",'warn'));});
 /* Directions, Airbnb-style: tap the address for a map preview and a choice of maps app. */
+/* A club offer opens as a sheet from the bottom, like Getting there, not a whole page
+   (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL). Swipe down or tap outside to close. */
+function openOffer(i){shareOpener=document.activeElement;const v=VIEWS.offer({offer:i});
+  document.getElementById('shareTitle').textContent=v.title;
+  document.getElementById('shareBody').innerHTML='<div class="offersheet">'+v.html+'</div>';
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
+  const c=document.getElementById('shareClose');if(c)c.focus({preventScroll:true});}
 function openDirections(g){shareOpener=document.activeElement;
   const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],[px,py]=mapXY(ll),sc=.9;
   const {name,street:addr}=venueOf(g),q=encodeURIComponent(addr),c=ll.join(',');
@@ -10152,13 +10167,17 @@ function show(id){
   updateMsgBadge();
 }
 
-(function(){const sc=document.getElementById('tab-home'),hd=document.querySelector('#tab-home .homesticky');if(!sc||!hd)return;
+(function(){const sc=document.getElementById('tab-home'),hd=document.querySelector('#tab-home .homesticky'),ph=document.querySelector('#tab-home>.pagehead');if(!sc||(!hd&&!ph))return;
+  const tuck=on=>{if(hd)hd.classList.toggle('tucked',on);if(ph)ph.classList.toggle('tucked',on);};
+  const phh=()=>{if(ph&&ph.offsetHeight)sc.style.setProperty('--phh',ph.offsetHeight+'px');};phh();
+  if(ph&&window.ResizeObserver)new ResizeObserver(phh).observe(ph);
+  if(ph)ph.addEventListener('focusin',()=>tuck(false));
   let last=0,acc=0;
   sc.addEventListener('scroll',()=>{const y=sc.scrollTop,d=y-last;last=y;
-    if(y<hd.offsetHeight+40){hd.classList.remove('tucked');acc=0;return;}
+    if(y<(hd||ph).offsetHeight+40){tuck(false);acc=0;return;}
     acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
-    if(acc>24)hd.classList.add('tucked');else if(acc<-12)hd.classList.remove('tucked');},{passive:true});
-  hd.addEventListener('focusin',()=>hd.classList.remove('tucked'));
+    if(acc>24)tuck(true);else if(acc<-12)tuck(false);},{passive:true});
+  if(hd)hd.addEventListener('focusin',()=>tuck(false));
 })();
 
 /* Notifications tab shows the number of unread notifications, like the Groups badge. */
@@ -10260,7 +10279,7 @@ function goTab(t){
   if(t==='calendar') renderCalendar();
   document.getElementById('tab-'+t).scrollTop=0;
   if(t!=='settings')skeleton('tab-'+t);
-  const hs=document.querySelector('#tab-home .homesticky');if(hs)hs.classList.remove('tucked');
+  document.querySelectorAll('#tab-home .homesticky,#tab-home>.pagehead').forEach(x=>x.classList.remove('tucked'));
 }
 function openGame(id){push({type:'game',id:+id});}
 let dropHold=0,barSwap=false;
@@ -10305,13 +10324,19 @@ document.addEventListener('click',e=>{
   const csh=e.target.closest('[data-cshow]'); if(csh){calShow=csh.dataset.cshow;renderCalendar();return;}
   const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const sec=cfh.parentElement,on=!sec.classList.contains('open');sec.classList.toggle('open',on);cfh.setAttribute('aria-expanded',on);return;}
   const cd=e.target.closest('[data-cd]'); if(cd){calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
-  const vw=e.target.closest('[data-view]'); if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
+  const vw=e.target.closest('[data-view]'); if(vw&&vw.dataset.view==='offer'){openOffer(vw.dataset.offer);return;} if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
   const w=e.target.closest('.time[data-w]'); if(w){when=w.dataset.w;renderHome();return;}
   const pp=e.target.closest('.seg2 button[data-p]'); if(pp){stack[stack.length-1].which=pp.dataset.p;openPeople(pp.dataset.p);return;}
   const go=e.target.closest('[data-go]'); if(go){goTab(go.dataset.go);return;}
   const ar=e.target.closest('[data-area]'); if(ar) return;
-  const tb=e.target.closest('#tabs button'); if(tb){goTab(tb.dataset.tab);return;}
+  const tb=e.target.closest('#tabs button'); if(tb){
+    /* Already on Home: tapping Home again glides back to the top, header and all (Joseph Spanti, 19 Dec 2026) */
+    const hm=document.getElementById('tab-home');
+    if(tb.dataset.tab==='home'&&tab==='home'&&!stack.length&&hm&&!hm.classList.contains('hidden')&&hm.scrollTop>0){
+      document.querySelectorAll('#tab-home .homesticky,#tab-home>.pagehead').forEach(x=>x.classList.remove('tucked'));
+      hm.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
+    goTab(tb.dataset.tab);return;}
   /* A switch with its own handler sets its own state. Flipping it here as well flipped it
      straight back: "Post as a game" looked on after you turned it off and still posted,
      and the profile's flexible-player switch showed the opposite of what was saved. */
