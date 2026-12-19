@@ -848,6 +848,8 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 .ttabs button[aria-selected="true"]::after,.ttabs button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:var(--radius-full) 3px 0 0;background:var(--bg-brand-solid)}
 .ttabs button:focus-visible{outline:2px solid var(--green-500);outline-offset:-2px;border-radius:var(--radius-sm)}
 .tdot{background:var(--bg-brand-solid);color:var(--text-on-brand);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:700;padding:1px 8px}
+/* Count circles on tabs (Invites) use the CTA green, like the group dots (Joseph Spanti, 19 Dec 2026) */
+.ttabs .tdot{background:var(--action)!important;color:var(--text-on-brand)!important}
 .tpane.hidden{display:none}
 #h-offers .offer{margin-top:12px}
 /* Venue rows: the end column is one small pill, not a stacked number and caption, so a
@@ -3641,7 +3643,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 #detail .vrow .irow{margin:0;flex:1;min-width:0}
 #detail .vcopy{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;flex:none;border:0;background:none;padding:0;border-radius:50%;color:var(--action);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #detail .vcopy:focus-visible{outline:2px solid var(--action);outline-offset:2px}
-#detail .dmap .dpin{background:var(--action)}
+#detail .dmap .dpin{background:var(--green-800)} /* dark green so the pin never blends into the green Chat button (Joseph Spanti, 19 Dec 2026) */
 #detail .dexp{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--text-primary);box-shadow:0 2px 8px rgba(2,30,25,.18);pointer-events:none}
 #detail .dplace{margin:14px 0 0}
 #detail .dplace b{display:block;font-size:var(--text-md);line-height:22px;font-weight:600}
