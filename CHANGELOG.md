@@ -5,3 +5,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## Unreleased
 
 - Filter tiles have the same space above and below their content.
+- Calendar: today has a green outline, the week strip follows the scroll, and games are listed day by day with yours first.
+- Photos replace illustrations in onboarding, the all-set screen, cards, covers and the stock picker (282 photos, 12 at a time with Load more).
+- Cards: price chip 24px, the same as MAIN.
+- Swiping an alert shows Unread and Delete only. Save is gone.
+- Area map: the pin stays on the right place near the edge of the map picture. Areas past the edge say "No map preview for this area yet".
