@@ -4,6 +4,17 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Chat on a group's page sits above the Join bar. It was hidden behind it for people who hadn't joined.
+- The Alerts badge goes down as soon as an alert is read, opened or deleted, and shows the real number instead of 9+. Every alert now has Read and Delete.
+- Filter sheets can be folded again, one section at a time or all at once with the button at the top left. They start open.
+- Waitlist wording says everyone waiting is told when a spot opens, not that it goes to the next person.
+- Deleted alerts stay deleted on that phone. They used to come back.
+- Wallet starts empty instead of showing sample credit, a sample card and sample payouts. It shows your real credit.
+- Host payment screens show one service fee on top of the price, and that the host keeps the full price.
+- Profile no longer shows a made-up number of games played.
+- Your area and sign-up have a distance slider, the same as MAIN.
+- Players see the 3D court view: the venue, the way in, and their own court.
+- Join group is pinned to the bottom of a group's page, and venue logos sit inside the photo, the same as MAIN.
 - 1 on 1 game page leads with the person, with no sport photo, the same as MAIN.
 - Section headings are small grey capitals, the same as MAIN.
 - Group passes are switched off, as in MAIN.

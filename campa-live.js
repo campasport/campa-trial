@@ -9,8 +9,8 @@
 //
 // Only runs when sign-up is live (CampaAuth.live). In the claude.ai preview, or with
 // ?demo, the page stays the clickable demo exactly as before.
-// Price rule: the host's round price (e.g. $12) is what players pay. Stripe's fee and
-// Campa's 5% come out of it, on the host's side. Players never see a fee added on.
+// Price rule: the host keeps their full price (e.g. $12). Players paying in the app add one
+// service fee on top (svcFee, e.g. $1.10). PayID stays at the host's price.
 
 (function () {
   const C = window.CAMPA_CONFIG || {};
@@ -200,7 +200,7 @@ window.addEventListener("load", function () {
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
-    myCredit = typeof d.c === "number" ? d.c : 0;
+    myCredit = typeof d.c === "number" ? d.c : 0; window.LIVE_CREDIT = myCredit;
     const hp = d.hp;
     if (hp) hostFirst = safe(hp.first_name) || hostFirst;
     window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
@@ -1146,11 +1146,11 @@ window.addEventListener("load", function () {
   }
   const gpState = () => !hostAcct || !hostAcct.stripe_account_id || !hostAcct.no_dashboard ? "none"
     : !hostAcct.details_submitted ? "started" : !hostAcct.charges_enabled ? "checking" : "on";
+  // The wallet's Hosting tab (index.html) shows this host's real set-up, read fresh each time.
+  window.LIVE_PAYOUT = { get st() { return gpState(); }, get payid() { return (hostAcct && hostAcct.payid) || ""; } };
   const CHEV = '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
   const SHIELD = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';
   const TK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  // Money: Campa's 5% and Stripe's card fee (1.65% + 30c) come out of the host's round price.
-  const takeHomeCents = (p) => p - Math.round(p * 0.05) - (Math.round(p * 0.0165) + 30);
   /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
      lone spinner). A grey outline of the form shows straight away, and the real form fades
      in once it has drawn, so the screen is never empty. */
@@ -1372,12 +1372,16 @@ window.addEventListener("load", function () {
   const toRead = new Set(); let readT = null;
   const flushRead = () => { const ids = [...toRead]; toRead.clear(); if (ids.length) db.rpc("mark_alerts_read", { p_ids: ids }).then(() => {}, () => {}); };
   let alertsWired = false;
+  // Alerts deleted on this device stay deleted: the list is read again from the database, which has no delete yet.
+  const goneIds = (() => { try { return new Set(JSON.parse(localStorage.getItem("campa.alertsGone") || "[]")); } catch (e) { return new Set(); } })();
+  window.__campaAlertGone = (id, gone) => { if (gone) goneIds.add(String(id)); else goneIds.delete(String(id)); try { localStorage.setItem("campa.alertsGone", JSON.stringify([...goneIds].slice(-200))); } catch (e) {} };
   async function loadAlerts() {
     const l = document.getElementById("nList"); if (!l || !who) return;
     const { data, error } = await db.from("notifications").select("id,game_id,kind,body,read,created_at").order("created_at", { ascending: false }).limit(40);
     if (error || !data) return;
     const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
     data.slice().reverse().forEach((n) => {
+      if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
       if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); return; }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");

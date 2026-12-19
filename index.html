@@ -181,7 +181,8 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 #cfiltPop.pop-split>.popfoot,#gfiltPop.pop-split>.popfoot{box-shadow:inset 0 1px 0 var(--grey-100)}
 #cfiltPop .popbody{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;overflow-x:hidden;overscroll-behavior-x:none}
 #cfiltPop{height:92%;max-height:92%}
-#cfiltPop>.share-head h2{grid-column:2}
+#cfiltPop>.share-head h2{grid-column:2;grid-row:1}
+#cfiltPop>.share-head #cfAll{grid-column:1;grid-row:1;justify-self:start;background:var(--bg-primary)}
 #cfiltPop:focus{outline:none}
 #cfiltPop .share-head .icon-btn{border:1px solid var(--line);border-radius:50%;color:var(--action);width:40px;height:40px}
 #cfiltPop .share-head{grid-template-columns:40px 1fr 40px}
@@ -312,22 +313,6 @@ svg.i.sp,svg.i.sm.sp,svg.i.xs.sp{stroke-width:1.65}
 @keyframes arNudge{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .arhint{margin:12px 2px 4px}
 /* Join group: App Store "Get" morph (see the group view). */
-#joinGroup{position:relative;overflow:hidden;margin-left:auto;margin-right:auto;
-  transition:width .34s cubic-bezier(.2,.8,.2,1),height .28s ease,margin .28s ease,opacity .22s ease,transform .12s ease}
-#joinGroup:active{transform:scale(.97)}
-#joinGroup .jlabel{transition:opacity .12s ease}
-#joinGroup .jring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0;transition:opacity .18s ease .18s;overflow:visible}
-#joinGroup.joining{padding:0;pointer-events:none}
-#joinGroup.joining .jlabel{opacity:0}
-#joinGroup.joining .jring{opacity:1}
-#joinGroup .jring circle{fill:none;stroke-width:3}
-#joinGroup .jtrk{stroke:rgba(255,255,255,.28)}
-#joinGroup .jarc{stroke:var(--text-on-brand);stroke-linecap:round;stroke-dasharray:126;stroke-dashoffset:94;transform-origin:24px 24px;animation:jspin .7s linear infinite}
-#joinGroup.jdone .jarc{animation:none;stroke-dashoffset:0;transition:stroke-dashoffset .25s ease-out}
-#joinGroup .jtick{fill:none;stroke:var(--text-on-brand);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
-#joinGroup.jdone .jtick{animation:fxDraw .28s ease-out .12s forwards}
-#joinGroup.jdone{animation:fxPop .4s cubic-bezier(.3,1.6,.5,1)}
-#joinGroup.jgone{height:0!important;margin-top:0!important;margin-bottom:0!important;opacity:0;transform:scale(.6)}
 .gsum .tag.jpop{animation:fxPop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes jspin{to{transform:rotate(360deg)}}
 /* Saving overlay: fades the screen and shows a spinner (Joseph, 15 Dec 2026) */
@@ -814,6 +799,7 @@ nav.tabs .ico{position:relative}
 .pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding:4px 0}
 /* Airbnb-style stats (Joseph, 6 Dec 2026): three columns split by thin vertical lines, no boxes;
    the number large and dark, the label under it. */
+.pstats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pstats div{text-align:center;padding:0 8px;position:relative}
 .pstats div+div::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--border-secondary)}
 .pstats b{display:block;font-family:var(--display);font-size:var(--text-xl);line-height:1.2;color:var(--text-strong)}
@@ -1829,7 +1815,7 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 .vnow{position:absolute;top:10px;right:10px;background:var(--bg-primary);color:var(--fg-brand);font-size:var(--text-xs);font-weight:700;border-radius:var(--radius-full);padding:3px 9px}
 .vmark{position:absolute;left:12px;bottom:-18px;width:52px;height:52px;border-radius:var(--radius-lg);background:var(--bg-primary);border:2px solid var(--bg-primary);box-shadow:0 2px 8px rgba(2,30,24,.16);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-weight:700;font-size:var(--text-md);color:var(--fg-brand);overflow:hidden}
 .vmark img{width:100%;height:100%;object-fit:cover;border-radius:calc(var(--radius-lg) - 2px)}
-.vbody{display:block;padding:24px 14px 13px}
+.vbody{display:block;padding:12px 14px 13px}
 /* Four stacked lines under each banner made the list twice as tall as it needed to be.
    The distance moves up beside the name, and the rest joins one line (Joseph, 8 Dec 2026). */
 .vtop{display:flex;align-items:baseline;gap:10px}
@@ -4256,12 +4242,12 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 .fxsportsum b{font-weight:600;color:var(--text-primary);font-size:15px}
 .fxb{padding:0 0 20px}
 .fx:not(.open) .fxb{display:none}
-/* Sort and filter sheets: every section is always open, no folding (Joseph Spanti, 19 Dec 2026).
-   Headers become plain labels: no chevron, no summary value, no open/close all button; a touch tighter. */
-#fxAll,#nxAll,#pfAll{display:none!important}
-.fx .fxb,.fx:not(.open) .fxb{display:block}
-.fx>.fxh{min-height:0;padding:16px 0 10px;cursor:default;pointer-events:none}
-.fx>.fxh .fxv,.fx>.fxh .fxchev{display:none}
+/* Sort and filter sheets (Joseph Spanti, 20 Dec 2026): every section starts open. Tap a heading to fold one, or the
+   button at the top left to fold or open them all. A folded section shows its current choice; an open one doesn't,
+   because the choice is already there to see. The heading text stays in the same place either way. */
+.fx>.fxh{min-height:0;padding:16px 0}
+.fx.open>.fxh{padding:16px 0 10px}
+.fx.open>.fxh .fxv{display:none}
 .fxb{padding:0 0 16px}
 /* One field height everywhere (Joseph, 11 Dec 2026; brought over from MAIN 19 Dec 2026): text fields, dropdowns, search boxes and the
    chosen-area box are all 48px with a 12px radius, matching the Search sports box. Multi-line
@@ -4465,6 +4451,84 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .o1lk:focus-visible{outline:2px solid var(--focus);border-radius:4px}
 #detail .irow[data-field="time"] .o1wx{margin-left:auto;align-self:center;flex:none}
 #detail .o1wx .wxtag{position:static}
+#joinBar{z-index:7}
+/* Joining a group lives in the bottom bar, like I'm in on a game (Joseph, 11 Dec 2026). */
+#joinBar #joinGroup{margin:0;height:var(--btn-lg);padding:0 24px}
+.pring .tick.star{stroke-width:2;stroke-linejoin:round;fill:var(--text-on-brand)}
+.fx-join .rinfo .pring .tick.star path{stroke-dasharray:64;stroke-dashoffset:64;fill-opacity:0;animation:fxDraw .4s ease-out .18s forwards,starFill .2s ease-out .5s forwards}
+@keyframes starFill{to{fill-opacity:1}}
+@media (prefers-reduced-motion:reduce){.fx-join .rinfo .pring .tick.star path{stroke-dashoffset:0;fill-opacity:1;animation:none}}
+/* The venue's logo sits inside the photo, the same as MAIN (20 Dec 2026). */
+.vmark{left:12px;bottom:12px;border:2px solid var(--grey-200);box-shadow:0 1px 4px rgba(2,30,24,.22);font-size:var(--text-sm)}
+/* 3D court view for players, the same as MAIN (20 Dec 2026). Hosts keep the flat map. */
+.cmbench{margin:8px 0 0;font-size:var(--text-sm,14px);color:var(--text-secondary);text-align:center}
+.cmrnd{position:relative;margin:0 0 12px}
+.cmrrow{display:flex;background:var(--grey-100,#eef1f0);background:#eef1f0;border-radius:16px;padding:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth}
+.cmrrow::-webkit-scrollbar{display:none}
+.cmrrow button{flex:1 0 auto;scroll-snap-align:center;border:0;background:none;border-radius:12px;padding:0 14px;min-height:40px;font:inherit;font-weight:600;font-size:14px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer}
+.cmrrow button small{font-size:14px;font-weight:500;opacity:.75;line-height:inherit}
+.cmrrow button{align-items:baseline;line-height:40px}
+.cmrrow button[aria-pressed="true"]{background:#fff;color:var(--green-700);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.cmrnd.more::after{content:"";position:absolute;right:0;top:0;bottom:0;width:32px;border-radius:0 16px 16px 0;background:linear-gradient(90deg,rgba(238,241,240,0),#eef1f0);pointer-events:none}
+.cmfoot{width:calc(100% + 32px);max-width:none;box-sizing:border-box}
+.cmfoot{position:sticky;bottom:0;z-index:3;background:var(--bg-primary);margin:0 -16px;padding:10px 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;box-shadow:0 -1px 0 var(--border-secondary)}
+.cmfoot .btn{margin:0}
+.c3stage{position:relative;height:clamp(230px,calc(96dvh - 390px),440px);border-radius:var(--radius-xl);overflow:hidden;background:linear-gradient(#f7fbfa,#eef6f3);perspective:1100px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.c3cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.45,.05,.25,1)}
+.c3ground{position:absolute;transform-style:preserve-3d;border-radius:18px;background-color:#f4f9f7;background-image:linear-gradient(rgba(25,69,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(25,69,61,.06) 1px,transparent 1px);background-size:20px 20px}
+.c3court{position:absolute;width:72px;height:156px;transform-style:preserve-3d;cursor:pointer}
+.c3court svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c3f{fill:#e3f4ee;stroke:#b7d9cc;stroke-width:1.2}.c3f.me{fill:#9fdcc8;stroke:var(--green-700);stroke-width:2.4}.c3f.grp{fill:#c6eadd;stroke:var(--green-500);stroke-width:1.6}
+.c3l{fill:none;stroke:#c4e3d8;stroke-width:1}.c3l.me,.c3l.grp{stroke:#fff}
+.c3n{stroke:#a9cdbf;stroke-width:1.6;stroke-dasharray:2 2}.c3n.me{stroke:var(--green-700);stroke-dasharray:none}
+.c3num{position:absolute;left:0;right:0;top:-22px;text-align:center;font-size:12px;font-weight:600;color:#7aa597}
+.c3court.me .c3num{color:var(--green-700);font-weight:700}
+.c3fence{position:absolute;border:1px dashed #c6d6d0;border-radius:6px}
+.c3box{position:absolute;transform-style:preserve-3d}
+.c3box i{position:absolute;left:0;top:0;display:block;border:1px solid #c4cfcb;background:#f3f5f4}.c3box i.s{background:#e4e9e7}.c3box i.s2{background:#d9dfdc}
+.c3box b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;color:#7c8784}
+.c3park{position:absolute;width:300px;height:86px;border:1px solid #cfd8d5;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 33px,#d7dfdc 33px 34px)}
+.c3pin{position:absolute;width:0;height:0;transform-style:preserve-3d;transition:opacity .4s}
+.c3bb{position:absolute;left:-22px;bottom:0;width:44px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;transition:transform 1.8s cubic-bezier(.45,.05,.25,1)}
+.c3av.avatar{width:32px;height:32px;font-size:11px;border:2.5px solid #fff;box-shadow:0 4px 10px rgba(2,30,25,.25)}
+.c3av.you{background:var(--green-700);color:#fff}
+.c3nm{margin-top:3px;background:#fff;border-radius:999px;padding:0 6px;font-size:10px;font-weight:600;color:var(--green-700);box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
+.c3stem{width:2px;height:12px;background:rgba(25,69,61,.35)}
+.c3sh{position:absolute;left:-9px;top:-4px;width:18px;height:8px;border-radius:50%;background:rgba(2,30,25,.18)}
+.c3mdot{width:14px;height:14px;border-radius:50%;background:#C8372D;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.c3meet .c3nm{color:#C8372D}
+.c3ground.far .c3pl,.c3ground .c3pl:not(.foc){opacity:0;pointer-events:none}
+.c3ground:not(.far):not(.edit) .c3num{opacity:0}
+.c3ground.entry .c3meet .c3nm{opacity:1}
+.c3meet .c3nm{display:none}
+.c3ground .c3num,.c3ground .c3box b,.c3ground .c3lbl,.c3ground .c3meet{transition:opacity .4s}
+.c3ground.top .c3num,.c3ground.top .c3box b,.c3ground.top .c3lbl,.c3ground.top .c3meet{opacity:0}
+.c3ground .c3lbl{transition:opacity .4s}
+.c3car{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px}
+.c3dots{display:flex;align-items:center;height:44px}
+.c3dots button{all:unset;cursor:pointer;height:44px;padding:0 3.5px;display:flex;align-items:center;justify-content:center}
+.c3dots button i{display:block;width:8px;height:8px;border-radius:999px;background:var(--grey-300);transition:width .25s,background .25s;overflow:hidden;position:relative}
+.c3dots button.on i{width:26px;background:var(--green-600)}
+.c3dots button.on.run i{background:var(--grey-300)}
+.c3dots button.on.run i::after{content:"";position:absolute;inset:0;background:var(--green-600);border-radius:inherit;transform-origin:0 50%;animation:c3fill 5s linear forwards}
+.c3ctl{all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--grey-400,#919392)}
+.c3ctl .i{width:20px;height:20px}
+.c3ctl.on{color:var(--green-600)}
+.c3ctl:focus-visible{outline:2px solid var(--focus);outline-offset:-6px;border-radius:50%}
+@keyframes c3fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.c3dots button:focus-visible i{outline:2px solid var(--focus);outline-offset:3px}
+.c3play:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.c3cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;margin:0;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);font:600 12px/18px var(--body);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.08);z-index:2;pointer-events:none}
+.c3ground:not(.far):not(.edit) .c3pl .c3bb{flex-direction:row;width:160px;left:-80px;justify-content:center;align-items:center;transform-origin:50% 100%}
+.c3ground:not(.far):not(.edit) .c3pl{transform:translateZ(6px)}
+.c3ground:not(.far):not(.edit) .c3pl .c3av{width:28px;height:28px;font-size:10px;position:relative;z-index:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.c3ground:not(.far):not(.edit) .c3pl .c3nm{margin:0 0 0 -14px;padding:0 10px 0 18px;height:28px;line-height:28px;font-size:12px;font-weight:600;color:var(--text-primary)}
+.c3ground:not(.far):not(.edit) .c3pl .c3stem,.c3ground:not(.far):not(.edit) .c3pl .c3sh{display:none}
+.c3ground:not(.far):not(.edit) .c3pl .c3av{width:32px;height:32px;font-size:11px;box-shadow:none}
+.c3ground:not(.far):not(.edit) .c3pl .c3nm{margin:0 0 0 -36px;padding:0 14px 0 44px;height:40px;line-height:40px;font-size:13px;box-shadow:0 1px 4px rgba(2,30,25,.16)}
+.c3ground.far .c3meet .c3nm{opacity:0}.c3av img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+@media (max-height:700px){.cmpop .cmhint{display:none}}
+@media (prefers-reduced-motion:reduce){.c3cam,.c3bb{transition:none}.c3dots button.on.run i::after{animation:none;transform:none}.cmrrow{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -4641,6 +4705,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
     <div class="rbar"><div class="rinfo" id="editInfo"></div><div class="ract" id="editAct"></div></div>
   </div>
   <!-- sticky RSVP bar (game detail only) -->
+  <div class="rsvp-bar hidden" id="joinBar" role="region"></div>
   <div class="rsvp-bar hidden" id="rsvpBar">
     <div class="rbar"><div class="rinfo" id="rInfo"></div><div class="ract" id="rAct"></div></div>
     <div class="rsub" id="rSub"></div>
@@ -4719,7 +4784,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
   <div class="share-bg hidden" id="cfiltBg"></div>
   <div class="share-pop pop-split hidden" id="cfiltPop" role="dialog" aria-modal="true" aria-labelledby="cfiltTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="share-head"><h2 id="cfiltTitle">Filter calendar</h2><button class="icon-btn" id="cfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="share-head"><button type="button" class="icon-btn" id="cfAll" aria-label="Collapse all"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true" id="cfAllIc"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg></button><h2 id="cfiltTitle">Filter calendar</h2><button class="icon-btn" id="cfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <!-- Same sheet as Home's filter, with only what helps your own schedule (Joseph, 18 Dec 2026). Its own settings: Home's filters never hide a game you're in. -->
     <div class="popbody" id="cfBody">
       <section class="fx open" data-cf="show"><button type="button" class="fxh" aria-expanded="true" aria-controls="cfb-show"><span class="fxl">Show</span><span class="fxv" id="cfvShow"></span><svg class="i sm fxchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="fxb" id="cfb-show" role="group" aria-label="Show"><div class="fxseg" role="radiogroup" aria-label="Show"><button type="button" class="chip" data-cshow="all" role="radio">All</button><button type="button" class="chip" data-cshow="host" role="radio">Hosting</button><button type="button" class="chip" data-cshow="play" role="radio">Playing</button></div></div></section>
@@ -5659,21 +5724,19 @@ const PAY={1:{mode:'split',amt:60},2:{mode:'fixed',amt:15},3:{mode:'venue',amt:8
 function initPaid(){games.forEach(g=>{const p=payOf(g);if(p.mode==='free')return;p.pending=p.pending||[];p.paid=g.in.filter(n=>!p.pending.includes(n));});}
 /* Group passes are switched off for now, as in MAIN (Joseph, 13 Dec 2026). Set to true to bring them back. */
 const PASSES_ON=false;
-const wallet={credits:{'Thursday Padel':8},card:'Visa ending 4417',passes:PASSES_ON?{'Tennis Social':{left:6,of:10}}:{},history:[{t:'Thu pickleball mixer',a:-8,d:'2 Nov'},{t:'Refund: Tue twilight padel',a:15,d:'28 Oct'}].concat(PASSES_ON?[{t:'Burleigh 10-game pass',a:-90,d:'12 Oct'}]:[])};
+/* No sample money (Joseph Spanti, 20 Dec 2026): real players use this wallet, so it starts empty. Their real Campa
+   credit comes from campa-live.js (window.LIVE_CREDIT, in cents) and a host's real payout set-up from window.LIVE_PAYOUT. */
+const wallet={credits:{},card:'',passes:PASSES_ON?{'Tennis Social':{left:6,of:10}}:{},history:[]};
 const FEE=0; // players pay exactly the price the host sets; nothing is added at checkout
-/* Campa's 5% booking fee sits inside the price players pay (Joseph, 7 Dec 2026). The host sets a
-   round all-in price, e.g. $16, and players see the fee as part of it ("Includes $0.76 Campa
-   booking fee"), never added at checkout: drip pricing rules and the card surcharge ban both
-   point the same way. The card fee (1.65% + 30c) comes out of the host's share. Bank transfer
-   payments carry no Campa fee, as no money goes through the app. */
-const FEE_PCT=0.05;
-const FEE_TXT='the Campa booking fee and the 1.65% + 30c card fee';
-const bookingFee=a=>Math.round((a-a/(1+FEE_PCT))*100)/100;
-const hostFee=a=>Math.round((bookingFee(a)+cardFee(a))*100)/100;
+/* One service fee on top (agreed 15 Dec 2026; host screens corrected 20 Dec 2026): the host sets a price and keeps all
+   of it. Players paying in the app add one service fee, worked out exactly as the live pay sheet does (svcFee in
+   campa-live.js), e.g. $1.10 on $12. PayID stays at the host's price. Campa's percentage is never stated. */
+const svcFee=a=>a>0?Math.round(a*6.65+30)/100:0;
+const feeLines=a=>`<div class="feelines"><div><span>Your price</span><b>${money(a)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(a))}</b></div><div><span>Player pays in the app</span><b>${money(a+svcFee(a))}</b></div><div class="t"><span>You get</span><b>${money(a)}</b></div></div>`;
 /* Get paid (Joseph, 7 Dec 2026): how this host is paid. In-app payouts go through Stripe, which
    checks identity; PayID is for bank transfers. The defaults set what a new game starts with;
    each game can still be changed, and can offer both. */
-wallet.gp={app:'verified',bank:'0921',payid:null,remind:true,defApp:true,defBank:false};
+wallet.gp={app:null,bank:'',payid:null,remind:true,defApp:true,defBank:false};
 const BANK_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>';
 /* Two games take bank transfers as well as cards, so the per-game choice can be seen. */
 [7,44].forEach(id=>{if(PAY[id])PAY[id].bank=true;});
@@ -5690,27 +5753,24 @@ wallet.declineNext=false;
 {const g=games.find(x=>x.id===14),l=document.getElementById('nList');
  if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>A spot just opened</b><span>${g.title} \u00b7 first to claim it plays</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-declined]');if(b)simulateDecline(+b.dataset.declined);},true);
-const takeHome=a=>Math.max(0,Math.round((a-hostFee(a))*100)/100);
+const takeHome=a=>a; /* the host keeps their full price */
 const payOf=g=>PAY[g.id]||(PAY[g.id]={mode:'free'});
 /* Drop-out refunds are set by the host per game: refund as credit, to card, player's choice, or none;
    a window (12, 24 or 48 hours before); and what happens after it (refund only if the spot is filled, or nothing).
    Cancellations by the host are always refunded in full, whatever the policy. */
 const REF_DEF={as:'choice',hrs:24,late:'fill'};
 /* Decided by Joseph 12 Nov 2026: a player who drops out inside the refund window chooses each time between
-   credit with that group (the full amount, nothing lost to fees) and a refund to their card (less Stripe's card fee).
+   credit with that group and a refund of the game price to their card.
    Credit is held per group, not app-wide, until a lawyer clears app-wide stored value. Host cancellations refund in full. */
-const cardFee=a=>Math.round((a*0.0165+0.30)*100)/100;
-/* A drop-out who takes a card refund loses the card fee and the Campa booking fee (Joseph,
-   7 Dec 2026: their choice to drop out). Credit stays the full amount. Organiser cancellations
-   are always refunded in full. */
-const dropFee=a=>Math.round((cardFee(a)+bookingFee(a))*100)/100;
+/* A drop-out who takes a card refund gets the game price back. The service fee isn't refunded (15 Dec 2026).
+   Cancellations by the host are always refunded in full. */
 const creditFor=g=>wallet.credits[g.group]||0;
-const creditTotal=()=>Object.values(wallet.credits).reduce((a,b)=>a+b,0);
+const creditTotal=()=>(+window.LIVE_CREDIT||0)/100+Object.values(wallet.credits).reduce((a,b)=>a+b,0);
 const refOf=g=>Object.assign({},REF_DEF,payOf(g).ref||{});
 const REF_AS={credit:'as '+'credit',card:'to your card',choice:'as credit or to your card'};
 function refText(g,short){const r=refOf(g);if(r.as==='none')return 'No refunds if you drop out. If the game is cancelled, everyone is refunded in full.';
-  const lead=`Drop out up to ${r.hrs} hours before and keep the full amount as Campa credit, or get it back on your card less the card and booking fees.`;
-  return short?`Full credit, or a card refund less fees, up to ${r.hrs} hours before.`:lead+` After that, ${r.late==='fill'?'refunded only if someone takes your spot from the waitlist':'no refund'}.`;}
+  const lead=`Drop out up to ${r.hrs} hours before and keep the full amount as Campa credit, or get your game price back on your card (the service fee isn't refunded).`;
+  return short?`Full credit, or your game price back on your card, up to ${r.hrs} hours before.`:lead+` After that, ${r.late==='fill'?'refunded only if someone takes your spot from the waitlist':'no refund'}.`;}
 function dropCase(g){const r=refOf(g);if(r.as==='none')return 'none';if(hoursUntil(g)>r.hrs)return 'full';if(r.late!=='fill')return 'none';
   /* "Refunded only if someone takes your spot": when someone is already waiting, they take
      it the moment you drop, so the refund is certain. This used to say "you may lose it",
@@ -5817,6 +5877,8 @@ function toast(m,kind){const t=document.getElementById('toast');t.classList.togg
 function toastUndo(m,undo){toast(m);const t=document.getElementById('toast');const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='Undo';
   b.onclick=()=>{t.classList.remove('show');undo();};t.appendChild(b);clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),5000);}
 function spotsText(g){if(g.preview)return 'Preview only';const left=g.cap-g.in.length-(g.offered?1:0);return g.cancelled?'Cancelled':left>0?`${left} spot${left>1?'s':''} left`:g.wait.length?`Full · ${g.wait.length} waiting`:'Full';}
+/* Joining a group: the same ring as a confirmed spot, with a star in place of the tick (Joseph, 11 Dec 2026). */
+const STAR='<svg class="tick star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.40 L14.23 8.93 L20.18 9.34 L15.61 13.17 L17.05 18.96 L12.00 15.80 L6.95 18.96 L8.39 13.17 L3.82 9.34 L9.77 8.93Z"/></svg>';
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 /* Same class as the tick so it inherits the ring's stroke and sizing rules. */
 const TIMER='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4"/><path d="M12 14v-3.5"/><circle cx="12" cy="14" r="7.5"/></svg>';
@@ -5942,7 +6004,7 @@ function swipeActs(w){const row=w.querySelector('.swipe-row')||w.lastElementChil
 const TRASH_SRC=new Map();let trashSeq=0;
 function trashRowHtml(icon,title,sub,tid){return `<div class="swipe tsw"${tid?` data-tid="${tid}"`:''}><div class="swipe-acts" style="width:88px"><button type="button" class="sa sa-save" style="width:88px;flex-basis:88px" data-restore><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</button></div><div class="row swipe-row" style="cursor:default">${icon}<div class="main"><b>${title}</b><span>${sub}</span></div></div></div>`;}
 function restoreNote(tw){const src=TRASH_SRC.get(tw.dataset.tid),list=document.getElementById('nList');
-  if(src){TRASH_SRC.delete(tw.dataset.tid);src.style.opacity='';src.style.transition='';const r=src.querySelector('.swipe-row');if(r){r.style.transform='';}src.classList.remove('open');list.insertBefore(src,list.firstElementChild);}
+  if(src){TRASH_SRC.delete(tw.dataset.tid);src.style.opacity='';src.style.transition='';const r=src.querySelector('.swipe-row');if(r){r.style.transform='';if(r.dataset.nkey){NSEEN[r.dataset.nkey]=1;nSeenSave();}if(r.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(r.dataset.nid,false);}src.classList.remove('open');list.insertBefore(src,list.firstElementChild);}
   else{const ic=tw.querySelector('.sicon,.avatar'),b=tw.querySelector('.main b'),sp=tw.querySelector('.main span');addNote(`<button class="row" data-kind="game">${ic?ic.outerHTML:''}<div class="main"><b>${b.textContent}</b><span>${sp.textContent.split(' · ')[0]}</span></div></button>`);const d=list.querySelector('.swipe .unreaddot');if(d&&d.closest('.swipe')===list.querySelector('.swipe')){d.remove();swipeActs(list.querySelector('.swipe'));}}
   tw.remove();const t=TRASH_EL.querySelector('#trashList');if(t&&!t.children.length)t.outerHTML=`<div id="trashList">${emptyState(EI.search,'Trash is empty','Deleted alerts show here for 30 days.')}</div>`;
   updateNBadge();if(typeof applyNoteFilter==='function')applyNoteFilter();toast('Restored to Alerts.');}
@@ -5978,18 +6040,30 @@ function initTrashSwipe(){const t0=TRASH_EL.querySelector('#trashList');if(t0)[.
   if(TRASH_EL.dataset.swipewire)return;TRASH_EL.dataset.swipewire=1;swipeGesture(TRASH_EL,()=>88);
   TRASH_EL.addEventListener('click',e=>{const b=e.target.closest('[data-restore]');if(b){e.stopPropagation();restoreNote(b.closest('.swipe'));}});
 }
+/* Alerts the app works out itself (payments to confirm, spots to fill, rate a game) are drawn again whenever anything
+   changes, which used to bring back their unread dot and any you had deleted, so the badge got stuck. They now remember
+   what you did, by a key that includes the detail: if the detail changes (another player to confirm), it's a new alert
+   (Joseph Spanti, 20 Dec 2026). 0 unread, 1 read, 2 deleted. */
+const NSEEN=(()=>{try{return JSON.parse(localStorage.getItem('campa.alertsSeen')||'{}')||{};}catch(e){return {};}})();const nSeenSave=()=>{try{localStorage.setItem('campa.alertsSeen',JSON.stringify(NSEEN));}catch(e){}};
+function noteSeen(){let ch=false;document.querySelectorAll('#tab-notifications > .list [data-nkey]').forEach(x=>{const k=x.dataset.nkey,v=x.querySelector('.unreaddot')?0:1;if(NSEEN[k]!==2&&NSEEN[k]!==v){NSEEN[k]=v;ch=true;}});if(ch)nSeenSave();}
+const nKey=(...a)=>a.join('|').replace(/["<>&]/g,'');
+const nDot=(k,l)=>NSEEN[k]===1?'':`<span class="unreaddot" aria-label="${l}"></span>`;
+/* Whatever changed the list, every alert can be swiped, its actions match its state, and the badge is right. */
+function syncNotes(){initSwipe();noteSeen();
+  document.querySelectorAll('#tab-notifications > .list > .swipe').forEach(w=>{if(!!w.querySelector('.unreaddot')===!!w.querySelector('.sa-del'))swipeActs(w);});
+  updateNBadge();sectionNotes();}
 function initSwipe(){document.querySelectorAll('#tab-notifications > .list').forEach(initSwipeList);}
 function initSwipeList(list){if(!list)return;
   [...list.children].filter(r=>r.dataset.kind&&!r.classList.contains('swipe')&&!r.parentElement.classList.contains('swipe')).forEach(r=>{
-    const w=document.createElement('div');w.className='swipe';w.dataset.kind=r.dataset.kind;r.removeAttribute('data-kind');
+    const w=document.createElement('div');w.className='swipe';w.dataset.kind=r.dataset.kind;r.removeAttribute('data-kind');if(r.dataset.nrole)w.dataset.nrole=r.dataset.nrole;
     const unread=!!r.querySelector('.unreaddot');
     w.innerHTML=`<div class="swipe-acts" aria-hidden="false"></div>`;
     r.parentNode.insertBefore(w,r);w.appendChild(r);r.classList.add('swipe-row');swipeActs(w);});
   /* Opening a notification marks it read: the dot goes, and the swipe action flips to Unread so it can be put back.
      A row that still wants something is the exception. A decision row keeps its dot until it is answered, and a
      answered, because reading that Ava wants in is not the same as letting her in. Those clear through their
-     own Accept and Decline handlers, or by swiping to mark read. Needs-you rows are left alone for now: they
-     are not swipe-wrapped, so holding their dot would leave no way to clear it (Joseph, 9 Dec 2026). */
+     own Accept and Decline handlers, or by swiping to mark read. Every other alert, needs-you ones included, is read
+     once opened (Joseph Spanti, 20 Dec 2026). */
   if(!list.dataset.readwire){list.dataset.readwire=1;list.addEventListener('click',e=>{
     if(e.target.closest('.swipe-acts')||performance.now()<(list._quiet||0)||e.target.closest('.swipe.open'))return;const row=e.target.closest('.swipe-row');if(!row||!e.target.closest('button'))return;
     const w=row.closest('.swipe')||row;
@@ -5999,7 +6073,7 @@ function initSwipeList(list){if(!list)return;
   const WW=w=>w.querySelector('.swipe-acts').offsetWidth||160;const {set,closeAll}=swipeGesture(list,WW);
   list.addEventListener('click',e=>{
     const b=e.target.closest('.sa');if(!b)return;e.stopPropagation();const w=b.closest('.swipe'),row=w.querySelector('.swipe-row');
-    if(b.classList.contains('sa-del')){w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
+    if(b.classList.contains('sa-del')){if(row.dataset.nkey){NSEEN[row.dataset.nkey]=2;nSeenSave();}if(row.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(row.dataset.nid,true);w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
       if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',(sp?sp.textContent.split(' · ')[0]:'')+' · deletes in 30 days',tid));}
       w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
     const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{const t=row.querySelector('.nchev');t?t.insertAdjacentHTML('beforebegin','<span class="unreaddot" aria-label="Unread"></span>'):row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
@@ -6762,10 +6836,10 @@ function sortLatest(){
 
 
 /* ---- Alerts Sort and filter (Joseph Spanti, 18 Dec 2026, proposal) ---- */
-var NX_KEYS=['sort','show','type','when','only'],NX_DEFAULT=['sort','show','type'];
-var nxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.alertFilterOpen')||'null');if(Array.isArray(v))return v.filter(k=>NX_KEYS.includes(k));}catch(e){}return NX_DEFAULT.slice();})();
-function nxSave(){try{localStorage.setItem('campa.alertFilterOpen',JSON.stringify(nxOpen));}catch(e){}}
-function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on=true;/* every section always open (19 Dec 2026) */el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+var NX_KEYS=['sort','show','type','when','only'],NX_DEFAULT=NX_KEYS.slice();/* all open to start with (20 Dec 2026) */
+var nxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.alertFilterFold')||'null');if(Array.isArray(v))return v.filter(k=>NX_KEYS.includes(k));}catch(e){}return NX_DEFAULT.slice();})();
+function nxSave(){try{localStorage.setItem('campa.alertFilterFold',JSON.stringify(nxOpen));}catch(e){}}
+function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on=nxOpen.includes(el.dataset.nx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
   const any=NX_KEYS.some(k=>!nxOpen.includes(k)),b=document.getElementById('nxAll');if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('nxAllIc').innerHTML=any?'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>':'<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>';}}
 function nxClear(){nFilt='all';nx={read:'all',types:[],when:'any',only:[]};nOrder='urgency';renderNeedsYou();sortLatest();applyNoteFilter();}
 function nxPaint(shown){const $=id=>document.getElementById(id);if(!$('nxBody')||!window.NX_KEYS)return;
@@ -7019,6 +7093,79 @@ function unsendNote(g,k){
 }
 /* Court line (Joseph Spanti, 18 Dec 2026): "You & Ella vs Kai & Ben", replacing "Playing partner is Ella" / "Against Kai & Ben" (matches MAIN). */
 function vsLine(r){const a=['You'].concat(r.partner||[]).join(' & '),b=(r.opp||[]).join(' & ');return b?a+' vs '+b:(r.partner&&r.partner.length?a:'');}
+/* 3D court view, brought over from MAIN (Joseph Spanti, 20 Dec 2026). */
+const pFirst=n=>n==='You'?'You':String(n).split(' ')[0];
+const C3={cw:72,ch:156,gap:6,y0:110,rowGap:44};
+function c3Layout(g,N){const look=VENUE_LOOK[venueOf(g).name]||{},v=VENUES.find(x=>x.area===g.venue)||{};
+  if(look.layout||v.layout)return look.layout||v.layout;
+  return {rows:[['club'].concat(Array.from({length:N},(_,i)=>i+1))],clubSpan:1,bottom:'Car park',predicted:true};}
+function c3Geo(L){const {cw,ch,gap,y0,rowGap}=C3,span=L.clubSpan||2,pos={};let W=0,club=null;
+  L.rows.forEach((rw,ri)=>{let x=22;const y=y0+ri*(ch+rowGap);
+    rw.forEach(c=>{if(c==='club'){const w=span*cw+(span-1)*gap;club={x,y,w};x+=w+gap+4;return;}pos[c]={x,y};x+=cw+gap;});W=Math.max(W,x+16);});
+  const lastY=y0+(L.rows.length-1)*(ch+rowGap)+ch;
+  if(!club)club={x:W/2-40,y:lastY+20,w:80};
+  return {pos,club,W,H:lastY+190,lastY};}
+const C3SVG=(st)=>`<svg viewBox="0 0 56 122" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="56" height="122" rx="2" class="c3f ${st}"/><g class="c3l ${st}"><rect x="4" y="5" width="48" height="112"/><line x1="10" y1="5" x2="10" y2="117"/><line x1="46" y1="5" x2="46" y2="117"/><line x1="10" y1="35" x2="46" y2="35"/><line x1="10" y1="87" x2="46" y2="87"/><line x1="28" y1="35" x2="28" y2="87"/></g><line x1="-2" y1="61" x2="58" y2="61" class="c3n ${st}"/></svg>`;
+function c3Html(g,r,plan,N){
+  const L=c3Layout(g,N),Gm=c3Geo(L),{cw,ch}=C3,cs=plan&&plan.rounds[r.ri]||[];let h='';
+  const me=r.court;
+  /* fence around the courts */
+  L.rows.forEach((rw,ri)=>{const y=C3.y0+ri*(ch+C3.rowGap);h+=`<div class="c3fence" style="left:14px;top:${y-12}px;width:${Gm.W-26}px;height:${ch+24}px"></div>`;});
+  Object.entries(Gm.pos).forEach(([c,p])=>{c=+c;const st=c===me?'me':r.host&&c<=r.courts?'grp':'';
+    h+=`<div class="c3court ${st}" data-c3c="${c}" style="left:${p.x}px;top:${p.y}px">${C3SVG(st)}<div class="c3num">${c}</div></div>`;});
+  const cl=Gm.club,cd=108,chh=30;
+  h+=`<div class="c3box" style="left:${cl.x}px;top:${cl.y+24}px;width:${cl.w}px;height:${cd}px"><i style="width:${cl.w}px;height:${cd}px;transform:translateZ(${chh}px)"></i><i class="s" style="top:${cd}px;width:${cl.w}px;height:${chh}px;transform-origin:0 0;transform:rotateX(90deg)"></i><i class="s2" style="left:${cl.w}px;width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><i class="s2" style="width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><b style="transform:translateZ(${chh+1}px)">Clubhouse</b></div>`;
+  const cpx=Math.max(20,Math.min(Gm.W-320,cl.x+cl.w/2-150)),cpy=Gm.lastY+70;
+  h+=`<div class="c3park" style="left:${cpx}px;top:${cpy}px"></div>`;/* no Car park text: it squashes in the tilted entry view (Joseph Spanti, 18 Dec 2026) */
+  const ccx=cl.x+cl.w/2;
+  h+=`<div class="c3pin c3meet" style="left:${ccx}px;top:${cl.y+cd+88}px;transform:translateZ(2px)"><div class="c3bb" data-c3bb><span class="c3mdot"></span><span class="c3nm">Meet here</span></div></div>`;
+  /* players: faces on every court, shown only up close */
+  Object.entries(Gm.pos).forEach(([c,p])=>{const cc=cs[+c-1];if(!cc)return;[cc.A,cc.B].forEach((sd,si)=>sd.slice(0,2).forEach((nm,k)=>{
+    const px=p.x+(k?42:12),py=p.y+(si?112:44);
+    h+=`<div class="c3pin c3pl" data-c3pc="${c}" data-ri="${r.ri}" data-ci="${+c-1}" data-sd="${si?'B':'A'}" data-n="${esc(nm)}" style="left:${px}px;top:${py}px"><span class="c3sh"></span><div class="c3bb" data-c3bb><span class="avatar c3av${nm==='You'?' you':''}">${ini(nm)}${face(nm)}</span><span class="c3nm">${esc(pFirst(nm))}</span><span class="c3stem"></span></div></div>`;}));});
+  return {html:h,Gm,L};}
+/* Three views: the venue from above, the way in from the car park, and your court with who's on it. */
+function c3Mount(g,r,plan,N,stage){
+  const {html,Gm}=c3Html(g,r,plan,N);
+  stage.innerHTML=`<div class="c3cam" id="c3Cam"><div class="c3ground" id="c3Ground" style="width:${Gm.W}px;height:${Gm.H}px;left:${-Gm.W/2}px;top:${-Gm.H/2}px">${html}</div></div>`;
+  const cam=stage.querySelector('#c3Cam'),G=stage.querySelector('#c3Ground'),{cw,ch}=C3;
+  const sw=()=>stage.clientWidth||340,fit=()=>sw()/Gm.W*.94;
+  stage.style.height=Math.max(176,Math.min(232,Math.round(Gm.H*fit()+12)))+'px';
+  const me=r.court&&Gm.pos[r.court]?r.court:null,focusX=me?Gm.pos[me].x+cw/2:Gm.club.x+Gm.club.w/2,focusY=me?Gm.pos[me].y+ch/2:Gm.club.y+80;
+  const V={top:()=>({rx:0,rz:0,s:fit(),cx:Gm.W/2,cy:Gm.H/2}),
+    entry:()=>({rx:52,rz:0,s:Math.min(1.1,fit()*2.6),cx:Gm.club.x+Gm.club.w/2,cy:Gm.club.y+190}),
+    me:()=>({rx:32,rz:-90,s:Math.min(sw()/(ch*1.08),(stage.clientHeight||190)/(cw*1.3)),cx:focusX,cy:focusY})};
+  let focC=null;
+  const set=(k,cxO,cyO)=>{const v=V[k](),cx=cxO??v.cx,cy=cyO??v.cy;
+    cam.style.transform=`scale(${v.s}) rotateX(${v.rx}deg) rotateZ(${v.rz}deg) translate(${Gm.W/2-cx}px,${Gm.H/2-cy}px)`;
+    G.querySelectorAll('[data-c3bb]').forEach(b=>b.style.transform=`rotateZ(${-v.rz}deg) rotateX(${-v.rx}deg) scale(${k==='me'?Math.min(1,1/v.s):k==='entry'?Math.max(1,1.15/v.s):1})`);
+    G.classList.toggle('far',k!=='me');G.classList.toggle('entry',k==='entry');G.classList.toggle('top',k==='top');
+    /* Faces show on the one court you're looking at, not its neighbours. */
+    const foc=k==='me'?(cxO!=null?focC:(me||1)):null;G.querySelectorAll('.c3pl').forEach(p=>p.classList.toggle('foc',+p.dataset.c3pc===foc));};
+  /* Tap any court to see who's on it; swipe to change view. */
+  G.addEventListener('click',e=>{const c=e.target.closest('[data-c3c]');if(!c)return;focC=+c.dataset.c3c;const p=Gm.pos[focC];haptic('tap');set('me',p.x+cw/2,p.y+ch/2);if(api.onPick)api.onPick(focC);});
+  let dx=null,d0=0;stage.onpointerdown=e=>{dx=e.clientX;d0=0;};stage.onpointermove=e=>{if(dx!=null)d0=e.clientX-dx;};
+  stage.onpointerup=stage.onpointercancel=()=>{if(dx==null)return;const d=d0;dx=null;d0=0;if(Math.abs(d)>40&&api.onSwipe)api.onSwipe(d<0?1:-1);};
+  set('top');
+  const api={view:k=>set(k)};return api;}
+/* The views play on their own every 5 seconds; pause, play, dots or a swipe take over. Reduced motion starts paused. */
+function c3Play(g,r,plan,N){const st=document.getElementById('c3Stage');if(!st)return;const c3=c3Mount(g,r,plan,N,st);
+  const SL=[['top','The venue'],['entry','The entry']].concat(r.court?[['me','Your court']]:[]),STEP=5000;
+  st.insertAdjacentHTML('beforeend',`<p class="c3cap" id="c3Cap" aria-live="polite"></p>`);
+  /* Rounded corners to match the app's line icons and chevrons (18 Dec 2026). */
+  const PAUSE='<rect x="6" y="5" width="4" height="14" rx="2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="2" fill="currentColor" stroke="none"/>',PLAY='<path d="M8.5 6.2v11.6a1 1 0 0 0 1.5.86l9.3-5.8a1 1 0 0 0 0-1.72L10 5.34a1 1 0 0 0-1.5.86z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+  st.insertAdjacentHTML('afterend',`<div class="c3car"><button type="button" class="c3ctl" id="c3Pause" aria-label="Pause"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">${PAUSE}</svg></button><div class="c3dots" role="tablist" aria-label="Court map views">${SL.map(([k,l],i)=>`<button type="button" role="tab" data-c3s="${i}" aria-label="${l}"><i></i></button>`).join('')}</div><button type="button" class="c3ctl" id="c3Play" aria-label="Play"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">${PLAY}</svg></button></div>`);
+  let si=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;const capEl=document.getElementById('c3Cap');
+  const paint=()=>{document.querySelectorAll('[data-c3s]').forEach(b=>{const on=+b.dataset.c3s===si;b.setAttribute('aria-selected',on);b.classList.toggle('on',on);b.classList.remove('run');if(on&&playing){void b.offsetWidth;b.classList.add('run');}});
+    const pa=document.getElementById('c3Pause'),pl=document.getElementById('c3Play');pa.classList.toggle('on',!playing);pl.classList.toggle('on',playing);pa.setAttribute('aria-pressed',!playing);pl.setAttribute('aria-pressed',playing);};
+  const arm=()=>{clearTimeout(timer);if(playing)timer=setTimeout(()=>{if(!document.body.contains(st))return;go(si+1);},STEP);};
+  const go=i=>{si=(i+SL.length)%SL.length;capEl.textContent=SL[si][1];c3.view(SL[si][0]);paint();arm();};
+  c3.onSwipe=d=>{haptic('tap');go(si+d);};
+  document.querySelectorAll('[data-c3s]').forEach(b=>b.onclick=()=>{haptic('tap');go(+b.dataset.c3s);});
+  document.getElementById('c3Pause').onclick=()=>{haptic('tap');playing=false;clearTimeout(timer);paint();};
+  document.getElementById('c3Play').onclick=()=>{haptic('tap');if(playing)return;playing=true;go(si+1);};
+  c3.onPick=c=>{playing=false;clearTimeout(timer);capEl.textContent=c===r.court?'Your court':'Court '+c;paint();};
+  go(0);}
 function openCourtMap(g,ri=0){
   /* Hosts see the map too, with every court in the game marked (Joseph, 6 Dec 2026). */
   let rs=myRounds(g);
@@ -7052,17 +7199,19 @@ function openCourtMap(g,ri=0){
     svg+=`<text class="clubt" x="${VW/2}" y="${VH-8}">Entrance and car park</text></svg>`;
     if(LAY)svg=drawLayout(r);
     document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${esc(venueOf(g).name)} · ${longDate(g)}</p>
-      ${rs.length>1?`<div class="cmseg" role="group" aria-label="Round">${rs.map(x=>`<button type="button" data-cmr="${x.ri}" aria-pressed="${x.ri===ri}">Round ${x.ri+1} · ${x.t}</button>`).join('')}</div>`:''}
+      ${rs.length>1?`<div class="cmrnd${rs.length>2?' more':''}"><div class="cmrrow" id="cmRounds" role="group" aria-label="Round">${rs.map(x=>`<button type="button" data-cmr="${x.ri}" aria-pressed="${x.ri===ri}" aria-label="Round ${x.ri+1}, ${x.t}">Round ${x.ri+1}<small>· ${esc(x.t)}</small></button>`).join('')}</div></div>`:''}
       ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
-      <div class="cmwrap">${svg}<div class="cmlegend">${r.host?'<span><i class="grp"></i>Courts in this game</span>':'<span><i class="me"></i>Your court</span>'}<span><i class="meet"></i>Meet point</span></div></div>
+      ${r.host?`<div class="cmwrap">${svg}<div class="cmlegend"><span><i class="grp"></i>Courts in this game</span><span><i class="meet"></i>Meet point</span></div></div>`:'<div class="c3stage" id="c3Stage"></div>'}
       ${(()=>{const cs=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[];if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
         const bn=((teamPlan.bench||[])[r.ri])||[];
         return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
-      ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees this map with their own court highlighted.</p><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`:`
-      <p class="hint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the organiser moves players.</p>
-      <button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button>`}`;
+      ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees these courts with their own one highlighted.</p>`:`
+      <p class="hint cmhint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the organiser moves players.</p>`}
+      <div class="cmfoot"><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button></div>`;
     document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{ri=+b.dataset.cmr;draw();const nb=document.querySelector(`[data-cmr="${ri}"]`);if(nb)nb.focus();});
-    document.getElementById('cmDone').onclick=closeShare;};
+    document.getElementById('cmDone').onclick=closeShare;
+    {const rr=document.getElementById('cmRounds'),on=rr&&rr.querySelector('[aria-pressed="true"]');if(on&&rr.scrollWidth>rr.clientWidth)rr.scrollLeft=Math.max(0,on.offsetLeft-(rr.clientWidth-on.offsetWidth)/2);}
+    if(!r.host)c3Play(g,r,nightPlan(g),N);};
   draw();
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   const sp=document.getElementById('sharePop');if(sp.focus)sp.focus({preventScroll:true});
@@ -7168,13 +7317,13 @@ function simulateDecline(id){const g=games.find(x=>x.id===id);if(!g||g.mine==='i
 
 /* ---------- Payments page and Get paid (Joseph, 7 Dec 2026) ---------- */
 function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
-  const next=hosted.filter(g=>payOf(g).mode!=='venue').reduce((a,g)=>a+(payOf(g).paid||[]).filter(n=>n!=='You').length*takeHome(dueOf(g)),0);
   const pend=[];hosted.forEach(g=>(payOf(g).pending||[]).forEach(n=>pend.push([g,n])));
-  const st=gp.app==='verified'?'Payouts on':gp.app==='checking'?'Checking your details':'Not set up';
-  const how=[gp.defApp?'In-app payments':'',gp.defBank?'Bank transfer':''].filter(Boolean).join(' and ')||'Not set up';
-  return `<div class="walletcard"><span>Next payout · Mon 21 Dec</span><b>${money(next)}</b><small>To your bank account ending ${gp.bank} · <span class="gpst">${st}</span></small></div>
-  <h2 class="sec">What you get from a $16 game</h2>
-  <div class="feelines"><div><span>Player pays</span><b>$16.00</b></div><div><span>Campa booking fee (5%)</span><b>−${money(bookingFee(16))}</b></div><div><span>Card fee (1.65% + 30c)</span><b>−${money(cardFee(16))}</b></div><div class="t"><span>You get</span><b>${money(takeHome(16))}</b></div></div>
+  /* Real set-up only: on, checking, or not set up. No payout amount, because this page can't see one. */
+  const lp=window.LIVE_PAYOUT||{},st=lp.st||'none',set=st==='on'||st==='checking',pid=lp.payid||(gp.payid&&gp.payid.value)||'';
+  const how=[set?'Card payments':'',pid?'Bank transfer':''].filter(Boolean).join(' and ')||'Not set up';
+  return `<div class="walletcard"><span>Card payments</span><b>${st==='on'?'On':st==='checking'?'Checking':'Not set up'}</b><small>${st==='on'?'Paid out every Monday to your bank':st==='checking'?'Stripe is checking your details, usually within minutes':'Set up Get paid to take cards, Apple Pay and Google Pay'}</small></div>
+  <h2 class="sec">What you get from a $15 game</h2>
+  ${feeLines(15)}
   <h2 class="sec">Bank transfers to confirm${pend.length?` <span class="tdot">${pend.length}</span>`:''}</h2>
   ${pend.length?`<div class="list">${pend.map(([g,n])=>`<div class="row" style="cursor:default"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} · ${money(dueOf(g))}</b><span>${esc(g.title)} · says they've sent it</span></div><button type="button" class="btn btn-secondary btn-sm" data-hubpaid="${g.id}|${esc(n)}">Mark paid</button></div>`).join('')}</div>`:`<p class="hint">Nothing to confirm. Transfers players say they've sent show here.</p>`}
   <h2 class="sec">Your paid games</h2>
@@ -7183,13 +7332,13 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   <div class="list">
     <button type="button" class="row" data-view="getpaid"><div class="main"><b>Get paid</b><span>${how}</span></div>${chevron()}</button>
     <button type="button" class="row" data-act="Payouts go every Monday. Once Campa is live you can change this in your payout settings."><div class="main"><b>Payout schedule</b><span>Weekly, every Monday</span></div>${chevron()}</button>
-    <button type="button" class="row" data-act="Your bank account is held by Stripe. Campa never sees or stores it."><div class="main"><b>Bank account</b><span>Ending ${gp.bank} · managed by Stripe</span></div>${chevron()}</button>
-    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${gp.payid?esc(gp.payid.value):'Not set up'}</span></div>${chevron()}</button>
+    <button type="button" class="row" data-act="Your bank account is held by Stripe. Campa never sees or stores it."><div class="main"><b>Bank account</b><span>${set?'Held by Stripe':'Not set up'}</span></div>${chevron()}</button>
+    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${pid?esc(pid):'Not set up'}</span></div>${chevron()}</button>
     <button type="button" class="row" data-view="hstats"><div class="main"><b>Hosting stats</b><span>Spots filled, regulars and busiest nights</span></div>${chevron()}</button>
   </div>
   <h2 class="sec">Defaults for new games</h2>
   <div class="set-group">
-    <div class="toggle"><span>Drop-out refunds<small>Players choose full Campa credit, or their card less the card and booking fees</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Refund as credit"></button></div>
+    <div class="toggle"><span>Drop-out refunds<small>Players choose full Campa credit, or their game price back on their card</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Refund as credit"></button></div>
     ${PASSES_ON?`<div class="toggle"><span>Sell a group pass<small>e.g. 10 games for the price of 9</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Sell a group pass"></button></div>`:''}
   </div>`;}
 function wireHub(root,redraw){
@@ -7394,7 +7543,7 @@ function renderDetail(){setTimeout(fixHeads,0);
      the organiser confirms by hand; card payments are refunds, not undo. */
   document.querySelectorAll('[data-unpaid]').forEach(b=>b.addEventListener('click',()=>{const p=payOf(g),n=b.dataset.unpaid;
     confirmBox(`Undo ${n}'s payment?`,`${n} goes back to waiting for you to confirm their transfer. They keep their spot for now, and nothing is sent to them.`,'Undo payment',()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid yet.`);renderDetail();});}));
-  const dp=document.getElementById('declinePay'); if(dp) dp.addEventListener('click',()=>{const p=payOf(g);const n=g.in.find(x=>(p.pending||[]).includes(x));if(!n)return;confirmBox(`Release ${n}'s spot?`,`${n} said they transferred but nothing has arrived. They will be told, and the spot is offered to the next person waiting.`,'Release spot',()=>{g.in=g.in.filter(x=>x!==n);p.pending=p.pending.filter(x=>x!==n);offerNext(g);renderDetail();},true);});
+  const dp=document.getElementById('declinePay'); if(dp) dp.addEventListener('click',()=>{const p=payOf(g);const n=g.in.find(x=>(p.pending||[]).includes(x));if(!n)return;confirmBox(`Release ${n}'s spot?`,`${n} said they transferred but nothing has arrived. They will be told, and everyone waiting is told the spot is open.`,'Release spot',()=>{g.in=g.in.filter(x=>x!==n);p.pending=p.pending.filter(x=>x!==n);offerNext(g);renderDetail();},true);});
   
   document.querySelectorAll('#detail [data-seatjoin]').forEach(b=>b.onclick=()=>{const a=document.querySelector('#rsvpBar .btn-primary');if(a)a.click();});
   document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Organiser',items:r.filter(n=>lead.includes(n)).map(n=>({name:n,html:person(n,'in',true,1)}))},{label:'Going',items:r.filter(n=>!lead.includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
@@ -7462,7 +7611,7 @@ function leaveGame(g,prev){
     const paidBy=p.how;p.how=null;
     /* A spot paid with group credit goes back as credit. Offering it back to a card turned
        credit into cash, which the host never received. */
-    const c=dropCase(g),r=refOf(g),to=paidBy==='credit'?'credit':(leaveGame.to||'credit'),back=to==='credit'?amt:Math.max(0,Math.round((amt-dropFee(amt))*100)/100);leaveGame.to=null;
+    const c=dropCase(g),r=refOf(g),to=paidBy==='credit'?'credit':(leaveGame.to||'credit'),back=to==='credit'?amt:amt;leaveGame.to=null;
     if(c==='full'){if(to==='credit'){wallet.credits[g.group]=creditFor(g)+amt;wallet.history.unshift({t:'Credit: '+g.title,a:amt,d:'Today'});}else wallet.history.unshift({t:'Refund to card: '+g.title,a:back,d:'Today'});
       setTimeout(()=>toast(to==='credit'?`${money(amt)} Campa credit, ready for your next game.`:`${money(back)} refunded to ${wallet.card||'your card'}. It can take 3 to 5 business days.`,'warn'),50);}
     else if(c==='fill'){g.refundIfFilled=(g.refundIfFilled||[]).concat('You');g.fillHow='card';setTimeout(()=>toast(`You get ${money(amt)} back only if someone takes your spot.`,'warn'),50);}
@@ -7476,7 +7625,7 @@ function leaveGame(g,prev){
 /* Keep the Chat pill 12px above the action bar, whatever its height. */
 /* The floating pill always sits 16px above whatever bar is at the bottom of the screen (tab bar, action bar or footer). */
 function placeFab(){const fab=document.getElementById('chatFab'),ph=document.querySelector('.phone');if(!ph)return;
-  const cands=[document.getElementById('rsvpBar'),document.querySelector('#screen-sub:not(.hidden) .subfoot'),document.getElementById('tabs')]
+  const cands=[document.getElementById('rsvpBar'),document.getElementById('joinBar')/* Chat sits above the Join bar, not behind it (20 Dec 2026) */,document.querySelector('#screen-sub:not(.hidden) .subfoot'),document.getElementById('tabs')]
     .filter(el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().height>0);
   const top=cands.length?Math.min(...cands.map(el=>el.getBoundingClientRect().top)):ph.getBoundingClientRect().bottom;
   const off=cands.length?(ph.getBoundingClientRect().bottom-top+16):24;
@@ -8150,7 +8299,7 @@ function hostPayments(g){const p=payOf(g),each=dueOf(g);
   <div class="paysum"><div><b>${money(paid.length*(p.mode==='venue'?each:takeHome(each)))}</b><span>${p.mode==='venue'?'received':'you receive'}</span></div><div><b>${money(pend.length*each)}</b><span>to confirm</span></div><div><b>${paid.length}/${payers.length}</b><span>confirmed</span></div></div>
   <div class="list">${payers.map(n=>{const ok=(p.paid||[]).includes(n);return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':n}</b><span>${money(each)}${ok?' · '+(p.mode==='venue'?'confirmed':'paid in app'):' · says they have transferred'}</span></div>${ok?(p.mode==='venue'?`<button type="button" class="tag in paidundo" data-unpaid="${esc(n)}" aria-label="${esc(n==='You'?'You':n)} paid. Undo">${TICK}Paid</button>`:'<span class="tag in">'+TICK+'Paid</span>'):`<button class="btn btn-secondary btn-sm" data-markpaid="${esc(n)}">Confirm</button>`}</div>`;}).join('')}</div>
   ${pend.length?`<button class="btn btn-secondary btn-block" id="declinePay">Not received? Release ${pend[0]}'s spot</button>`:''}
-  <p class="hint" style="margin:12px 0 0">${p.mode==='venue'?'Players only count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':`Card payments go to your bank every Monday, less ${FEE_TXT} (${money(hostFee(each))} per player here).`}</p>`;}
+  <p class="hint" style="margin:12px 0 0">${p.mode==='venue'?'Players only count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':`Card payments go to your bank every Monday. You get your full ${money(each)} per player; players pay the ${money(svcFee(each))} service fee.`}</p>`;}
 function orgTool(g,k){
   const panel=document.getElementById('otPanel');
   if(k==='poll'){openPollSheet(g);return;}
@@ -8713,7 +8862,6 @@ const VIEWS={
         <p class="gline"><b>${esc(gSports(g).map(label).join(' & '))}</b> · ${g.privacy==='Private'?(g.member?'Private group':'Private, invite only'):(g.member?'Public group':'Open to join')} · <span class="gmem">${mem(g.members)}</span>${g.member?'<span class="sr-only"> · You\'re a member</span>':''}</p>
         ${g.organiser||commOf(g)?`<p class="gorg">${g.organiser?`<span class="avatar xs">${ini(g.organiser)}${face(g.organiser)}</span><span>${g.organiser==='You'?'You organise this group':'Organised by '+(HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser))}${commOf(g)?` · Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button>`:''}</span>`:`<span>Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button></span>`}</p>`:''}
       </div>
-      ${g.member?'':g.requested?`<button class="btn btn-secondary btn-block" style="margin-top:4px" disabled>Request sent to ${esc(g.organiser)}</button>`:`<button class="btn btn-primary btn-block" id="joinGroup" style="margin-top:4px">${g.invited?'Accept invite':g.privacy==='Private'?'Ask to join':'Join group'}</button>`}
       <div class="ttabs" role="tablist" aria-label="Group sections"><button role="tab" data-pane="gp-games" aria-selected="true" aria-controls="gp-games">Games</button><button role="tab" data-pane="gp-mem" aria-selected="false" aria-controls="gp-mem">Members</button><button role="tab" data-pane="gp-about" aria-selected="false" aria-controls="gp-about">About</button><button role="tab" data-pane="gp-past" aria-selected="false" aria-controls="gp-past">Past</button></div>
       <div class="tpane" id="gp-games" role="tabpanel">
       ${(()=>{const newBtn=g.role==='Organiser'?`<button class="link more" data-view="create-game" data-groupname="${esc(g.name)}">+ New game</button>`:'';
@@ -8748,6 +8896,12 @@ const VIEWS={
       </div>
       <div style="height:80px"></div>`,
       after(){
+        /* Joining lives in the bottom bar, in the same place as I'm in on a game (Joseph, 11 Dec 2026). */
+        {const jb=document.getElementById('joinBar');if(jb){jb.innerHTML=g.member?'':`<div class="rbar"><div class="rinfo">${
+        g.requested?`<b>Request sent</b><span>${esc(g.organiser||'The organiser')} will let you know</span>`
+        :g.invited?`<b>You're invited</b><span>${mem(g.members)}${g.organiser?' · '+esc(g.organiser):''}</span>`
+        :g.privacy==='Private'?`<b>Private group</b><span>${mem(g.members)}</span>`
+        :`<b>Open to join</b><span>${mem(g.members)}</span>`}</div>${g.requested?'':`<div class="ract"><button class="btn btn-primary" id="joinGroup">${g.invited?'Accept invite':g.privacy==='Private'?'Ask to join':'Join group'}</button></div>`}</div>`;jb.setAttribute('aria-label','Join '+g.name);jb.classList.toggle('hidden',!!g.member);placeFab();}}
         if(groupJoinFx===g.name){groupJoinFx=null;
           const row=document.querySelector('#screen-sub .gsum .gline');
           if(row){const t=row.querySelector('.tag.in'),n=row.querySelector('.gmem');
@@ -8762,13 +8916,12 @@ const VIEWS={
           if(!g.invited&&g.privacy==='Private'){g.requested=true;haptic('success');toast(`Request sent. ${g.organiser} will let you know.`);route();return;}
           const commit=()=>{if(g.invited){acceptInvite(g.name);renderInvites();}else{g.member=true;g.role='Player';g.members++;}renderGroups();groupJoinFx=g.name;route();toast(`You joined ${g.name}.`);};
           if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){haptic('success');commit();return;}
-          haptic('tap');
-          j.style.width=j.offsetWidth+'px';j.setAttribute('aria-busy','true');j.setAttribute('aria-label','Joining '+g.name);
-          j.innerHTML=`<span class="jlabel">${j.textContent}</span><svg class="jring" viewBox="0 0 48 48" aria-hidden="true"><circle class="jtrk" cx="24" cy="24" r="20"/><circle class="jarc" cx="24" cy="24" r="20"/><path class="jtick" d="M16.5 24.5l5 5 10-10.5"/></svg>`;
-          j.getBoundingClientRect();j.classList.add('joining');j.style.width='48px';
-          setTimeout(()=>{j.classList.add('jdone');haptic('success');},900);
-          setTimeout(()=>{j.style.height=j.offsetHeight+'px';j.getBoundingClientRect();j.classList.add('jgone');},1450);
-          setTimeout(commit,1750);
+          /* Same success moment as a confirmed spot, star for tick (Joseph, 11 Dec 2026). */
+          const jb=document.getElementById('joinBar');
+          if(jb){jb.classList.add('confirmed');jb.innerHTML=`<div class="rbar"><div class="rinfo"><span class="pring">${STAR}</span><span class="ptxt"><b>Joined</b><span>${esc(g.name)}</span></span></div></div>`;
+            void jb.offsetWidth;jb.classList.add('fx-join');}
+          replyFx('in');
+          setTimeout(()=>{if(jb)jb.classList.remove('fx-join','confirmed');commit();},1500);
         };
         g._leave=()=>{if(g.organiser==='You'){toast('You run this group. Hand it to another organiser before leaving.');return;}confirmBox('Leave '+g.name+'?','You will be removed from its games and chats. You can ask to join again later.','Leave group',()=>{g.member=false;g.members=Math.max(0,g.members-1);
           /* Upcoming games only: past games are a record of who played. Going through
@@ -8842,8 +8995,8 @@ const VIEWS={
           <div id="costMore" class="hidden">
           <p class="fsub">How players pay</p>
           <div class="paychecks" role="group" aria-label="How players pay">
-            <label class="pcheck"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payment</b><small>Card, Apple Pay or Google Pay when they join. Includes Campa's booking fee.</small></span><input type="checkbox" id="pcApp" ${wallet.gp.defApp?'checked':''}></label>
-            <label class="pcheck"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer</b><small>To your PayID. You tick people off. No booking fee.</small></span><input type="checkbox" id="pcBank" ${wallet.gp.defBank||!wallet.gp.defApp?'checked':''}></label>
+            <label class="pcheck"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payment</b><small>Card, Apple Pay or Google Pay when they join. Players add a small service fee.</small></span><input type="checkbox" id="pcApp" ${wallet.gp.defApp?'checked':''}></label>
+            <label class="pcheck"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer</b><small>To your PayID. You tick people off. No service fee.</small></span><input type="checkbox" id="pcBank" ${wallet.gp.defBank||!wallet.gp.defApp?'checked':''}></label>
           </div>
           <p class="hint" style="margin:0 0 16px">Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.</p>
           <div class="row2"><label class="field" style="flex:1"><span>Players pay (AUD)</span><input name="amt" type="number" min="0" step="0.5" value="10" inputmode="decimal"></label>
@@ -8851,7 +9004,7 @@ const VIEWS={
           <div class="takehome" id="takeHome"></div>
           <p class="hint" id="costHint" style="margin:-4px 0 16px"></p>
           <div id="refBox"><p class="fsub">If a player drops out</p>
-          <label class="field"><span>Refunds for drop-outs</span><select name="refAs" id="refAs">${opts([['choice','Yes: full Campa credit, or card less fees'],['none','No refunds']],'choice')}</select></label>
+          <label class="field"><span>Refunds for drop-outs</span><select name="refAs" id="refAs">${opts([['choice','Yes: full Campa credit, or the game price back on their card'],['none','No refunds']],'choice')}</select></label>
           <div id="refMore"><label class="field"><span>Full refund up to</span><select name="refHrs">${opts([['12','12 hours before'],['24','24 hours before'],['48','48 hours before']],'24')}</select></label>
           <label class="field"><span>After that</span><select name="refLate">${opts([['fill','Only if their spot is filled'],['none','No refund']],'fill')}</select></label></div>
           <p class="hint" style="margin:-4px 0 16px">Players see this before they pay and again if they drop out. If you cancel the game, everyone is refunded in full.</p></div>
@@ -8976,10 +9129,8 @@ const VIEWS={
         const amtEl=document.querySelector('#gameForm [name=amt]'),totEl=document.querySelector('#gameForm [name=total]'),capEl=document.querySelector('#gameForm [name=cap]');
         const updTH=()=>{const el=document.getElementById('takeHome');const a=+amtEl.value||0;
           if(cost==='free'){el.innerHTML='';return;}
-          if(cost==='venue'){el.innerHTML=`Players transfer <b>${money(a)}</b> to you and you confirm it. No booking fee, as no money goes through the app. Your payment details are only shown to group members.`;return;}
-          /* The host sets what players pay, so the price is always the round number they chose
-             (Joseph, 7 Dec 2026). The breakdown shows where it goes. */
-          el.innerHTML=`<div class="feelines"><div><span>Players pay</span><b>${money(a)}</b></div><div><span>Campa booking fee (5%)</span><b>−${money(bookingFee(a))}</b></div><div><span>Card fee</span><b>−${money(cardFee(a))}</b></div><div class="t"><span>You get</span><b>${money(takeHome(a))}</b></div></div>${costBank?`<span>Players who pay by bank transfer send you the full ${money(a)}.</span>`:''}${a&&Math.round(a)!==a?`<span>A round price like ${money(Math.ceil(a))} reads better for players.</span>`:''}`;};
+          if(cost==='venue'){el.innerHTML=`Players transfer <b>${money(a)}</b> to you and you confirm it. No service fee, as no money goes through the app. Your payment details are only shown to group members.`;return;}
+          el.innerHTML=`${feeLines(a)}${costBank?`<span>Players who pay by bank transfer send you ${money(a)}, with no service fee.</span>`:''}${a&&Math.round(a)!==a?`<span>A round price like ${money(Math.ceil(a))} reads better for players.</span>`:''}`;};
         totEl.addEventListener('input',()=>{const cap=Math.max(2,+capEl.value||4);const t=+totEl.value||0;if(t){amtEl.value=(Math.ceil(t/cap*2)/2).toFixed(2).replace(/\.00$/,'');updTH();}});
         amtEl.addEventListener('input',updTH);capEl.addEventListener('input',()=>{if(+totEl.value)totEl.dispatchEvent(new Event('input'));});
         /* Free or Paid, then one or both ways to pay (Joseph, 7 Dec 2026). In the data a game is
@@ -9398,8 +9549,9 @@ const VIEWS={
         <button type="button" class="arlocate" id="arvLocate">${PIN}Use my current location</button>
         <div class="list obsugg hidden" id="arvList" role="listbox" aria-label="Places"></div>
       </div>
-      <div class="armap" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arhint" aria-hidden="true">Drag to move, pinch to zoom</span><span class="arzoom"><span class="arzpair"><button type="button" class="arzb" data-arz="in" aria-label="Travel further">+</button><button type="button" class="arzb" data-arz="out" aria-label="Travel less far">&minus;</button></span><button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">No map preview for this area yet</p></div>
+      <div class="armap" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arhint" aria-hidden="true">Drag to move</span><span class="arzoom"><button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">No map preview for this area yet</p></div>
       <p class="arlabel" id="arvLabel" role="status"></p>
+      ${arSliderHTML('arvRange',AREA_KM,ki,'Maximum distance')}
       <p class="sr-only" id="arvRead" role="status" aria-live="polite">Within ${t.km} kilometres</p>
       <p class="arcount" id="arvCount" aria-live="polite"></p>
       <button type="button" class="btn btn-primary btn-block" id="arvGo">Show games</button>
@@ -9416,7 +9568,7 @@ const VIEWS={
             /* Near the picture's edge the map stops, so the pin moves off centre to stay on the right place (Joseph Spanti, 19 Dec 2026). */
             const sx=ox-(50-px)/100*MAP_W,sy=oy-(50-py)/100*MAP_H;
             map.querySelectorAll('.arring,.ardot').forEach(n=>n.style.translate=`${sx.toFixed(0)}px ${sy.toFixed(0)}px`);}};
-        const paint=()=>{t.km=AREA_KM[ri];
+        const paint=()=>{t.km=AREA_KM[ri];{const s=$('arvRange');if(+s.value!==ri+1)s.value=ri+1;arSliderPaint(s,AREA_KM);}
           ring.style.setProperty('--ar',(86+(190-86)*(ri/(AREA_KM.length-1))).toFixed(0)+'px');
           {const rd=$('arvRead'); if(rd)rd.textContent='Within '+t.km+' kilometres';}
           $('arvLabel').innerHTML=`Within <b>${t.km} km</b> of ${esc(t.name)}`;
@@ -9437,6 +9589,7 @@ const VIEWS={
           l.querySelectorAll('[data-arv]').forEach(b=>b.onclick=()=>{const o=parse(b.dataset.arv);pick(o.name,o.sub);});};
         $('arvQ').oninput=suggest;$('arvQ').onfocus=suggest;
         $('arvQ').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('arvSearch').classList.add('hidden');$('arvPick').classList.remove('hidden');$('arvChange').focus({preventScroll:true});}};
+        $('arvRange').addEventListener('input',e=>{ri=(+e.target.value||1)-1;paint();});
         wireArZoom(map,AREA_KM.length,()=>ri,n=>{ri=n;paint();haptic('tap');},()=>$('arvLocate').click());
         $('arvGo').onclick=()=>{const n=count();me.area=t.name;me.areaSub=t.sub;me.radius=String(t.km);
           setAreaLabel(me.area);render();pop();
@@ -9508,7 +9661,7 @@ const VIEWS={
         <button type="button" class="avatar xl addph" id="addPhoto" aria-label="Add a profile photo">${esc(me.name).slice(0,2).toUpperCase()}<span class="cam"><svg class="i sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span></button>
         <div><b class="pname">${esc(me.name)}</b><span>${esc(me.area)} · plays within ${me.radius} km</span><span>${me.style} player</span></div>
       </div>
-      <div class="pstats"><div><b>42</b><span>Games played</span></div><div><b>${memberOf}</b><span>Groups</span></div><div><b>${Object.keys(me.levels).length}</b><span>Sports</span></div></div>
+      <div class="pstats two">${/* Games played comes back once it counts real games (Joseph Spanti, 20 Dec 2026) */''}<div><b>${memberOf}</b><span>Groups</span></div><div><b>${Object.keys(me.levels).length}</b><span>Sports</span></div></div>
       <p class="hint" style="margin:8px 0 0">Your show-up rate is only visible to organisers of games you join.</p>
 
       <h2 class="sec">My sports and levels</h2>
@@ -9679,7 +9832,7 @@ const VIEWS={
         <button type="button" class="gpchoice" role="radio" data-gpm="bank" aria-checked="${v.m==='bank'}"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer to you</b><small>Players transfer to your PayID and you tick them off. No fees, but you check and chase payments yourself.</small></span><span class="gprad" aria-hidden="true"></span></button>
       </div>
       <h2 class="sec">Fees for in-app payments</h2>
-      <div class="feelines"><div><span>Campa booking fee</span><b>5%, inside your price</b></div><div><span>Card fee</span><b>1.65% + 30c</b></div><div><span>Players pay</span><b>The round price you set</b></div></div>
+      <div class="feelines"><div><span>Service fee</span><b>Added when players pay</b></div><div><span>Players pay</span><b>Your price plus the service fee</b></div><div><span>You get</span><b>Your full price</b></div></div>
       <div class="vfoot gpfoot"><button type="button" class="btn btn-primary btn-block" id="gpNext">Continue</button></div>`,
       after(){document.querySelectorAll('[data-gpm]').forEach(b=>b.onclick=()=>{v.m=b.dataset.gpm;document.querySelectorAll('[data-gpm]').forEach(x=>x.setAttribute('aria-checked',x===b));});
         document.getElementById('gpNext').onclick=()=>{gp.defApp=v.m==='app';if(v.m==='bank')gp.defBank=true;v.step=v.m==='app'?'stripe':'payid';route();};}};
@@ -9740,7 +9893,7 @@ const VIEWS={
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>
       <div class="tpane" id="w-pay" role="tabpanel">
-        <div class="walletcard"><span>Campa credit</span><b>${money(creditTotal())}</b><small>${Object.entries(wallet.credits).filter(([,v])=>v>0).map(([k,v])=>`${money(v)} with ${esc(k)}`).join(' · ')||'From drop-outs. Credit is kept with the group you paid.'}</small><small>Used first on your next paid game with that group. Ask for it back on your card any time, less the card fee.</small></div>
+        <div class="walletcard"><span>Campa credit</span><b>${money(creditTotal())}</b><small>${Object.entries(wallet.credits).filter(([,v])=>v>0).map(([k,v])=>`${money(v)} with ${esc(k)}`).join(' · ')||(creditTotal()>0?'Used first on your next paid game.':'If you drop out of a paid game, your credit shows here.')}</small></div>
         <h2 class="sec">Pay with</h2>
         <div class="list"><div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><div class="main"><b>Apple Pay</b><span>Default</span></div></div>
         ${wallet.card?`<div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>${wallet.card}</b><span>Expires ${wallet.exp||'08/28'}</span></div><button class="btn btn-outline btn-sm" id="cardRemove">Remove</button></div>`:''}</div>
@@ -9748,8 +9901,8 @@ const VIEWS={
         <button class="btn btn-secondary btn-block" data-view="addcard">${wallet.card?'Replace card':'Add a card'}</button>
         ${PASSES_ON?`<h2 class="sec">Group passes</h2>
         <div class="list">${Object.entries(wallet.passes).map(([n,v])=>`<div class="row" style="cursor:default"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${n}</b><span>${v.left} of ${v.of} games left</span><div class="minibar"><i style="width:${v.left/v.of*100}%"></i></div></div></div>`).join('')}</div>`:''}
-        <h2 class="sec">History</h2>
-        <div class="list">${wallet.history.map(h=>`<div class="row" style="cursor:default"><div class="main"><b>${esc(h.t)}</b><span>${h.d}</span></div><div class="end"><strong style="color:${h.a>0?'var(--green-500)':'var(--green-900)'}">${h.a>0?'+':h.a<0?'−':''}${money(Math.abs(h.a))}</strong></div></div>`).join('')}</div>
+        ${wallet.history.length?`<h2 class="sec">History</h2>
+        <div class="list">${wallet.history.map(h=>`<div class="row" style="cursor:default"><div class="main"><b>${esc(h.t)}</b><span>${h.d}</span></div><div class="end"><strong style="color:${h.a>0?'var(--green-500)':'var(--green-900)'}">${h.a>0?'+':h.a<0?'−':''}${money(Math.abs(h.a))}</strong></div></div>`).join('')}</div>`:''}
       </div>
       <div class="tpane hidden" id="w-host" role="tabpanel">${hubHTML()}      </div>`,
       after(){document.querySelectorAll('#subBody [data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));
@@ -10183,13 +10336,20 @@ let calView='agenda', calSport='all', calSel=null, calShow='all', calSp=[];
 const BASE=new Date(AY,AM,AD); // this week's Monday (real date, 17 Dec 2026)
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+/* Calendar filter folding, the same as the other filter sheets (20 Dec 2026). */
+var CF_KEYS=['show','sports'];
+var cfOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.calFilterFold')||'null');if(Array.isArray(v))return v.filter(k=>CF_KEYS.includes(k));}catch(e){}return CF_KEYS.slice();})();
+const cfVis=()=>[...document.querySelectorAll('#cfBody .fx:not(.hidden)')].map(s=>s.dataset.cf);
+function cfSync(){document.querySelectorAll('#cfBody .fx').forEach(s=>{const on=cfOpen.includes(s.dataset.cf);s.classList.toggle('open',on);s.querySelector('.fxh').setAttribute('aria-expanded',on);});
+  const any=cfVis().some(k=>!cfOpen.includes(k));document.getElementById('cfAll').setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('cfAllIc').innerHTML=any?FX_UP:FX_DN;document.getElementById('cfAll').style.visibility=cfVis().length>1?'':'hidden';/* one section: its own heading folds it */}
+function cfFold(list){cfOpen=list;try{localStorage.setItem('campa.calFilterFold',JSON.stringify(cfOpen));}catch(e){}cfSync();}
 function cfPaint(){const $=id=>document.getElementById(id);if(!$('cfSports'))return;
   const have=SPORTS.filter(x=>x!=='all'&&(calSp.includes(x)||games.some(g=>g.sport===x&&!g.cancelled)));
   $('cfSports').innerHTML=have.map(x=>{const on=calSp.includes(x);return `<button class="cat" type="button" data-cs="${x}" aria-pressed="${on}" aria-label="${label(x)}, ${on?'shown':'not picked'}"><span class="ci">${ico(x,'i sm')}<span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></span>${label(x)}</button>`;}).join('');
   document.querySelector('#cfBody [data-cf=sports]').classList.toggle('hidden',have.length<2);/* one sport only (TRIAL): nothing to pick */
   document.querySelectorAll('#cfBody [data-cshow]').forEach(b=>{const on=b.dataset.cshow===calShow;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
   $('cfvShow').textContent={all:'All',host:'Hosting',play:'Playing'}[calShow];
-  $('cfvSports').textContent=calSp.length?calSp.map(label).join(', '):'All sports';
+  cfSync();$('cfvSports').textContent=calSp.length?calSp.map(label).join(', '):'All sports';
   const n=calGames().filter(g=>!isPast(g)).length;$('cfiltDone').textContent=n?`Show ${n} ${n===1?'game':'games'}`:'No games match';
   const k=(calShow!=='all'?1:0)+(calSp.length?1:0);$('cfiltClear').disabled=!k;
   const cb=$('cfiltBadge');if(cb){cb.classList.toggle('hidden',!k);cb.textContent=k||'';}
@@ -10350,6 +10510,7 @@ function markFoots(){const sc=document.querySelector('.screen:not(.hidden)');if(
   sc.querySelectorAll('.vfoot').forEach(f=>{const n=f.nextElementSibling;f.classList.toggle('stuck',!!n&&n.getBoundingClientRect().top>sb+1);});}
 document.addEventListener('scroll',markFoots,{capture:true,passive:true});addEventListener('resize',markFoots,{passive:true});
 function show(id){
+  {const jb=document.getElementById('joinBar');if(jb){jb.classList.add('hidden');jb.classList.remove('confirmed','fx-join');jb.innerHTML='';}}
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!==id));
   const inGame=id==='screen-game', sub=inGame||id==='screen-people'||id==='screen-sub';
   document.getElementById('tabs').classList.toggle('hidden',sub);
@@ -10378,9 +10539,9 @@ function show(id){
 /* Notifications tab shows the number of unread notifications, like the Groups badge. */
 function updateNBadge(){const nb=document.getElementById('nBadge');if(!nb)return;
   const n=document.querySelectorAll('#tab-notifications > .list .unreaddot').length;
-  nb.textContent=n>9?'9+':n;nb.classList.toggle('hidden',!n);
+  nb.textContent=n>99?'99+':n;nb.classList.toggle('hidden',!n);/* the real number, so it visibly drops as you read (20 Dec 2026) */
   const btn=nb.closest('button');if(btn)btn.setAttribute('aria-label',`Notifications${n?', '+n+' unread':''}`);}
-(function(){document.querySelectorAll('#tab-notifications > .list').forEach(l=>new MutationObserver(()=>{updateNBadge();sectionNotes();}).observe(l,{childList:true,subtree:true}));updateNBadge();})();
+(function(){document.querySelectorAll('#tab-notifications > .list').forEach(l=>new MutationObserver(syncNotes).observe(l,{childList:true,subtree:true}));updateNBadge();})();
 
 /* Move the tab pill under the current tab's icon. */
 /* Bottom menu: Liquid Glass lens.
@@ -10517,7 +10678,8 @@ document.addEventListener('click',e=>{
   const sg=e.target.closest('[data-sheetgame]'); if(sg){closeSheet();openGame(sg.dataset.sheetgame);return;}
   const cs=e.target.closest('[data-cs]'); if(cs){const x=cs.dataset.cs;calSp=calSp.includes(x)?calSp.filter(y=>y!==x):[...calSp,x];renderCalendar();return;}
   const csh=e.target.closest('[data-cshow]'); if(csh){calShow=csh.dataset.cshow;renderCalendar();return;}
-  const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const sec=cfh.parentElement,on=!sec.classList.contains('open');sec.classList.toggle('open',on);cfh.setAttribute('aria-expanded',on);return;}
+  if(e.target.closest('#cfAll')){cfFold(cfVis().some(k=>!cfOpen.includes(k))?CF_KEYS.slice():[]);return;}
+  const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const k=cfh.parentElement.dataset.cf;cfFold(cfOpen.includes(k)?cfOpen.filter(x=>x!==k):cfOpen.concat(k));return;}
   const cd=e.target.closest('[data-cd]'); if(cd){if(calView==='agenda'&&!calSel&&document.querySelector(`#calList .dayhead[data-dayk="${cd.dataset.cd}"]`)){calJump(cd.dataset.cd);return;}calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
   const vw=e.target.closest('[data-view]'); if(vw&&vw.dataset.view==='offer'){openOffer(vw.dataset.offer);return;} if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
@@ -10832,7 +10994,7 @@ function openPay(g,mode){
     b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${g.venue}</span><span>Spot held for 24 hours</span></div></div>
       <div class="bankbox"><div><span>Amount</span><b>${money(p.amt)}</b></div><div><span>PayID</span><b>${org.toLowerCase().replace(/[^a-z0-9]+/g,'')}.${g.group.toLowerCase().split(' ')[0]}@payid.example</b></div><div><span>Reference</span><b>CU${1000+g.id}</b></div></div>
       <button class="btn btn-primary btn-block" id="payGo">I've sent ${money(p.amt)}</button>
-      <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':org+' confirms'} it. If it is not confirmed within 24 hours, the spot goes to the next person.</p>`;
+      <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':org+' confirms'} it. If it is not confirmed within 24 hours, the spot opens up and everyone waiting is told.</p>`;
     document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
     show2();return;}
   const total=dueOf(g)+FEE;
@@ -10939,7 +11101,7 @@ function dropConfirm(g,go){
   payOpener=document.activeElement;const r=refOf(g),c=dropCase(g),byPass=payOf(g).how==='pass',amt=byPass?'pass':money(dueOf(g)),h=Math.max(0,Math.round(hoursUntil(g)));
   const title={full:'Drop out of '+g.title+'?',fill:`You may lose your ${amt}`,none:`You'll lose your ${amt}`}[c];
   const warn=c==='full'?'':`<div class="dropwarn ${c}"><b>${c==='none'&&r.as==='none'?'This game has no refunds':`The game starts in ${h} hour${h===1?'':'s'}`}</b><span>${c==='fill'?`It's inside the ${r.hrs}-hour refund window, so you're refunded only if someone from the waitlist takes your spot.`:r.as==='none'?`${esc((groups.find(x=>x.name===g.group)||{}).organiser||'The organiser')} has set no refunds for drop-outs.`:`It's inside the ${r.hrs}-hour refund window, so the ${amt} you paid isn't refunded.`}</span></div>`;
-  const due=dueOf(g),fee=dropFee(due);
+  const due=dueOf(g);
   const body=c==='full'?(byPass?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You used 1 pass for this game. It goes straight back on your ${esc(g.group)} pass.</p>`
       :payOf(g).how==='credit'?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt} with credit. It goes straight back as Campa credit.</p>`
       :`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt}. Choose how you want it back.</p>`):warn;
@@ -10950,7 +11112,7 @@ function dropConfirm(g,go){
     ?`<button class="btn btn-primary btn-block" id="cfOk">Drop out and keep ${amt} as credit</button><button class="btn btn-ghost btn-block" id="cfNo">Keep my spot</button>`
     :c==='full'
     ?`<button type="button" class="sbopt" data-dropto="credit"><span class="refamt">${amt}</span><span><b>Keep as credit</b><span class="tag going sbtag">Full amount</span><small>Ready straight away and used on your next game. You can cash it out later.</small></span></button>
-      <button type="button" class="sbopt" data-dropto="card"><span class="refamt">${money(due-fee)}</span><span><b>Refund to card</b><small>${amt} less ${money(fee)} in card and booking fees, back on ${esc(wallet.card||'your card')} in 3 to 5 business days.</small></span></button>
+      <button type="button" class="sbopt" data-dropto="card"><span class="refamt">${money(due)}</span><span><b>Refund to card</b><small>Your game price, back on ${esc(wallet.card||'your card')} in 3 to 5 business days. The service fee isn't refunded.</small></span></button>
       <button class="btn btn-ghost btn-block" id="cfNo">Keep my spot</button>`
     :`<button class="btn btn-danger-solid btn-block" id="cfOk">${c==='none'?'Drop out without a refund':c==='fill'?'Drop out anyway':'Drop out'}</button><button class="btn btn-secondary btn-block" id="cfNo">Keep my spot</button>`;
   document.getElementById('payTitle').textContent=title;
@@ -10994,7 +11156,7 @@ const DOCS={
     <h3>What we do</h3>
     <p>We help organisers post social games and help players reply, join a waitlist and see where they stand. We do not run the games, book the courts or supervise play. The organiser does that.</p>
     <h3>Turning up</h3>
-    <p>If you say you are in, the organiser has held a spot for you. Mark yourself out as soon as you know you cannot make it, so the next person gets it. Organisers can remove players who repeatedly fail to turn up.</p>
+    <p>If you say you are in, the organiser has held a spot for you. Mark yourself out as soon as you know you cannot make it, so someone else can play. Organisers can remove players who repeatedly fail to turn up.</p>
     <h3>Playing safely</h3>
     <p>You play at your own risk. Check that you are fit to play, and that the venue and the format suit you. We are not responsible for injuries, lost property or disputes between players.</p>
     <h3>Behaviour</h3>
@@ -11255,6 +11417,13 @@ function showInPreview(strip,i){
 /* The play-area map is a still image with a circle over it, so there is no map zoom to clash
    with: + and - and a two-finger pinch all mean the same thing, how far you will travel.
    Plus is further, because the readout under the map counts in kilometres (Joseph, 9 Dec 2026). */
+/* Distance slider, the same part as MAIN (20 Dec 2026). */
+function arSliderHTML(id,steps,i,label){return `<div class="lvslider arslider${steps.length>12?' cont':''}"><span class="lvtrack" aria-hidden="true"></span><span class="lvdots" aria-hidden="true">${steps.length>12?'':steps.map(()=>'<i></i>').join('')}</span>
+      <input class="lvrange" type="range" min="1" max="${steps.length}" step="1" value="${i+1}" id="${id}" aria-label="${label}" aria-valuetext="${steps[i]} kilometres"></div>
+    <div class="lvends" aria-hidden="true"><span>${steps[0]} km</span><span>${steps[steps.length-1]} km</span></div>`;}
+function arSliderPaint(r,steps){const i=+r.value,box=r.closest('.arslider');r.setAttribute('aria-valuetext',steps[i-1]+' kilometres');
+  box.querySelector('.lvtrack').style.setProperty('--fill',((i-1)/(steps.length-1)*100)+'%');
+  box.querySelectorAll('.lvdots i').forEach((d,n)=>d.classList.toggle('on',n<i));}
 function wireArZoom(map,n,get,set,locate){
   if(!map||map.dataset.arz)return; map.dataset.arz='1';
   const btn=k=>map.querySelector('[data-arz="'+k+'"]');
@@ -11568,16 +11737,16 @@ document.getElementById('filtPop').addEventListener('click',e=>{const gt=e.targe
    Show only has Has spots alone: saving is off here and there is one group, so Friends going,
    Hosts you follow, Saved and Near public transport do not apply. */
 var FX_KEYS=['games','sort','tod','gtype','price','lv','vibe','only'];
-var FX_DEFAULT=['games','tod','gtype','sort'];
+var FX_DEFAULT=FX_KEYS.slice();/* all open to start with (20 Dec 2026) */
 var FX_WHEN={upcoming:'Any time',today:'Today',tomorrow:'Tomorrow',weekend:'This weekend'};
 var FX_PB=[['any','Any',0,30],['free','Free',0,0],['u10','Under $10',0,9],['10to20','$10 to $20',10,20],['20p','$20+',20,30]];
 var FX_SORT={date:'Soonest',near:'Closest',spots:'Most spots left',price:'Lowest price',az:'A to Z'};
 var FX_UP='<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',FX_DN='<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>';
-var fxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.filterOpen')||'null');if(Array.isArray(v))return v.filter(k=>FX_KEYS.includes(k));}catch(e){}return FX_DEFAULT.slice();})();
-var fxSave=()=>{try{localStorage.setItem('campa.filterOpen',JSON.stringify(fxOpen));}catch(e){}};
+var fxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.filterFold')||'null');if(Array.isArray(v))return v.filter(k=>FX_KEYS.includes(k));}catch(e){}return FX_DEFAULT.slice();})();
+var fxSave=()=>{try{localStorage.setItem('campa.filterFold',JSON.stringify(fxOpen));}catch(e){}};
 var fxVisibleKeys=()=>FX_KEYS.filter(k=>{const el=document.querySelector(`#fxBody .fx[data-fx="${k}"]`);return el&&el.offsetParent!==null;});
 function fxSyncOpen(){
-  document.querySelectorAll('#fxBody .fx').forEach(el=>{const on=true;/* every section always open (19 Dec 2026) */el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+  document.querySelectorAll('#fxBody .fx').forEach(el=>{const on=fxOpen.includes(el.dataset.fx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
   const vis=fxVisibleKeys(),any=vis.some(k=>!fxOpen.includes(k)),b=document.getElementById('fxAll');
   if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('fxAllIc').innerHTML=any?FX_UP:FX_DN;}
 }
@@ -11932,13 +12101,14 @@ function obRender(){
       <span class="arring" id="arRing" aria-hidden="true"></span>
       <span class="ardot" aria-hidden="true"></span>
       <span class="arfade" aria-hidden="true"></span>
-      ${ob.areas.length?'<span class="arhint" aria-hidden="true">Drag to move, pinch to zoom</span>':''}
+      ${ob.areas.length?'<span class="arhint" aria-hidden="true">Drag to move</span>':''}
       <span class="arzoom">
-        <span class="arzpair"><button type="button" class="arzb" data-arz="in" aria-label="Travel further">+</button><button type="button" class="arzb" data-arz="out" aria-label="Travel less far">&minus;</button></span>
+        
         <button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span>
     </div>
     <p class="arlabel" id="arLabel" role="status">Within <b>${ob.radius} km</b> of ${esc(ob.areas[0]||'your area')}</p>
     <p class="sr-only" id="arRead" role="status" aria-live="polite">Within ${ob.radius} kilometres</p>
+    ${ob.areas.length?arSliderHTML('arRange',AR,ai,'How far will you travel'):''}
     <p class="hint" style="margin:14px 0 0">You can search any other area from Home once you are in.</p>
     <div class="onb-foot">${next('Continue',!ob.areas.length)}</div>`;}
   if(key==='role') h=`<h1 id="onbTitle">How will you use ${BRAND}?</h1><p class="lead">This only changes where you start. You can do both any time.</p>
@@ -11999,12 +12169,14 @@ function obRender(){
   if(arMap&&arMap.querySelector('.arzoom')){
     const AR=AREA_KM, ring=el.querySelector('#arRing'), lab=el.querySelector('#arLabel');
     let i=Math.max(0,AR.indexOf(ob.radius)); if(i<0)i=0;
-    const paintAr=()=>{const km=AR[i];
+    const rng=el.querySelector('#arRange');
+    const paintAr=()=>{const km=AR[i];if(rng){if(+rng.value!==i+1)rng.value=i+1;arSliderPaint(rng,AR);}
       ob.radius=km;
       /* 86px at the smallest, 190px at the largest, eased so the steps feel even. */
       ring.style.setProperty('--ar', (86 + (190-86) * (i/(AR.length-1))).toFixed(0)+'px');
       lab.innerHTML='Within <b>'+km+' km</b> of '+esc(ob.areas[0]||'your area');
       const rd=el.querySelector('#arRead'); if(rd)rd.textContent='Within '+km+' kilometres';};
+    if(rng)rng.addEventListener('input',()=>{i=(+rng.value||1)-1;paintAr();});
     wireArZoom(arMap,AR.length,()=>i,n=>{i=n;paintAr();},()=>{
       const l=el.querySelector('[data-ob="locate"]'); if(l)l.click();});
     paintAr();
@@ -12416,22 +12588,23 @@ function renderNeedsYou(){const el=document.getElementById('needsYou');if(!el)re
      section above the list was saying the same thing twice (Joseph, 8 Dec 2026). These are
      host to-dos, so they join the Hosting list as rows like any other alert. */
   const hl=document.getElementById('nHostList');if(!hl)return;
-  /* Rows may have moved into the main list: clear them wherever they are, or each re-sort added copies (18 Dec 2026). */document.querySelectorAll('#tab-notifications [data-ny]').forEach(x=>x.remove());
+  /* Rows may have moved into the main list: clear them wherever they are, or each re-sort added copies (18 Dec 2026). */noteSeen();document.querySelectorAll('#tab-notifications [data-ny]').forEach(x=>(x.closest('.swipe')||x).remove());
   const items=needsYouItems();
   const imps={'Payments to confirm':1,'Below the minimum':1,'Spots to fill':3};
   /* The bar, its two labels and the when-pill were three more things to read on a card that
      already had a title and a line of detail. The count now reads as words in that same
      line, and the slot on the right carries when the game is, since one of these is a
      standing state rather than something that happened at a time (Joseph, 9 Dec 2026). */
-  const html=items.map(it=>{const g=it.g,[pl]=whenPill(g);
+  const keyOf=it=>nKey(it.g.id,it.t,it.x);
+  const html=items.filter(it=>NSEEN[keyOf(it)]!==2).map(it=>{const g=it.g,[pl]=whenPill(g);
     const count=it.bar?`${it.bar[0]} of ${it.bar[1]} in, ${it.x.toLowerCase()}`:it.x;
-    return `<button class="row nyrow" data-ny="1" data-kind="game" data-role="host" data-imp="${imps[it.t]||3}" data-open="${g.id}">
+    return `<button class="row nyrow" data-ny="1" data-nkey="${esc(keyOf(it))}" data-kind="game" data-role="host" data-imp="${imps[it.t]||3}" data-open="${g.id}">
       <span class="sicon ny-${it.i||'users'}">${nyIcon(it.i)}</span>
       <span class="main"><b>${it.t}</b><span>${esc(count)} \u00b7 ${esc(g.title)}</span></span>
       <span class="ntime nwhen" data-t="">${esc(pl)} ${esc(g.time)}</span>
-      <span class="unreaddot" aria-label="Needs you"></span>
+      ${nDot(keyOf(it),'Needs you')}
     </button>`;}).join('');
-  if(html)hl.insertAdjacentHTML('afterbegin',html);
+  if(html)hl.insertAdjacentHTML('afterbegin',html);initSwipe();
   const head=document.getElementById('nLatestHead');if(head)head.classList.add('hidden');
   sortLatest();}
 
@@ -13205,10 +13378,6 @@ function holdHome(){
   document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('fxswipe'))fade(t);},true);
   document.addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(all)),true);
   window.addEventListener('resize',all);})();
-
-/* Filter section headers are labels now, so keep them out of the tab order (19 Dec 2026). */
-(function(){const fix=()=>document.querySelectorAll('.fx>button.fxh').forEach(b=>{if(b.tabIndex!==-1){b.tabIndex=-1;b.removeAttribute('aria-expanded');}});
-  fix();['fxBody','nxBody','cfBody','pfBody'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(fix).observe(el,{childList:true,subtree:true});});})();
 </script>
 
 </body>
