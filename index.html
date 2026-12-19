@@ -5897,11 +5897,11 @@ let nFilt='all',nOrder='urgency';
 let nx={read:'all',types:[],when:'any',only:[]};
 const nxMins=w=>{const e=w.querySelector('.ntime');const t=e?((e.dataset&&e.dataset.t)||e.textContent||''):'';const n=parseFloat(t)||0;return /now/.test(t)?0:/m$/.test(t)?n:/h$/.test(t)?n*60:/d$/.test(t)?n*1440:/w$/.test(t)?n*10080:99999;};
 const nxPass=r=>{const unread=!!r.querySelector('.unreaddot'),urgent=!!(r.classList.contains('nurgent')||r.querySelector('.nurgent')),m=nxMins(r);
-  if(nFilt==='saved'&&r.dataset.saved!=='1')return false;if(nFilt!=='all'&&nFilt!=='saved'&&r.dataset.kind!==nFilt)return false;
+  if(nFilt!=='all'&&r.dataset.kind!==nFilt)return false;
   if(nx.read==='unread'&&!unread)return false;if(nx.read==='read'&&unread)return false;
   if(nx.types.length&&!nx.types.includes(r.dataset.kind))return false;
   if(nx.when==='today'&&m>=1440)return false;if(nx.when==='week'&&m>=10080)return false;if(nx.when==='older'&&m<10080)return false;
-  for(const o of nx.only){if(o==='urgent'&&!urgent)return false;if(o==='saved'&&r.dataset.saved!=='1')return false;if((o==='host'||o==='play')&&(r.dataset.nrole||'play')!==o)return false;}
+  for(const o of nx.only){if(o==='urgent'&&!urgent)return false;if((o==='host'||o==='play')&&(r.dataset.nrole||'play')!==o)return false;}
   return true;};
 const nxCount=()=>(nx.read!=='all'?1:0)+(nx.types.length?1:0)+(nx.when!=='any'?1:0)+nx.only.length+(nFilt!=='all'?1:0);
 function applyNoteFilter(){
@@ -5910,20 +5910,16 @@ function applyNoteFilter(){
   if(typeof nxPaint==='function')nxPaint(shown);
   /* No divider under the last alert you can see, even when filtered rows sit after it (Joseph, 6 Dec 2026). */
   document.querySelectorAll('#tab-notifications > .list').forEach(l=>{const vis=[...l.children].filter(w=>!w.classList.contains('hidden'));l.querySelectorAll('.lastvis').forEach(w=>w.classList.remove('lastvis'));if(vis.length)vis[vis.length-1].classList.add('lastvis');});
-  const sc=document.getElementById('nSavedCount');if(sc){const n=document.querySelectorAll('#tab-notifications > .list [data-saved="1"]').length;sc.textContent=n||'';sc.classList.toggle('hidden',!n);}
   const em=document.getElementById('nFollowEmpty'),empty=!shown&&(f!=='all'||nxCount()>0);
   em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
-  em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):f==='saved'?emptyState('<svg class="i" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>','Nothing saved yet','Swipe left on a notification you\'ve read and tap Save. Saved ones stay until you remove them.'):emptyState(EI.users,'No updates from people you follow','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>');}
-/* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread, Save (or Unsave) and Delete.
-   Saved notifications get a bookmark next to the time, appear under the Saved tab and are never cleared automatically. */
-const SA_I={read:'<path d="M20 6 9 17l-5-5"/>',unread:'<circle cx="12" cy="12" r="4"/>',save:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',del:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+  em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):emptyState(EI.users,'No updates from people you follow','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>');}
+/* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread and Delete.
+   Save was removed (Joseph Spanti, 19 Dec 2026). */
+const SA_I={read:'<path d="M20 6 9 17l-5-5"/>',unread:'<circle cx="12" cy="12" r="4"/>',del:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
 function saBtn(k,cls,l){return `<button type="button" class="sa ${cls}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SA_I[k]}</svg>${l}</button>`;}
-function swipeActs(w){const row=w.querySelector('.swipe-row')||w.lastElementChild;const unread=!!(row&&row.querySelector('.unreaddot'));const saved=w.dataset.saved==='1';
-  const a=w.querySelector('.swipe-acts');a.innerHTML=unread?saBtn('read','sa-read','Read'):saBtn('unread','sa-read','Unread')+saBtn('save','sa-save',saved?'Unsave':'Save')+saBtn('del','sa-del','Delete');
-  a.style.width=(unread?80:240)+'px';}
-function markSaved(w,on){w.dataset.saved=on?'1':'';const row=w.querySelector('.swipe-row');let m=row.querySelector('.nsaved');
-  if(on&&!m){const t=row.querySelector('.ntime');(t||row.lastElementChild).insertAdjacentHTML('beforebegin','<svg class="i sm nsaved" viewBox="0 0 24 24" role="img" aria-label="Saved"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>');}
-  if(!on&&m)m.remove();}
+function swipeActs(w){const row=w.querySelector('.swipe-row')||w.lastElementChild;const unread=!!(row&&row.querySelector('.unreaddot'));
+  const a=w.querySelector('.swipe-acts');a.innerHTML=unread?saBtn('read','sa-read','Read'):saBtn('unread','sa-read','Unread')+saBtn('del','sa-del','Delete');
+  a.style.width=(unread?80:160)+'px';}
 /* Trash: swipe a row left (or tab to it) to restore it to the Alerts list. */
 const TRASH_SRC=new Map();let trashSeq=0;
 function trashRowHtml(icon,title,sub,tid){return `<div class="swipe tsw"${tid?` data-tid="${tid}"`:''}><div class="swipe-acts" style="width:88px"><button type="button" class="sa sa-save" style="width:88px;flex-basis:88px" data-restore><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</button></div><div class="row swipe-row" style="cursor:default">${icon}<div class="main"><b>${title}</b><span>${sub}</span></div></div></div>`;}
@@ -5987,8 +5983,7 @@ function initSwipeList(list){if(!list)return;
     const b=e.target.closest('.sa');if(!b)return;e.stopPropagation();const w=b.closest('.swipe'),row=w.querySelector('.swipe-row');
     if(b.classList.contains('sa-del')){w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
       if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',(sp?sp.textContent.split(' · ')[0]:'')+' · deletes in 30 days',tid));}
-      w.remove();updateNBadge();applyNoteFilter();toast(w.dataset.saved==='1'?'Removed from Saved and moved to Trash.':'Moved to Trash.');},200);return;}
-    if(b.classList.contains('sa-save')){const on=w.dataset.saved!=='1';markSaved(w,on);swipeActs(w);set(w,0,true);applyNoteFilter();toast(on?'Saved. Find it under the Saved tab.':'Removed from Saved.');return;}
+      w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
     const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{const t=row.querySelector('.nchev');t?t.insertAdjacentHTML('beforebegin','<span class="unreaddot" aria-label="Unread"></span>'):row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tab-notifications .swipe'))closeAll(null);});
@@ -6757,7 +6752,7 @@ function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on
 function nxClear(){nFilt='all';nx={read:'all',types:[],when:'any',only:[]};nOrder='urgency';renderNeedsYou();sortLatest();applyNoteFilter();}
 function nxPaint(shown){const $=id=>document.getElementById(id);if(!$('nxBody')||!window.NX_KEYS)return;
   if(shown==null)shown=[...document.querySelectorAll('#tab-notifications > .list [data-kind]')].filter(r=>!r.classList.contains('hidden')).length;
-  const TN={game:'Games',group:'Groups',following:'People'},ON={urgent:'Needs you',host:'Hosting',play:'Playing',saved:'Saved'};
+  const TN={game:'Games',group:'Groups',following:'People'},ON={urgent:'Needs you',host:'Hosting',play:'Playing'};
   const V={sort:nOrder==='time'?'Newest first':'Most urgent',show:{all:'All',unread:'Unread',read:'Read'}[nx.read],
     type:nx.types.length?nx.types.map(t=>TN[t]).join(', '):'All types',when:{any:'Any time',today:'Today',week:'This week',older:'Older'}[nx.when],
     only:!nx.only.length?'Any':nx.only.length===1?ON[nx.only[0]]:ON[nx.only[0]]+' +'+(nx.only.length-1)};
