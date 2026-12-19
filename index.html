@@ -4548,7 +4548,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
       <button class="row" data-kind="group" data-group="Tennis Social" data-imp="5"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div><div class="main"><b>New game</b><span>Sat social doubles · 4 spots left</span></div><div class="end">3h</div></button>
     </div>
     <div id="nFollowEmpty" class="hidden"></div>
-    <p class="hint" id="nNote">Swipe left to save or delete. Read alerts clear after 90 days; saved ones stay. Choose what you get in Settings.</p>
+    <p class="hint" id="nNote">Swipe left to mark as read or unread, or delete. Read alerts clear after 90 days. Choose what you get in Settings.</p>
     <div id="nTrash" class="hidden">
       <p class="hint notice">Notifications you have read move here after 14 days, and are deleted for good 30 days after that. Swipe left on one and tap Restore to bring it back to your Alerts inbox.</p>
       <div class="list" id="trashList">
@@ -10193,7 +10193,7 @@ function calSpy(){if(calView!=='agenda'||calSel)return;const sc=document.getElem
   const heads=[...document.querySelectorAll('#calList .dayhead[data-dayk]')];if(!heads.length)return;
   if(calPin&&calPinY!=null&&Math.abs(sc.scrollTop-calPinY)>40)calPin=null;
   let k=calPin;
-  if(!k){const lim=st.getBoundingClientRect().bottom+12;k=heads[0].dataset.dayk;for(const h of heads){if(h.getBoundingClientRect().top<=lim)k=h.dataset.dayk;else break;}
+  if(!k){const lim=st.getBoundingClientRect().bottom+12;k=heads[0].dataset.dayk;/* list still behind the loading placeholder: keep the first day */if(heads[0].getClientRects().length)for(const h of heads){if(h.getBoundingClientRect().top<=lim)k=h.dataset.dayk;else break;}
     if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2&&sc.scrollTop>0){/* at the very bottom: the last day that's on screen */const vis=heads.filter(h=>h.getBoundingClientRect().top<sc.getBoundingClientRect().bottom-40);if(vis.length)k=vis[vis.length-1].dataset.dayk;}}
   document.querySelectorAll('#calGrid .wd[data-cd]').forEach(b=>{const on=b.dataset.cd===k;if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',on);});}
 function calJump(k){const sc=document.getElementById('tab-calendar'),st=sc.querySelector('.calsticky'),h=document.querySelector(`#calList .dayhead[data-dayk="${k}"]`);if(!h)return;
@@ -10316,7 +10316,7 @@ function skeleton(id,variant,ms=600){
   w.innerHTML=(SK_LAYOUT[variant||id]||SK_LAYOUT['screen-sub'])();
   kids[0].before(w);sc.setAttribute('aria-busy','true');
   skTimer=setTimeout(clearSkeleton,ms);}
-function clearSkeleton(){clearTimeout(skTimer);document.querySelectorAll('.skwrap').forEach(w=>{w.parentElement.removeAttribute('aria-busy');w.remove();});document.querySelectorAll('.skhid').forEach(c=>c.classList.remove('skhid'));}
+function clearSkeleton(){clearTimeout(skTimer);document.querySelectorAll('.skwrap').forEach(w=>{w.parentElement.removeAttribute('aria-busy');w.remove();});document.querySelectorAll('.skhid').forEach(c=>c.classList.remove('skhid'));requestAnimationFrame(calSpy);}
 
 /* Sticky save bars: mark them while they float over content (see .vfoot). */
 function markFoots(){const sc=document.querySelector('.screen:not(.hidden)');if(!sc)return;const sb=sc.getBoundingClientRect().bottom;

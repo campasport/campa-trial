@@ -12,3 +12,5 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - Area map: the pin stays on the right place near the edge of the map picture. Areas past the edge say "No map preview for this area yet".
 - Host Payments lists players still to be checked first, then card payments under way, then everyone who has paid.
 - Onboarding has four new photos, one for each message: walking to the courts, tapping Pay & play, friends at the padel net, and coffee on the bench.
+- Calendar opens with the first day highlighted, not Sunday.
+- The note under Alerts no longer mentions saving.
