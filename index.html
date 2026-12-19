@@ -7191,7 +7191,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <h2 class="dsec">Where you'll play</h2>
     <button type="button" class="dmap" data-dir="${g.id}" aria-label="${esc(venueOf(g).name)}: getting there">${venueMapHTML(g,160)}<span class="dpin">${DI.pin}</span><span class="dexp" aria-hidden="true">${VEXP_I}</span></button>
     <p class="dplace"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></p>
-    <p class="dlinks"><button type="button" class="ulink" data-dir="${g.id}">Open in Maps</button><button type="button" class="ulink" data-view="venue">Courts, parking and booking</button></p>`;
+    <p class="dlinks"><button type="button" class="ulink" data-dir="${g.id}">Open in Maps</button><button type="button" class="ulink" data-view="venue">Venue</button></p>`;
   const bar=document.getElementById('rsvpBar');
   bar.classList.toggle('hidden',!!g.cancelled);
   updateMsgBadge();
