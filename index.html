@@ -4298,6 +4298,11 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .fxtiles{display:grid;gap:8px}.fxtiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}.fxtiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fxtile{all:unset;box-sizing:border-box;cursor:pointer;height:76px;border:1px solid var(--grey-200);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font:500 13px/16px var(--body);color:var(--text-primary);padding:0 2px}
 .fxtile small{font-size:12px;line-height:14px;color:var(--text-tertiary)}
+/* Same 14px buffer above and below every tile's content (Joseph Spanti, 19 Dec 2026): tiles size to their
+   content instead of a fixed 76px, so one-line tiles aren't roomy and two-line ones aren't tight.
+   Selected tiles have a 2px border, so they take 1px less padding to stay the same size. */
+.fxtile{height:auto;padding:14px 2px}
+.fxtile[aria-checked="true"],.fxtile[aria-pressed="true"]{padding:13px 1px}
 .fxtile .i{width:22px;height:22px;color:var(--text-brand);margin-bottom:2px}
 .fxtile[aria-checked="true"]{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid);font-weight:600}
 .fxtile:focus-visible,.fxpill:focus-visible,.fxbar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
