@@ -4254,6 +4254,22 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .fxsportsum b{font-weight:600;color:var(--text-primary);font-size:15px}
 .fxb{padding:0 0 20px}
 .fx:not(.open) .fxb{display:none}
+/* Sort and filter sheets: every section is always open, no folding (Joseph Spanti, 19 Dec 2026).
+   Headers become plain labels: no chevron, no summary value, no open/close all button; a touch tighter. */
+#fxAll,#nxAll,#pfAll{display:none!important}
+.fx .fxb,.fx:not(.open) .fxb{display:block}
+.fx>.fxh{min-height:0;padding:16px 0 10px;cursor:default;pointer-events:none}
+.fx>.fxh .fxv,.fx>.fxh .fxchev{display:none}
+.fxb{padding:0 0 16px}
+/* One field height everywhere (Joseph, 11 Dec 2026; brought over from MAIN 19 Dec 2026): text fields, dropdowns, search boxes and the
+   chosen-area box are all 48px with a 12px radius, matching the Search sports box. Multi-line
+   text areas and the borderless rows in the New game form are left as they are. */
+:root{--field-h:48px}
+.field input:not(.sr-only):not([type=checkbox]):not([type=radio]),.field select{height:var(--field-h);box-sizing:border-box;padding-top:0;padding-bottom:0}
+.search{height:var(--field-h);box-sizing:border-box;padding-top:0;padding-bottom:0}
+.search.withfilt{padding-top:0;padding-bottom:0}
+.arpick:not(:has(small)){height:var(--field-h);box-sizing:border-box;padding:0 12px 0 16px;gap:8px;border-radius:var(--radius-xl)}
+.arpick:not(:has(small)) b{font-weight:600;font-size:var(--text-md)}/* chosen area stays semibold (Joseph, 12 Dec 2026) */
 .fxsum{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--text-tertiary)}
 .fxsum b{color:var(--text-primary);font-weight:600}
 .fxsum.muted{font-size:13px}
@@ -6716,7 +6732,7 @@ function sortLatest(){
 var NX_KEYS=['sort','show','type','when','only'],NX_DEFAULT=['sort','show','type'];
 var nxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.alertFilterOpen')||'null');if(Array.isArray(v))return v.filter(k=>NX_KEYS.includes(k));}catch(e){}return NX_DEFAULT.slice();})();
 function nxSave(){try{localStorage.setItem('campa.alertFilterOpen',JSON.stringify(nxOpen));}catch(e){}}
-function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on=nxOpen.includes(el.dataset.nx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+function nxSync(){document.querySelectorAll('#nxBody .fx').forEach(el=>{const on=true;/* every section always open (19 Dec 2026) */el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
   const any=NX_KEYS.some(k=>!nxOpen.includes(k)),b=document.getElementById('nxAll');if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('nxAllIc').innerHTML=any?'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>':'<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>';}}
 function nxClear(){nFilt='all';nx={read:'all',types:[],when:'any',only:[]};nOrder='urgency';renderNeedsYou();sortLatest();applyNoteFilter();}
 function nxPaint(shown){const $=id=>document.getElementById(id);if(!$('nxBody')||!window.NX_KEYS)return;
@@ -11482,7 +11498,7 @@ var fxOpen=(()=>{try{const v=JSON.parse(localStorage.getItem('campa.filterOpen')
 var fxSave=()=>{try{localStorage.setItem('campa.filterOpen',JSON.stringify(fxOpen));}catch(e){}};
 var fxVisibleKeys=()=>FX_KEYS.filter(k=>{const el=document.querySelector(`#fxBody .fx[data-fx="${k}"]`);return el&&el.offsetParent!==null;});
 function fxSyncOpen(){
-  document.querySelectorAll('#fxBody .fx').forEach(el=>{const on=fxOpen.includes(el.dataset.fx);el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
+  document.querySelectorAll('#fxBody .fx').forEach(el=>{const on=true;/* every section always open (19 Dec 2026) */el.classList.toggle('open',on);el.querySelector('.fxh').setAttribute('aria-expanded',on);});
   const vis=fxVisibleKeys(),any=vis.some(k=>!fxOpen.includes(k)),b=document.getElementById('fxAll');
   if(b){b.setAttribute('aria-label',any?'Expand all':'Collapse all');document.getElementById('fxAllIc').innerHTML=any?FX_UP:FX_DN;}
 }
@@ -13106,6 +13122,10 @@ function holdHome(){
   document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('fxswipe'))fade(t);},true);
   document.addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(all)),true);
   window.addEventListener('resize',all);})();
+
+/* Filter section headers are labels now, so keep them out of the tab order (19 Dec 2026). */
+(function(){const fix=()=>document.querySelectorAll('.fx>button.fxh').forEach(b=>{if(b.tabIndex!==-1){b.tabIndex=-1;b.removeAttribute('aria-expanded');}});
+  fix();['fxBody','nxBody','cfBody','pfBody'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(fix).observe(el,{childList:true,subtree:true});});})();
 </script>
 
 </body>
