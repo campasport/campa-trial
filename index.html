@@ -4343,6 +4343,37 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .seatline .seatwait{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--text-brand-secondary,var(--bg-brand-solid));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #detail .seat .avatar.smore{background:var(--grey-100);color:var(--text-secondary);font-weight:600}
 #detail .seatline .sfull{color:var(--text-primary);font-weight:600}
+/* Game page, tighter (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): info rows match the game card (15px),
+   20px icons, 16px between rows, 15px description, 20px on both sides of every line. Level sits in the line under the
+   title, "Replies close" is gone from the page, and the price line is one short line. */
+#detail .irow{gap:16px;margin:0 0 16px}
+#detail .irow .di{width:20px;height:20px;margin-top:0}
+#detail .irow .it b,#detail .whorow .it b{font-size:15px;line-height:20px}
+#detail .irow .it span,#detail .whorow .it span{margin-top:0}
+#detail .dbody{font-size:15px;line-height:23px}
+#detail .dawrap .dmore{font-size:15px}
+#detail .drule{margin:20px 0}
+#detail .dtoprule,#detail .qnotes + .dtoprule,#detail .alertnudge + .dtoprule{margin-top:20px}
+#detail .dsec{margin-bottom:14px}
+#detail .dtitle{margin:20px 0 6px}
+#detail .vrow{margin-bottom:16px}
+/* Organiser under the title, like Airbnb (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): first thing under the
+   summary line, text the same size as the info rows (15px name line, 14px group link), 40px photo. */
+#detail .orgline{margin:16px 0 0;gap:12px}
+#detail .orgline > .avatar.sm,#detail .orgline .avstack .avatar{width:40px;height:40px;font-size:var(--text-sm)}
+#detail .orgline .orgtext{font-size:15px;line-height:20px}
+#detail .orgline .orgtext>*{line-height:20px}
+#detail .orgline .orggroup{font-size:14px}
+#detail .orgline + .alertnudge{margin-top:16px}
+/* Rows and corners (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): equal space above and below host payment rows,
+   cards 20px corners. */
+.lhtx{row-gap:0}.lhtx>.lhbtns,.lhtx>.lhmark{margin-top:12px}
+.lhbal{border-radius:20px}
+.lccard,.lcnote{border-radius:20px}
+/* Description as the first Things to know tick (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL) */
+#detail .rules .rdesc .dawrap{flex:1;min-width:0}
+#detail .rules .dabout{margin:0;font-size:var(--text-sm);line-height:var(--lh-sm)}
+#detail .rules .dawrap .dmore{font-size:var(--text-sm);line-height:var(--lh-sm)}
 </style>
 </head>
 <body>
@@ -5705,10 +5736,12 @@ function myTag(g){
   return '';
 }
 
-function rulesList(items){return `<ul class="rules">${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
+function rulesList(items,pre=''){return `<ul class="rules">${pre}${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
-  if(!gr.length&&!notes.length)return '';
-  return `${gr.length?`<h2 class="dsec">Things to know</h2>${rulesList(gr)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
+  /* The host's description is the first tick in Things to know (Joseph Spanti, 19 Dec 2026), with See more after 4 lines. */
+  const ds=g.desc&&g.desc.trim()?`<li class="rdesc"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div></li>`:'';
+  if(!gr.length&&!notes.length&&!ds)return '';
+  return `${gr.length||ds?`<h2 class="dsec">Things to know</h2>${rulesList(gr,ds)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
 function cardStatus(g){if(isSched(g))return 'Invite '+sendShort(g);
   const yt=yoursTag(g);if(yt)return yt;
 const left=g.cap-g.in.length-(g.offered?1:0);
@@ -6978,7 +7011,7 @@ function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
   return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
-  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} by bank transfer${(p.paid||[]).includes('You')?'':'. Your spot is held until they confirm it'}`];
+  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · bank transfer`];
   if(p.mode==='split')return [`${money(dueOf(g))} each`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
   return [`${money(p.amt)} each`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
@@ -7197,7 +7230,12 @@ function renderDetail(){setTimeout(fixHeads,0);
   document.getElementById('detail').innerHTML=`
     <div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>
     <h1 class="dtitle">${esc(g.title)}</h1>
-    <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
+    <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))} · ${bandText(g)}${g.format?' · '+esc(g.format):''}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
+    ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
+      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
+        const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
+        return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
+      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
@@ -7211,21 +7249,12 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
-    ${closeRow(g)}
-    <div class="irow" data-field="level">${DI.level}<div class="it"><b>${bandText(g)}</b>${g.format?`<span>${esc(g.format)}</span>`:''}</div></div>
     ${g.booked?`<div class="irow">${DI.check}<div class="it"><b>Court ${g.booked.court} booked</b><span>${esc(g.booked.ven)}</span></div></div>`:''}
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
     <div class="gprog">
     ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
-    <div class="drule"></div>
-    ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
-      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
-        const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
-        return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
-      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
-    ${g.desc?`<div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div>`:''}
     <div class="drule"></div>
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
     <h2 class="dsec">Who's playing</h2>
