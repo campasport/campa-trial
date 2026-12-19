@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b1 · 20 Dec 2026
+
 - Filter tiles have the same space above and below their content.
 - Calendar: today has a green outline, the week strip follows the scroll, and games are listed day by day with yours first.
 - Photos replace illustrations in onboarding, the all-set screen, cards, covers and the stock picker (282 photos, 12 at a time with Load more).
