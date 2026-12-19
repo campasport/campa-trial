@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- 1 on 1 game page leads with the person, with no sport photo, the same as MAIN.
+- Section headings are small grey capitals, the same as MAIN.
+- Group passes are switched off, as in MAIN.
+- Prices say "per player" everywhere, and waitlist wording says the first to claim a spot gets it.
+- The Helensvale nights show a tennis photo, not a badminton one.
 - New game and Edit game: Starts and Finishes, both in 15 minute steps, instead of How long. Moving the start keeps the length. 1 on 1 start times use the same steps.
 - Edit game now opens on the game's own start time. It always showed 6:00pm before.
 - A game that has already started or finished no longer offers to turn on alerts.

@@ -4165,11 +4165,10 @@ span.lhbtn{cursor:default}
 .lhsheet .act .ic{width:40px;height:40px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;color:var(--green-700);flex:none}
 .lhsheet .act.red .ic{background:var(--red-50,#FEF3F2);color:var(--alert)}
 
-/* 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: sentence-case headings, 1 on 1 price. Side margins stay 16px everywhere. */
-/* Section labels: sentence-case headings instead of small capitals, like the game page's section headings.
-   Inside sheets they step down to 17px. */
-h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-size:19px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:var(--text-primary)}
-:is(.share-pop,.popbody,.sheet) :is(h2.sec,.fh){font-size:17px;line-height:22px}
+/* 17 Dec 2026 (Joseph Spanti), MAIN and TRIAL: side margins stay 16px everywhere.
+   Section headings (17 Dec 2026, evening; brought into TRIAL 20 Dec 2026): every section heading inside a screen or
+   sheet is a grey uppercase Inter label (h2.sec and .fh), replacing that morning's sentence-case headings. */
+h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-transform:none;letter-spacing:normal}
 /* 1 on 1 cards: the new card type, and the price on the right where the arrow was. */
 .onec .nm{font-size:16px;line-height:22px;font-weight:600}
 .onec .wh{font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
@@ -4454,6 +4453,18 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .vmark{width:48px;height:48px;border-radius:13px}.vmark img{border-radius:10px}.ecard .banner .price{height:24px;padding:0 10px}
 /* No map picture here: hide the drag hint so it doesn't sit on the message (Joseph Spanti, 19 Dec 2026). */
 .armap.off .arhint{display:none}
+/* 1 on 1 game page: the person leads, no sport photo. Same as MAIN, without the star rating (Joseph Spanti, 20 Dec 2026) */
+#detail .o1head{display:flex;align-items:center;gap:16px;margin:12px 0 20px}
+#detail .o1head.tappable{cursor:pointer}
+#detail .o1ph{width:88px;height:88px;flex:none;font-size:28px;box-shadow:0 0 0 2px var(--bg-primary),0 0 0 4px var(--grey-200)}
+#detail .o1ph .face{width:100%;height:100%}
+#detail .o1tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1}
+#detail .o1nm{font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-size:24px;line-height:28px;font-weight:700;color:var(--text-strong)}
+#detail .o1mt{font-size:14px;line-height:20px;color:var(--text-secondary)}
+#detail .o1lk{all:unset;cursor:pointer;font:600 14px/20px var(--body);color:var(--action);padding:4px 0;margin:-4px 0}
+#detail .o1lk:focus-visible{outline:2px solid var(--focus);border-radius:4px}
+#detail .irow[data-field="time"] .o1wx{margin-left:auto;align-self:center;flex:none}
+#detail .o1wx .wxtag{position:static}
 </style>
 </head>
 <body>
@@ -5291,7 +5302,7 @@ const games=[
   /* Venue-run (Joseph, 5 Dec 2026): Bounce Padel Club, a fictional venue, runs its own
      community, groups and games, to show how a venue would use the app. */
   {id:41,img:'s11',series:true,desc:'Run by the venue. Mixed levels, new partner every round, rackets to borrow at the desk.',sport:'padel',title:'Friday night padel mixer',vibe:'social',day:4,time:'6:30pm',venue:'Robina',level:'All levels',cap:16,group:'Padel Social',in:['Ella','Noah','Grace','Liam','Zoe','Ava','Jo','Lou','Kai','Ben','Mia'],maybe:[],wait:[],mine:null},
-  {id:42,img:'s12',series:true,desc:'Never played? One hour with a coach, then a friendly match. Racket and balls included.',sport:'padel',title:'Beginner padel clinic',vibe:'social',day:5,time:'9:00am',venue:'Robina',level:'2.0 to 3.0',cap:8,group:'Padel Beginners',in:['Grace','Lou','Zoe'],maybe:[],wait:[],mine:null},
+  {id:42,series:true,desc:'Never played? One hour with a coach, then a friendly match. Racket and balls included.',sport:'padel',title:'Beginner padel clinic',vibe:'social',day:5,time:'9:00am',venue:'Robina',level:'2.0 to 3.0',cap:8,group:'Padel Beginners',in:['Grace','Lou','Zoe'],maybe:[],wait:[],mine:null},
   {id:43,img:'g10',desc:'Four teams, three rounds, prizes from the café. Sign up as a pair or on your own.',sport:'padel',title:'Sunday Americano cup',vibe:'competitive',day:6,time:'2:00pm',venue:'Robina',level:'3.0 to 4.0',cap:16,group:'Padel Social',in:['Tom','Mia','Noah','Sam','Ella','Ava','Ben','Kai','Liam'],maybe:[],wait:[],mine:null},
   {id:44,img:'s13',series:true,desc:'Run by the venue. Pickleball on the two converted courts, paddles at the desk.',sport:'pickleball',title:'Wednesday pickleball social',vibe:'social',day:2,time:'7:00pm',venue:'Robina',level:'All levels',cap:8,group:'Padel Social',in:['Lou','Grace','Noah','Ava'],maybe:[],wait:[],mine:null},
   {id:17,series:true,desc:'Americano format, new partner every round. Paddles to borrow.',sport:'padel',title:'Padel Americano night',vibe:'social',day:4,time:'7:00pm',venue:'Robina',level:'2.5 to 3.5',cap:8,group:'Thursday Padel',in:['Tom','Mia','Kai','Ella','Noah'],maybe:[],wait:[],mine:null},
@@ -5317,30 +5328,30 @@ const games=[
   /* ---- Weeks ahead ----
      Every live game sat in week 0, so Calendar's Next week was empty and the
      beyond-a-week date format had nothing to show (Joseph, 8 Dec 2026). */
-  {id:120,sport:'tennis',title:'Tuesday night rally',vibe:'social',desc:'Doubles rotation under lights. Levels 3.0 to 4.0, balls provided.',day:1,week:1,time:'7:00pm',venue:'Burleigh Heads',level:'3.0 to 4.0',cap:8,price:12,group:'Tennis Social',in:['Sam','Jo','Priya'],maybe:[],wait:[],mine:null,img:'g2'},
-  {id:121,sport:'pickleball',title:'Midweek dinks',vibe:'social',desc:'Round robin, partners rotate every eight points.',day:2,week:1,time:'9:30am',venue:'Southport',level:'All levels',cap:12,price:8,group:'Pickleball Social',in:['Mia','Tom','Ava'],maybe:[],wait:[],mine:null,img:'g4'},
-  {id:122,sport:'padel',title:'Padel under lights',vibe:'competitive',desc:'Two courts booked. Intermediate and up, we keep score.',day:3,week:1,time:'8:00pm',venue:'Robina',level:'Intermediate',cap:8,price:18,group:'Thursday Padel',in:['Tom','Kai'],maybe:[],wait:[],mine:null,img:'g5'},
-  {id:123,sport:'basketball',title:'Friday run',vibe:'social',desc:'Full court, teams made on the night. Bring a light and dark shirt.',day:4,week:1,time:'6:00pm',venue:'Palm Beach',level:'All levels',cap:10,price:0,group:'Hoops Night',in:['Alex','Ben'],maybe:[],wait:[],mine:null,img:'g6'},
-  {id:124,sport:'volleyball',title:'Sunset beach volley',vibe:'social',desc:'Four-a-side on the sand. Beginners welcome.',day:5,week:1,time:'5:00pm',venue:'Broadbeach',level:'All levels',cap:16,price:6,group:'Beach Volleyball Social',in:['Mia','Jo','Ava','Kai'],maybe:[],wait:[],mine:null,img:'g7'},
-  {id:125,sport:'afl',title:'Kick-to-kick and drills',vibe:'social',desc:'Handball drills then a short game. No contact.',day:6,week:1,time:'8:00am',venue:'Miami',level:'All levels',cap:18,price:5,group:'Weekend Mixed Sports',in:['Ben','Alex'],maybe:[],wait:[],mine:null,img:'g10'},
-  {id:126,sport:'nrl',title:'Touch footy run',vibe:'social',desc:'Touch rules, six again, nobody takes it too seriously.',day:6,week:1,time:'4:00pm',venue:'Nerang',level:'All levels',cap:14,price:5,group:'Weekend Mixed Sports',in:['Kai','Tom','Ben'],maybe:[],wait:[],mine:null,img:'g11'},
-  {id:127,sport:'badminton',title:'Indoor social doubles',vibe:'social',desc:'Five courts, rackets and shuttles provided.',day:0,week:1,time:'7:00pm',venue:'Nerang',level:'All levels',cap:16,price:10,group:'Badminton Social',in:['Kai','Priya'],maybe:[],wait:[],mine:null,img:'g12'},
-  {id:128,sport:'football',title:'Tuesday five-a-side',vibe:'competitive',desc:'Rolling subs, two 20-minute halves.',day:1,week:1,time:'6:30pm',venue:'Miami',level:'Intermediate',cap:12,price:9,group:'Weekend Mixed Sports',in:['Ben','Alex','Jo'],maybe:[],wait:[],mine:null,img:'g13'},
-  {id:129,sport:'tennis',title:'Saturday morning hit',vibe:'social',desc:'Early sets before the heat. Levels 3.0 to 4.0.',day:5,week:1,time:'7:00am',venue:'Mermaid Beach',level:'3.0 to 4.0',cap:8,price:12,group:'Mermaid Beach Tennis',in:['Priya','Sam'],maybe:[],wait:[],mine:null,img:'g14'},
+  {id:120,sport:'tennis',title:'Tuesday night rally',vibe:'social',desc:'Doubles rotation under lights. Levels 3.0 to 4.0, balls provided.',day:1,week:1,time:'7:00pm',venue:'Burleigh Heads',level:'3.0 to 4.0',cap:8,price:12,group:'Tennis Social',in:['Sam','Jo','Priya'],maybe:[],wait:[],mine:null},
+  {id:121,sport:'pickleball',title:'Midweek dinks',vibe:'social',desc:'Round robin, partners rotate every eight points.',day:2,week:1,time:'9:30am',venue:'Southport',level:'All levels',cap:12,price:8,group:'Pickleball Social',in:['Mia','Tom','Ava'],maybe:[],wait:[],mine:null},
+  {id:122,sport:'padel',title:'Padel under lights',vibe:'competitive',desc:'Two courts booked. Intermediate and up, we keep score.',day:3,week:1,time:'8:00pm',venue:'Robina',level:'Intermediate',cap:8,price:18,group:'Thursday Padel',in:['Tom','Kai'],maybe:[],wait:[],mine:null},
+  {id:123,sport:'basketball',title:'Friday run',vibe:'social',desc:'Full court, teams made on the night. Bring a light and dark shirt.',day:4,week:1,time:'6:00pm',venue:'Palm Beach',level:'All levels',cap:10,price:0,group:'Hoops Night',in:['Alex','Ben'],maybe:[],wait:[],mine:null},
+  {id:124,sport:'volleyball',title:'Sunset beach volley',vibe:'social',desc:'Four-a-side on the sand. Beginners welcome.',day:5,week:1,time:'5:00pm',venue:'Broadbeach',level:'All levels',cap:16,price:6,group:'Beach Volleyball Social',in:['Mia','Jo','Ava','Kai'],maybe:[],wait:[],mine:null},
+  {id:125,sport:'afl',title:'Kick-to-kick and drills',vibe:'social',desc:'Handball drills then a short game. No contact.',day:6,week:1,time:'8:00am',venue:'Miami',level:'All levels',cap:18,price:5,group:'Weekend Mixed Sports',in:['Ben','Alex'],maybe:[],wait:[],mine:null},
+  {id:126,sport:'nrl',title:'Touch footy run',vibe:'social',desc:'Touch rules, six again, nobody takes it too seriously.',day:6,week:1,time:'4:00pm',venue:'Nerang',level:'All levels',cap:14,price:5,group:'Weekend Mixed Sports',in:['Kai','Tom','Ben'],maybe:[],wait:[],mine:null},
+  {id:127,sport:'badminton',title:'Indoor social doubles',vibe:'social',desc:'Five courts, rackets and shuttles provided.',day:0,week:1,time:'7:00pm',venue:'Nerang',level:'All levels',cap:16,price:10,group:'Badminton Social',in:['Kai','Priya'],maybe:[],wait:[],mine:null},
+  {id:128,sport:'football',title:'Tuesday five-a-side',vibe:'competitive',desc:'Rolling subs, two 20-minute halves.',day:1,week:1,time:'6:30pm',venue:'Miami',level:'Intermediate',cap:12,price:9,group:'Weekend Mixed Sports',in:['Ben','Alex','Jo'],maybe:[],wait:[],mine:null},
+  {id:129,sport:'tennis',title:'Saturday morning hit',vibe:'social',desc:'Early sets before the heat. Levels 3.0 to 4.0.',day:5,week:1,time:'7:00am',venue:'Mermaid Beach',level:'3.0 to 4.0',cap:8,price:12,group:'Mermaid Beach Tennis',in:['Priya','Sam'],maybe:[],wait:[],mine:null},
 
-  {id:140,sport:'pickleball',title:'Beginners clinic',vibe:'social',desc:'Half an hour of coaching, then games. Paddles provided.',day:1,week:2,time:'9:30am',venue:'Southport',level:'Beginner',cap:12,price:15,group:'Pickleball Social',in:['Ava'],maybe:[],wait:[],mine:null,img:'g15'},
-  {id:141,sport:'padel',title:'Padel ladder night',vibe:'competitive',desc:'Winners move up a court, losers move down.',day:3,week:2,time:'7:00pm',venue:'Robina',level:'Intermediate',cap:8,price:18,group:'Padel Social',in:['Tom'],maybe:[],wait:[],mine:null,img:'g16'},
+  {id:140,sport:'pickleball',title:'Beginners clinic',vibe:'social',desc:'Half an hour of coaching, then games. Paddles provided.',day:1,week:2,time:'9:30am',venue:'Southport',level:'Beginner',cap:12,price:15,group:'Pickleball Social',in:['Ava'],maybe:[],wait:[],mine:null},
+  {id:141,sport:'padel',title:'Padel ladder night',vibe:'competitive',desc:'Winners move up a court, losers move down.',day:3,week:2,time:'7:00pm',venue:'Robina',level:'Intermediate',cap:8,price:18,group:'Padel Social',in:['Tom'],maybe:[],wait:[],mine:null},
   {id:142,sport:'tennis',title:'Mixed doubles social',vibe:'social',desc:'Partners drawn at random each round.',day:5,week:2,time:'8:00am',venue:'Burleigh Heads',level:'All levels',cap:12,price:12,group:'Tennis Social',in:['Sam','Jo'],maybe:[],wait:[],mine:null,img:'g17'},
-  {id:143,sport:'basketball',title:'Sunday 3x3',vibe:'competitive',desc:'First to eleven, win stays on.',day:6,week:2,time:'9:00am',venue:'Palm Beach',level:'Intermediate',cap:12,price:0,group:'Hoops Night',in:['Alex'],maybe:[],wait:[],mine:null,img:'g3'},
-  {id:144,sport:'volleyball',title:'Sand doubles',vibe:'competitive',desc:'Two-a-side, best of three sets.',day:6,week:2,time:'7:00am',venue:'Broadbeach',level:'Advanced',cap:8,price:6,group:'Beach Volleyball Social',in:['Mia','Kai'],maybe:[],wait:[],mine:null,img:'g9'},
-  {id:145,sport:'badminton',title:'Shuttle night',vibe:'social',desc:'Casual doubles, all levels, five courts.',day:2,week:2,time:'7:30pm',venue:'Nerang',level:'All levels',cap:16,price:10,group:'Badminton Social',in:['Kai'],maybe:[],wait:[],mine:null,img:'g1'},
-  {id:146,sport:'nrl',title:'Mixed touch comp',vibe:'competitive',desc:'Six-a-side, mixed teams, forty minutes.',day:4,week:2,time:'6:00pm',venue:'Nerang',level:'Intermediate',cap:16,price:8,group:'Weekend Mixed Sports',in:['Ben'],maybe:[],wait:[],mine:null,img:'g11'},
-  {id:147,sport:'afl',title:'Women\'s footy run',vibe:'social',desc:'Skills and a light game. New players welcome.',day:0,week:2,time:'6:00pm',venue:'Miami',level:'All levels',cap:18,price:5,group:'Weekend Mixed Sports',in:['Ava','Priya'],maybe:[],wait:[],mine:null,img:'g10'},
+  {id:143,sport:'basketball',title:'Sunday 3x3',vibe:'competitive',desc:'First to eleven, win stays on.',day:6,week:2,time:'9:00am',venue:'Palm Beach',level:'Intermediate',cap:12,price:0,group:'Hoops Night',in:['Alex'],maybe:[],wait:[],mine:null},
+  {id:144,sport:'volleyball',title:'Sand doubles',vibe:'competitive',desc:'Two-a-side, best of three sets.',day:6,week:2,time:'7:00am',venue:'Broadbeach',level:'Advanced',cap:8,price:6,group:'Beach Volleyball Social',in:['Mia','Kai'],maybe:[],wait:[],mine:null},
+  {id:145,sport:'badminton',title:'Shuttle night',vibe:'social',desc:'Casual doubles, all levels, five courts.',day:2,week:2,time:'7:30pm',venue:'Nerang',level:'All levels',cap:16,price:10,group:'Badminton Social',in:['Kai'],maybe:[],wait:[],mine:null},
+  {id:146,sport:'nrl',title:'Mixed touch comp',vibe:'competitive',desc:'Six-a-side, mixed teams, forty minutes.',day:4,week:2,time:'6:00pm',venue:'Nerang',level:'Intermediate',cap:16,price:8,group:'Weekend Mixed Sports',in:['Ben'],maybe:[],wait:[],mine:null},
+  {id:147,sport:'afl',title:'Women\'s footy run',vibe:'social',desc:'Skills and a light game. New players welcome.',day:0,week:2,time:'6:00pm',venue:'Miami',level:'All levels',cap:18,price:5,group:'Weekend Mixed Sports',in:['Ava','Priya'],maybe:[],wait:[],mine:null},
 
-  {id:160,sport:'tennis',title:'Twilight doubles',vibe:'social',desc:'Two courts under lights, rotating partners.',day:2,week:3,time:'6:30pm',venue:'Burleigh Heads',level:'3.0 to 4.0',cap:8,price:12,group:'Tennis Social',in:['Sam'],maybe:[],wait:[],mine:null,img:'g2'},
-  {id:161,sport:'pickleball',title:'Weekend round robin',vibe:'social',desc:'Eight-point games, everybody plays everybody.',day:5,week:3,time:'9:00am',venue:'Southport',level:'All levels',cap:12,price:8,group:'Pickleball Social',in:['Mia'],maybe:[],wait:[],mine:null,img:'g4'},
-  {id:162,sport:'football',title:'Sunday kick-about',vibe:'social',desc:'Jumpers for goalposts, all abilities.',day:6,week:3,time:'4:00pm',venue:'Miami',level:'All levels',cap:14,price:5,group:'Weekend Mixed Sports',in:['Ben','Alex'],maybe:[],wait:[],mine:null,img:'g13'},
-  {id:163,sport:'padel',title:'Beginners padel taster',vibe:'social',desc:'Rules, serving and a few short games.',day:3,week:3,time:'6:00pm',venue:'Robina',level:'Beginner',cap:8,price:18,group:'Padel Beginners',in:['Tom','Ava'],maybe:[],wait:[],mine:null,img:'g5'},
+  {id:160,sport:'tennis',title:'Twilight doubles',vibe:'social',desc:'Two courts under lights, rotating partners.',day:2,week:3,time:'6:30pm',venue:'Burleigh Heads',level:'3.0 to 4.0',cap:8,price:12,group:'Tennis Social',in:['Sam'],maybe:[],wait:[],mine:null},
+  {id:161,sport:'pickleball',title:'Weekend round robin',vibe:'social',desc:'Eight-point games, everybody plays everybody.',day:5,week:3,time:'9:00am',venue:'Southport',level:'All levels',cap:12,price:8,group:'Pickleball Social',in:['Mia'],maybe:[],wait:[],mine:null},
+  {id:162,sport:'football',title:'Sunday kick-about',vibe:'social',desc:'Jumpers for goalposts, all abilities.',day:6,week:3,time:'4:00pm',venue:'Miami',level:'All levels',cap:14,price:5,group:'Weekend Mixed Sports',in:['Ben','Alex'],maybe:[],wait:[],mine:null},
+  {id:163,sport:'padel',title:'Beginners padel taster',vibe:'social',desc:'Rules, serving and a few short games.',day:3,week:3,time:'6:00pm',venue:'Robina',level:'Beginner',cap:8,price:18,group:'Padel Beginners',in:['Tom','Ava'],maybe:[],wait:[],mine:null},
 ];
 /* The sample games above are written as weeks from Mon 14 Dec 2026. Now that the app uses the real date,
    move them back by the weeks that have passed, so each keeps its real date (Joseph Spanti, 17 Dec 2026). */
@@ -5375,7 +5386,7 @@ const groups=[
   {name:'Morning Hit',img:'g1',sport:'tennis',members:18,next:'Mon 6:00am',member:false,privacy:'Private',about:'Relaxed singles and doubles down the south end. Good for anyone getting back into it.',organiser:'Jess'},
   {name:'Padel After Work',img:'g10',sport:'padel',members:16,next:'Tue 7:00pm',member:false,privacy:'Discoverable',about:'Two courts booked every Tuesday and Sunday. Mostly improvers, happy to teach the walls.',organiser:'Theo'},
   {name:'Padel Social',community:'spc',img:'s11',photo:'img/brand/bounce-court.webp',sport:'padel',sports:['padel','pickleball'],members:86,next:'Fri 6:30pm',member:true,role:'Player',privacy:'Discoverable',about:'The venue\'s own social group. Friday padel mixers, Wednesday pickleball and a Sunday Americano cup.',organiser:'Bounce Padel Club'},
-  {name:'Padel Beginners',community:'spc',img:'s12',photo:'img/brand/bounce-racquets.webp',sport:'padel',members:41,next:'Sat 9:00am',member:false,privacy:'Discoverable',about:'Coached clinics for new players. Rackets and balls included, no partner needed.',organiser:'Bounce Padel Club'},
+  {name:'Padel Beginners',community:'spc',img:'st-padel-4',photo:'img/brand/bounce-racquets.webp',sport:'padel',members:41,next:'Sat 9:00am',member:false,privacy:'Discoverable',about:'Coached clinics for new players. Rackets and balls included, no partner needed.',organiser:'Bounce Padel Club'},
   {name:'Pickleball Mornings',community:'sgcp',img:'g3',sport:'pickleball',members:27,next:'Wed 9:30am',member:false,privacy:'Discoverable',about:'Midweek morning social pickleball. Spare paddles in the bag, first session is free.',organiser:'Nina'},
   {name:'Sunday Sports Mix',community:'sgcp',img:'g9',sport:'pickleball',sports:['pickleball','volleyball','tennis'],members:19,next:'Sat 8:00am',member:false,privacy:'Discoverable',about:'Sunday mornings at Palm Beach. Pickleball most weeks, beach volleyball or a hit of tennis when the numbers suit.',organiser:'Nina'},
   {name:'Badminton Night',img:'g7',sport:'badminton',members:12,next:'Thu 7:30pm',member:false,privacy:'Discoverable',about:'Small Thursday night crew in the hall. Shuttles provided, bring your own racket.',organiser:'Fern'},
@@ -5383,7 +5394,7 @@ const groups=[
   {name:'Social Basketball',img:'g4',sport:'basketball',members:35,next:'Fri 6:30pm',member:false,privacy:'Discoverable',about:'Friday night run under lights. Teams picked on the night, everyone gets court time.',organiser:'Hugo'},
   {name:'Pickup Hoops',img:'g11',sport:'basketball',members:15,next:'Sun 10:00am',member:false,privacy:'Discoverable',about:'Sunday morning 3x3 in the covered courts. Casual, no scoreboard, plenty of water breaks.',organiser:'Kym'},
   {name:'Friday Futsal',img:'g5',sport:'football',members:26,next:'Fri 7:00pm',member:false,privacy:'Discoverable',about:'Five a side on the turf every Friday. Mixed teams, shin pads on please.',organiser:'Dan'},
-  {name:'Sunset Volleyball',img:'g12',sport:'volleyball',members:20,next:'Sun 4:00pm',member:false,privacy:'Discoverable',about:'Late afternoon beach volleyball through the warmer months. Two nets, rotate in and out.',organiser:'Noor'}
+  {name:'Sunset Volleyball',img:'st-beachvolley-1',sport:'volleyball',members:20,next:'Sun 4:00pm',member:false,privacy:'Discoverable',about:'Late afternoon beach volleyball through the warmer months. Two nets, rotate in and out.',organiser:'Noor'}
 ];
 /* Rules: group rules apply to every game in the group; game notes are extras for one game. */
 const RULES={
@@ -5646,7 +5657,9 @@ const PAY={1:{mode:'split',amt:60},2:{mode:'fixed',amt:15},3:{mode:'venue',amt:8
   8:{mode:'split',amt:40},9:{mode:'fixed',amt:6},10:{mode:'split',amt:120},11:{mode:'free'},12:{mode:'free'},13:{mode:'venue',amt:5,pending:[]},14:{mode:'fixed',amt:14},15:{mode:'split',amt:64}};
 // Nobody counts as In on a paid game until their payment has gone through (card) or the organiser has confirmed it (pay host).
 function initPaid(){games.forEach(g=>{const p=payOf(g);if(p.mode==='free')return;p.pending=p.pending||[];p.paid=g.in.filter(n=>!p.pending.includes(n));});}
-const wallet={credits:{'Thursday Padel':8},card:'Visa ending 4417',passes:{'Tennis Social':{left:6,of:10}},history:[{t:'Thu pickleball mixer',a:-8,d:'2 Nov'},{t:'Refund: Tue twilight padel',a:15,d:'28 Oct'},{t:'Burleigh 10-game pass',a:-90,d:'12 Oct'}]};
+/* Group passes are switched off for now, as in MAIN (Joseph, 13 Dec 2026). Set to true to bring them back. */
+const PASSES_ON=false;
+const wallet={credits:{'Thursday Padel':8},card:'Visa ending 4417',passes:PASSES_ON?{'Tennis Social':{left:6,of:10}}:{},history:[{t:'Thu pickleball mixer',a:-8,d:'2 Nov'},{t:'Refund: Tue twilight padel',a:15,d:'28 Oct'}].concat(PASSES_ON?[{t:'Burleigh 10-game pass',a:-90,d:'12 Oct'}]:[])};
 const FEE=0; // players pay exactly the price the host sets; nothing is added at checkout
 /* Campa's 5% booking fee sits inside the price players pay (Joseph, 7 Dec 2026). The host sets a
    round all-in price, e.g. $16, and players see the fee as part of it ("Includes $0.76 Campa
@@ -5716,7 +5729,7 @@ function priceText(g,long){const p=payOf(g);
   /* Host wording (Joseph Spanti, 18 Dec 2026): a host reading their own game sees it from their side. */
   if(p.mode==='venue'&&long&&isHost(g))return `<b>${money(p.amt)}</b> per player, paid to you. Bank transfers hold a spot until you confirm them in Payments.`;
   if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
-  if(p.mode==='split')return long?`<b>${money(dueOf(g))} each</b>, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
+  if(p.mode==='split')return long?`<b>${money(dueOf(g))}</b> per player, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
   return long?`<b>${money(p.amt)}</b> per player, paid when you join`:money(p.amt);}
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
 const iPending=g=>(payOf(g).pending||[]).includes('You');
@@ -6071,10 +6084,10 @@ const OFFERS=[
   {venue:'Burleigh Tennis Centre',short:'Burleigh courts',sport:'tennis',img:'offer-burleigh',price:'20% off',when:'Weeknight court hire · December',by:'20% off court hire for Campa groups.',big:'20% off',sub:'Weeknight court hire in December',code:'CAMPA20',ends:'Ends 31 Dec'},
   {venue:'Bounce Padel Club',short:'Bounce Padel Club',sport:'padel',photo:'img/brand/bounce-court.webp',logo:'img/brand/bounce-logo.webp',price:'Free hire',when:'Racquet hire · First visit',by:'Free racquet hire at your first mixer.',big:'Free racquet hire',sub:'On your first social mixer',code:'BOUNCEFIRST',ends:'First visit only'},
   {venue:'Bonabola',short:'Bonabola',sport:'tennis',img:'s7',logo:'img/brand/bonabola-mark.webp',price:'2 for 1',when:'Sunday social · Bring a friend',by:'Bring a friend to the Sunday social and they play free.',big:'Bring a friend free',sub:'Sunday social, every week in December',code:'BONAFRIEND',ends:'Sundays in December'},
-  {venue:'Mermaid Racquet Club',short:'Mermaid Racquet',sport:'padel',img:'g5',price:'Half price',when:'Court hire · Weekday mornings',by:'Half-price courts before 11am on weekdays.',big:'Half-price mornings',sub:'Weekday court hire before 11am',code:'CAMPAAM',terms:'One booking per member per week. Not with other offers.'},
-  {venue:'Nerang Indoor Sports Hall',short:'Nerang Indoor',sport:'badminton',img:'g12',price:'Free racket',when:'Racket hire · Any session',by:'Rackets and shuttles included with every booking.',big:'Rackets included',sub:'Shuttles too, on any court booking',code:'CAMPAKIT',terms:'Subject to availability. Damaged rackets charged at cost.'},
-  {venue:'Southport Pickle Courts',short:'Southport Pickle',sport:'pickleball',img:'g4',price:'5th free',when:'Loyalty · Rolling',by:'Play four sessions, the fifth is on us.',big:'Fifth session free',sub:'Four paid sessions in a rolling month',code:'CAMPA5',terms:'Tracked on your Campa account. Sessions expire after 60 days.'},
-  {venue:'Palm Beach Parklands',short:'Palm Beach courts',sport:'basketball',img:'g6',price:'Free lights',when:'Court lights · Evenings',by:'Lights on until 9pm at no charge for Campa groups.',big:'Lights on us',sub:'Evening court lights until 9pm',code:'CAMPALIT',terms:'Groups of six or more. Book the slot through Campa.'}
+  {venue:'Mermaid Racquet Club',short:'Mermaid Racquet',sport:'padel',img:'st-padel-12',price:'Half price',when:'Court hire · Weekday mornings',by:'Half-price courts before 11am on weekdays.',big:'Half-price mornings',sub:'Weekday court hire before 11am',code:'CAMPAAM',terms:'One booking per member per week. Not with other offers.'},
+  {venue:'Nerang Indoor Sports Hall',short:'Nerang Indoor',sport:'badminton',img:'st-badminton-3',price:'Free racket',when:'Racket hire · Any session',by:'Rackets and shuttles included with every booking.',big:'Rackets included',sub:'Shuttles too, on any court booking',code:'CAMPAKIT',terms:'Subject to availability. Damaged rackets charged at cost.'},
+  {venue:'Southport Pickle Courts',short:'Southport Pickle',sport:'pickleball',img:'st-pickleball-9',price:'5th free',when:'Loyalty · Rolling',by:'Play four sessions, the fifth is on us.',big:'Fifth session free',sub:'Four paid sessions in a rolling month',code:'CAMPA5',terms:'Tracked on your Campa account. Sessions expire after 60 days.'},
+  {venue:'Palm Beach Parklands',short:'Palm Beach courts',sport:'basketball',img:'st-basketball-3',price:'Free lights',when:'Court lights · Evenings',by:'Lights on until 9pm at no charge for Campa groups.',big:'Lights on us',sub:'Evening court lights until 9pm',code:'CAMPALIT',terms:'Groups of six or more. Book the slot through Campa.'}
 ];
 const offerLogo=o=>o.logo?`<span class="vlogo"><img src="${o.logo}" alt=""></span>`:`<span class="vlogo vini">${esc(o.venue.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`;
 /* Club offers as tickets (Joseph, 7 Dec 2026, board 34): the Venues tab lists ticket stubs,
@@ -6344,7 +6357,7 @@ const TRIAL_GAME=8;
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday night social tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
-    {...T,id:2005,week:3,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'g14',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
+    {...T,id:2005,week:3,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
     /* The preview nights repeat in the second January week too (16 Dec 2026), so both trial
        weeks look like a full calendar. Preview only, not playable. */
@@ -6357,7 +6370,7 @@ const TRIAL_GAME=8;
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     {...T,id:2024,week:4,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday night social tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
-    {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'g14',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
+    {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
   );
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
@@ -6977,7 +6990,7 @@ function inlineDrop(go){
   const q=document.querySelector('#detail .qnotes');
   if(from==='top'&&q){
     q.classList.add('qconfirm');
-    q.innerHTML=`<p class="qc-ask" role="alert">Drop out of this game? Your spot goes to the next person.</p><button type="button" class="btn btn-secondary qnote" id="qcNo">Keep my spot</button><button type="button" class="btn btn-danger-solid qnote" id="qcYes">Drop out</button>`;
+    q.innerHTML=`<p class="qc-ask" role="alert">Drop out of this game? Your spot opens up for someone else.</p><button type="button" class="btn btn-secondary qnote" id="qcNo">Keep my spot</button><button type="button" class="btn btn-danger-solid qnote" id="qcYes">Drop out</button>`;
     document.getElementById('qcNo').onclick=()=>renderDetail();
     document.getElementById('qcYes').onclick=go;
     document.getElementById('qcNo').focus({preventScroll:true});return;}
@@ -7089,8 +7102,8 @@ function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
   if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · bank transfer`];
-  if(p.mode==='split')return [`${money(dueOf(g))} each`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
-  return [`${money(p.amt)} each`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
+  if(p.mode==='split')return [`${money(dueOf(g))} per player`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
+  return [`${money(p.amt)} per player`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
 /* ---------- Replies close (Joseph, 7 Dec 2026) ----------
    Hosts pick when replies close in New game. The game page shows the deadline, with a
@@ -7177,7 +7190,7 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   <h2 class="sec">Defaults for new games</h2>
   <div class="set-group">
     <div class="toggle"><span>Drop-out refunds<small>Players choose full Campa credit, or their card less the card and booking fees</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Refund as credit"></button></div>
-    <div class="toggle"><span>Sell a group pass<small>e.g. 10 games for the price of 9</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Sell a group pass"></button></div>
+    ${PASSES_ON?`<div class="toggle"><span>Sell a group pass<small>e.g. 10 games for the price of 9</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Sell a group pass"></button></div>`:''}
   </div>`;}
 function wireHub(root,redraw){
   root.querySelectorAll('[data-hubpaid]').forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.hubpaid.split('|');const g=games.find(x=>x.id===+id);if(!g)return;const p=payOf(g);p.paid=[...(p.paid||[]),n];p.pending=(p.pending||[]).filter(x=>x!==n);toast(`${n}'s payment confirmed. They're in.`);redraw();});
@@ -7307,10 +7320,13 @@ function renderDetail(){setTimeout(fixHeads,0);
   const top=ranked.slice(0,PEOPLE_MAX).map(n=>person(n,'in',n===org)).join('');
   const bcls='b-'+(g.sport in {tennis:1,padel:1,pickleball:1,basketball:1}?g.sport:'default');
   document.getElementById('detail').innerHTML=`
-    <div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>
+    ${g.one?(()=>{/* 1 on 1: the person, not a sport photo, as in MAIN. No star rating: TRIAL has no ratings. */
+      const o=g.poster||'You',H=HOSTS[o];
+      return `<div class="o1head${H?' tappable':''}"${H?` data-view="host" data-host="${esc(o)}"`:''}><span class="avatar o1ph">${ini(o)}${face(o)}</span><span class="o1tx"><span class="o1nm">${o==='You'?'You':esc(o)}</span>${H&&H.area?`<span class="o1mt">${esc(H.area)}</span>`:''}${H?`<button type="button" class="o1lk" data-view="host" data-host="${esc(o)}">See profile</button>`:''}</span></div>`;})()
+    :`<div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`}
     <h1 class="dtitle">${esc(g.title)}</h1>
     <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))} · ${bandText(g)}${g.format?' · '+esc(g.format):''}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
-    ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
+    ${g.one?'':(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
       if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
@@ -7323,7 +7339,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <!-- The essentials first: when, where, how much (Joseph, 7 Dec 2026). The going bar is
          gone; spots left sit in the line under the title and in Who's playing. -->
     <div class="drule dtoprule"></div>
-    <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div></div>
+    <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div>${g.one?`<span class="o1wx">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span>`:''}</div>
     <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
@@ -7931,7 +7947,7 @@ function alertCarousel(){
     ['cal','Tonight is off, the courts are flooded',
       `${where}. Cancelled 40 minutes ago, so you do not drive out for nothing.`,'now'],
     ['people','A spot just opened',
-      `${what}. You were first on the waitlist, so you're in.`,'3m'],
+      `${what}. Everyone waiting was told. Tap to claim it before someone else does.`,'3m'],
     ['clock','Starting 15 minutes late',
       `${where}. The court before us is running over, so take your time.`,'12m'],
     ['cal','Moved to 9am, court 4',
@@ -7942,7 +7958,7 @@ function alertCarousel(){
       ${CARDS.map(([i,t,b,w],n)=>`<div class="npcslide" data-pos="${n}" aria-roledescription="slide" aria-label="${n+1} of ${CARDS.length}">${alertCard(i,t,b,w)}</div>`).join('')}
     </div></div>
     <div class="npcdots" aria-hidden="true">${CARDS.map((_,n)=>`<i class="${n===0?'on':''}" data-npc="${n}"></i>`).join('')}</div>`;}
-const URGENT_LIST=`<div class="onb-perm alertlist"><div><span class="pi">${FI('cal')}</span><span><b>Called off or moved</b><span>Know before you leave the house.</span></span></div><div><span class="pi">${FI('people')}</span><span><b>A spot opens</b><span>First on the waitlist? You're in automatically.</span></span></div><div><span class="pi">${FI('clock')}</span><span><b>Delays on the day</b><span>If the start slips or a player is held up.</span></span></div><div><span class="pi">${FI('lock')}</span><span><b>Nothing else</b><span>No marketing. Chat stays quiet unless you're @mentioned.</span></span></div></div>`;
+const URGENT_LIST=`<div class="onb-perm alertlist"><div><span class="pi">${FI('cal')}</span><span><b>Called off or moved</b><span>Know before you leave the house.</span></span></div><div><span class="pi">${FI('people')}</span><span><b>A spot opens</b><span>Everyone waiting hears at once. First to claim it plays.</span></span></div><div><span class="pi">${FI('clock')}</span><span><b>Delays on the day</b><span>If the start slips or a player is held up.</span></span></div><div><span class="pi">${FI('lock')}</span><span><b>Nothing else</b><span>No marketing. Chat stays quiet unless you're @mentioned.</span></span></div></div>`;
 /* One line for both places that ask, so sign-up and the game page never drift apart. */
 const NOTIF_LEAD=`Only games you're in or waiting on, and only when something important changes.`;
 /* The last line before the button. It still makes "Not now" a real choice rather than a
@@ -8015,7 +8031,7 @@ function reply(v){
     const go=()=>{
       /* Before any state changes, while the confirmed ring is still on screen. */
       if(v==='out'){dropFx();try{haptic('tap');}catch(e){}}
-      leaveGame(g,'in');if(v==='maybe'){g.maybe.push('You');g.mine='maybe';toast('Changed to maybe. Your spot is released.','warn');}else if(!paidNow)toast(g.wait.length?"You've dropped out. Your spot went to the next person waiting.":"You've dropped out. Thanks for letting everyone know.",'warn');render();};
+      leaveGame(g,'in');if(v==='maybe'){g.maybe.push('You');g.mine='maybe';toast('Changed to maybe. Your spot is released.','warn');}else if(!paidNow)toast(g.wait.length?"You've dropped out. Everyone on the waitlist has been told your spot is free.":"You've dropped out. Thanks for letting everyone know.",'warn');render();};
     if(paidNow){dropConfirm(g,go);return;}
     if(v==='out'){inlineDrop(go);return;}
     go();return;
@@ -8623,7 +8639,7 @@ function route(){setTimeout(fixHeads,0);
      ht.classList.toggle('titlehid',t.getBoundingClientRect().bottom>hd.getBoundingClientRect().bottom);};
    if(!sc._subBound){sc._subBound=1;sc.addEventListener('scroll',()=>sc._subSync(),{passive:true});}
    ht.classList.add('titlehid');
-   sc._subSync();requestAnimationFrame(sc._subSync);setTimeout(sc._subSync,60);setTimeout(sc._subSync,300);}
+   sc._subSync();requestAnimationFrame(sc._subSync);setTimeout(sc._subSync,60);setTimeout(sc._subSync,300);setTimeout(sc._subSync,900);}/* 900: after the first-visit skeleton */
   if(!v.seen&&!['addcard','location','profile','trash','contactset','follows','starred'].includes(v.type)){v.seen=1;skeleton('screen-sub',document.querySelector('#subBody .hero-bleed')?'screen-sub-hero':null);}
 }
 function chevron(){return '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';}
@@ -9730,8 +9746,8 @@ const VIEWS={
         ${wallet.card?`<div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>${wallet.card}</b><span>Expires ${wallet.exp||'08/28'}</span></div><button class="btn btn-outline btn-sm" id="cardRemove">Remove</button></div>`:''}</div>
         ${wallet.card?'':`<p class="hint notice">No card saved. You can still pay with Apple Pay, or add a card when you join a paid game.</p>`}
         <button class="btn btn-secondary btn-block" data-view="addcard">${wallet.card?'Replace card':'Add a card'}</button>
-        <h2 class="sec">Group passes</h2>
-        <div class="list">${Object.entries(wallet.passes).map(([n,v])=>`<div class="row" style="cursor:default"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${n}</b><span>${v.left} of ${v.of} games left</span><div class="minibar"><i style="width:${v.left/v.of*100}%"></i></div></div></div>`).join('')}</div>
+        ${PASSES_ON?`<h2 class="sec">Group passes</h2>
+        <div class="list">${Object.entries(wallet.passes).map(([n,v])=>`<div class="row" style="cursor:default"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${n}</b><span>${v.left} of ${v.of} games left</span><div class="minibar"><i style="width:${v.left/v.of*100}%"></i></div></div></div>`).join('')}</div>`:''}
         <h2 class="sec">History</h2>
         <div class="list">${wallet.history.map(h=>`<div class="row" style="cursor:default"><div class="main"><b>${esc(h.t)}</b><span>${h.d}</span></div><div class="end"><strong style="color:${h.a>0?'var(--green-500)':'var(--green-900)'}">${h.a>0?'+':h.a<0?'−':''}${money(Math.abs(h.a))}</strong></div></div>`).join('')}</div>
       </div>
@@ -11164,7 +11180,7 @@ const CAM='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 
 /* s1 to s26: free-licence Unsplash photos from Joseph's collection (no Unsplash+), added 4 Dec 2026. */
 const STOCK_PH={
   tennis:['g1','g8','g15','g16','g17','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'],
-  padel:['g10','g2','s11','s12'],
+  padel:['g10','g2','s11'],
   /* g9 (two paddles and balls lying on court) is too close to g3 to offer as a
      separate choice in the picker. It stays as the cover for the Sunday dink game
      and the Palm Beach group, where it is seen on its own. */
@@ -11172,7 +11188,7 @@ const STOCK_PH={
   basketball:['g4','g11','s16','s17'],
   volleyball:['g6','g13','s18','s19','s20','s21','s22','s23','s24','s25'],
   badminton:['g7','g14','s26'],
-  football:['g5','g12']};
+  football:['g5','g12','s12']};/* s12 is indoor soccer, it was filed under padel (20 Dec 2026) */
 /* Stock image search (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL). Each image has a few plain words;
    the search bar in the picker matches them across every sport. Add new images and their words here
    (Joseph is building the full image folder). Sport names and "photo" / "illustration" are added automatically. */
@@ -11183,7 +11199,7 @@ const STOCK_TAGS={
   s4:'shoes feet racquet ball clay court close up',s5:'wall orange two players walking',s6:'blue court aerial above players',
   s7:'aerial above courts green trees',s8:'serve player green fence',s9:'pattern racquets balls pink orange flat lay',
   s10:'stadium courts empty venue',g10:'padel court glass players day',g2:'padel night indoor player back',
-  s11:'padel player green wall indoor',s12:'padel indoor players court',g3:'paddle ball net close up orange',
+  s11:'padel player green wall indoor',s12:'indoor futsal players court net',g3:'paddle ball net close up orange',
   s13:'paddle ball player legs dark night',s14:'group friends social balls smile colourful',s15:'aerial above court blue players',
   g4:'outdoor court hoop players park',g11:'aerial above court player',s16:'player dribble outdoor park',s17:'ball court close up blue',
   g6:'beach sand net players sea day',g13:'sunset silhouette net players',s18:'ball close up indoor court',s19:'beach sand ball close up',
