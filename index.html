@@ -5110,7 +5110,7 @@ function cropSave(){
     e.preventDefault(); /* no text selection or native drag, which swallowed the next drag */
     const b=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*$/.exec(img.style.transform||'')||[0,'-18','96'];
     const cur=(img.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0);
-    drag={m,x:e.clientX,y:e.clientY,bx:+b[1],by:+b[2],px:cur[0],py:cur[1]||0,moved:false};m.classList.add('panning');try{m.setPointerCapture(e.pointerId);}catch(_){}});
+    drag={m,x:e.clientX,y:e.clientY,bx:+b[1],by:+b[2],px:cur[0],py:cur[1]||0,moved:false};m.querySelectorAll('.arring,.ardot').forEach(n=>n.style.translate='');m.classList.add('panning');try{m.setPointerCapture(e.pointerId);}catch(_){}});
   document.addEventListener('pointermove',e=>{if(!drag)return;const {m}=drag;const W=990,H=1254;
     const mx=(W-m.clientWidth)/2,my=(H-m.clientHeight)/2,cl=(v,a)=>Math.max(-a,Math.min(a,v));
     const nx=cl(drag.bx+drag.px+(e.clientX-drag.x),mx)-drag.bx,ny=cl(drag.by+drag.py+(e.clientY-drag.y),my)-drag.by;
@@ -7726,6 +7726,8 @@ const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1])
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
 function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
 const mapXY=([la,lo])=>{const n=8192,x=(lo+180)/360*n,y=(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n;return [((x-MAP_X0)*256)/MAP_W*100,((y-MAP_Y0)*256)/MAP_H*100];};
+/* Is this place on the map picture? Places past its edge (Currumbin, Tugun, Coolangatta) can't be marked on it. */
+const onPic=ll=>{if(!onGcMap(ll))return false;const [x,y]=mapXY(ll);return x>=1&&x<=99&&y>=1&&y<=98;};
 /* Copy address (from MAIN, Joseph Spanti, 17 Dec 2026): the venue row's arrow is a copy icon;
    the rest of the row still opens the venue page. */
 const VCOPY_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
@@ -9374,11 +9376,14 @@ const VIEWS={
         const $=id=>document.getElementById(id),map=$('arvMap'),img=map.querySelector('.armapimg'),ring=$('arvRing');
         let ri=Math.max(0,AREA_KM.indexOf(t.km));
         const count=()=>games.filter(g=>!isSched(g)&&!isPast(g)&&inArea(g,t.name,t.km)).length;
-        const paintMap=()=>{const ll=PLACE_LL[t.name],on=onGcMap(ll);map.classList.toggle('off',!on);
+        const paintMap=()=>{const ll=PLACE_LL[t.name],on=onPic(ll);map.classList.toggle('off',!on);
           if(on){const [px,py]=mapXY(ll),cl=(v,m)=>Math.max(-m,Math.min(m,v));
             const ox=cl((50-px)/100*MAP_W,(MAP_W-(map.clientWidth||342))/2),oy=cl((50-py)/100*MAP_H,(MAP_H-(map.clientHeight||206))/2);
             img.style.transform=`translate(-50%,-50%) translate(${ox.toFixed(0)}px,${oy.toFixed(0)}px)`;
-            map.querySelectorAll('.armapimg,.arring,.ardot').forEach(n=>n.style.translate='');}};
+            img.style.translate='';
+            /* Near the picture's edge the map stops, so the pin moves off centre to stay on the right place (Joseph Spanti, 19 Dec 2026). */
+            const sx=ox-(50-px)/100*MAP_W,sy=oy-(50-py)/100*MAP_H;
+            map.querySelectorAll('.arring,.ardot').forEach(n=>n.style.translate=`${sx.toFixed(0)}px ${sy.toFixed(0)}px`);}};
         const paint=()=>{t.km=AREA_KM[ri];
           ring.style.setProperty('--ar',(86+(190-86)*(ri/(AREA_KM.length-1))).toFixed(0)+'px');
           {const rd=$('arvRead'); if(rd)rd.textContent='Within '+t.km+' kilometres';}
