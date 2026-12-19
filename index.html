@@ -4324,6 +4324,56 @@ h2.sec,.fh{text-transform:none;font-family:var(--display);font-variation-setting
 .dmore:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .gpins .pin[hidden]{display:none!important}
 html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
+
+/* Seats in Who's playing (Joseph Spanti, 19 Dec 2026) */
+#detail .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:14px 8px;margin:4px 0 0}
+#detail .seats.duo{display:flex;flex-wrap:wrap;gap:8px 12px}
+#detail .seats.duo .seat{width:56px}
+#detail .seat{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+#detail span.seat{cursor:default}
+#detail .seat .avatar{width:48px;height:48px;font-size:var(--text-sm)}
+#detail .seat b{font:500 var(--text-xs)/16px var(--body);color:var(--text-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#detail .seat.open b{color:var(--text-brand-secondary,var(--bg-brand-solid))}
+#detail .seat .sring{width:48px;height:48px;border-radius:50%;border:1.8px dashed var(--bg-brand-solid);display:flex;align-items:center;justify-content:center;color:var(--bg-brand-solid);font:300 24px/1 var(--body);box-sizing:border-box}
+#detail span.seat.open .sring{border-color:var(--grey-300);color:var(--grey-400)}
+#detail span.seat.open b{color:var(--text-tertiary)}
+#detail .seatvs{align-self:flex-start;height:48px;display:flex;align-items:center;font:700 var(--text-sm) var(--display);color:var(--text-tertiary)}
+#detail .seatline{margin:14px 0 0;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
+#detail .seatline .snear{color:var(--text-brand-secondary,var(--bg-brand-solid));font-weight:600}
+#detail .seatline .seatwait{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--text-brand-secondary,var(--bg-brand-solid));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#detail .seat .avatar.smore{background:var(--grey-100);color:var(--text-secondary);font-weight:600}
+#detail .seatline .sfull{color:var(--text-primary);font-weight:600}
+/* Game page, tighter (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): info rows match the game card (15px),
+   20px icons, 16px between rows, 15px description, 20px on both sides of every line. Level sits in the line under the
+   title, "Replies close" is gone from the page, and the price line is one short line. */
+#detail .irow{gap:16px;margin:0 0 16px}
+#detail .irow .di{width:20px;height:20px;margin-top:0}
+#detail .irow .it b,#detail .whorow .it b{font-size:15px;line-height:20px}
+#detail .irow .it span,#detail .whorow .it span{margin-top:0}
+#detail .dbody{font-size:15px;line-height:23px}
+#detail .dawrap .dmore{font-size:15px}
+#detail .drule{margin:20px 0}
+#detail .dtoprule,#detail .qnotes + .dtoprule,#detail .alertnudge + .dtoprule{margin-top:20px}
+#detail .dsec{margin-bottom:14px}
+#detail .dtitle{margin:20px 0 6px}
+#detail .vrow{margin-bottom:16px}
+/* Organiser under the title, like Airbnb (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): first thing under the
+   summary line, text the same size as the info rows (15px name line, 14px group link), 40px photo. */
+#detail .orgline{margin:16px 0 0;gap:12px}
+#detail .orgline > .avatar.sm,#detail .orgline .avstack .avatar{width:40px;height:40px;font-size:var(--text-sm)}
+#detail .orgline .orgtext{font-size:15px;line-height:20px}
+#detail .orgline .orgtext>*{line-height:20px}
+#detail .orgline .orggroup{font-size:14px}
+#detail .orgline + .alertnudge{margin-top:16px}
+/* Rows and corners (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): equal space above and below host payment rows,
+   cards 20px corners. */
+.lhtx{row-gap:0}.lhtx>.lhbtns,.lhtx>.lhmark{margin-top:12px}
+.lhbal{border-radius:20px}
+.lccard,.lcnote{border-radius:20px}
+/* Description as the first Things to know tick (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL) */
+#detail .rules .rdesc .dawrap{flex:1;min-width:0}
+#detail .rules .dabout{margin:0;font-size:var(--text-sm);line-height:var(--lh-sm)}
+#detail .rules .dawrap .dmore{font-size:var(--text-sm);line-height:var(--lh-sm)}
 </style>
 </head>
 <body>
@@ -5686,10 +5736,12 @@ function myTag(g){
   return '';
 }
 
-function rulesList(items){return `<ul class="rules">${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
+function rulesList(items,pre=''){return `<ul class="rules">${pre}${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
-  if(!gr.length&&!notes.length)return '';
-  return `${gr.length?`<h2 class="dsec">Things to know</h2>${rulesList(gr)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
+  /* The host's description is the first tick in Things to know (Joseph Spanti, 19 Dec 2026), with See more after 4 lines. */
+  const ds=g.desc&&g.desc.trim()?`<li class="rdesc"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div></li>`:'';
+  if(!gr.length&&!notes.length&&!ds)return '';
+  return `${gr.length||ds?`<h2 class="dsec">Things to know</h2>${rulesList(gr,ds)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
 function cardStatus(g){if(isSched(g))return 'Invite '+sendShort(g);
   const yt=yoursTag(g);if(yt)return yt;
 const left=g.cap-g.in.length-(g.offered?1:0);
@@ -6749,7 +6801,7 @@ let pplSections=[],pplOpener=null;
 function drawPeople(){const q=(document.getElementById('pplQ').value||'').trim().toLowerCase();
   document.getElementById('pplBody').innerHTML=pplSections.map(sec=>{const rows=sec.items.filter(it=>!q||it.name.toLowerCase().includes(q));
     return rows.length?`<h3 class="fh">${sec.label} <span class="count">${rows.length}</span></h3><div class="list">${rows.map(it=>it.html).join('')}</div>`:'';}).join('')||emptyState(EI.search,'No one found','Try another name.');}
-function openPeopleSheet(title,sections){pplOpener=document.activeElement;pplSections=sections;document.getElementById('pplTitle').textContent=title;document.getElementById('pplQ').value='';drawPeople();
+function openPeopleSheet(title,sections){pplOpener=document.activeElement;pplSections=sections;document.getElementById('pplTitle').textContent=title;document.getElementById('pplQ').value='';{const lb=document.getElementById('pplQ').closest('label');if(lb)lb.classList.toggle('hidden',sections.reduce((t,x)=>t+x.items.length,0)<10);}drawPeople();
   document.getElementById('pplBg').classList.remove('hidden');document.getElementById('pplPop').classList.remove('hidden');document.getElementById('pplClose').focus({preventScroll:true});}
 function closePeopleSheet(){document.getElementById('pplBg').classList.add('hidden');document.getElementById('pplPop').classList.add('hidden');if(pplOpener&&pplOpener.focus)pplOpener.focus();}
 function seeAllBtn(total,id){return total>PEOPLE_MAX?`<button class="link more" id="${id}">See all ${total}</button>`:'';}
@@ -6959,7 +7011,7 @@ function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
   return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
-  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} by bank transfer${(p.paid||[]).includes('You')?'':'. Your spot is held until they confirm it'}`];
+  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · bank transfer`];
   if(p.mode==='split')return [`${money(dueOf(g))} each`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
   return [`${money(p.amt)} each`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
@@ -7135,6 +7187,28 @@ function fixHeads(){document.querySelectorAll('.screen').forEach(sc=>{const t=sc
 function alertBanOff(g){if(window.__alertBanOff)return true;try{return localStorage.getItem('campaAlertBanOff')==='all';}catch(e){return false;}}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;window.__alertBanOff=true;try{localStorage.setItem('campaAlertBanOff','all');}catch(err){}
   const b=x.closest('.alertnudge');if(b)b.remove();});
+/* Seats (Joseph Spanti, 19 Dec 2026, Option C): every game shows one circle per spot in
+   Who's playing, however big, so open spots are seen without another tap. Players fill
+   from the left, each open spot is a dashed circle, and tapping one starts joining. A full
+   game keeps its seats, all filled; the bar below then offers the waitlist. Show all players
+   is gone because the seats already show everyone; "2 waiting" opens the waitlist. */
+function seatsHTML(g,ranked){
+  const open=Math.max(0,g.cap-g.in.length),full=!g.cancelled&&open===0;
+  const canJoin=!g.cancelled&&!isPast(g)&&!isHost(g)&&!g.mine;
+  const first=n=>n==='You'?'You':String(n).split(' ')[0];
+  /* Big games (more than 10 spots, Joseph Spanti, 19 Dec 2026): at most 2 rows. Up to 8
+     players, a "+N More" circle, then one dashed "N open" circle that joins. */
+  const big=g.cap>10;
+  const shown=big?ranked.slice(0,ranked.length>9?8:9):ranked,moreN=ranked.length-shown.length;
+  const filled=shown.map(n=>`<${n==='You'?'span':'button type="button"'} class="seat" ${n==='You'?'':`data-contact="${esc(n)}" aria-label="${esc(n)}, view player"`}><span class="avatar">${ini(n)}${face(n)}</span><b>${esc(first(n))}</b></${n==='You'?'span':'button'}>`);
+  if(moreN>0)filled.push(`<button type="button" class="seat" data-seemore aria-label="${moreN} more players, show all"><span class="avatar smore">+${moreN}</span><b>More</b></button>`);
+  const opens=big?(open?[canJoin?`<button type="button" class="seat open" data-seatjoin aria-label="${open} open spots, join this game"><span class="sring">+</span><b>${open} open</b></button>`:`<span class="seat open"><span class="sring">+</span><b>${open} open</b></span>`]:[]):Array.from({length:open},()=>canJoin?`<button type="button" class="seat open" data-seatjoin aria-label="Open spot, join this game"><span class="sring">+</span><b>Open</b></button>`:`<span class="seat open"><span class="sring">+</span><b>Open</b></span>`);
+  const vs=(g.cap===2||g.cap===4)&&RACKET[g.sport]&&!g.one?g.cap/2:0;
+  const all=[...filled,...opens];if(vs)all.splice(vs,0,'<span class="seatvs" aria-hidden="true">vs</span>');
+  const wl=g.wait.length?` · <button type="button" class="seatwait" id="seeWait">${g.wait.length} waiting</button>`:'';
+  return `<div class="seats${vs?' duo':''}" role="group" aria-label="${g.in.length} of ${g.cap} spots taken">${all.join('')}</div>
+    <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled?'':' · '}${g.cancelled?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2||big?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>
+    ${big&&g.in.length?`<button type="button" class="btn btn-secondary btn-block" data-seemore style="margin-top:14px">Show all players</button>`:''}`;}
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
@@ -7156,7 +7230,12 @@ function renderDetail(){setTimeout(fixHeads,0);
   document.getElementById('detail').innerHTML=`
     <div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>
     <h1 class="dtitle">${esc(g.title)}</h1>
-    <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
+    <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))} · ${bandText(g)}${g.format?' · '+esc(g.format):''}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
+    ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
+      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
+        const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
+        return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
+      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
@@ -7170,8 +7249,6 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
-    ${closeRow(g)}
-    <div class="irow" data-field="level">${DI.level}<div class="it"><b>${bandText(g)}</b>${g.format?`<span>${esc(g.format)}</span>`:''}</div></div>
     ${g.booked?`<div class="irow">${DI.check}<div class="it"><b>Court ${g.booked.court} booked</b><span>${esc(g.booked.ven)}</span></div></div>`:''}
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
@@ -7179,21 +7256,9 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
     <div class="drule"></div>
-    ${(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
-      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
-        const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
-        return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
-      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
-    ${g.desc?`<div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div>`:''}
-    <div class="drule"></div>
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
     <h2 class="dsec">Who's playing</h2>
-    ${g.in.length?`<div class="whorow"><span class="avstack lg">${ranked.slice(0,5).map(n=>`<span class="avatar">${ini(n)}${face(n)}</span>`).join('')}</span><div class="it"><b>${g.in.length} of ${g.cap} going</b><span>${spotsText(g)}${g.wait.length&&!/waiting/.test(spotsText(g))?' · '+g.wait.length+' waiting':''}</span></div></div>
-    ${(()=>{/* Fill bar (Joseph, 15 Dec 2026): how full the game is, under the spots line and above
-       Show all players. Replaces the 7 Dec "no going bar" rule for Who's playing only. */
-      const pc=g.cap?Math.min(100,Math.round(g.in.length/g.cap*100)):0;
-      return `<div class="fillbar${pc>=100?' full':''}" role="progressbar" aria-label="${pc}% full" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${Math.max(pc,g.in.length?3:0)}%"></i></div>`;})()}
-    <button type="button" class="btn btn-secondary btn-block" id="seeAll" style="margin-top:12px">Show all players</button>`:`<div class="estate-row"><span class="eicon">${EI.users}</span><div><b>No one yet</b><p>Be the first to join this game.</p></div></div>`}
+    ${seatsHTML(g,ranked)}
     ${isHost(g)?`<div id="otPanel"></div>`:''}
     ${isHost(g)&&payOf(g).mode!=='free'?hostPayments(g):''}
     ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?`<button class="btn btn-secondary btn-block" id="buildTeams" style="margin-top:12px">Build ${RACKET[g.sport]?"courts":"teams"} by level</button>`:g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>sent by the host</span></summary><div id="teams"></div></details>`:''}
@@ -7236,6 +7301,9 @@ function renderDetail(){setTimeout(fixHeads,0);
     confirmBox(`Undo ${n}'s payment?`,`${n} goes back to waiting for you to confirm their transfer. They keep their spot for now, and nothing is sent to them.`,'Undo payment',()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid yet.`);renderDetail();});}));
   const dp=document.getElementById('declinePay'); if(dp) dp.addEventListener('click',()=>{const p=payOf(g);const n=g.in.find(x=>(p.pending||[]).includes(x));if(!n)return;confirmBox(`Release ${n}'s spot?`,`${n} said they transferred but nothing has arrived. They will be told, and the spot is offered to the next person waiting.`,'Release spot',()=>{g.in=g.in.filter(x=>x!==n);p.pending=p.pending.filter(x=>x!==n);offerNext(g);renderDetail();},true);});
   
+  document.querySelectorAll('#detail [data-seatjoin]').forEach(b=>b.onclick=()=>{const a=document.querySelector('#rsvpBar .btn-primary');if(a)a.click();});
+  document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Organiser',items:r.filter(n=>lead.includes(n)).map(n=>({name:n,html:person(n,'in',true,1)}))},{label:'Going',items:r.filter(n=>!lead.includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
+  const sw=document.getElementById('seeWait');if(sw)sw.onclick=()=>openPeopleSheet('Waitlist',[{label:'In order',items:g.wait.map(n=>({name:n,html:person(n,'wait',false,1)}))}]);
   const sa=document.getElementById('seeAll');if(sa)sa.addEventListener('click',()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);
     openPeopleSheet("Who's playing",[{label:'Organiser',items:r.filter(n=>lead.includes(n)).map(n=>({name:n,html:person(n,'in',true,1)}))},
       {label:'Going',items:r.filter(n=>!lead.includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))},
