@@ -9021,9 +9021,9 @@ const VIEWS={
         const img0=inner.querySelector('.mapimg');
         const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
         if(!(GMAP_KEY&&!window.__gmBad))onPicture();
-        /* Quicker map (Joseph Spanti, 18 Dec 2026): the skeleton waits at most 1.5s for Google. After that the
-           picture map shows and Google's map fades in over it once it has drawn, so there's no long grey wait. */
-        else setTimeout(onPicture,1500);
+        /* One wait (Joseph Spanti, 19 Dec 2026): the skeleton now stays until Google's map has drawn its tiles
+           and the game pins are on it, instead of lifting at 1.5s to show a map without pins. If Google's map
+           can't load, the picture map shows instead; 10s at most either way. */
         setTimeout(liftSkel,10000);
         /* Zoom (Joseph Spanti, 13 Dec 2026): + and - step through the levels, and a two-finger
            pinch or spread zooms smoothly, keeping the spot between your fingers in place.
@@ -9180,7 +9180,7 @@ const VIEWS={
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
           // The picture map stays underneath until Google's map has faded in, then is hidden.
-          const reveal=()=>{if(box.classList.contains('gin'))return;box.classList.add('gin');setTimeout(liftSkel,120);setTimeout(()=>sc.classList.add('gon'),400);};
+          const reveal=()=>{if(box.classList.contains('gin'))return;ov.draw();box.classList.add('gin');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(liftSkel,250)));setTimeout(()=>sc.classList.add('gon'),400);};
           G.event.addListenerOnce(map,'tilesloaded',reveal);
           setTimeout(reveal,8000);
           panBy=(l,t)=>map.panBy(l,t);
