@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Onboarding photos corrected: the tennis and basketball court lines on slide 1 and the court on slide 4 are drawn properly, the phone on slide 2 is squared up with the real game screen, and slide 3 is level.
+- In a phone browser, the strip behind the clock takes the colour of the top of the onboarding photo. It stays white everywhere else.
+
 ## trial-b3 · 20 Dec 2026
 
 - Chat on a group's page sits above the Join bar. It was hidden behind it for people who hadn't joined.

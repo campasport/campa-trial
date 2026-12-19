@@ -2523,6 +2523,10 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .intro-slide:nth-child(3) .intro-bg{object-position:50% 100%}
 .intro-slide:nth-child(4) .intro-bg{object-position:50% 97%}
 .onb-body:has(.intro-panel.wel) .intro-bg{object-position:50% 55%}
+/* Onboarding in a Safari tab: the strip behind the clock takes the colour of the top of the photo showing (Joseph Spanti, 20 Dec 2026).
+   Older Safari and Chrome read the theme colour; newer Safari reads the colour of a full-width bar fixed to the top edge. */
+#topTint{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;pointer-events:none;display:none}
+@media (max-width:500px){#topTint.on{display:block;transition:background-color .3s}}
 .intro-scrim{position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(rgba(8,26,22,.5),transparent);pointer-events:none}
 .onb.fb .intro-brand{position:absolute;top:28px;left:0;right:0;margin:0;z-index:6;color:var(--text-on-brand);font-size:var(--text-2xl);text-align:center}
 .intro-panel{flex:1 1 auto;min-height:0;padding:24px 24px 20px;background:var(--bg-primary);display:flex;flex-direction:column;align-items:stretch;text-align:center}
@@ -11941,9 +11945,9 @@ function obRender(){
     /* Photos, not illustrations (Joseph Spanti, 20 Dec 2026): option B, one photo per message, in img/onb. */
     const IMGS=['1','2','3','4'];
     h=`<div class="intro-brand">${WORDMARK}</div>
-    <div class="intro-track" id="introTrack" tabindex="0" role="group" aria-label="Intro slides, scroll to see each one">${SL.map(([img,t,d,c],i)=>`<section class="intro-slide" aria-roledescription="slide" aria-label="${i+1} of ${SL.length}"><div class="intro-art"><img class="intro-bg" src="img/onb/${IMGS[i]}.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-panel"><h1${i===0?' id="onbTitle"':''}>${t}</h1><p class="lead">${d}</p></div></section>`).join('')}</div>
+    <div class="intro-track" id="introTrack" tabindex="0" role="group" aria-label="Intro slides, scroll to see each one">${SL.map(([img,t,d,c],i)=>`<section class="intro-slide" aria-roledescription="slide" aria-label="${i+1} of ${SL.length}"><div class="intro-art"><img class="intro-bg" src="img/onb/${IMGS[i]}.webp?v=2" alt=""><span class="intro-scrim"></span></div><div class="intro-panel"><h1${i===0?' id="onbTitle"':''}>${t}</h1><p class="lead">${d}</p></div></section>`).join('')}</div>
     <div class="intro-foot"><div class="intro-dots" aria-hidden="true">${SL.map((_,j)=>`<i class="${j===0?'on':''}" data-slide="${j}"></i>`).join('')}</div><button class="btn btn-primary btn-block" data-ob="next">Get started</button><button class="onb-skip" data-ob="login">I already have an account</button></div>`;}
-  if(key==='welcome') h=`<div class="intro-art"><img class="intro-bg" src="img/onb/1.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-brand">${WORDMARK}</div><div class="intro-panel wel"><h1 id="onbTitle">Let's get you in</h1><p class="lead">Sign up or log in. We send you<br>a code, never a password.</p>
+  if(key==='welcome') h=`<div class="intro-art"><img class="intro-bg" src="img/onb/1.webp?v=2" alt=""><span class="intro-scrim"></span></div><div class="intro-brand">${WORDMARK}</div><div class="intro-panel wel"><h1 id="onbTitle">Let's get you in</h1><p class="lead">Sign up or log in. We send you<br>a code, never a password.</p>
     <div class="onb-foot"><button class="btn btn-primary onb-start" data-ob="via" data-v="email">Get started</button><button class="btn-social" data-ob="via" data-v="email">I already have an account</button>
     <p class="onb-legal">Got a game link? Open it and reply without an account.</p></div>`;
   /* Signing in, live: email and password, with a code as the fallback (13 Dec 2026). */
@@ -12339,6 +12343,21 @@ function obRender(){
     clearInterval(window._introT);window._introT=setInterval(()=>{if(!document.body.contains(tr)){clearInterval(window._introT);return;}if(covered()){shownAt=performance.now();return;}if(performance.now()-shownAt<SLIDE_MS)return;shownAt=performance.now();const i=Math.round(tr.scrollLeft/tr.clientWidth);tr.scrollTo({left:((i+1)%tr.children.length)*tr.clientWidth,behavior:'smooth'});},100);
     ['pointerdown','touchstart','wheel'].forEach(ev=>tr.addEventListener(ev,()=>clearInterval(window._introT),{passive:true,once:true}));}
 }
+/* The strip behind the clock follows the onboarding photo, and is white everywhere else (Joseph Spanti, 20 Dec 2026). */
+(()=>{const onb=document.getElementById('onb'),sp=document.getElementById('splash');if(!onb)return;
+  const bar=document.createElement('div');bar.id='topTint';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);
+  const metas=[...document.querySelectorAll('meta[name="theme-color"]')],base=metas.map(m=>m.content),cv=document.createElement('canvas');cv.width=24;cv.height=2;const cx=cv.getContext('2d',{willReadFrequently:true});let last=null,seen=null;
+  const set=c=>{if(c===last)return;last=c;metas.forEach((m,i)=>m.content=c||base[i]);bar.classList.toggle('on',!!c);if(c)bar.style.backgroundColor=c;};
+  const colour=im=>{const r=im.getBoundingClientRect(),w=im.naturalWidth,h=im.naturalHeight;if(!w||!r.width)return null;const k=Math.max(r.width/w,r.height/h),p=getComputedStyle(im).objectPosition.split(' ').map(x=>parseFloat(x)/100);
+    cx.drawImage(im,(w-r.width/k)*p[0],(h-r.height/k)*p[1],r.width/k,10/k,0,0,24,2);const d=cx.getImageData(0,0,24,2).data,s=[8,26,22],m=[0,0,0];if(!d[3])return null;for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)m[j]+=d[i+j]/48;return 'rgb('+s.map((v,i)=>Math.round(m[i]*.5+v*.5)).join(', ')+')';};
+  const run=()=>{const off=onb.classList.contains('hidden')||(sp&&!sp.classList.contains('gone')&&sp.isConnected);const tr=document.getElementById('introTrack');
+    if(tr&&tr!==seen){seen=tr;tr.addEventListener('scroll',run,{passive:true});}
+    const im=off?null:tr?tr.querySelectorAll('.intro-bg')[Math.round(tr.scrollLeft/(tr.clientWidth||1))]:onb.querySelector('.intro-bg');
+    if(!im)return set(null);if(!im.complete||!im.naturalWidth){im.addEventListener('load',run,{once:true});return;}
+    /* Safari can call a photo loaded before it can be drawn, so wait until it is ready. */
+    if(!im._rdy){if(!im._wait){im._wait=1;im.decode().catch(()=>{}).then(()=>{im._rdy=1;run();});}return;}
+    try{const k=colour(im);set(k);if(!k&&(im._try=(im._try||0)+1)<20)setTimeout(run,250);}catch(e){set(null);}};
+  const mo=new MutationObserver(run);mo.observe(onb,{attributes:true,attributeFilter:['class'],childList:true});if(sp)mo.observe(sp,{attributes:true,attributeFilter:['class']});addEventListener('resize',run,{passive:true});run();})();
 /* ---- Date of birth wheel ----
    Each column is a spinbutton: arrows, Home/End and Page keys move it, and the scroll
    position follows the value. Scrolling updates the value in place rather than through
@@ -13334,7 +13353,7 @@ function holdHome(){
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
      page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
   const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4000,MAX=5000; /* 4s lets the logo animation finish (19 Dec 2026) */
-  const pics=['img/onb/1.webp'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
+  const pics=['img/onb/1.webp?v=2'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
   const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]).then(()=>window.__campaBootP).then(()=>window.__campaSignedIn&&window.__campaLiveP?Promise.race([window.__campaLiveP,new Promise(r=>setTimeout(r,2500))]):null);
   let done=false;
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
