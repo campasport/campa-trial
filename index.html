@@ -12134,7 +12134,10 @@ function obRender(){
     addEventListener('resize',levelPanels,{passive:true});
     const upd=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach(d=>d.classList.toggle('on',+d.dataset.slide===i));};
     tr.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
-    clearInterval(window._introT);window._introT=setInterval(()=>{if(!document.body.contains(tr)){clearInterval(window._introT);return;}const i=Math.round(tr.scrollLeft/tr.clientWidth);tr.scrollTo({left:((i+1)%tr.children.length)*tr.clientWidth,behavior:'smooth'});},4500);
+    /* Each slide stays 8 seconds (Joseph Spanti, 20 Dec 2026). The count starts once the opening screen has gone and
+       pauses while the page is in the background, so the first slide gets its full time too. */
+    const SLIDE_MS=8000,covered=()=>{const sp=document.getElementById('splash');return document.hidden||!!(sp&&!sp.classList.contains('gone'));};let shownAt=performance.now();
+    clearInterval(window._introT);window._introT=setInterval(()=>{if(!document.body.contains(tr)){clearInterval(window._introT);return;}if(covered()){shownAt=performance.now();return;}if(performance.now()-shownAt<SLIDE_MS)return;shownAt=performance.now();const i=Math.round(tr.scrollLeft/tr.clientWidth);tr.scrollTo({left:((i+1)%tr.children.length)*tr.clientWidth,behavior:'smooth'});},100);
     ['pointerdown','touchstart','wheel'].forEach(ev=>tr.addEventListener(ev,()=>clearInterval(window._introT),{passive:true,once:true}));}
 }
 /* ---- Date of birth wheel ----
