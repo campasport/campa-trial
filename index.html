@@ -10488,7 +10488,7 @@ document.addEventListener('click',e=>{
   const cs=e.target.closest('[data-cs]'); if(cs){const x=cs.dataset.cs;calSp=calSp.includes(x)?calSp.filter(y=>y!==x):[...calSp,x];renderCalendar();return;}
   const csh=e.target.closest('[data-cshow]'); if(csh){calShow=csh.dataset.cshow;renderCalendar();return;}
   const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const sec=cfh.parentElement,on=!sec.classList.contains('open');sec.classList.toggle('open',on);cfh.setAttribute('aria-expanded',on);return;}
-  const cd=e.target.closest('[data-cd]'); if(cd){if(calView==='agenda'){calJump(cd.dataset.cd);return;}calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
+  const cd=e.target.closest('[data-cd]'); if(cd){if(calView==='agenda'&&!calSel&&document.querySelector(`#calList .dayhead[data-dayk="${cd.dataset.cd}"]`)){calJump(cd.dataset.cd);return;}calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
   const vw=e.target.closest('[data-view]'); if(vw&&vw.dataset.view==='offer'){openOffer(vw.dataset.offer);return;} if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
   const w=e.target.closest('.time[data-w]'); if(w){when=w.dataset.w;renderHome();return;}
