@@ -4440,6 +4440,11 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .wordmark path{stroke:currentColor;stroke-width:40;stroke-linejoin:round;paint-order:stroke}
 .splash-name .wordmark{height:20.5px}
 .intro-brand .wordmark{height:16.5px}
+/* Calendar (Joseph Spanti, 19 Dec 2026), same as MAIN: today always has an outline, the week strip pins under This week. */
+.md.today,.wd.today{background:none!important;box-shadow:inset 0 0 0 1.5px var(--green-500)}
+.md.today[aria-pressed="true"],.wd.today[aria-pressed="true"]{background:var(--sel-bg)!important;box-shadow:inset 0 0 0 1.5px var(--sel-border)!important}
+.calsticky #calGrid{margin-top:4px}
+#calList .cnone{margin:0 0 4px;font-size:14px;color:var(--text-tertiary)}
 </style>
 </head>
 <body>
@@ -10172,7 +10177,24 @@ function gamesOn(d){
 const CM0=TODAY_D.getMonth()+(TODAY_D.getFullYear()-AY)*12; /* this month, counted from January of this week's year */
 let calWeek=0, calMonth=CM0;
 let groupJoinFx=null;
+/* Week view: the week strip stays pinned under "This week", and the day you're looking at in the list is the
+   one picked in the strip, as you scroll or when you tap a day (Joseph Spanti, 19 Dec 2026). */
+let calPin=null,calPinT=0,calPinY=null;
+function calSpy(){if(calView!=='agenda'||calSel)return;const sc=document.getElementById('tab-calendar'),st=sc&&sc.querySelector('.calsticky');if(!st||sc.classList.contains('hidden'))return;
+  const heads=[...document.querySelectorAll('#calList .dayhead[data-dayk]')];if(!heads.length)return;
+  if(calPin&&calPinY!=null&&Math.abs(sc.scrollTop-calPinY)>40)calPin=null;
+  let k=calPin;
+  if(!k){const lim=st.getBoundingClientRect().bottom+12;k=heads[0].dataset.dayk;for(const h of heads){if(h.getBoundingClientRect().top<=lim)k=h.dataset.dayk;else break;}
+    if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2&&sc.scrollTop>0){/* at the very bottom: the last day that's on screen */const vis=heads.filter(h=>h.getBoundingClientRect().top<sc.getBoundingClientRect().bottom-40);if(vis.length)k=vis[vis.length-1].dataset.dayk;}}
+  document.querySelectorAll('#calGrid .wd[data-cd]').forEach(b=>{const on=b.dataset.cd===k;if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',on);});}
+function calJump(k){const sc=document.getElementById('tab-calendar'),st=sc.querySelector('.calsticky'),h=document.querySelector(`#calList .dayhead[data-dayk="${k}"]`);if(!h)return;
+  calPin=k;calPinT=Date.now();calPinY=null;if(typeof haptic==='function')haptic('tap');
+  const y=sc.scrollTop+h.getBoundingClientRect().top-st.getBoundingClientRect().bottom-8;
+  sc.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});calSpy();
+  setTimeout(()=>{if(calPin===k)calPinY=sc.scrollTop;},700);}
 function renderCalendar(){
+  {const cg=document.getElementById('calGrid'),cs=document.querySelector('#tab-calendar .calsticky');
+   if(cg&&cs){if(calView==='agenda'&&cg.parentElement!==cs)cs.appendChild(cg);else if(calView!=='agenda'&&cg.parentElement===cs)cs.after(cg);}}
   const _cg=document.getElementById('calGrid'),_ph=_cg?_cg.offsetHeight:0,_pk=renderCalendar._k,_nk=calView+':'+(calView==='agenda'?calWeek:calMonth);
   document.getElementById('vAgenda').setAttribute('aria-pressed',String(calView==='agenda'));
   document.getElementById('vMonth').setAttribute('aria-pressed',String(calView==='month'));
@@ -10195,18 +10217,17 @@ function renderCalendar(){
   // list: selected day, else the next 7 days grouped
   const list=document.getElementById('calList'); let html='';
   const daysToShow=calSel?[calSel]:calView==='agenda'?[...Array(7)].map((_,i)=>dayKey(new Date(AY,AM,AD+calWeek*7+i))):[...Array(new Date(AY,calMonth+1,0).getDate())].map((_,i)=>dayKey(new Date(AY,calMonth,i+1)));
-  /* No My games / All games tabs: both are in the one list, yours first, under the same
-     grey uppercase heads the rest of the app uses (Joseph, 8 Dec 2026). */
-  const block=pred=>{let out='';
-    for(const k of daysToShow){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m,d);const gs=gamesOn(dt).filter(pred);
-      if(!gs.length) continue;
-      out+=`<p class="dayhead">${DAYS[(dt.getDay()+6)%7]} ${d} ${MONTHS[m].slice(0,3)}${k===dayKey(TODAY_D)?' · Today':''}</p>`;
-      out+=gs.map(g=>`<div class="list calcard${g.mine||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}">${gameCardSmall(g)}</div>`).join('');}
-    return out;};
-  const mineHtml=block(g=>isYours(g)), otherHtml=block(g=>!isYours(g));
-  if(mineHtml) html+='<h2 class="sec">My games</h2>'+mineHtml;
-  if(otherHtml) html+='<h2 class="sec">All games</h2>'+otherHtml;
+  /* Every game, day by day, the same as MAIN (Joseph Spanti, 19 Dec 2026): under each day your own games come first. In the
+     week view every day gets a heading, even an empty one, so the list and the week strip line up as you scroll. */
+  const week=calView==='agenda'&&!calSel,at=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m,d);};
+  const card=g=>`<div class="list calcard${g.mine||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}">${gameCardSmall(g)}</div>`;
+  const dayBlock=k=>{const dt=at(k),gs=gamesOn(dt);if(!gs.length&&!week)return '';
+    return `<p class="dayhead" data-dayk="${k}">${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}${k===dayKey(TODAY_D)?' · Today':''}</p>`
+      +(gs.length?gs.filter(g=>isYours(g)).concat(gs.filter(g=>!isYours(g))).map(card).join(''):'<p class="cnone">No games</p>');};
+  if(daysToShow.some(k=>gamesOn(at(k)).length))html=daysToShow.map(dayBlock).join('');
   list.innerHTML=html||emptyState(EI.cal,'No games in this period','Try another week, or change the sport in the filter.');
+  {const sc=document.getElementById('tab-calendar');if(sc&&!sc._spy){sc._spy=1;sc.addEventListener('scroll',()=>requestAnimationFrame(calSpy),{passive:true});}}
+  requestAnimationFrame(calSpy);
   const pv=document.getElementById('calPrev'),nx=document.getElementById('calNext');
   if(pv)pv.onclick=()=>{if(calView==='agenda')calWeek=Math.max(-8,calWeek-1);else calMonth=Math.max(CM0-1,calMonth-1);calSel=null;renderCalendar();};
   if(nx)nx.onclick=()=>{if(calView==='agenda')calWeek=Math.min(7,calWeek+1);else calMonth=Math.min(CM0+3,calMonth+1);calSel=null;renderCalendar();};
@@ -10461,7 +10482,7 @@ document.addEventListener('click',e=>{
   const cs=e.target.closest('[data-cs]'); if(cs){const x=cs.dataset.cs;calSp=calSp.includes(x)?calSp.filter(y=>y!==x):[...calSp,x];renderCalendar();return;}
   const csh=e.target.closest('[data-cshow]'); if(csh){calShow=csh.dataset.cshow;renderCalendar();return;}
   const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const sec=cfh.parentElement,on=!sec.classList.contains('open');sec.classList.toggle('open',on);cfh.setAttribute('aria-expanded',on);return;}
-  const cd=e.target.closest('[data-cd]'); if(cd){calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
+  const cd=e.target.closest('[data-cd]'); if(cd){if(calView==='agenda'){calJump(cd.dataset.cd);return;}calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
   const vw=e.target.closest('[data-view]'); if(vw&&vw.dataset.view==='offer'){openOffer(vw.dataset.offer);return;} if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
   const w=e.target.closest('.time[data-w]'); if(w){when=w.dataset.w;renderHome();return;}
