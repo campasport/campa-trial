@@ -2531,9 +2531,12 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .onb.fb .intro-slide{padding:0;text-align:center;min-width:0;display:flex;flex-direction:column}
 .intro-art{position:relative;flex:0 1 66.667%;min-height:60%;margin:0;aspect-ratio:auto;max-height:none;overflow:hidden;background:var(--grey-50)}
 .intro-art .intro-bg{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;border-radius:0}
-.intro-slide:nth-child(1) .intro-bg{object-position:42% 50%}
-.intro-slide:nth-child(3) .intro-bg{object-position:38% 50%}
-.intro-slide:nth-child(4) .intro-bg{object-position:46% 50%}
+/* Onboarding photos (Joseph Spanti, 20 Dec 2026): 2:3 portraits. On short phones the top is cropped, not the people. */
+.intro-slide:nth-child(1) .intro-bg{object-position:50% 95%}
+.intro-slide:nth-child(2) .intro-bg{object-position:50% 40%}
+.intro-slide:nth-child(3) .intro-bg{object-position:50% 100%}
+.intro-slide:nth-child(4) .intro-bg{object-position:50% 97%}
+.onb-body:has(.intro-panel.wel) .intro-bg{object-position:50% 55%}
 .intro-scrim{position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(rgba(8,26,22,.5),transparent);pointer-events:none}
 .onb.fb .intro-brand{position:absolute;top:28px;left:0;right:0;margin:0;z-index:6;color:var(--text-on-brand);font-size:var(--text-2xl);text-align:center}
 .intro-panel{flex:1 1 auto;min-height:0;padding:24px 24px 20px;background:var(--bg-primary);display:flex;flex-direction:column;align-items:stretch;text-align:center}
@@ -11739,12 +11742,12 @@ function obRender(){
       ['pickleball-3','Tap In. That\'s it.','Skip the group chat scroll.<br>One tap and your spot is saved.',['You\'re in','4 of 4 going']],
       ['basketball-2','Dropouts, sorted','Someone drops out and everyone<br>on the waitlist hears straight away.',['A spot just opened','Claim it']],
       ['volleyball-1','Organise, no chasing','Post once. Numbers, reminders,<br>payments and courts are handled.',['Courts by level','Paid $10']]];
-    /* Photos, not illustrations (Joseph Spanti, 19 Dec 2026): calm aerial shots for the minimal look. */
-    const IMGS=['s6','s15','st-basketball-2','st-beachvolley-2'];
+    /* Photos, not illustrations (Joseph Spanti, 20 Dec 2026): option B, one photo per message, in img/onb. */
+    const IMGS=['1','2','3','4'];
     h=`<div class="intro-brand">${WORDMARK}</div>
-    <div class="intro-track" id="introTrack" tabindex="0" role="group" aria-label="Intro slides, scroll to see each one">${SL.map(([img,t,d,c],i)=>`<section class="intro-slide" aria-roledescription="slide" aria-label="${i+1} of ${SL.length}"><div class="intro-art"><img class="intro-bg" src="img/ev/${IMGS[i]}.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-panel"><h1${i===0?' id="onbTitle"':''}>${t}</h1><p class="lead">${d}</p></div></section>`).join('')}</div>
+    <div class="intro-track" id="introTrack" tabindex="0" role="group" aria-label="Intro slides, scroll to see each one">${SL.map(([img,t,d,c],i)=>`<section class="intro-slide" aria-roledescription="slide" aria-label="${i+1} of ${SL.length}"><div class="intro-art"><img class="intro-bg" src="img/onb/${IMGS[i]}.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-panel"><h1${i===0?' id="onbTitle"':''}>${t}</h1><p class="lead">${d}</p></div></section>`).join('')}</div>
     <div class="intro-foot"><div class="intro-dots" aria-hidden="true">${SL.map((_,j)=>`<i class="${j===0?'on':''}" data-slide="${j}"></i>`).join('')}</div><button class="btn btn-primary btn-block" data-ob="next">Get started</button><button class="onb-skip" data-ob="login">I already have an account</button></div>`;}
-  if(key==='welcome') h=`<div class="intro-art"><img class="intro-bg" src="img/ev/s7.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-brand">${WORDMARK}</div><div class="intro-panel wel"><h1 id="onbTitle">Let's get you in</h1><p class="lead">Sign up or log in. We send you<br>a code, never a password.</p>
+  if(key==='welcome') h=`<div class="intro-art"><img class="intro-bg" src="img/onb/1.webp" alt=""><span class="intro-scrim"></span></div><div class="intro-brand">${WORDMARK}</div><div class="intro-panel wel"><h1 id="onbTitle">Let's get you in</h1><p class="lead">Sign up or log in. We send you<br>a code, never a password.</p>
     <div class="onb-foot"><button class="btn btn-primary onb-start" data-ob="via" data-v="email">Get started</button><button class="btn-social" data-ob="via" data-v="email">I already have an account</button>
     <p class="onb-legal">Got a game link? Open it and reply without an account.</p></div>`;
   /* Signing in, live: email and password, with a code as the fallback (13 Dec 2026). */
@@ -13128,7 +13131,7 @@ function holdHome(){
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
      page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
   const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4000,MAX=5000; /* 4s lets the logo animation finish (19 Dec 2026) */
-  const pics=['img/ev/s6.webp'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
+  const pics=['img/onb/1.webp'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
   const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]).then(()=>window.__campaBootP).then(()=>window.__campaSignedIn&&window.__campaLiveP?Promise.race([window.__campaLiveP,new Promise(r=>setTimeout(r,2500))]):null);
   let done=false;
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
