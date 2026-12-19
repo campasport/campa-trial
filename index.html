@@ -4449,6 +4449,8 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .stmore{margin:14px 0 4px}.stmore span{font-weight:400;color:var(--text-tertiary);margin-left:6px}
 /* Card sizes, the same as MAIN (Joseph Spanti, 19 Dec 2026). TRIAL cards have no host photo or save button. */
 .vmark{width:48px;height:48px;border-radius:13px}.vmark img{border-radius:10px}.ecard .banner .price{height:24px;padding:0 10px}
+/* No map picture here: hide the drag hint so it doesn't sit on the message (Joseph Spanti, 19 Dec 2026). */
+.armap.off .arhint{display:none}
 </style>
 </head>
 <body>
@@ -9366,7 +9368,7 @@ const VIEWS={
         <button type="button" class="arlocate" id="arvLocate">${PIN}Use my current location</button>
         <div class="list obsugg hidden" id="arvList" role="listbox" aria-label="Places"></div>
       </div>
-      <div class="armap" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arhint" aria-hidden="true">Drag to move, pinch to zoom</span><span class="arzoom"><span class="arzpair"><button type="button" class="arzb" data-arz="in" aria-label="Travel further">+</button><button type="button" class="arzb" data-arz="out" aria-label="Travel less far">&minus;</button></span><button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">Map preview covers the Gold Coast in this demo</p></div>
+      <div class="armap" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arhint" aria-hidden="true">Drag to move, pinch to zoom</span><span class="arzoom"><span class="arzpair"><button type="button" class="arzb" data-arz="in" aria-label="Travel further">+</button><button type="button" class="arzb" data-arz="out" aria-label="Travel less far">&minus;</button></span><button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">No map preview for this area yet</p></div>
       <p class="arlabel" id="arvLabel" role="status"></p>
       <p class="sr-only" id="arvRead" role="status" aria-live="polite">Within ${t.km} kilometres</p>
       <p class="arcount" id="arvCount" aria-live="polite"></p>
