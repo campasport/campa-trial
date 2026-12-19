@@ -3453,10 +3453,11 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
    in while the mark gives a small twist and settles, then a rainbow metallic ink shine (silver and iridescent colours) sweeps across the mark and it settles back to white, then CAMPA slides up, and only after that the tagline fades in (about 4.8s).
    With reduce motion everything is simply there. */
 .splash-glow{display:none}
+.splash{padding-bottom:calc(24px + 12vh)} /* mark and CAMPA sit a little above the true centre, the optical centre (Joseph Spanti, 19 Dec 2026) */
 .splash-mark{width:120px;height:120px;border-radius:0;background:none;box-shadow:none;animation:none}
 .splash-mark svg{width:120px;height:120px;overflow:visible}
 .splash-name{margin-top:30px;overflow:hidden;animation:none;padding:2px 0}
-.splash-line{margin-top:14px}
+.splash-line{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0 auto} /* tagline near the bottom (Joseph Spanti, 19 Dec 2026) */
 @media (prefers-reduced-motion:no-preference){
   .splash .spm .sp-ring,.splash .spm .sp-a{stroke-dasharray:1 1;animation:spDraw 1s cubic-bezier(.65,0,.35,1) .15s both}
   .splash .spm .sp-a{animation-duration:.7s;animation-delay:calc(1.1s + var(--i) * .09s)}
