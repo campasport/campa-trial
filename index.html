@@ -7073,7 +7073,7 @@ const DI=Object.fromEntries(Object.entries({mail:'<rect width="20" height="16" x
 const STREET_NO={'Burleigh Heads':'27','Robina':'19','Southport':'12','Nerang':'8','Palm Beach':'44','Miami':'3','Broadbeach':'101','Mermaid Beach':'15'};
 /* Street, suburb and postcode, without the state: everyone here is in Queensland. */
 function addrText(g){const st=venueOf(g).street;if(g.venueOpen)return st;const m=st.match(/^(.*), (.*) [A-Z]{2,3} (\d{4})$/);if(!m)return st.replace(/ QLD\b/,'');const no=g.place&&g.place.custom?'':STREET_NO[g.venue];return `${no?no+' ':''}${m[1]}, ${m[2]} ${m[3]}`;}
-const durText=g=>{const h=(g.dur||90)/60;return h===1?'1 hour':`${h} hours`;};
+const durText=g=>lenText(+g.dur||90);
 /* Players see one all-in price and "Includes all fees", never the amount Campa keeps
    (Joseph, 8 Dec 2026). Hosts still see the full breakdown on their payout screens. */
 /* Keeps each short sentence in one piece, so when a two-sentence line has to wrap it breaks
@@ -8647,6 +8647,17 @@ function pastRow(g){
     ${chevron()}</button>`;
 }
 function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${g.title}</b><span>${DAYS[g.day%7]} ${g.time} · ${g.venue}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div>${chevron()}</button>`;}
+/* Start and finish times in 15 minute steps (Joseph Spanti, 20 Dec 2026). Lists, not time boxes, because the
+   iPhone's own time picker ignores steps. The finish list stores the length in minutes, so moving the start
+   keeps the length and moves the finish with it. */
+const t12=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')}${h<12?'am':'pm'}`;};
+const t24=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const min24=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
+const to24=t=>{const x=/^(\d+):(\d+)\s*(am|pm)$/i.exec(t||'');return x?t24((+x[1]%12+(/pm/i.test(x[3])?12:0))*60+ +x[2]):'18:00';};
+const lenText=m=>{const h=Math.floor(m/60),q=m%60;return !h?`${q} min`:q===30?`${h}.5 hours`:`${h} hour${h===1?'':'s'}${q?` ${q} min`:''}`;};
+function startOpts(sel){const a=[];for(let m=300;m<1440;m+=15)a.push(m);const s=min24(sel);if(!a.includes(s)){a.push(s);a.sort((x,y)=>x-y);}return opts(a.map(m=>[t24(m),t12(m)]),sel);}
+function finishOpts(start,len){const a=[];for(let m=30;m<=360;m+=15)a.push(m);if(!a.includes(+len)){a.push(+len);a.sort((x,y)=>x-y);}const s=min24(start);return opts(a.map(m=>[m,`${t12(s+m)} (${lenText(m)})`]),len);}
+document.addEventListener('change',e=>{if(e.target.id!=='gfStart')return;const f=document.getElementById('gfFinish');if(f)f.innerHTML=finishOpts(e.target.value,+f.value);});
 function opts(arr,sel){return arr.map(([v,l])=>`<option value="${v}"${v==sel?' selected':''}>${l}</option>`).join('');}
 
 const VIEWS={
@@ -8781,8 +8792,8 @@ const VIEWS={
           <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as organiser. You can add a photo and invite people after.</p></div>`}
           <button type="button" class="frow" id="dateRow" aria-expanded="false" aria-controls="dateCal">${FI('cal')}<span class="fl" id="calLbl">Date</span><span class="fv" id="dateVal"></span>${chevron()}</button>
           <div class="mcal fexp hidden" id="dateCal" role="group" aria-labelledby="calLbl"></div>
-          ${frow('clock','Starts',`<input name="time" type="time" value="18:00">`)}
-          ${frow('timer','How long',`<select name="dur">${opts([['60','1 hour'],['90','1.5 hours'],['120','2 hours'],['180','3 hours']],v.edit&&v.edit.dur?String(v.edit.dur):'90')}</select>`)}
+          ${frow('clock','Starts',`<select name="time" id="gfStart">${startOpts(v.edit?to24(v.edit.time):'18:00')}</select>`)}
+          ${frow('timer','Finishes',`<select name="dur" id="gfFinish">${finishOpts(v.edit?to24(v.edit.time):'18:00',v.edit&&v.edit.dur||90)}</select>`)}
           ${venueRowHTML(v.edit?v.edit.venue:'Burleigh Heads','venue')}
         </div>
         <p class="fnote"><span id="sportNote">${label(grp0.sport||'tennis')} game. Format and level options follow it.</span> · <button type="button" class="link" data-view="book">No court yet?</button></p>
@@ -12421,7 +12432,7 @@ VIEWS.lfg=function(){
       ${frow('sports','Sport',`<select id="lfSport">${sportOpts(st.sport)}</select>`)}
       <button type="button" class="frow" id="lfDateRow" aria-expanded="false" aria-controls="lfCal">${FI('cal')}<span class="fl" id="lfCalLbl">Date</span><span class="fv" id="lfDateVal"></span>${chevron()}</button>
       <div class="mcal fexp hidden" id="lfCal" role="group" aria-labelledby="lfCalLbl"></div>
-      ${frow('clock','Starts',`<input id="lfTime" type="time" value="${st.time}">`)}
+      ${frow('clock','Starts',`<select id="lfTime">${startOpts(st.time)}</select>`)}
       ${frow('pin','Area <span class="freq" aria-hidden="true">*</span>',`<input id="lfArea" list="lfAreas" placeholder="Suburb or area" autocomplete="off" enterkeyhint="done" aria-required="true"><datalist id="lfAreas">${AREAS.map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist>`)}
       ${frow('level','Level wanted',`<select id="lfLvl">${opts([['near','Around my level'],['any','Any level']].concat(levelOpts().filter(o=>o[0]!=='All levels')),st.lvl)}</select>`)}
     </div>
