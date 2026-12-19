@@ -1158,7 +1158,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .btn-block{display:flex;width:100%;margin-top:12px}
 .btn-block+.btn-block{margin-top:8px}
 .btn-md{height:var(--btn-md);padding:0 16px;font-size:var(--text-sm)}
-.btn-sm{height:var(--btn-sm);padding:0 16px;font-size:var(--text-sm);flex:0 0 auto}.btn-sm svg{width:15px;height:15px}
+.btn-sm{height:var(--btn-sm);padding:0 16px;font-size:var(--text-sm);flex:0 0 auto;font-weight:600}.btn-sm svg{width:15px;height:15px}
 .btn-primary{background:var(--action);color:var(--text-on-brand)}
 .btn-primary:hover{background:var(--action-hover)}
 .btn-secondary{background:var(--action-soft);color:var(--action)}
@@ -4403,6 +4403,13 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .rules .rdesc .dawrap{flex:1;min-width:0}
 #detail .rules .dabout{margin:0;font-size:var(--text-sm);line-height:var(--lh-sm)}
 #detail .rules .dawrap .dmore{font-size:var(--text-sm);line-height:var(--lh-sm)}
+/* Small pill buttons all semibold (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL) */
+.btn.btn-sm,.lhbtn{font-weight:600}
+/* Top of the tab screens a touch tighter (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL):
+   4px less above the tabs, under the tabs and above the sport tiles; Calendar's month bar 4px higher. */
+.homesticky .ttabs{margin-top:0!important;margin-bottom:12px!important}
+.homesticky .cats .cat{padding-top:8px!important}
+.calbar{margin-top:11px}
 </style>
 </head>
 <body>
@@ -6278,7 +6285,7 @@ const TRIAL_GAME=8;
       in:[]},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday social tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
-      desc:"All levels are welcome. Your $12 covers the courts and the balls provided.",
+      desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
     /* Example 1 on 1 (Joseph, 13 Dec 2026): a member looking for a singles partner. Preview only, not playable. */
@@ -6314,11 +6321,11 @@ const TRIAL_GAME=8;
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
   );
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
-  [[TRIAL_GAME,12],[9,12],[2001,12],[2002,8],[2003,12],[2006,12],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
+  [[TRIAL_GAME,12],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-gca-trio';g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
-    g.rules=['Your spot is held once your $12 is paid','No refunds with less than 24 hours notice','If weather cancels the night, you get a refund or credit','Courts are balanced by level as best we can'];});
+    g.rules=['Your spot is held once you have paid','No refunds with less than 24 hours notice','If weather cancels the night, you get a refund or credit','Courts are balanced by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
     ['in','wait','maybe','noreply','out'].forEach(k=>{if(Array.isArray(g[k]))g[k]=g[k].filter(n=>n!=='You');});
@@ -7049,7 +7056,9 @@ function priceParts(g){const p=payOf(g);
    Hosts pick when replies close in New game. The game page shows the deadline, with a
    countdown in the last day, and once it passes nobody new can join or join the waitlist.
    People already in can still drop out, and the waitlist still fills their spot. */
-const cutoffOf=g=>g.cutoff==null?6:+g.cutoff;
+/* Replies close removed (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): players can join until the game starts;
+   the host cancels if numbers don't work out. No cutoff, so nothing closes early. */
+const cutoffOf=g=>0;
 const closeLeft=g=>hoursUntil(g)-cutoffOf(g);
 const repliesClosed=g=>cutoffOf(g)>0&&!isPast(g)&&!g.cancelled&&!g.one&&closeLeft(g)<=0;
 const WD3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -8753,10 +8762,9 @@ const VIEWS={
         </div>
         <p class="fnote hidden" id="repeatNote">Each week's invite goes out at 9am on the day you choose. Players can't see or reply to a week until then. You can edit or cancel any single week.</p>`}
         <div class="fgroup">
-          ${frow('lock','Replies close',`<select name="cutoff">${opts([['2','2 hours before'],['6','6 hours before'],['24','The day before'],['0','When it starts']],v.edit&&v.edit.cutoff!=null&&!isNaN(v.edit.cutoff)?String(v.edit.cutoff):'6')}</select>`)}
           ${frow('min','Needs at least',`<select name="minp">${opts([['0','No minimum'],['2','2 players'],['4','4 players'],['6','6 players'],['8','8 players'],['10','10 players']],v.edit&&v.edit.minp!=null&&!isNaN(v.edit.minp)?String(v.edit.minp):(RACKET[grp0.sport]?'4':'0'))}</select>`)}
         </div>
-        <p class="fnote">If the minimum isn't met when replies close, the game is cancelled and everyone is told and refunded.</p>
+        <p class="fnote">If the minimum isn't met 6 hours before it starts, the game is cancelled and everyone is told and refunded.</p>
         <div class="fgroup">
           <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costPanel">${FI('card')}<span class="fl">Cost</span><span class="fv" id="costVal">Free</span>${chevron()}</button>
           <div class="fexp hidden" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Cost">${[['free','Free','No payment needed.'],['paid','Paid','Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
@@ -8990,7 +8998,7 @@ const VIEWS={
         if(!isEdit&&ptGroup==='__new'){ptGroup=clean(document.getElementById('ptNGName').value);
           groups.push({name:ptGroup,sport:f.get('sport'),members:1,next:'No games yet',member:true,role:'Organiser',privacy:'Private',about:'New group.',organiser:'You'});}
         const grp=groups.find(x=>x.name===ptGroup)||{};
-        const base={sport:(f.get('sport')||grp.sport),photos:cover.use==='photo'&&cover.photos&&cover.photos.length?cover.photos:null,photo:cover.use==='photo'?cover.photo:null,img:cover.use==='photo'?cover.img:null,ill:cover.use==='ill'?cover.ill:null,hosts:hosts.length?hosts:undefined,title,day:di%7,week:Math.floor(di/7),time:t,venue:f.get('venue'),place:(()=>{try{return JSON.parse(f.get('venuePlace')||'null');}catch(_){return null;}})(),level:f.get('level'),vibe:f.get('vibe')||'social',cap:Math.max(2,+f.get('cap')||4),group:grp.name,desc:clean(f.get('desc')),notes:(f.get('notes')||'').split('\n').map(clean).filter(Boolean),dur:+f.get('dur'),format:f.get('format'),cutoff:+f.get('cutoff'),minp:+f.get('minp')};
+        const base={sport:(f.get('sport')||grp.sport),photos:cover.use==='photo'&&cover.photos&&cover.photos.length?cover.photos:null,photo:cover.use==='photo'?cover.photo:null,img:cover.use==='photo'?cover.img:null,ill:cover.use==='ill'?cover.ill:null,hosts:hosts.length?hosts:undefined,title,day:di%7,week:Math.floor(di/7),time:t,venue:f.get('venue'),place:(()=>{try{return JSON.parse(f.get('venuePlace')||'null');}catch(_){return null;}})(),level:f.get('level'),vibe:f.get('vibe')||'social',cap:Math.max(2,+f.get('cap')||4),group:grp.name,desc:clean(f.get('desc')),notes:(f.get('notes')||'').split('\n').map(clean).filter(Boolean),dur:+f.get('dur'),format:f.get('format'),cutoff:0,minp:+f.get('minp')};
         if(isEdit){Object.assign(v.edit,base);
           const pp=PAY[v.edit.id]||{mode:'free'},was=pp.mode==='split'?'fixed':pp.mode,wasAmt=pp.mode==='split'?dueOf(v.edit):pp.amt||0,amt=Math.max(0,+f.get('amt')||0);
           if(cost!==was||Math.abs(amt-wasAmt)>0.001)PAY[v.edit.id]=cost==='free'?{mode:'free'}:{mode:cost,amt,bank:costBank||undefined,paid:(pp.paid||[]).filter(x=>x==='You'),pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
