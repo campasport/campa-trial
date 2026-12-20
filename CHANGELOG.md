@@ -7,6 +7,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## trial-b5 · 20 Dec 2026
 
 - The current games' names have capitals, for example Sunday Social Tennis. Names hosts type stay as they typed them.
+- Calendar: today is always filled light green, and the day you pick has a green outline. Today has both when you pick it.
+- Game page: the + in the open spot circle is centred.
 
 ## trial-b4 · 20 Dec 2026
 
