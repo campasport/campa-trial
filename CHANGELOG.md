@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b24 · 21 Dec 2026
+
+- One week of games at a time: Home, Calendar and the group page show only Wed 6 and Sun 10 Jan. Wed 13 and Sun 17 Jan, and that week's preview nights, are hidden. Anyone who has booked or hosts one of those games still sees it. Nothing was deleted.
+
 ## trial-b23 · 21 Dec 2026
 
 - Edit game now matches New game: title, day and time, spots and price, then the summary and key points instead of one box of text. The approved wording is already filled in for the Wednesday and Sunday games.

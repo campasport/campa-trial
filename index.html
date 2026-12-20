@@ -4918,7 +4918,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612211500"></script>
+<script src="campa-live.js?v=202612211800"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -6205,7 +6205,7 @@ const ini=n=>n==='You'||n===me.name?myIni():(typeof HOSTS!=='undefined'&&HOSTS[n
 function avStack(names){return '<span class="stack">'+names.slice(0,3).map(n=>`<span title="${esc(n)}">${ini(n)}${face(n)}</span>`).join('')+'</span>';}
 function renderChips(){
   if(document.getElementById('times'))document.getElementById('times').innerHTML=TIMES.map(([k,l])=>`<button class="chip time" data-w="${k}" aria-pressed="${k===when}">${l}</button>`).join('');
-  {const live=games.filter(g=>!isSched(g)&&!g.cancelled&&!isPast(g));
+  {const live=games.filter(g=>!isLater(g)&&!isSched(g)&&!g.cancelled&&!isPast(g));
    const have=SPORTS.filter(x=>x==='all'||live.some(g=>g.sport===x));
    if(sport!=='all'&&!have.includes(sport))sport='all';
    /* The sport row is the person's own shortlist: niche sports they play stay one tap away,
@@ -6226,6 +6226,11 @@ function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';cons
 /* One test for "is this game mine", used by Home > Your games and by the calendar's My games.
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
 function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||isHost(g));}
+/* One week of games at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday show.
+   The second week (Wed 13 and Sun 17 Jan, and that week's preview nights) is hidden, except from anyone who
+   has booked or hosts one of those games. Nothing is deleted: take an id out of LATER to show it again. */
+const LATER=new Set([9,2006,2020,2021,2022,2024,2025]);
+const isLater=g=>LATER.has(g.id)&&!isYours(g)&&!g.liveHost;
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
@@ -6290,7 +6295,7 @@ const VENUE_IMG={v1:'img/ev/grp-burleigh.webp',v2:'img/brand/bounce-court.webp',
 const VENUE_LOGO={v2:'img/brand/bounce-logo.webp'};
 const venueIni=n=>n.split(/[^A-Za-z]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 function renderVenues(){const el=document.getElementById('venueList');if(!el)return;
-  const live=v=>games.filter(g=>!isPast(g)&&!isSched(g)&&!g.cancelled&&g.venue===v.area).length;
+  const live=v=>games.filter(g=>!isLater(g)&&!isPast(g)&&!isSched(g)&&!g.cancelled&&g.venue===v.area).length;
   const vs=[...VENUES].sort((a,b)=>live(b)-live(a)||a.km-b.km);
   el.className='venuegrid';
   el.innerHTML=vs.map(v=>{const n=live(v);
@@ -6445,7 +6450,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
    and turns bold green only when 3 or fewer are left, so green means "nearly full". */
 function spotsCls(g){if(g.cancelled)return 'sl cx';if(g.preview)return 'sl';const left=g.cap-g.in.length-(g.offered?1:0);
   return left<=0?'sl full':left<=3?'sl near':'sl';}
-function gameMatches(g){return !isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
+function gameMatches(g){return !isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
 /* Redraw a list without flashing (Joseph, 17 Dec 2026: Home went white for a moment after
    loading). Live data arrives a moment after the page shows; rebuilding the cards made iPhone
@@ -6464,7 +6469,7 @@ function setHTML(el,html){if(!el)return;
 function renderList(){renderPrev();
   /* Two headings, Live games then Preview games, and every live game stays in the first one, yours marked
      Playing or Hosting where it sits (Joseph, 20 Dec 2026). Yours only drop out when the filter says Other games. */
-  const list=games.filter(g=>!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
+  const list=games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
     .sort((a,b)=>(a.preview?1:0)-(b.preview?1:0)||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
   /* The tab already says Discover, so the heading only earns its line once a
      filter narrows the list and the reader needs telling what they are seeing. */
@@ -6473,7 +6478,7 @@ function renderList(){renderPrev();
    lt.classList.toggle('hidden',when==='upcoming'&&sport==='all'&&!filt.one&&!query);}
   const el=document.getElementById('gameList');
   let lw=null;
-  const areaEmpty=!list.length&&!games.some(g=>!isSched(g)&&!isPast(g)&&inArea(g));
+  const areaEmpty=!list.length&&!games.some(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&inArea(g));
   /* One way out, not two. "Back to Gold Coast" hard-coded a single city into an empty
      state, which told anyone outside it that the app was not really for them. The city
      is data (CLAUDE.md section 1), so the empty state names no city at all: it says what
@@ -6495,7 +6500,7 @@ const invites=[{group:'Mermaid Beach Tennis',img:'grp-mermaid',sport:'tennis',fr
    and then came straight back with nothing joined. Both now come here. */
 function acceptInvite(name){const i=invites.findIndex(v=>v.group===name);if(i<0)return groups.find(x=>x.name===name)||null;
   const v=invites.splice(i,1)[0];if(groups.find(x=>x.name===v.group))return groups.find(x=>x.name===v.group);
-  const nx=games.filter(y=>y.group===v.group&&!y.cancelled&&!isPast(y)).sort((a,b)=>dkey(a)-dkey(b))[0];
+  const nx=games.filter(y=>!isLater(y)&&y.group===v.group&&!y.cancelled&&!isPast(y)).sort((a,b)=>dkey(a)-dkey(b))[0];
   const g={name:v.group,img:v.img,sport:v.sport,members:v.members+1,next:nx?DAYS[nx.day%7]+' '+nx.time:'',member:true,role:'Player',privacy:'Private',about:v.about||'',organiser:v.from};
   groups.push(g);return g;}
 games.forEach(g=>{g.noreply=(g.maybe||[]).filter(n=>n!=='You');g.maybe=[];if(g.mine==='maybe')g.mine=null;});
@@ -6658,7 +6663,7 @@ function renderMyGames(){const el=document.getElementById('myGames');if(!el)retu
     /* With a sport chosen and nothing of yours in it, the list below still has games, so an
        empty state here just pushes them down. The section goes quiet and All games leads.
        The button is only for a sport with nothing at all in it (Joseph, 8 Dec 2026). */
-    const anyOther=filt.who!=='mine'&&games.some(g=>!isSched(g)&&!isPast(g)&&!isYours(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g));
+    const anyOther=filt.who!=='mine'&&games.some(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!isYours(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g));
     el.innerHTML=anyOther?'':`<div class="list">${emptyState(EI.cal,'No games yet','Games you join will show up here.','<button class="btn btn-secondary btn-md" id="gameClear">Show all games</button>')}</div>`;
     el.dataset.quiet=anyOther?'1':'';}
   else if(!mine.length)
@@ -6679,7 +6684,7 @@ const gSize=(n,k)=>k==='any'||(k==='s'?n<15:k==='m'?n>=15&&n<=30:n>30);
 const gSports=g=>g?[g.sport,...(g.sports||[]).filter(x=>x!==g.sport)]:[];
 /* Third line on a group card (Joseph, 6 Dec 2026): how many games are coming up.
    Opening the group shows them all, soonest first. */
-const gUpcoming=g=>{const n=games.filter(x=>x.group===g.name&&!x.cancelled&&!isPast(x)).length;
+const gUpcoming=g=>{const n=games.filter(x=>!isLater(x)&&x.group===g.name&&!x.cancelled&&!isPast(x)).length;
   return n?`${n} upcoming game${n>1?'s':''}`:'No games scheduled';};
 const gSportLabel=g=>{const l=gSports(g).map(label);return l.length<3?l.join(' & '):`${l[0]}, ${l[1]} +${l.length-2}`;};
 const gPass=g=>(gSport==='all'||gSports(g).includes(gSport))&&(gfilt.role==='any'||g.role===gfilt.role)&&(gfilt.privacy==='any'||g.privacy===gfilt.privacy)&&gSize(g.members||0,gfilt.size)&&(!gQuery||(g.name+' '+label(g.sport)+' '+g.about+' '+((commOf(g)||{}).name||'')).toLowerCase().includes(gQuery));
@@ -9001,7 +9006,7 @@ const VIEWS={
   trash(){return {title:'Trash',html:'',after(){document.getElementById('subBody').appendChild(TRASH_EL);}};},
   group(v){
     const inv=invites.find(x=>x.group===v.name);
-    const g=groups.find(x=>x.name===v.name)||(inv&&{name:inv.group,sport:inv.sport,img:inv.img,organiser:inv.from,members:inv.members,member:false,invited:true,role:'Invited',next:(()=>{const x=games.find(y=>y.group===inv.group);return x?DAYS[x.day%7]+' '+x.time:'';})(),privacy:'Private',about:inv.about||''}); const gs=games.filter(x=>x.group===g.name&&!isPast(x)).sort((a,b)=>a.day-b.day);
+    const g=groups.find(x=>x.name===v.name)||(inv&&{name:inv.group,sport:inv.sport,img:inv.img,organiser:inv.from,members:inv.members,member:false,invited:true,role:'Invited',next:(()=>{const x=games.find(y=>y.group===inv.group);return x?DAYS[x.day%7]+' '+x.time:'';})(),privacy:'Private',about:inv.about||''}); const gs=games.filter(x=>!isLater(x)&&x.group===g.name&&!isPast(x)).sort((a,b)=>a.day-b.day);
     const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const later=[];for(let w=1;w<=3;w++)gs.forEach(x=>{const d=new Date(AY,AM,AD+x.day+7*w);later.push({g:x,d});});
     const inviteIcon=`<button class="icon-btn" data-gmenu="${esc(g.name)}" aria-label="More options for ${esc(g.name)}" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>`;
@@ -9713,7 +9718,7 @@ const VIEWS={
       after(){
         const $=id=>document.getElementById(id),map=$('arvMap'),img=map.querySelector('.armapimg'),ring=$('arvRing');
         let ri=Math.max(0,AREA_KM.indexOf(t.km));
-        const count=()=>games.filter(g=>!isSched(g)&&!isPast(g)&&inArea(g,t.name,t.km)).length;
+        const count=()=>games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&inArea(g,t.name,t.km)).length;
         const paintMap=()=>{const ll=PLACE_LL[t.name],on=onPic(ll);map.classList.toggle('off',!on);
           if(on){const [px,py]=mapXY(ll),cl=(v,m)=>Math.max(-m,Math.min(m,v));
             const ox=cl((50-px)/100*MAP_W,(MAP_W-(map.clientWidth||342))/2),oy=cl((50-py)/100*MAP_H,(MAP_H-(map.clientHeight||206))/2);
@@ -10509,7 +10514,7 @@ function cfPaint(){const $=id=>document.getElementById(id);if(!$('cfSports'))ret
   const cb=$('cfiltBadge');if(cb){cb.classList.toggle('hidden',!k);cb.textContent=k||'';}
   const fb=$('cfiltBtn');if(fb)fb.setAttribute('aria-label',`Filter calendar${k?', '+k+' on':''}`);}
 function calGames(){
-  return games.filter(g=>(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
+  return games.filter(g=>!isLater(g)&&(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
 }
 // Sample games repeat weekly, so the month view shows a realistic schedule.
 /* Calendar dot: one per day that has games, whatever the number. Green if you're going or hosting that day, grey otherwise. */
@@ -11923,7 +11928,7 @@ function fxPaint(){if(!window.FX_READY)return;
   document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-checked',b.dataset.tod===tod));
   const gv=filt.one?'one':filt.grp?'grp':'any';document.querySelectorAll('[data-gtype]').forEach(b=>b.setAttribute('aria-checked',b.dataset.gtype===gv));
   /* price */
-  {/* Every live game on the platform, not just this area or these filters (Joseph, 18 Dec 2026). */const live=games.filter(g=>!isSched(g)&&!isPast(g)&&!g.cancelled),bins=new Array(30).fill(0),ps=live.map(priceOf).sort((a,b)=>a-b);
+  {/* Every live game on the platform, not just this area or these filters (Joseph, 18 Dec 2026). */const live=games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!g.cancelled),bins=new Array(30).fill(0),ps=live.map(priceOf).sort((a,b)=>a-b);
    const L=P_ST.length-1,binOf=i=>Math.min(29,Math.floor(i/L*30));ps.forEach(p=>bins[binOf(pIx(p))]++);const mx=Math.sqrt(Math.max(1,...bins)),a0=pIx(pMin),b0=pIx(pMax);
    $('fxHist').innerHTML=bins.map((c,i)=>{const lo=i/30*L,hi=(i+1)/30*L;return `<i class="${hi>a0&&(b0>=L||lo<=b0)?'on':''}" style="height:${Math.max(3,Math.round(Math.sqrt(c)/mx*72))}px"></i>`;}).join('');
    const q=f=>ps.length?Math.round(ps[Math.min(ps.length-1,Math.floor(f*ps.length))]):0,lo=q(.25),hi=q(.75);
