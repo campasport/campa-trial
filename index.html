@@ -1891,6 +1891,7 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 .hbar.low i{background:var(--apricot-400)}
 .hcount{font-size:var(--text-sm);font-weight:700;color:var(--text-strong);white-space:nowrap}
 .onb-nav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.onb-nav.solo{grid-template-columns:minmax(0,1fr)}
 /* Narrow phones only: a long primary label steps down one size rather than being
    clipped. 360px is the floor we support and the only width where this bites. */
 @media (max-width:374px){.onb-nav .btn{padding:0 14px}.onb-nav .btn-primary{font-size:var(--text-sm)}
@@ -7003,6 +7004,14 @@ const PEOPLE_MAX=5;
 function playedWithYou(n){return games.some(x=>x.in.includes('You')&&x.in.includes(n));}
 function rankPeople(names,lead=[]){const order=[...names];const rank=n=>lead.includes(n)?0:n==='You'?1:(following.has(n)||playedWithYou(n))?2:3;
   return order.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n)||(rank(a.n)===3?b.i-a.i:a.i-b.i)).map(x=>x.n);}
+/* The organiser is always in Who's playing, first, even when they run the game without playing (Joseph Spanti, 20 Dec 2026).
+   A host who joined shows under the name they have in the list ("James Deacon" is "James D." there), so nobody appears twice. */
+function orgNames(g,lead){const grp=(groups.find(x=>x.name===g.group)||{}).organiser;
+  const all=[g.poster||grp,...(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n),...lead.filter(n=>n!==grp||g.in.includes(n))].filter(Boolean);
+  const short=n=>{const w=String(n).replace(/\./g,'').trim().split(/\s+/);return w.length>1?(w[0]+' '+w[w.length-1][0]).toLowerCase():null;};
+  return [...new Set(all.map(n=>g.in.includes(n)?n:g.in.find(x=>short(n)&&short(x)===short(n))||n))];}
+function orgRows(g,lead){return orgNames(g,lead).map(n=>{let h=person(n,'in',true,1);
+  if(!g.in.includes(n))h=h.replace(/<span class="plvl">[\s\S]*?<\/span><\/span>/,'<span class="plvl"><span>Runs this game</span></span>');return {name:n,html:h};});}
 let pplSections=[],pplOpener=null;
 function drawPeople(){const q=(document.getElementById('pplQ').value||'').trim().toLowerCase();
   document.getElementById('pplBody').innerHTML=pplSections.map(sec=>{const rows=sec.items.filter(it=>!q||it.name.toLowerCase().includes(q));
@@ -7588,11 +7597,11 @@ function renderDetail(){setTimeout(fixHeads,0);
   const dp=document.getElementById('declinePay'); if(dp) dp.addEventListener('click',()=>{const p=payOf(g);const n=g.in.find(x=>(p.pending||[]).includes(x));if(!n)return;confirmBox(`Release ${n}'s spot?`,`${n} said they transferred but nothing has arrived. They will be told, and everyone waiting is told the spot is open.`,'Release spot',()=>{g.in=g.in.filter(x=>x!==n);p.pending=p.pending.filter(x=>x!==n);offerNext(g);renderDetail();},true);});
   
   document.querySelectorAll('#detail [data-seatjoin]').forEach(b=>b.onclick=()=>{const a=document.querySelector('#rsvpBar .btn-primary');if(a)a.click();});
-  document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Organiser',items:r.filter(n=>lead.includes(n)).map(n=>({name:n,html:person(n,'in',true,1)}))},{label:'Going',items:r.filter(n=>!lead.includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
+  document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Organiser',items:orgRows(g,lead)},{label:'Going',items:r.filter(n=>!orgNames(g,lead).includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
   const sw=document.getElementById('seeWait');if(sw)sw.onclick=()=>openPeopleSheet('Waitlist',[{label:'In order',items:g.wait.map(n=>({name:n,html:person(n,'wait',false,1)}))}]);
   const sa=document.getElementById('seeAll');if(sa)sa.addEventListener('click',()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);
-    openPeopleSheet("Who's playing",[{label:'Organiser',items:r.filter(n=>lead.includes(n)).map(n=>({name:n,html:person(n,'in',true,1)}))},
-      {label:'Going',items:r.filter(n=>!lead.includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))},
+    openPeopleSheet("Who's playing",[{label:'Organiser',items:orgRows(g,lead)},
+      {label:'Going',items:r.filter(n=>!orgNames(g,lead).includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))},
       {label:'Waitlist',items:g.wait.map(n=>({name:n,html:person(n,'wait',false,1)}))}]);});
 
 
@@ -11995,7 +12004,7 @@ function obRender(){
     <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="Your password" autocomplete="current-password" aria-required="true"></label>
     <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
     <button class="link" style="align-self:flex-start;margin-top:8px" data-ob="usecode">Forgot it, or never set one? Email me a code</button>
-    <div class="onb-foot">${next('Sign in')}</div>`;
+    <div class="onb-foot"><button class="onb-skip" data-ob="signup">New to Campa? Sign up</button><div class="onb-nav solo"><button class="btn btn-primary" data-ob="next">Sign in${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;
   else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to sign you in. There is no password to remember or lose.'}</p>
     <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="obEmailHint" aria-required="true"></label>
     <p class="hint" id="obEmailHint" role="status">Any email address works. We use it to sign you in and to send game reminders.</p>
@@ -12546,6 +12555,8 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
   else if(a==='login'){/* Signing in is the same email and code as signing up. What it skips is
     the profile setup, because they already have one. */
     obSave();ob.fromSignup=obSteps()[ob.step]==='email';ob.returning=true;ob.useCode=false;ob.pwReset=false;ob.step=obSteps().indexOf('email');obRender();}
+  /* Sign in has a sign up link in place of Back (Joseph Spanti, 20 Dec 2026). */
+  else if(a==='signup'){obSave();ob.returning=false;ob.useCode=false;ob.pwReset=false;ob.fromSignup=false;ob.step=obSteps().indexOf('email');obRender();}
   else if(a==='usecode'){obSave();ob.useCode=true;ob.pwReset=true;obAuthSend();}
   else if(a==='back'){obSave();ob.lvg=null;
     /* Leaving sign in goes back to the screen they came from, and Get started then means sign up again (20 Dec 2026). */
@@ -13218,7 +13229,7 @@ document.getElementById('tab-notifications').addEventListener('click',e=>{const 
     const open=LAYERS.map(([id,f])=>[document.getElementById(id),f]).filter(([el])=>vis(el)).sort((a,b)=>z(b[0])-z(a[0]));
     if(open.length){if(open[0][1])run(open[0][1]);return true;}
     const onb=document.getElementById('onb');
-    if(vis(onb)&&onb.children.length){const b=[...onb.querySelectorAll('[data-ob="lvgback"],[data-ob="back"]')].find(x=>x.offsetParent);
+    if(vis(onb)&&onb.children.length){const b=[...onb.querySelectorAll('[data-ob="lvgback"],[data-ob="back"],[data-ob="signup"]')].find(x=>x.offsetParent);
       if(b){b.click();return true;}
       if(typeof ob!=='undefined'&&ob.step>0){ob.lvg=null;ob.step--;obRender();return true;}
       return false;}

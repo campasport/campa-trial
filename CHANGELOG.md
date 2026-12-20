@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b18 · 20 Dec 2026
+
+- Who's playing always lists the organiser first, even when they run the game without playing.
+- Sign in has a New to Campa? Sign up link above a full-width button, in place of Back.
+
 ## trial-b17 · 20 Dec 2026
 
 - Opening screen: stays at least 6 seconds, up from 4.
