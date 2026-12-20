@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b27 · 21 Dec 2026
+
+- Sign-up: tapping Terms of Use or Privacy Policy now opens the document, on top of the sign-up screen, without ticking the box. The Privacy Policy link on the 1 on 1 reply opens it too.
+
 ## trial-b26 · 21 Dec 2026
 
 - Busy buttons (Saving, Posting, Paying, Joining and the rest) end in three moving dots, like the opening screen's Loading, instead of a still "…" or a spinner.

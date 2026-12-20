@@ -898,6 +898,8 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 /* The document sheet. Taller than the share sheet because these are documents, and it
    scrolls on its own so the page behind does not move. */
 #docPop{max-height:86vh;display:flex;flex-direction:column}
+/* Terms and Privacy open above the sign-up screens too (21 Dec 2026). */
+#docBg{z-index:70!important}#docPop{z-index:71!important}
 #docBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 #docBody h3{font-family:var(--display);font-size:var(--text-md);margin:18px 0 6px;color:var(--text-strong)}
 #docBody h3:first-of-type{margin-top:8px}
@@ -10134,7 +10136,7 @@ const VIEWS={
           <button class="btn btn-primary btn-block" type="submit">${left>0?(p.mode==='free'?"I'm in":p.mode==='venue'?"I'm in, I'll pay the organiser":`I'm in, pay ${money(dueOf(g))}`):'Join the waitlist'}</button>
           <button type="button" class="btn btn-secondary btn-block" id="guestOut">Can't make it</button>
         </form>
-        <p class="hint" style="margin-top:12px">By replying you agree to the organiser seeing your name and number. 18+ only. <button type="button" class="link" onclick="toast('The Privacy Policy would open here.')">Privacy Policy</button></p>
+        <p class="hint" style="margin-top:12px">By replying you agree to the organiser seeing your name and number. 18+ only. <button type="button" class="link" onclick="openDoc('privacy')">Privacy Policy</button></p>
         <div id="guestDone"></div>
       </div>
       <div class="guestnote">This is what someone sees when they open the link from WhatsApp. No app, no account.</div>
@@ -12490,7 +12492,7 @@ function obRender(){
       if(b){b.disabled=!tm.checked;b.setAttribute('aria-disabled',String(!tm.checked));}});
     /* The document links sit inside the label, so a tap on one would also tick the box. */
     tm.closest('.tmagree').querySelectorAll('.link').forEach(a=>a.addEventListener('click',e=>{
-      e.preventDefault();e.stopPropagation();}));
+      e.preventDefault();e.stopPropagation();openDoc(a.dataset.v);}));   /* and opens the document (21 Dec 2026) */
   }
   const ft=el.querySelector('.onb-foot');
   if(ft){const mark=()=>{const more=el.scrollHeight-el.clientHeight-el.scrollTop>1;
