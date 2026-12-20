@@ -13426,7 +13426,7 @@ function holdHome(){
 }
 </script>
 <script>
-/* Splash timing (Joseph Spanti, 20 Dec 2026): at least 4s so the logo animation finishes, then until the
+/* Splash timing (Joseph Spanti, 20 Dec 2026): at least 6s, then until the
    screen after it has fully loaded: fonts, its photos and, for a signed-in TRIAL player, the live games.
    Never more than 10s, so a bad connection can't leave anyone stuck here. */
 (function(){
@@ -13440,7 +13440,7 @@ function holdHome(){
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
      page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
-  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4000,MAX=10000;
+  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:6000,MAX=10000;
   let done=false,full=false;
   /* The photos the next screen needs: every onboarding slide, or whatever is on screen and just below it. */
   const onb=document.getElementById('onb'),pause=ms=>new Promise(r=>setTimeout(r,ms));
