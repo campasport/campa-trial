@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - Game titles, descriptions, names and messages always show as plain text. Web code typed into one, for example in a game title, is now shown as typed instead of being run by the page. Nothing else looks different.
 
+## trial-b33 · 21 Dec 2026
+
+- Both Wednesday games show 24 spots, matching the database.
+
 ## trial-b32 · 21 Dec 2026
 
 - Sunday 10 Jan is $15 like the other games, and both Sundays show 92 spots, matching the database. The 40 fill accounts that were booked into Sunday 10 Jan were removed from the database (Joseph's OK, 21 Dec).
