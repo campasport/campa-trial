@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b26 · 21 Dec 2026
+
+- Busy buttons (Saving, Posting, Paying, Joining and the rest) end in three moving dots, like the opening screen's Loading, instead of a still "…" or a spinner.
+
 ## trial-b25 · 21 Dec 2026
 
 - Every preview night shows again for everyone, in both January weeks. Only the live games Wed 13 and Sun 17 Jan stay hidden.
