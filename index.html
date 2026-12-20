@@ -4166,6 +4166,11 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 .onec .nm{font-size:16px;line-height:22px;font-weight:600}
 .onec .wh{font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .onec .oprice{margin-left:auto;align-self:center;font-size:15px;font-weight:600;color:var(--text-primary);padding-left:8px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+/* 1 on 1 card (Joseph Spanti, 20 Dec 2026): 12px beside the round photo, the same as above and below it, and 16px
+   beside the price. Equal numbers looked tighter on the right, because a circle curves away from the edge. Other cards' 24px above. */
+.onec{padding-left:12px;padding-right:16px;gap:12px}
+:is(#gameList,#myGames) :is(.ecard,.onec)+.onec{margin-top:var(--space-group)}
+.onec .oprice.prev{font-size:14px;font-weight:400;color:var(--text-tertiary)}
 
 /* Paid at the start of the price detail line (Joseph Spanti, 17 Dec 2026). */
 #detail .irow .it span b.paidmark{display:inline;margin:0;vertical-align:baseline;font-size:inherit;line-height:inherit;letter-spacing:normal;color:var(--green-700);font-weight:600;white-space:nowrap}
@@ -6244,7 +6249,7 @@ function onecard(g){
       + sub
       + '<span class="wh">'+DAYS[g.day%7]+' · '+g.time+' · '+g.venue+'</span>'
     + '</span>'
-    + '<span class="oprice">'+price+'</span>'
+    + (g.preview?'<span class="oprice prev">Preview</span>':'<span class="oprice">'+price+'</span>')
     + '</button>';
 }
 

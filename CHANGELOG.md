@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b7 · 20 Dec 2026
+
+- Home: the 1 on 1 preview card says Preview instead of Free, with even-looking space each side and the same gap above as other cards.
+
 ## trial-b6 · 20 Dec 2026
 
 - Home: two headings, Live games and Preview games. Games you've joined or host stay in date order under Live games, marked Playing or Hosting. They could be missing from Home altogether.
