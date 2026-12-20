@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b29 · 21 Dec 2026
+
+- Calendar: tapping Calendar in the bottom menu while you're on it goes back to this week.
+
 ## trial-b28 · 21 Dec 2026
 
 - Walkthrough shows the screens instead of only describing them. Tapping Map, or Next, opens the map with its own step. Alerts, Community, Calendar and Settings stay bright, with the card above the bottom menu.

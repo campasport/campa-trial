@@ -10878,6 +10878,9 @@ document.addEventListener('click',e=>{
     if(tb.dataset.tab==='home'&&tab==='home'&&!stack.length&&hm&&!hm.classList.contains('hidden')&&hm.scrollTop>0){
       document.querySelectorAll('#tab-home .homesticky,#tab-home>.pagehead').forEach(x=>x.classList.remove('tucked'));
       hm.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
+    /* Already on Calendar: tapping Calendar again goes back to this week and today (Joseph Spanti, 21 Dec 2026) */
+    if(tb.dataset.tab==='calendar'&&tab==='calendar'&&!stack.length){calWeek=0;calMonth=CM0;calSel=null;renderCalendar();
+      const cs=document.getElementById('tab-calendar');if(cs)cs.scrollTo({top:0,behavior:'auto'});return;}
     goTab(tb.dataset.tab);return;}
   /* A switch with its own handler sets its own state. Flipping it here as well flipped it
      straight back: "Post as a game" looked on after you turned it off and still posted,
