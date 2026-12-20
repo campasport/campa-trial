@@ -36,6 +36,14 @@ a{color:var(--mint)}
 .back svg{width:22px;height:22px}
 .mark{font-family:var(--brand);font-weight:800;font-stretch:88%;font-size:22px;letter-spacing:-.02em;color:var(--ink)}
 .mark b{color:var(--mint)}
+/* The Campa logo: globe, then the wordmark to its right, no ™ (Joseph Spanti, 21 Dec 2026) */
+.mark{display:flex;align-items:center;line-height:0}
+.mark .logo{height:26px;width:auto;color:var(--ink)}
+/* Moving dots while sending, as in the app */
+.ldots{display:inline-flex;gap:3px;margin-left:3px;vertical-align:1px}
+.ldots i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor}
+@keyframes qDot{0%,70%,100%{opacity:.35;transform:none}35%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:no-preference){.ldots i{animation:qDot 1.2s ease-in-out infinite}.ldots i:nth-child(2){animation-delay:.18s}.ldots i:nth-child(3){animation-delay:.36s}}
 .count{margin-left:auto;font-size:17px;font-weight:400;color:rgba(255,255,255,.62);letter-spacing:.01em;font-variant-numeric:tabular-nums}
 
 /* A screen: the question sits in the middle of the page, like Typeform */

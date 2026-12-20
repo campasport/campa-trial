@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b37 · 21 Dec 2026
+
+- Questionnaires (/questions): the Campa globe with the wordmark to its right in the header, no ™. Organisers: Sunday and Wednesday now $15, Wednesday 24 spots, the payment question matches the same-fee rule, and a new question on how PayID players get their money back after a late drop-out. Sending shows the moving dots.
+
 ## trial-b36 · 21 Dec 2026
 
 - Opening screen: the logo is 15% smaller, so there is more sky between it and the faces, and Loading is 14px.

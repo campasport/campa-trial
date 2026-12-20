@@ -24,7 +24,7 @@
     { s: "Getting players in", id: "social", q: "Would your players use sharing a game to bring friends along, or a profile with games played and achievements?", h: "Or would that feel like too much for social tennis?" },
     { s: "Money", id: "paid_check", q: "Walk me through how you check who has paid and chase those who haven't.", h: "Including which app you open." },
     { s: "Money", id: "dropouts", q: "What happens now when someone drops out?", h: "How often do you end up sorting it out yourself?" },
-    { s: "Money", id: "payments", q: "In Campa, players pay you by PayID, or by card with a small card fee on top. Card money is paid out to you weekly, on Mondays.", t: "choice", o: ["That suits us", "Mostly, with a tweak", "Not really"], more: "What would you change?" },
+    { s: "Money", id: "payments", q: "In Campa, players pay by card, Apple Pay, Google Pay or PayID. Each adds the same small service fee on top of your price, so you always get your full price, paid to you every Monday.", t: "choice", o: ["That suits us", "Mostly, with a tweak", "Not really"], more: "What would you change?" },
     { s: "On the night", id: "draw", q: "How do you work out who plays who, how many rounds there are, and who sits out when numbers are odd?", h: "What makes a good draw for you: even levels, mixing people up, keeping friends together?", photo: "A photo of last week's draw helps. Text it to Joseph." },
     { s: "On the night", id: "on_the_spot", q: "Late arrivals, no-shows and bad weather: what do you do on the spot?", h: "And how do you let everyone know?" },
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Do you record scores or winners now?" },
@@ -36,11 +36,12 @@
     { s: "Trying Campa", id: "try_host", q: "As a host, mark someone paid, build the courts and share them.", h: "What felt slow or confusing?" },
     { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
-    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $12. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $15. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?" },
-    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 44 spots, $12. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 24 spots, $15. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Wednesday set-up", id: "wed_cohosts", only: "cameron", q: "Who else should be a co-host for Wednesday, able to mark payments and share courts?" },
     { s: "Your night's settings", id: "dropout_policy", q: "When someone drops out early enough, what should they get?", t: "choice", o: ["Credit for a future night", "A refund from me", "Their choice"], h: "You can set this differently for each night." },
+    { s: "Your night's settings", id: "late_payid", q: "Someone drops out with less than 24 hours to go, and a player from the waitlist takes their spot and pays. How should a player who paid you by PayID get their money back?", t: "choice", o: ["As Campa credit for my nights, done automatically", "I send it back to their bank myself", "Not sure, let's talk"], h: "The first player gets the game price back. Card players lose only the service fee." },
     { s: "Your night's settings", id: "unpaid_hours", q: "How long should an unpaid player keep their spot before it's released to the waitlist?", t: "choice", o: ["12 hours", "24 hours", "48 hours", "Until the day before"], more: "Or something else?" },
     { s: "Your ideas", id: "one_thing", q: "If Campa could only do one thing perfectly, what should it be?", h: "Any other features you'd love, even if they sound small or a bit wild?" },
     { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
@@ -229,7 +230,7 @@
   let sending = false;
   async function send() {
     if (sending) return; sending = true;
-    const b = $("#send"), err = $("#err"); b.innerHTML = '<span class="spin" aria-hidden="true"></span> Sending'; b.disabled = true; err.innerHTML = "";
+    const b = $("#send"), err = $("#err"); b.innerHTML = 'Sending<span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span>'; b.disabled = true; err.innerHTML = "";
     const answers = qs().filter(answered).map((q) => { const v = st.a[q.id]; return { id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null }; });
     const who = (WHO.find((w) => w.v === st.who) || {}).l || null;
     try {
