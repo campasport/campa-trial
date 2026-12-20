@@ -4436,10 +4436,10 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .lhtx{row-gap:0}.lhtx>.lhbtns,.lhtx>.lhmark{margin-top:12px}
 .lhbal{border-radius:20px}
 .lccard,.lcnote{border-radius:20px}
-/* Description as the first Things to know tick (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL) */
-#detail .rules .rdesc .dawrap{flex:1;min-width:0}
-#detail .rules .dabout{margin:0;font-size:var(--text-sm);line-height:var(--lh-sm)}
-#detail .rules .dawrap .dmore{font-size:var(--text-sm);line-height:var(--lh-sm)}
+/* Things to know: a short summary with no tick, then the points (Joseph Spanti, 21 Dec 2026, MAIN and TRIAL) */
+#detail .ksum{margin:0 0 12px}
+#detail .ksum .dabout{margin:0;font-size:var(--text-sm);line-height:var(--lh-sm)}
+#detail .ksum .dmore{font-size:var(--text-sm);line-height:var(--lh-sm)}
 /* Small pill buttons all semibold (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL) */
 .btn.btn-sm,.lhbtn{font-weight:600}
 /* Top of the tab screens a touch tighter (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL):
@@ -5920,11 +5920,30 @@ function myTag(g){
 }
 
 function rulesList(items,pre=''){return `<ul class="rules">${pre}${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
+/* Things to know (Joseph Spanti, 21 Dec 2026, option B, MAIN and TRIAL): short points with a tick. Anything that
+   doesn't suit a tick sits above them as a short summary with no tick. The trial's games have their points written
+   by hand in KNOW below. If a host changes the text in Edit game, the points come from what they wrote instead,
+   sentence by sentence, so the page never shows old points. */
+function keyPoints(text){const sum=[],pts=[],tidy=x=>{x=x.replace(/^[-*•·]\s*/,'').replace(/^(please|also|and)\s+/i,'').replace(/^you['’]?(ll| will)? need to (be able to )?/i,'').trim();return x.charAt(0).toUpperCase()+x.slice(1);};
+  const parts=String(text||'').split(/\n+/).flatMap(l=>l.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'“‘])/)).map(x=>x.trim()).filter(Boolean);
+  for(let i=0;i<parts.length;i++){let x=parts[i];if(x.endsWith('?')&&parts[i+1])x+=' '+parts[++i];
+    if(x.length>110||/^(ask|let us know|message (me|us)|happy to|new to|keen|hope|we['’]d|i['’]m|i['’]ll|if you)\b/i.test(x))sum.push(x);
+    else{const t=tidy(x).replace(/[.;,]+$/,'');if(t&&!pts.includes(t))pts.push(t);}}
+  return {sum:sum.join(' '),pts};}
+const KNOW={
+  sun:{pts:['All levels welcome','Courts and balls are included in the price']},
+  wed:{sum:'Ask us if you would like help with the rules and scoring.',pts:['Arrive by 5:15pm','Main courts, not the senior courts','5 to 6 matches of 4 games, one serve each','Level: about 7 in 10 serves and returns in play'],skip:/balanced by level/i},
+  mon:{sum:'We can point you towards coaching, or other nights in the community that suit your level.',pts:['Level: about 6 in 10 serves and returns in play','Know the rules and scoring']},
+  tue:{sum:'Each week we send a message in the group asking who is available to play.',pts:['Match play on grass courts','Shan announces the player list by Monday']},
+  fri:{sum:'We stay at the club afterwards for dinner and drinks. Bring friends, partners and kids.',pts:['Arrive by 5:50pm','3 matches of 4 games, one with each player on your court','Short deuce: the second deuce is a golden point','Round 1 at 6:00pm, round 2 at 6:50pm','We also play on the Miami Seniors courts next door']},
+  hel:{pts:['Arrive by 6:15pm','Level: about 6 in 10 serves and returns in play','Know the rules and scoring','An organiser opens spots on Saturday between 7 and 11am']}};
+const KNOW_OF={8:'sun',9:'sun',2003:'wed',2006:'wed',2001:'mon',2021:'mon',2002:'tue',2022:'tue',2004:'fri',2024:'fri',2005:'hel',2025:'hel'};
+function knowOf(g){const k=KNOW[KNOW_OF[g.id]];return k&&g.desc===g.desc0?{sum:k.sum||'',pts:k.pts,skip:k.skip}:keyPoints(g.desc);}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
-  /* The host's description is the first tick in Things to know (Joseph Spanti, 19 Dec 2026), with See more after 4 lines. */
-  const ds=g.desc&&g.desc.trim()?`<li class="rdesc"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div></li>`:'';
-  if(!gr.length&&!notes.length&&!ds)return '';
-  return `${gr.length||ds?`<h2 class="dsec">Things to know</h2>${rulesList(gr,ds)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
+  const k=knowOf(g),pts=k.pts.concat(gr.filter(r=>!k.pts.includes(r)&&!(k.skip&&k.skip.test(r))));
+  const ds=k.sum?`<div class="dawrap ksum"><p class="dbody dabout clamp" id="dAbout">${esc(k.sum)}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div>`:'';
+  if(!pts.length&&!notes.length&&!ds)return '';
+  return `${pts.length||ds?`<h2 class="dsec">Things to know</h2>${ds}${pts.length?rulesList(pts):''}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
 function cardStatus(g){if(isSched(g))return 'Invite '+sendShort(g);
   const yt=yoursTag(g);if(yt)return yt;
 const left=g.cap-g.in.length-(g.offered?1:0);
@@ -6489,6 +6508,7 @@ const TRIAL_GAME=8;
     {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday Social Night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
   );
+  games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
   [[TRIAL_GAME,12],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
