@@ -12157,7 +12157,7 @@ function obRender(){
     <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="Your password" autocomplete="current-password" aria-required="true"></label>
     <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
     <button class="link" style="align-self:flex-start;margin-top:8px" data-ob="usecode">Forgot it, or never set one? Email me a code</button>
-    <div class="onb-foot"><button class="onb-skip" data-ob="signup">New to Campa? Sign up</button><div class="onb-nav solo"><button class="btn btn-primary" data-ob="next">Sign in${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;
+    <div class="onb-foot"><button class="onb-skip" data-ob="signup">New to Campa? Sign up</button><div class="onb-nav"><button class="btn btn-secondary" data-ob="back">${obIcon(OBI.back)}Back</button><button class="btn btn-primary" data-ob="next">Sign in${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;
   else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to sign you in. There is no password to remember or lose.'}</p>
     <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="obEmailHint" aria-required="true"></label>
     <p class="hint" id="obEmailHint" role="status">Any email address works. We use it to sign you in and to send game reminders.</p>
@@ -12708,7 +12708,7 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
   else if(a==='login'){/* Signing in is the same email and code as signing up. What it skips is
     the profile setup, because they already have one. */
     obSave();ob.fromSignup=obSteps()[ob.step]==='email';ob.returning=true;ob.useCode=false;ob.pwReset=false;ob.step=obSteps().indexOf('email');obRender();}
-  /* Sign in has a sign up link in place of Back (Joseph Spanti, 20 Dec 2026). */
+  /* Sign in has a sign up link above Back and Sign in, the same as the sign up steps (Joseph Spanti, 21 Dec 2026). */
   else if(a==='signup'){obSave();ob.returning=false;ob.useCode=false;ob.pwReset=false;ob.fromSignup=false;ob.step=obSteps().indexOf('email');obRender();}
   else if(a==='usecode'){obSave();ob.useCode=true;ob.pwReset=true;obAuthSend();}
   else if(a==='back'){obSave();ob.lvg=null;
