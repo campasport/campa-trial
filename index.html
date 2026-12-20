@@ -4878,7 +4878,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612201200"></script>
+<script src="campa-live.js?v=202612201500"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -4946,6 +4946,11 @@ const LINK_HOST='join'+BRAND.toLowerCase()+'.com'; // placeholder domain, not re
 })();
 const mem=n=>`${n} member${+n===1?'':'s'}`;
 const clean=x=>String(x||'').replace(/[<>]/g,'').trim(); // strip markup from anything a person types
+/* Game titles are in title case (Joseph, 20 Dec 2026): "Sunday Social Tennis". Small joining words stay
+   lower case unless they come first or last, and letters already typed as capitals are left alone. */
+const SMALL_WORDS=new Set('a an and as at but by for from in of on or the to vs with'.split(' '));
+function properTitle(t){t=String(t||'').trim();
+  return t.replace(/[^\s\/-]+/g,(w,i)=>i>0&&i+w.length<t.length&&SMALL_WORDS.has(w)?w:w.replace(/^([^\p{L}\p{N}]*)(\p{Ll})/u,(m,a,c)=>a+c.toUpperCase()));}
 const PHOTO={
   tennis:{srcs:['img/tennis.webp'],alt:'Four people playing doubles tennis'},
   padel:{srcs:['img/padel.webp'],alt:'Padel racket and ball on a court'},
@@ -6410,45 +6415,45 @@ const TRIAL_GAME=8;
   const TG='Social Tennis Gold Coast', T={sport:'tennis',group:TG,maybe:[],wait:[],mine:null};
   games.length=0;
   games.push(
-    {...T,id:TRIAL_GAME,week:3,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday social tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
+    {...T,id:TRIAL_GAME,week:3,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
       desc:"All levels are welcome. Your $12 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
-    {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday social tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
+    {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
     /* Example 1 on 1 (Joseph, 13 Dec 2026): a member looking for a singles partner. Preview only, not playable. */
-    {...T,id:2010,week:3,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'s1',title:'Singles hit, looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
+    {...T,id:2010,week:3,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'s1',title:'Singles Hit, Looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
       desc:"Social singles for an hour or so, then a coffee if you're keen. I'll book a court once we match and we split it.",
       in:['Priya']},
-    {...T,id:2001,week:3,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday night social tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
+    {...T,id:2001,week:3,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday Night Social Tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
       desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
-    {...T,id:2002,week:3,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday night match play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
+    {...T,id:2002,week:3,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     /* Wednesday 6 Jan (16 Dec 2026): Cameron's night is live now, no longer a preview. */
-    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday social doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:20,
+    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:20,
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     /* Wednesday 13 Jan: the second live Wednesday. */
-    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday social doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:20,
+    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:20,
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
-    {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday night social tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
+    {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
-    {...T,id:2005,week:3,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
+    {...T,id:2005,week:3,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday Social Night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
     /* The preview nights repeat in the second January week too (16 Dec 2026), so both trial
        weeks look like a full calendar. Preview only, not playable. */
-    {...T,id:2020,week:4,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'s1',title:'Singles hit, looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
+    {...T,id:2020,week:4,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'s1',title:'Singles Hit, Looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
       desc:"Social singles for an hour or so, then a coffee if you're keen. I'll book a court once we match and we split it.",
       in:['Priya']},
-    {...T,id:2021,week:4,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday night social tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
+    {...T,id:2021,week:4,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday Night Social Tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
       desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
-    {...T,id:2022,week:4,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday night match play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
+    {...T,id:2022,week:4,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
-    {...T,id:2024,week:4,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday night social tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
+    {...T,id:2024,week:4,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
-    {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday social night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
+    {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'st-tennis-24',title:'Friday Social Night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
   );
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
@@ -8094,7 +8099,7 @@ function alertCarousel(){
   const g=(typeof current!=='undefined'&&current)||
     games.filter(x=>!x.cancelled&&(x.mine==='in'||x.mine==='wait')).sort((a,b)=>a.id-b.id)[0]||
     games.filter(x=>!x.cancelled)[0];
-  const what=g?`${clean(g.title)}, ${clean(g.venue)}`:'Tuesday night doubles, Burleigh';
+  const what=g?`${clean(g.title)}, ${clean(g.venue)}`:'Tuesday Night Doubles, Burleigh';
   const where=g?clean(g.venue):'Burleigh';
   const CARDS=[
     ['cal','Tonight is off, the courts are flooded',
@@ -8956,7 +8961,7 @@ const VIEWS={
           <input type="file" id="coverFile" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true">
           <small class="hint" id="coverHint"></small></div>
         
-        <div class="fgroup ftitle req"><span class="ftreq" aria-hidden="true">*</span><input name="title" aria-label="Title" aria-required="true" placeholder="Game title, e.g. Wednesday doubles" value="${v.edit?esc(v.edit.title):''}">
+        <div class="fgroup ftitle req"><span class="ftreq" aria-hidden="true">*</span><input name="title" aria-label="Title" aria-required="true" placeholder="Game title, e.g. Wednesday Doubles" value="${v.edit?esc(v.edit.title):''}">
           <textarea name="desc" aria-label="Description" placeholder="Description: pace, what to bring, who it suits">${v.edit?esc(v.edit.desc||''):''}</textarea></div><p class="reqnote"><b>*</b> Required</p>
         <div class="fgroup">
           ${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
@@ -9199,8 +9204,8 @@ const VIEWS={
           gameCoverChanged=sync;
         }
         document.getElementById('gameForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-        const title=clean(f.get('title')); const err=document.getElementById('formErr');
-        if(!title){fieldError(e.target.elements.title,'Give the game a title, like "Saturday social doubles".');return;}
+        const title=properTitle(clean(f.get('title'))); const err=document.getElementById('formErr');
+        if(!title){fieldError(e.target.elements.title,'Give the game a title, like "Saturday Social Doubles".');return;}
         if(!isEdit&&grpSel.value==='__new'&&!document.getElementById('ptGroupRow').closest('.hidden')){const nm=clean(document.getElementById('ptNGName').value);
           if(nm.length<2){fieldError(document.getElementById('ptNGName'),'Name the new group.');return;}
           if(groups.some(g=>g.name.toLowerCase()===nm.toLowerCase())){fieldError(document.getElementById('ptNGName'),'You already have a group with that name.');return;}}
@@ -11095,7 +11100,7 @@ function openBooking(ven,sp,day,court,dur,time,price){
     if(!post||!my.length){toast(`Court ${court} booked at ${ven.name}.`);return;}
     const grp=document.getElementById('bGroup')?document.getElementById('bGroup').value:my[0].name;
     /* You booked it, so you run it, even in a group someone else organises. */
-    const g={id:nextId++,hosts:[{n:'You',st:'yes'}],sport:sp,title:`${DAYS[day%7]} ${label(sp).toLowerCase()} at ${ven.area}`,day,time,venue:ven.area,level:'All levels',cap,group:grp,in:['You'],maybe:[],wait:[],mine:'in',desc:`Court ${court} booked at ${ven.name}, ${dur/60} hour${dur>60?'s':''}.`,booked:{ven:ven.name,court}};
+    const g={id:nextId++,hosts:[{n:'You',st:'yes'}],sport:sp,title:properTitle(`${DAYS[day%7]} ${label(sp)} at ${ven.area}`),day,time,venue:ven.area,level:'All levels',cap,group:grp,in:['You'],maybe:[],wait:[],mine:'in',desc:`Court ${court} booked at ${ven.name}, ${dur/60} hour${dur>60?'s':''}.`,booked:{ven:ven.name,court}};
     PAY[g.id]=price&&mode==='split'?{mode:'split',amt:price,paid:['You'],pending:[]}:{mode:'free'};
     games.push(g); renderHome(); stack=[]; push({type:'game',id:g.id}); toast(`Court booked and game posted to ${grp}.`);};
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
@@ -12668,7 +12673,7 @@ VIEWS.lfg=function(){
           const t=`${(hh%12)||12}:${String(mm).padStart(2,'0')}${hh<12?'am':'pm'}`;
           const lvSel=document.getElementById('lfLvl').value;
           const id=nextId++;
-          games.push({id,one:true,venueOpen:true,poster:'You',hosts:[{n:'You',st:'yes'}],sport:k,title:(RACKET[k]&&k!=='tennis'?label(k)+' singles':(RACKET[k]?'Singles hit':label(k)+' for two'))+', looking for 1',desc:clean(document.getElementById('lfNote').value)||'Looking for one player for a social hit.',day:((di%7)+7)%7,week:Math.floor(di/7),time:t,venue:area,
+          games.push({id,one:true,venueOpen:true,poster:'You',hosts:[{n:'You',st:'yes'}],sport:k,title:properTitle((RACKET[k]&&k!=='tennis'?label(k)+' singles':(RACKET[k]?'Singles hit':label(k)+' for two'))+', looking for 1'),desc:clean(document.getElementById('lfNote').value)||'Looking for one player for a social hit.',day:((di%7)+7)%7,week:Math.floor(di/7),time:t,venue:area,
             level:lvSel==='any'?'All levels':(lvSel==='near'?lvlName(lv):lvSel),
             lvl:lvSel==='any'?null:(lvSel==='near'?[Math.max(LV_MIN,lv-1),Math.min(LV_MAX,lv+1)]:null),
             cap:2,group:'',in:['You'],maybe:[],wait:[],mine:'in'});
@@ -12798,7 +12803,7 @@ const TOUR_STEPS=[
    b:()=>'You are already in '+tourGroup()+'. This quick tour shows how to find games, how groups work and where everything lives. It takes about a minute.',
    cta:'Show me around', skip:'Skip the tour'},
   {t:'How games are organised',
-   html(){const gm=tourGames();return tourTree([['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null],['game',gm[0]||'Sunday social tennis',2,!gm[1],null]].concat(gm[1]?[['game',gm[1],2,true,null]]:[]));},
+   html(){const gm=tourGames();return tourTree([['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null],['game',gm[0]||'Sunday Social Tennis',2,!gm[1],null]].concat(gm[1]?[['game',gm[1],2,true,null]]:[]));},
    b:'Every game belongs to a group, run by an organiser, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', t:'Home is for finding games',

@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Game titles have a capital on each main word, for example Sunday Social Tennis. Names hosts type are tidied the same way.
+
 ## trial-b4 · 20 Dec 2026
 
 - Onboarding photos corrected: the tennis and basketball court lines on slide 1 and the court on slide 4 are drawn properly, the phone on slide 2 is squared up with the real game screen, and slide 3 is level.
