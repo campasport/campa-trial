@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b22 · 21 Dec 2026
+
+- Game and group pages: a new tick says what you get back if you drop out 24 hours or more before.
+
 ## trial-b21 · 21 Dec 2026
 
 - Game page: Things to know is now short points with ticks. Anything that doesn't suit a tick sits above them as a short summary with no tick. If a host changes the text in Edit game, the points come from what they wrote.
