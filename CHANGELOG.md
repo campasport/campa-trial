@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b39 · 21 Dec 2026
+
+- Sunday Social Tennis has a new group photo.
+
 ## trial-b38 · 21 Dec 2026
 
 - Questionnaires: the CAMPA wordmark beside the globe is 30% smaller.
