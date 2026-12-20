@@ -3491,13 +3491,13 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .splash-bg::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 85% 44% at 50% 45%,rgba(14,50,43,.5),rgba(14,50,43,.3) 100%),linear-gradient(transparent 72%,rgba(14,50,43,.72))}
 .splash-photo.on{opacity:1}
 /* The logo is sized from the screen height so it always sits inside the open sky in the photo
-   (23% of it: cqh leaves out the padding above and below). */
+   (about 20% of it, 15% smaller from 21 Dec 2026: cqh leaves out the padding above and below). */
 .splash{container:splash/size}
-.splash-logo{position:relative;flex:none;width:196px;width:min(248px,26.4cqh + 12.7px);height:auto;display:block;overflow:visible}
+.splash-logo{position:relative;flex:none;width:167px;width:min(211px,22.4cqh + 10.8px);height:auto;display:block;overflow:visible}
 .splash-logo .spm{transform-box:fill-box;transform-origin:center}
 .splash-line{position:relative;margin:24px 0 0;max-width:280px;font-size:var(--text-md);line-height:var(--lh-md,24px)}
 @container splash (max-height:568px){.splash-line{margin-top:14px;font-size:14px}}
-.splash-load{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;font-size:15px;line-height:20px;font-weight:500}
+.splash-load{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;font-size:14px;line-height:20px;font-weight:500}
 .splash-load i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;vertical-align:1px}
 @media (prefers-reduced-motion:no-preference){
   .splash .sp-ring,.splash .sp-a{stroke-dasharray:1 1;animation:spDraw 1s cubic-bezier(.65,0,.35,1) .15s both}
