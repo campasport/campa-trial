@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b12 · 20 Dec 2026
+
+- Opening screen: a photo of friends in a huddle, seen from below, behind a light green layer. The logo is smaller, so it sits in the open sky.
+
 ## trial-b11 · 20 Dec 2026
 
 - Walkthrough: the Community, calendar, paying, dropping out and Get paid cards match the app again.
