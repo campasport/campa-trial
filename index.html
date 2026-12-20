@@ -6226,10 +6226,11 @@ function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';cons
 /* One test for "is this game mine", used by Home > Your games and by the calendar's My games.
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
 function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||isHost(g));}
-/* One week of games at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday show.
-   The second week (Wed 13 and Sun 17 Jan, and that week's preview nights) is hidden, except from anyone who
-   has booked or hosts one of those games. Nothing is deleted: take an id out of LATER to show it again. */
-const LATER=new Set([9,2006,2020,2021,2022,2024,2025]);
+/* One live game of each at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday
+   live games show. Wed 13 and Sun 17 Jan are hidden, except from anyone who has booked or hosts them. Every
+   preview night stays on show for everyone, to show how the whole group could run on Campa. Nothing is
+   deleted: take an id out of LATER to show it again. */
+const LATER=new Set([9,2006]);
 const isLater=g=>LATER.has(g.id)&&!isYours(g)&&!g.liveHost;
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);

@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b25 · 21 Dec 2026
+
+- Every preview night shows again for everyone, in both January weeks. Only the live games Wed 13 and Sun 17 Jan stay hidden.
+
 ## trial-b24 · 21 Dec 2026
 
 - One week of games at a time: Home, Calendar and the group page show only Wed 6 and Sun 10 Jan. Wed 13 and Sun 17 Jan, and that week's preview nights, are hidden. Anyone who has booked or hosts one of those games still sees it. Nothing was deleted.
