@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b13 · 20 Dec 2026
+
+- Opening screen: stays until the next screen has fully loaded, including its photos and, when you are signed in, the live games. At least 4 seconds, and never more than 10.
+
 ## trial-b12 · 20 Dec 2026
 
 - Opening screen: a photo of friends in a huddle, seen from below, behind a light green layer. The logo is smaller, so it sits in the open sky.

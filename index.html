@@ -13373,8 +13373,9 @@ function holdHome(){
 }
 </script>
 <script>
-/* Splash timing: at least 1.4s so the name can be read, until fonts and the first
-   onboarding pictures are ready, and never more than 3s on a slow connection. */
+/* Splash timing (Joseph Spanti, 20 Dec 2026): at least 4s so the logo animation finishes, then until the
+   screen after it has fully loaded: fonts, its photos and, for a signed-in TRIAL player, the live games.
+   Never more than 10s, so a bad connection can't leave anyone stuck here. */
 (function(){
   const SPLASH_LINE='Sport is better shared'; // confirmed by Joseph, 5 Dec 2026 (was "Social sport, sorted.")
   const sp=document.getElementById('splash');if(!sp)return;
@@ -13386,12 +13387,24 @@ function holdHome(){
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
      page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
-  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4000,MAX=5000; /* 4s lets the logo animation finish (19 Dec 2026) */
-  const pics=['img/onb/1.webp?v=2'].map(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src;if(i.decode)i.decode().then(r,r);}));
-  const ready=Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...pics]).then(()=>window.__campaBootP).then(()=>window.__campaSignedIn&&window.__campaLiveP?Promise.race([window.__campaLiveP,new Promise(r=>setTimeout(r,2500))]):null);
-  let done=false;
+  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:4000,MAX=10000;
+  let done=false,full=false;
+  /* The photos the next screen needs: every onboarding slide, or whatever is on screen and just below it. */
+  const onb=document.getElementById('onb'),pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const photos=()=>{const ob=onb&&!onb.classList.contains('hidden'),vh=innerHeight;
+    return [...(ob?onb:sp.parentElement).querySelectorAll('img')].filter(i=>{if(sp.contains(i))return false;if(ob)return true;const b=i.getBoundingClientRect();return b.width&&b.bottom>0&&b.top<vh*1.5;});};
+  const loaded=async()=>{
+    if(document.fonts)await document.fonts.ready;
+    await window.__campaBootP;if(window.__campaSignedIn)await (window.__campaSettledP||window.__campaLiveP);
+    /* Ready once every photo is in and nothing has been redrawn for a moment. */
+    let last=performance.now();const mo=new MutationObserver(()=>{last=performance.now();}),calm=last+2000;mo.observe(sp.parentElement,{childList:true,subtree:true});
+    while(!done){const im=photos();im.forEach(i=>{if(i.loading==='lazy')i.loading='eager';});const now=performance.now();
+      if(im.every(i=>i.complete)&&(now-last>250||now>calm)){await Promise.all(im.map(i=>i.decode?i.decode().catch(()=>{}):0));full=true;break;}
+      await pause(80);}
+    mo.disconnect();};
+  const ready=loaded();
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
-    setTimeout(()=>{try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');
+    setTimeout(()=>{if(!full)try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');
       setTimeout(()=>sp.classList.add('gone'),500);
       const f=document.querySelector('#onb:not(.hidden) h1');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}},wait);};
   ready.then(hide,hide);setTimeout(hide,MAX);
