@@ -6,6 +6,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - Onboarding photos corrected: the tennis and basketball court lines on slide 1 and the court on slide 4 are drawn properly, the phone on slide 2 is squared up with the real game screen, and slide 3 is level.
 - In a phone browser, the strip behind the clock takes the colour of the top of the onboarding photo. It stays white everywhere else.
+- Sign-up email screen has an I already have an account link, which keeps the email you typed. Tapping Get started after leaving sign in now opens sign-up, not sign in.
 
 ## trial-b3 · 20 Dec 2026
 
