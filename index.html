@@ -2210,7 +2210,8 @@ h2.sec + .hint{margin-top:0!important}
 /* Your games on Home */
 .wkhead{font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin:var(--space-group) 0 var(--space-label)}
 #myGames{margin-top:0}
-#gameList .ecard,#myGames .ecard,#savedList .ecard,#playedList .ecard{margin-top:var(--space-group)}
+#gameList .ecard,#myGames .ecard,#savedList .ecard,#playedList .ecard,#prevList .ecard,#pastList .ecard{margin-top:var(--space-group)}
+#prevList .ecard:first-child,#pastList .ecard:first-child{margin-top:var(--space-label)}
 #gameList .ecard:first-child,#myGames .ecard:first-child,#savedList .ecard:first-child{margin-top:var(--space-label)}
 /* ---- Proximity ----
    A section label owns what follows it: --space-label below, --space-group above.
@@ -4572,8 +4573,8 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
     <div id="myGames"></div>
     <h2 class="sec" id="listTitle">All games</h2>
     <div id="gameList"></div>
-    <h2 class="sec" id="groupsTitle">Your groups <button class="link more" data-go="groups">See all</button></h2>
-    <div class="groups-row" id="groupRow"></div>
+    <h2 class="sec" id="prevTitle">Previous games <button class="link more hidden" id="prevMore" data-view="pastgames">See all</button></h2>
+    <div id="prevList"></div>
     </div>
     <div class="tpane hidden" id="h-saved" role="tabpanel"><h2 class="sr-only">Saved games</h2><p class="hint" style="margin:2px 0 12px">Games you save stay here until they start. Tap the ribbon again to remove one.</p><div id="savedList"></div></div>
     <div class="tpane hidden" id="h-past" role="tabpanel"><h2 class="sr-only">Past games</h2><p class="hint" style="margin:2px 0 12px">Every game you have played or hosted, newest first.</p><div id="playedList"></div></div>
@@ -6273,6 +6274,24 @@ function renderPlayed(){const el=document.getElementById('playedList');if(!el)re
     .sort((a,b)=>gameDate(b)-gameDate(a));
   el.innerHTML=list.length?list.map(pastRow).join('')
     :emptyState(EI.cal,'No games played yet','Games you play or host collect here once they finish.','<button class="btn btn-secondary btn-md" data-scrollto="listTitle">Find a game</button>');}
+/* Previous games (Joseph Spanti, 20 Dec 2026, TRIAL): real games that have started leave Live games and
+   collect at the bottom of Home, newest first. Two show there; See all opens the full list. */
+const PREV_SHOW=2;
+const prevGames=()=>games.filter(g=>isPast(g)&&!g.cancelled&&!g.preview&&!isSched(g)).sort((a,b)=>gameDate(b)-gameDate(a)||hoursUntil(b)-hoursUntil(a));
+function renderPrev(){const el=document.getElementById('prevList');if(!el)return;const l=prevGames();
+  document.getElementById('prevMore').classList.toggle('hidden',l.length<=PREV_SHOW);
+  const h=l.length?l.slice(0,PREV_SHOW).map(prevCard).join(''):'<p class="hint" style="margin:0">Games move here once they\u2019ve been played.</p>';
+  if(el._h!==h){el._h=h;el.innerHTML=h;}}
+/* The Home card as a record: your part in it, and how many played. No spots left and no save ribbon. */
+function prevCard(g){const on=!hasEnded(g),me=g.mine==='in'&&!iPending(g),h=isHost(g),att=attendedOf(g),n=att?att.length:g.in.length;
+  const mark=on?(h?'Hosting':me?'Playing':''):(h&&me?'Hosted &amp; Played':h?'Hosted':me?'Played':'');
+  return `<button class="ecard${h||me?' mine':''}" data-open="${g.id}">
+      <div class="banner b-default">${ico(g.sport)}${picCar(g)}${mark?`<span class="price mark">${TICK}${mark}</span>`:on?'<span class="price">On now</span>':''}</div>
+      <h3>${esc(g.title)}</h3>
+      <div class="when">${longDate(g)} · ${g.time}</div>
+      <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
+      ${n?`<div class="going">${avStack(g.in)}${n} ${n===1?'player':'players'}</div>`:''}
+    </button>`;}
 function toggleSave(id){const on=!savedGames.has(id);on?savedGames.add(id):savedGames.delete(id);
   document.querySelectorAll(`[data-save="${id}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const g=games.find(x=>x.id===id);b.setAttribute('aria-label',(on?'Remove ':'Save ')+(g?g.title:'game')+(on?' from Saved':''));});
   renderSaved();haptic&&haptic('light');toast(on?'Saved. Find it under Home › Saved.':'Removed from Saved.');}
@@ -6353,7 +6372,7 @@ function setHTML(el,html){if(!el)return;
    flashing the grey loading shimmer for a frame while it waits for onload (17 Dec 2026). */
 (function(){const mark=i=>{if(i.classList&&i.classList.contains('ph')&&!i.classList.contains('loaded')&&i.complete&&i.naturalWidth)i.classList.add('loaded');};
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='IMG')mark(n);else n.querySelectorAll&&n.querySelectorAll('img.ph:not(.loaded)').forEach(mark);}}).observe(document.documentElement,{childList:true,subtree:true});})();
-function renderList(){
+function renderList(){renderPrev();
   /* Two headings, Live games then Preview games, and every live game stays in the first one, yours marked
      Playing or Hosting where it sits (Joseph, 20 Dec 2026). Yours only drop out when the filter says Other games. */
   const list=games.filter(g=>!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
@@ -6768,7 +6787,6 @@ function openCreateMenu(){
   document.addEventListener('pointerdown',()=>{if(swallow&&!dragging)setTimeout(()=>{if(!dragging)swallow=false;},0);},true);
 })();
 function renderGroups(){
-  document.getElementById('groupRow').innerHTML=groups.filter(g=>g.member).map(g=>`<button class="gcard" data-group="${esc(g.name)}"><div class="gph">${ico(g.sport)}${pic(g)}</div><div class="gtxt"><b>${g.name}</b><span>Next: ${g.next}</span></div></button>`).join('');
   const mine=groups.filter(g=>g.member&&gPass(g)).sort(GSORTS[gSortBy]),disc=groups.filter(g=>!g.member&&gPass(g)).sort(GSORTS[gSortBy]);
   document.getElementById('groupList').innerHTML=!groups.some(g=>g.member)?emptyState(EI.users,'No groups yet','Groups you join will show up here.','<button class="btn btn-secondary btn-md" data-pane-go="g-disc">Discover groups</button>'):mine.length?myGroupsHTML(mine):gEmpty();
   document.getElementById('groupDisc').innerHTML=disc.length?disc.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${g.name}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gUpcoming(g)}</span></div><svg class="i chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`).join(''):gEmpty();
@@ -8841,6 +8859,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='gfStart')return;const f
 function opts(arr,sel){return arr.map(([v,l])=>`<option value="${v}"${v==sel?' selected':''}>${l}</option>`).join('');}
 
 const VIEWS={
+  pastgames(){const l=prevGames();return {title:'Previous games',html:l.length?`<div id="pastList">${l.map(prevCard).join('')}</div>`:emptyState(EI.cal,'No previous games yet','Games move here once they\u2019ve been played.')};},
   starred(){const all=Object.entries(chats).flatMap(([k,c])=>c.msgs.filter(m=>m.star&&!m.deleted).map(m=>({k,c,m})));
     return {title:'Starred messages',html:all.length?`<div class="list">${all.map(({k,c,m})=>`<button class="row" data-chat="${esc(k)}" data-mjump="${c.msgs.indexOf(m)}"><div class="avatar">${ini(m.who)}${face(m.who)}</div><div class="main"><b>${esc(m.who)} · ${esc(c.title)}</b><span>${esc(m.text)}</span></div></button>`).join('')}</div>`
       :emptyState(EI.chat||EI.users,'No starred messages','Press and hold a message in a group chat, then tap Star to keep it here.')};},

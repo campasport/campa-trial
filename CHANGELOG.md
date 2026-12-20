@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b9 · 20 Dec 2026
+
+- Home: Previous games replaces Your groups at the bottom. The two newest games that have been played show there, and See all opens the full list. Groups are still under Community.
+
 ## trial-b8 · 20 Dec 2026
 
 - Promotions and the privacy page no longer say there is no advertising. No adverts were added.
