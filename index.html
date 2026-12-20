@@ -4878,7 +4878,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612201500"></script>
+<script src="campa-live.js?v=202612201200"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -4946,11 +4946,6 @@ const LINK_HOST='join'+BRAND.toLowerCase()+'.com'; // placeholder domain, not re
 })();
 const mem=n=>`${n} member${+n===1?'':'s'}`;
 const clean=x=>String(x||'').replace(/[<>]/g,'').trim(); // strip markup from anything a person types
-/* Game titles are in title case (Joseph, 20 Dec 2026): "Sunday Social Tennis". Small joining words stay
-   lower case unless they come first or last, and letters already typed as capitals are left alone. */
-const SMALL_WORDS=new Set('a an and as at but by for from in of on or the to vs with'.split(' '));
-function properTitle(t){t=String(t||'').trim();
-  return t.replace(/[^\s\/-]+/g,(w,i)=>i>0&&i+w.length<t.length&&SMALL_WORDS.has(w)?w:w.replace(/^([^\p{L}\p{N}]*)(\p{Ll})/u,(m,a,c)=>a+c.toUpperCase()));}
 const PHOTO={
   tennis:{srcs:['img/tennis.webp'],alt:'Four people playing doubles tennis'},
   padel:{srcs:['img/padel.webp'],alt:'Padel racket and ball on a court'},
@@ -8099,7 +8094,7 @@ function alertCarousel(){
   const g=(typeof current!=='undefined'&&current)||
     games.filter(x=>!x.cancelled&&(x.mine==='in'||x.mine==='wait')).sort((a,b)=>a.id-b.id)[0]||
     games.filter(x=>!x.cancelled)[0];
-  const what=g?`${clean(g.title)}, ${clean(g.venue)}`:'Tuesday Night Doubles, Burleigh';
+  const what=g?`${clean(g.title)}, ${clean(g.venue)}`:'Tuesday night doubles, Burleigh';
   const where=g?clean(g.venue):'Burleigh';
   const CARDS=[
     ['cal','Tonight is off, the courts are flooded',
@@ -8961,7 +8956,7 @@ const VIEWS={
           <input type="file" id="coverFile" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true">
           <small class="hint" id="coverHint"></small></div>
         
-        <div class="fgroup ftitle req"><span class="ftreq" aria-hidden="true">*</span><input name="title" aria-label="Title" aria-required="true" placeholder="Game title, e.g. Wednesday Doubles" value="${v.edit?esc(v.edit.title):''}">
+        <div class="fgroup ftitle req"><span class="ftreq" aria-hidden="true">*</span><input name="title" aria-label="Title" aria-required="true" placeholder="Game title, e.g. Wednesday doubles" value="${v.edit?esc(v.edit.title):''}">
           <textarea name="desc" aria-label="Description" placeholder="Description: pace, what to bring, who it suits">${v.edit?esc(v.edit.desc||''):''}</textarea></div><p class="reqnote"><b>*</b> Required</p>
         <div class="fgroup">
           ${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
@@ -9204,8 +9199,8 @@ const VIEWS={
           gameCoverChanged=sync;
         }
         document.getElementById('gameForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-        const title=properTitle(clean(f.get('title'))); const err=document.getElementById('formErr');
-        if(!title){fieldError(e.target.elements.title,'Give the game a title, like "Saturday Social Doubles".');return;}
+        const title=clean(f.get('title')); const err=document.getElementById('formErr');
+        if(!title){fieldError(e.target.elements.title,'Give the game a title, like "Saturday social doubles".');return;}
         if(!isEdit&&grpSel.value==='__new'&&!document.getElementById('ptGroupRow').closest('.hidden')){const nm=clean(document.getElementById('ptNGName').value);
           if(nm.length<2){fieldError(document.getElementById('ptNGName'),'Name the new group.');return;}
           if(groups.some(g=>g.name.toLowerCase()===nm.toLowerCase())){fieldError(document.getElementById('ptNGName'),'You already have a group with that name.');return;}}
@@ -11100,7 +11095,7 @@ function openBooking(ven,sp,day,court,dur,time,price){
     if(!post||!my.length){toast(`Court ${court} booked at ${ven.name}.`);return;}
     const grp=document.getElementById('bGroup')?document.getElementById('bGroup').value:my[0].name;
     /* You booked it, so you run it, even in a group someone else organises. */
-    const g={id:nextId++,hosts:[{n:'You',st:'yes'}],sport:sp,title:properTitle(`${DAYS[day%7]} ${label(sp)} at ${ven.area}`),day,time,venue:ven.area,level:'All levels',cap,group:grp,in:['You'],maybe:[],wait:[],mine:'in',desc:`Court ${court} booked at ${ven.name}, ${dur/60} hour${dur>60?'s':''}.`,booked:{ven:ven.name,court}};
+    const g={id:nextId++,hosts:[{n:'You',st:'yes'}],sport:sp,title:`${DAYS[day%7]} ${label(sp).toLowerCase()} at ${ven.area}`,day,time,venue:ven.area,level:'All levels',cap,group:grp,in:['You'],maybe:[],wait:[],mine:'in',desc:`Court ${court} booked at ${ven.name}, ${dur/60} hour${dur>60?'s':''}.`,booked:{ven:ven.name,court}};
     PAY[g.id]=price&&mode==='split'?{mode:'split',amt:price,paid:['You'],pending:[]}:{mode:'free'};
     games.push(g); renderHome(); stack=[]; push({type:'game',id:g.id}); toast(`Court booked and game posted to ${grp}.`);};
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
@@ -12673,7 +12668,7 @@ VIEWS.lfg=function(){
           const t=`${(hh%12)||12}:${String(mm).padStart(2,'0')}${hh<12?'am':'pm'}`;
           const lvSel=document.getElementById('lfLvl').value;
           const id=nextId++;
-          games.push({id,one:true,venueOpen:true,poster:'You',hosts:[{n:'You',st:'yes'}],sport:k,title:properTitle((RACKET[k]&&k!=='tennis'?label(k)+' singles':(RACKET[k]?'Singles hit':label(k)+' for two'))+', looking for 1'),desc:clean(document.getElementById('lfNote').value)||'Looking for one player for a social hit.',day:((di%7)+7)%7,week:Math.floor(di/7),time:t,venue:area,
+          games.push({id,one:true,venueOpen:true,poster:'You',hosts:[{n:'You',st:'yes'}],sport:k,title:(RACKET[k]&&k!=='tennis'?label(k)+' singles':(RACKET[k]?'Singles hit':label(k)+' for two'))+', looking for 1',desc:clean(document.getElementById('lfNote').value)||'Looking for one player for a social hit.',day:((di%7)+7)%7,week:Math.floor(di/7),time:t,venue:area,
             level:lvSel==='any'?'All levels':(lvSel==='near'?lvlName(lv):lvSel),
             lvl:lvSel==='any'?null:(lvSel==='near'?[Math.max(LV_MIN,lv-1),Math.min(LV_MAX,lv+1)]:null),
             cap:2,group:'',in:['You'],maybe:[],wait:[],mine:'in'});
