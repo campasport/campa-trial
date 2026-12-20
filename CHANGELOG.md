@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b34 · 21 Dec 2026
+
 - Game titles, descriptions, names and messages always show as plain text. Web code typed into one, for example in a game title, is now shown as typed instead of being run by the page. Nothing else looks different.
 
 ## trial-b33 · 21 Dec 2026
