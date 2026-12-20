@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b15 · 20 Dec 2026
+
+- Walkthrough: clearer wording for joining a group or coming along for one game, and the highlight on a bottom tab no longer touches the next tab's name.
+
 ## trial-b14 · 20 Dec 2026
 
 - Walkthrough: the How games are organised card shows a Sunday and a Wednesday game, not two Sundays.

@@ -12832,7 +12832,7 @@ const TOUR_STEPS=[
    b:'Every game belongs to a group, run by an organiser, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', t:'Home is for finding games',
-   b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game for the details and to say you are in.',
+   b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game to see the details, then join the group to play regularly, or just come along for one game.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   {sel:'#mapBtn', t:'Or find games on the map',
@@ -12883,7 +12883,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');openGame(TRIAL_GAME);setTimeout(()=>{const el=document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},60);}},
   {sel:'#h-games .ecard', t:"You're all set",
-   b:'Open a game and tap to say you are in. The organiser sees it straight away.',
+   b:'Open a game and book your spot. The organiser sees it straight away.',
    cta:'Open the game',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();},
    finish(){const g=games[0];if(g)openGame(g.id);}}
@@ -12969,6 +12969,8 @@ function tourPlace(){
         w=Math.min(W-x,r.width+pad*2), hh=Math.min(H-y,r.height+pad*2);
   /* A wide target (a row, a card) gets a spotlight as wide as the tour card below it,
      so the two line up (Joseph, 5 Dec 2026). */
+  /* A bottom tab keeps to its own width, so the spotlight never touches the next tab's name (Joseph Spanti, 20 Dec 2026). */
+  if(el.closest('#tabs')){x=r.left;w=r.width;}
   if(r.width>W*0.6){const cw=Math.min(W-32,400),cx0=(W-cw)/2;if(cw>w){x=cx0;w=cw;}}
   panels[0].classList.remove('dim');
   panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${y}px`;
