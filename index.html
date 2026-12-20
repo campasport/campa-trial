@@ -3483,9 +3483,13 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 /* Opening screen (Joseph Spanti, 20 Dec 2026, MAIN and TRIAL): Logo V8 with the TM, the tagline under it and
    Loading at the bottom. The globe draws itself, CAMPA and the tagline come up after it. A photo set in
    SPLASH_PHOTO fades in over the green once it has loaded, under a see-through green layer. */
-.splash-bg{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity .6s ease-out}
-.splash-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 44% at 50% 45%,rgba(14,50,43,.5),rgba(14,50,43,.3) 100%),linear-gradient(transparent 72%,rgba(14,50,43,.72))}
-.splash-bg.on{opacity:1}
+/* A tiny blurred copy of the photo is part of the page, so the huddle shows from the first moment;
+   the sharp photo fades in over it as soon as it arrives (21 Dec 2026). */
+.splash-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.splash-bg::before{content:"";position:absolute;inset:-12px;background:url(data:image/webp;base64,UklGRpAEAABXRUJQVlA4IIQEAABwFgCdASo2AGAAPtlYo0yoJSMoMBld+QAbCWwAt+rez0ST7P/ouAEpDzCHDPU1tpOdc6JnqmNEArKzdYpAfDOnlj7g1dyVQLgLmNPOpPVzFxxrR5L4xkf3L2MhtfyEPImAX+jKmzYqGTnPOFNzn/LOUt2QvFFk2TPMap871MlKNxovjkemsUdHGRCF4aRghguQnpl3YTFGw+DiLn8pSVbduTYw+UeK01rX+Z4ICy2xUeBRIT8oUofpHZh3gAD+9pRYyXRHHihSK57MYZt8MIQhTOaMKlVxC7/ibRzrHSDERSmhDt90SNiYUZsUhJuwATYWvIyzF87YUXh9oOOoYQ2uR5ZTJuj16/uWwOHgGCi9QA7a9Vja+7nrabubZw0yoLIoNLxu6Dx9AFD4Sezpb17xu84Y9S0zSyMddXyhQrl31Izs6ewDlH9+hV7/VDrjzdUU7fk4tSLLLkzhhG0caDdJsTAOYiHMyruRhBcL970BUNXHj19P7guHi/5jU54PrDhGVqiAa/8rdfm2ujs3PzYfrqFYcv0WKhiFkNVfmYL5PD15b/5+qz1fjxbuWZzu2fc+2Ml3epEtInCEUEdnFFW9YrOta2URKS1pZWG9+P1U+ZU8e92iTB3pyIpCZKyzx83JSKjAd40SFvg3X++mPRylb0pKCnOUzUyLMJM5UYm4H2gzL/GgWMMCBXParbmX0VfcCFApa6uPAp4KHdXEUkEtznSQbUnNqVFx/FO59xT9Q2KBXAXAfd0PtU/T0tShixUCxetL9j47OYxzcsP0jRbFYUEkAUJeoLnHSKUywDTmMeoZLLKMQA2CxOZIgg0GRAU8TLM6ot3rye2D8ryDVFWJC0TUcAqGAdWJa0+sjyUB0S62C+DkI5IJ2sP4Nsr70uMCd58Vc7KRqJhvOuL+ClOJwMxka1J1heg1uZoF0281h0UI9MJlJC6x9lvLbUovlxdnjDfLrqdxcwSZPVQFSKh6s7JpzX0l3OwiRLWh4YDGM0j6Xi33C5HiE9sLS/O4YZbxx/n4jRH598ZpGPNDXL7ya4n4PzWzjakxI0lkXMCb+4ejmzjTRok0R2Y5z6cVlWREqPfEd+WfHX7nCA8VKJRRsMYQLLyE5wNmrBEWThOZjYaOAD1cQu1J2LfHJMI2xXsuMTdnIgjUZOOheOPSyuTKe3VyGezSByBy/DxhH9/2Pgn79A+w2HZG1LiUMT3ippYrjbH8vivlPdklK3KVfZgkNm/SlEsVs2bCFb++3cgKLTIQA0wdIpXbp7jEb5W2q7CCq7LcZfiLT9qKvFKnE2Y6e8FxvNMsyiY45m5IL22H0KAVMEWYSkqA5K67PaIe3G0Qww0FgIJiC2+sYE6yOG7rGTpUAWn4nYENitkVizfMEH95anoFUtnI7epAujCHjuTJ92kphxhW6NQJOL0vf5wU8SyMlsMmd/OAsbQhhVE9ROnW3PpU8SDEWGwG1z6vnD5Y18/llXcsJLwUWJFrBNAaVTUhrx8rir3FBGSzbg2KlJHqhXYtD53uGRbRTio4z7FSAAAA) 50% 50%/cover no-repeat;filter:blur(6px)}
+.splash-photo{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity .6s ease-out}
+.splash-bg::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 85% 44% at 50% 45%,rgba(14,50,43,.5),rgba(14,50,43,.3) 100%),linear-gradient(transparent 72%,rgba(14,50,43,.72))}
+.splash-photo.on{opacity:1}
 /* The logo is sized from the screen height so it always sits inside the open sky in the photo
    (23% of it: cqh leaves out the padding above and below). */
 .splash{container:splash/size}
@@ -3518,7 +3522,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .ldots{display:inline-flex;gap:3px;margin-left:3px;vertical-align:1px}
 .ldots i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor}
 @media (prefers-reduced-motion:no-preference){.ldots i{animation:spDot 1.2s ease-in-out infinite}.ldots i:nth-child(2){animation-delay:.18s}.ldots i:nth-child(3){animation-delay:.36s}}
-@media (prefers-reduced-motion:reduce){.splash{transition:opacity .2s linear,visibility 0s linear .2s}.splash-bg{transition:none}}
+@media (prefers-reduced-motion:reduce){.splash{transition:opacity .2s linear,visibility 0s linear .2s}.splash-photo{transition:none}}
 /* Communities (Joseph, 4 Dec 2026). One row per community with its group pictures
    stacked; tap to open. Groups inside are indented under a hairline so the layer reads. */
 .comm{border-bottom:1px solid var(--border-secondary)}
@@ -4596,11 +4600,18 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 <body>
 <div class="phone" aria-label="App concept">
   <div class="splash" id="splash" role="status" aria-live="polite" aria-label="Loading">
-    <div class="splash-bg" id="splashBg" aria-hidden="true"></div>
+    <div class="splash-bg" id="splashBg" aria-hidden="true"><i class="splash-photo" id="splashPhoto"></i></div>
     <svg class="splash-logo" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="720 100 493.8 350"><g transform="translate(854.642 96.692) scale(0.56129)"><g class="spm" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="butt"><circle class="sp-ring" cx="200" cy="200" r="180" pathLength="1" transform="rotate(-90 200 200)"/><line class="sp-v" x1="200" y1="20" x2="200" y2="380" pathLength="1"/><line class="sp-h" x1="20" y1="200" x2="380" y2="200" pathLength="1"/><path class="sp-a" style="--i:0" d="M61.436,148.000 A160,104 0 0 1 338.564,148.000" pathLength="1"/><path class="sp-a" style="--i:1" d="M338.564,252.000 A160,104 0 0 1 61.436,252.000" pathLength="1"/><path class="sp-a" style="--i:2" d="M148.000,338.564 A104,160 0 0 1 148.000,61.436" pathLength="1"/><path class="sp-a" style="--i:3" d="M252.000,61.436 A104,160 0 0 1 252.000,338.564" pathLength="1"/></g></g><g class="sp-name" fill="currentColor"><path fill-rule="evenodd" d="M798.53 391.28C796.64 379.57 787.41 369.64 769.66 369.64C749.67 369.64 737.01 381.11 737.01 404.18C737.01 420.15 745.65 436.59 768.95 436.59C783.74 436.59 794.98 429.49 798.53 413.05L811.07 413.05C809.06 431.74 792.97 447.47 768.84 447.47C747.54 447.47 724.47 435.76 724.47 402.88C724.47 378.27 739.85 358.75 768.72 358.75C785.63 358.75 808.94 365.97 811.07 391.28L798.53 391.28Z"/><path fill-rule="evenodd" d="M860.75 372.47L844.90 409.86L876.96 409.86L860.75 372.47M881.57 420.74L840.16 420.74L829.40 445.35L815.91 445.35L854.12 360.88L868.44 360.88L906.65 445.35L892.33 445.35L881.57 420.74Z"/><path fill-rule="evenodd" d="M1000.22 360.88L1017.61 360.88L1017.61 445.35L1005.07 445.35L1005.07 375.31L1004.83 375.31L971.94 445.35L960.82 445.35L928.06 376.73L927.82 376.73L927.82 445.35L915.28 445.35L915.28 360.88L932.91 360.88L966.38 430.91L1000.22 360.88Z"/><path fill-rule="evenodd" d="M1079.00 400.63C1091.42 400.63 1095.56 393.89 1095.56 385.37C1095.56 377.33 1090.83 371.77 1081.25 371.77L1048.83 371.77L1048.83 400.63L1079.00 400.63M1036.29 360.88L1079.83 360.88C1098.40 360.88 1108.10 369.40 1108.10 385.13C1108.10 400.98 1098.40 411.51 1080.65 411.51L1048.83 411.51L1048.83 445.35L1036.29 445.35L1036.29 360.88Z"/><path fill-rule="evenodd" d="M1152.10 372.47L1136.25 409.86L1168.31 409.86L1152.10 372.47M1172.92 420.74L1131.52 420.74L1120.75 445.35L1107.27 445.35L1145.48 360.88L1159.79 360.88L1198.00 445.35L1183.69 445.35L1172.92 420.74Z"/><path fill-rule="evenodd" d="M1201.44 360.75L1198.20 360.75L1198.20 358.75L1207.06 358.75L1207.06 360.75L1203.82 360.75L1203.82 369.57L1201.44 369.57L1201.44 360.75Z"/><path fill-rule="evenodd" d="M1208.30 358.75L1211.65 358.75L1214.18 366.19L1214.21 366.19L1216.61 358.75L1219.95 358.75L1219.95 369.57L1217.73 369.57L1217.73 361.90L1217.70 361.90L1215.05 369.57L1213.21 369.57L1210.56 361.98L1210.53 361.98L1210.53 369.57L1208.30 369.57L1208.30 358.75Z"/></g></svg>
     <p class="splash-line" id="splashLine"></p>
     <p class="splash-load" aria-hidden="true">Loading<i></i><i></i><i></i></p>
   </div>
+<script>
+/* The huddle photo (20 Dec 2026). It loads here, straight after the opening screen, so it shows as soon as it
+   arrives instead of after the whole page (21 Dec 2026). Empty means the blurred copy only. */
+window.SPLASH_PHOTO='img/splash.webp';
+(function(){const s=window.SPLASH_PHOTO,el=document.getElementById('splashPhoto');if(!s||!el)return;
+  const i=new Image();i.onload=()=>{el.style.backgroundImage='url("'+s+'")';el.classList.add('on');};i.src=s;})();
+</script>
   <div class="onb hidden" id="onb" role="dialog" aria-modal="true" aria-labelledby="onbTitle"></div>
   <div class="status" aria-hidden="true"><span>9:41</span><span>5G</span></div>
 
@@ -13623,16 +13634,14 @@ function holdHome(){
 }
 </script>
 <script>
-/* Splash timing (Joseph Spanti, 20 Dec 2026): at least 6s, then until the
+/* Splash timing (Joseph Spanti, 20 Dec 2026): at least 6s from opening the app (21 Dec: it used to count from the
+   end of the page download, which added that time on top), then until the
    screen after it has fully loaded: fonts, its photos and, for a signed-in TRIAL player, the live games.
    Never more than 10s, so a bad connection can't leave anyone stuck here. */
 (function(){
   const SPLASH_LINE='Sport is better shared'; // confirmed by Joseph, 5 Dec 2026 (was "Social sport, sorted.")
   const sp=document.getElementById('splash');if(!sp)return;
   document.getElementById('splashLine').textContent=SPLASH_LINE;
-  /* The huddle photo (20 Dec 2026). Empty means plain green. */
-  const SPLASH_PHOTO='img/splash.webp';
-  if(SPLASH_PHOTO){const i=new Image();i.onload=()=>{const b=document.getElementById('splashBg');b.style.backgroundImage=`url("${SPLASH_PHOTO}")`;b.classList.add('on');};i.src=SPLASH_PHOTO;}
   const q=location.search;
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
@@ -13653,11 +13662,11 @@ function holdHome(){
       await pause(80);}
     mo.disconnect();};
   const ready=loaded();
-  const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-(performance.now()-t0));
+  const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-performance.now());
     setTimeout(()=>{if(!full)try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');
       setTimeout(()=>sp.classList.add('gone'),500);
       const f=document.querySelector('#onb:not(.hidden) h1');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}},wait);};
-  ready.then(hide,hide);setTimeout(hide,MAX);
+  ready.then(hide,hide);setTimeout(hide,Math.max(2500,MAX-performance.now()));
 })();
 </script>
 <script>

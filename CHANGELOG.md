@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b35 · 21 Dec 2026
+
+- Opening screen: the huddle photo shows from the first moment, first as a quick low-quality copy, then sharp as soon as it arrives. No more plain green at the start on a slow connection. The 6 seconds now count from opening the app.
+
 ## trial-b34 · 21 Dec 2026
 
 - Game titles, descriptions, names and messages always show as plain text. Web code typed into one, for example in a game title, is now shown as typed instead of being run by the page. Nothing else looks different.
