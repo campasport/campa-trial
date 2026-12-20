@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b8 · 20 Dec 2026
+
+- Promotions and the privacy page no longer say there is no advertising. No adverts were added.
+
 ## trial-b7 · 20 Dec 2026
 
 - Home: the 1 on 1 preview card says Preview instead of Free, with even-looking space each side and the same gap above as other cards.
