@@ -9547,7 +9547,9 @@ const VIEWS={
         window.__liftMapSkel=liftSkel;
         const img0=inner.querySelector('.mapimg');
         const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
-        if(!(GMAP_KEY&&!window.__gmBad))onPicture();
+        /* The walkthrough shows the picture map at once, never the live one (Joseph Spanti, 21 Dec 2026). */
+        const still=!!window.__tourStill;
+        if(still||!(GMAP_KEY&&!window.__gmBad))onPicture();
         /* One wait (Joseph Spanti, 19 Dec 2026): the skeleton now stays until Google's map has drawn its tiles
            and the game pins are on it, instead of lifting at 1.5s to show a map without pins. If Google's map
            can't load, the picture map shows instead; 10s at most either way. */
@@ -9690,7 +9692,7 @@ const VIEWS={
            and pan within one image. When Google's map script loads, a real map takes its place:
            pinch, drag anywhere, Google's own zoom range, with the same Campa pins and cards on
            top. If the key is refused or the script can't load, the picture map simply stays. */
-        if(GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
+        if(!still&&GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
           if(!document.body.contains(sc)||document.getElementById('gmap'))return;
           const ME=[-28.0545,153.4335],LL=a=>({lat:+a[0],lng:+a[1]});
           const box=document.createElement('div');box.className='gmap';box.id='gmap';box.setAttribute('role','application');box.setAttribute('aria-label','Map of games');
@@ -10723,7 +10725,7 @@ function show(id){
 
 /* Notifications tab shows the number of unread notifications, like the Groups badge. */
 function updateNBadge(){const nb=document.getElementById('nBadge');if(!nb)return;
-  const n=document.querySelectorAll('#tab-notifications > .list .unreaddot').length;
+  const n=document.querySelectorAll('#tab-notifications > .list .row:not(.tour-eg-note) .unreaddot').length;   /* walkthrough examples never count */
   nb.textContent=n>99?'99+':n;nb.classList.toggle('hidden',!n);/* the real number, so it visibly drops as you read (20 Dec 2026) */
   const btn=nb.closest('button');if(btn)btn.setAttribute('aria-label',`Notifications${n?', '+n+' unread':''}`);}
 (function(){document.querySelectorAll('#tab-notifications > .list').forEach(l=>new MutationObserver(syncNotes).observe(l,{childList:true,subtree:true}));updateNBadge();})();
@@ -13008,9 +13010,19 @@ function tourGreenOn(){
    leave as soon as the step does. */
 function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.querySelector('.tour-eg-note'))return;
   if([...document.querySelectorAll('#tab-notifications .row')].some(r=>r.offsetParent))return;
-  const grp=esc(tourGroup()),gm=tourGames(),BELL='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-  const row=(t,b,w)=>`<div class="row tour-eg-note" data-ctx="${grp}" aria-label="Example alert"><div class="sicon">${BELL}</div><div class="main"><b>${t} <em class="tegtag">Example</em></b><span>${b}</span></div><span class="ntime">${w}</span></div>`;
-  l.insertAdjacentHTML('afterbegin',row('A spot opened up',`${esc(gm[0]||'Your game')}: someone dropped out. First to pay gets it.`,'2m')+row('New game posted',`${grp} added ${esc(gm[1]||gm[0]||'a game')}.`,'1h')+row('Court change',`${esc(gm[0]||'Your game')} moves to courts 3 and 4.`,'Yesterday'));
+  /* A mix like MAIN's (Joseph Spanti, 21 Dec 2026): urgent, a message, a confirmed spot with its buttons, a change, a new game and credit. */
+  const grp=esc(tourGroup()),gs=games.filter(x=>x.group===tourGroup()&&!x.preview&&!x.cancelled&&!x.one),g1=gs[0]||{},g2=gs[1]||g1,
+    t1=esc(g1.title||'Your game'),t2=esc(g2.title||'Your game'),org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',ini=esc(String(org).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
+  const I=d=>`<div class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></div>`,EG=' <em class="tegtag">Example</em>',DOT='<span class="unreaddot" aria-hidden="true"></span>';
+  const row=(cls,icon,t,b,w,extra='',dot=false)=>`<div class="row ${cls} tour-eg-note" data-ctx="${grp}" aria-label="Example alert">${icon}<div class="main"><b>${t}${EG}</b><span>${b}</span>${extra}</div><span class="ntime">${w}</span>${dot?DOT:''}</div>`;
+  const acts=(a,b)=>`<div class="nacts"><span class="btn btn-secondary btn-sm">${a}</span><span class="btn btn-outline btn-sm">${b}</span></div>`;
+  l.insertAdjacentHTML('afterbegin',
+    row('nurgent',I('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'),'A spot opened up',`${t1}: someone dropped out. First to pay gets it.`,'2m','',true)+
+    row('',`<div class="avatar">${ini}</div>`,`Message from ${esc(String(org).split(' ')[0])}`,`${t1}: bring a spare racquet if you have one.`,'15m','',true)+
+    row('nrow',I('<path d="M20 6 9 17l-5-5"/>'),'Spot confirmed',`${t2}. See you on court.`,'1h',acts('View game',"Can't make it"))+
+    row('',I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),'Game updated',`${t1}: courts moved to 3 and 4, enter by the side gate.`,'3h')+
+    row('',I('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),'New game',`${grp} added ${t2}.`,'Yesterday')+
+    row('',I('<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>'),'Campa credit added','$12 is ready to use on your next game.','2d'));
   const ln=document.getElementById('nPlayHead');if(ln)ln.classList.remove('hidden');}
 function tourEgNotesOff(){document.querySelectorAll('.tour-eg-note').forEach(n=>n.remove());}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
@@ -13037,14 +13049,14 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
   /* Tapping Map or Next both open the map (Joseph Spanti, 21 Dec 2026). */
-  {sel:'#mapBtn', t:'Or find games on the map', tapOk:true,
+  {sel:'#mapBtn', t:'Or find games on the map',
    b:'Tap Map to see the same games as pins, so you can pick one near home or work.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   {t:'Every pin is a game', show:true,
-   b:'Tap a pin to see that game, or move the map to look around. Tap List to go back to the cards.',
+   b:'On the map, tap a pin to see that game, or move the map to look around. Tap x to go back to the cards.',
    cta:'Next',
-   before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');push({type:'map'});}}},
+   before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
    b:'News from your groups: new games, offers, a spot opening up, or a change to the time or court. You choose what you get in Settings.',
    cta:'Next',
@@ -13078,7 +13090,12 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b:'Your name, photo, area and alerts. You can replay this tour from here any time.',
+   b:'Your name, photo, area and alerts.',
+   cta:'Next',
+   before(){stack=[];goTab('settings');}},
+  /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */
+  {sel:'#startTour', lite:true, t:'See this walkthrough again',
+   b:'It lives here in Settings, so you can go through it again any time.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Organisers only (the list is filtered by who is looking). */
@@ -13177,10 +13194,11 @@ function tourPlace(){
   if(el)el.classList.add('tour-lift');
   if(!el){
     const noTarget=!st.sel;            /* a plain card step dims everything on purpose */
-    panels[0].style.cssText=noTarget?'inset:0':'width:0;height:0';panels[0].classList.toggle('dim',noTarget);
+    panels[0].style.cssText=noTarget?`left:0;top:0;width:${W}px;height:${H}px`:'width:0;height:0';panels[0].classList.toggle('dim',noTarget);
     [1,2,3].forEach(n=>panels[n].style.cssText='width:0;height:0');
     ring.classList.add('off');
-    if(st.show){panels[0].style.cssText='width:0;height:0';panels[0].classList.remove('dim');tourDock(card,'tabs');return;}
+    /* Only Next, Back and Skip work during the walkthrough (Joseph Spanti, 21 Dec 2026): a clear cover stops taps on the screen. */
+    if(st.show){panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;panels[0].classList.remove('dim');tourDock(card,'tabs');return;}
     tourDock(card,'bottom');return;}
   const vr=el.getBoundingClientRect(), pad=8;
   /* Frame-relative, not viewport-relative. */

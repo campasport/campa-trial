@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b30 · 21 Dec 2026
+
+- Walkthrough: the map step shows the still picture map straight away instead of loading the live map.
+- Only Next, Back and Skip work during the walkthrough. Tapping anything else does nothing until it's done.
+- Six varied example alerts, like MAIN's (urgent, a message, a confirmed spot with its buttons, a change, a new game and credit). They never change the Alerts badge.
+- A new step after Settings shows where to see the walkthrough again. "You're all set" stays the last step.
+
 ## trial-b29 · 21 Dec 2026
 
 - Calendar: tapping Calendar in the bottom menu while you're on it goes back to this week.
