@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b20 · 20 Dec 2026
+
+- Game page: See more sits at the right end of the last line of words, as on Facebook, and See less stays on the right when the text is open. Tapping the text works too.
+
 ## trial-b19 · 20 Dec 2026
 
 - Game page: a long description is cut to 4 lines with See more again. It had been showing in full.

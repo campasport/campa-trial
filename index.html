@@ -4380,11 +4380,10 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 /* "… See more" at the end of the last line, on the right, like Facebook (Joseph Spanti, 18 Dec 2026, TRIAL).
    Four lines show; the link sits over the end of line four with a fade behind it. Open, "See less" sits under the text. */
 .dawrap{position:relative}
-.dabout.clamp{display:block;-webkit-line-clamp:unset;max-height:calc(var(--dalh,24px)*4);overflow:hidden}
+.dabout.clamp{display:block;-webkit-line-clamp:unset;overflow:visible}
 .dmore{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:var(--text-md);line-height:var(--dalh,24px);color:var(--text-primary)}
-.dmore:not(.open){position:absolute;right:0;bottom:0;padding-left:40px;background:linear-gradient(90deg,rgba(255,255,255,0),var(--bg-primary) 36px)}
+.dmore{position:absolute;right:0;bottom:0}.dmore::after{content:'';position:absolute;inset:-12px -8px}
 .dmore .dmtx{font-weight:600;color:var(--text-tertiary)}
-.dmore.open{display:block;margin:0 0 12px}.dmore.open .dmdots{display:none}
 .dmore.hidden{display:none}
 .dmore:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .gpins .pin[hidden]{display:none!important}
@@ -5923,7 +5922,7 @@ function myTag(g){
 function rulesList(items,pre=''){return `<ul class="rules">${pre}${items.map(r=>`<li><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(r)}</span></li>`).join('')}</ul>`;}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
   /* The host's description is the first tick in Things to know (Joseph Spanti, 19 Dec 2026), with See more after 4 lines. */
-  const ds=g.desc&&g.desc.trim()?`<li class="rdesc"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmdots" aria-hidden="true">… </span><span class="dmtx">See more</span></button></div></li>`:'';
+  const ds=g.desc&&g.desc.trim()?`<li class="rdesc"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="dawrap"><p class="dbody dabout clamp" id="dAbout">${esc(g.desc.trim())}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div></li>`:'';
   if(!gr.length&&!notes.length&&!ds)return '';
   return `${gr.length||ds?`<h2 class="dsec">Things to know</h2>${rulesList(gr,ds)}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
 function cardStatus(g){if(isSched(g))return 'Invite '+sendShort(g);
@@ -7582,13 +7581,29 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Long descriptions (organisers paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
   {const da=document.getElementById('dAbout'),dm=document.getElementById('dAboutMore');
-   /* Measured when the text is actually on screen. It used to be measured once, while the page was
-      still hidden, so it read as 0 tall and See more never showed (20 Dec 2026). */
-   if(da&&dm){const fit=()=>{if(!da.clientWidth||dm.classList.contains('open'))return;const lh=parseFloat(getComputedStyle(da).lineHeight)||24;da.parentElement.style.setProperty('--dalh',lh+'px');
+   /* Facebook style (Joseph Spanti, 20 Dec 2026): the text is trimmed to whole words so "See more" sits at the
+      right end of the last line that has words on it, never on an empty line between paragraphs. "See less"
+      sits on the right of the last line too, or just under it when that line is full. Tapping the text works as well.
+      Measured when the text is on screen: while the page is hidden everything reads as 0. */
+   if(da&&dm){const full=da.textContent,wrap=da.parentElement,lab=dm.querySelector('.dmtx');let open=false,was='';
+     const fit=force=>{const w=da.clientWidth;if(!w||!da.isConnected)return;const key=w+'|'+open;if(!force&&key===was)return;was=key;
+       da.textContent=full;da.style.paddingBottom='';const lh=parseFloat(getComputedStyle(da).lineHeight)||24;wrap.style.setProperty('--dalh',lh+'px');
        /* Hiding one or two lines behind a link is worse than showing them. */
-       const short=da.scrollHeight<=lh*6+2;da.classList.toggle('clamp',!short);dm.classList.toggle('hidden',short);};
-     if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(da.parentElement);else setTimeout(fit,400);
-     dm.onclick=()=>{const open=da.classList.toggle('clamp')===false;dm.classList.toggle('open',open);dm.querySelector('.dmtx').textContent=open?'See less':'See more';dm.setAttribute('aria-expanded',open);};}}
+       const short=da.scrollHeight<=lh*6+2;dm.classList.toggle('hidden',short);da.classList.toggle('clamp',!short&&!open);dm.classList.toggle('open',open);
+       if(short)return;
+       lab.textContent=open?'See less':'See more';dm.setAttribute('aria-expanded',open);
+       const box=da.getBoundingClientRect(),room=box.right-dm.getBoundingClientRect().width-10,node=da.firstChild,r=document.createRange();
+       const end=i=>{r.setStart(node,i-1);r.setEnd(node,i);const q=r.getClientRects();return q[q.length-1];};
+       if(open){if(end(full.length).right>room)da.style.paddingBottom=lh+'px';return;}
+       const stops=[];for(const m of full.matchAll(/\S+/g)){const i=m.index+m[0].length,q=end(i);if(q&&q.top-box.top>=lh*4-2)break;if(q)stops.push(i);}
+       /* Check the drawn result, not the sum: Safari and Chrome space the words a little differently. */
+       for(;stops.length;stops.pop()){da.textContent=full.slice(0,stops[stops.length-1]).replace(/[.,;:!?]+$/,'')+'\u2026';
+         const t=da.firstChild;r.setStart(t,t.length-1);r.setEnd(t,t.length);const q=r.getBoundingClientRect();
+         if(stops.length===1||(q.right<=room&&q.top-box.top<lh*4-2))break;}};
+     if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(()=>fit())).observe(wrap);else setTimeout(fit,400);
+     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit(true));
+     const flip=()=>{open=!open;fit();};
+     dm.onclick=flip;da.onclick=()=>{if(!dm.classList.contains('hidden')&&!String(getSelection()))flip();};}}
   const nm=document.getElementById('nightMap'); if(nm) nm.addEventListener('click',()=>openCourtMap(g));
   document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.note;if(g.sentNotes&&g.sentNotes[k]){unsendNote(g,k);return;}sendNote(g,k);}));
   const sn=document.getElementById('sendNow'); if(sn) sn.addEventListener('click',()=>orgTool(g,'send'));
