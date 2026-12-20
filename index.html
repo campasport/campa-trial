@@ -12816,7 +12816,8 @@ function tourTree(rows){const ICO={community:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2
       if(!last)sp+=`<span style="position:absolute;left:${x}px;top:${R/2}px;height:${R/2}px;border-left:1.5px solid ${L}"></span>`;cont[d]=!last;}
     return `<div style="position:relative;height:${R}px;margin-bottom:${G}px;padding-left:${d*S}px;display:flex;align-items:center;gap:10px">${sp}<span style="flex:none;width:30px;height:30px;border-radius:10px;background:${bg};${note?'border:1.5px dashed #9DBDB3;':''}box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.03em;color:${fg}">${lab}${note?' · '+note:''}</span><span style="font-size:14px;line-height:18px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</span></span></div>`;}).join('')+'</div>';}
 const tourGroup=()=>((groups.find(g=>g.member)||groups[0]||{}).name||'your group');
-const tourGames=()=>games.filter(g=>g.group===tourGroup()&&!g.cancelled).slice(0,2).map(g=>g.title);
+/* Two different nights, not the same weekly game twice (Joseph Spanti, 20 Dec 2026). */
+const tourGames=()=>[...new Set(games.filter(g=>g.group===tourGroup()&&!g.cancelled&&!g.preview).map(g=>g.title))].slice(0,2);
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way

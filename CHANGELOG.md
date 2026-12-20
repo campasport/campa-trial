@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b14 · 20 Dec 2026
+
+- Walkthrough: the How games are organised card shows a Sunday and a Wednesday game, not two Sundays.
+
 ## trial-b13 · 20 Dec 2026
 
 - Opening screen: stays until the next screen has fully loaded, including its photos and, when you are signed in, the live games. At least 4 seconds, and never more than 10.
