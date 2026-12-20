@@ -219,10 +219,9 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 #nfiltDone{min-width:0;padding:0 24px}
 .fxtile[aria-pressed="true"]{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid);font-weight:600}
 
-/* Wordmark (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): CAMPA in Mona Sans Expanded Regular, outlined, kerned.
+/* Wordmark (Joseph Spanti, 20 Dec 2026, MAIN and TRIAL): CAMPA from his Logo V8, as outlines. No TM at this size.
    It takes the text colour, so it is white on the splash and photos and dark on light screens. */
 .wordmark{display:block;width:auto;fill:currentColor}
-.splash-name .wordmark{height:22.5px;margin:0 auto}
 .intro-brand .wordmark{height:18.4px;margin:0 auto}
 </style>
 <style>
@@ -3436,41 +3435,38 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
    read, never longer than 3s, then fades to whatever comes next. Mark and line are
    provisional, like the name: swap SPLASH_LINE and the mark in one place each. */
 :root{--brand-ball:#D7D06A}
-.splash{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;background:var(--bg-brand-solid);color:var(--text-on-brand);text-align:center;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
+.splash{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px calc(24px + 12vh);overflow:hidden;background:var(--bg-brand-solid);color:var(--text-on-brand);text-align:center;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
 .splash.out{opacity:0;visibility:hidden;pointer-events:none}
 .splash.gone{display:none}
-.splash-glow{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-230px 0 0 -170px;border-radius:50%;background:radial-gradient(closest-side,rgba(215,208,106,.22),rgba(215,208,106,0));pointer-events:none}
-.splash-mark{position:relative;width:96px;height:96px;border-radius:26px;background:var(--green-800);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 40px rgba(2,30,25,.45);display:grid;place-items:center;animation:splashIn .7s cubic-bezier(.22,1,.36,1) both}
-.splash-mark svg{width:68px;height:68px}
-.splash-name{position:relative;margin:28px 0 0;font-family:var(--brand-face);font-variation-settings:'wdth' var(--wdth-title);font-weight:700;font-size:40px;line-height:1;letter-spacing:-.01em;animation:splashUp .6s cubic-bezier(.22,1,.36,1) .12s both}
-.splash-line{position:relative;margin:14px 0 0;max-width:280px;font-size:var(--text-md);line-height:var(--lh-md,24px);color:var(--text-on-brand-muted);animation:splashUp .6s cubic-bezier(.22,1,.36,1) .22s both}
-@keyframes splashIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
-@keyframes splashUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* Opening screen (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): flat brand green, the mark on its own with
-   thinner lines, and a short micro-animation. The ring draws, the cross grows from the centre, the arcs sweep
-   in while the mark starts a little bigger, twists and settles down to size, then a narrow rainbow metallic ink reflection (silver and iridescent colours) sweeps across the mark from left to right and it settles back to white, then CAMPA slides up, and only after that the tagline fades in (about 5s).
-   With reduce motion everything is simply there. */
-.splash-glow{display:none}
-.splash{padding-bottom:calc(24px + 12vh)} /* mark and CAMPA sit a little above the true centre, the optical centre (Joseph Spanti, 19 Dec 2026) */
-.splash-mark{width:120px;height:120px;border-radius:0;background:none;box-shadow:none;animation:none}
-.splash-mark svg{width:120px;height:120px;overflow:visible}
-.splash-name{margin-top:30px;overflow:hidden;animation:none;padding:2px 0}
-.splash-line{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0 auto} /* tagline near the bottom (Joseph Spanti, 19 Dec 2026) */
+/* Opening screen (Joseph Spanti, 20 Dec 2026, MAIN and TRIAL): Logo V8 with the TM, the tagline under it and
+   Loading at the bottom. The globe draws itself, CAMPA and the tagline come up after it. A photo set in
+   SPLASH_PHOTO fades in over the green once it has loaded, under a see-through green layer. */
+.splash-bg{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity .6s ease-out}
+.splash-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 44% at 50% 45%,rgba(14,50,43,.66),rgba(14,50,43,.42) 100%),linear-gradient(transparent 72%,rgba(14,50,43,.6))}
+.splash-bg.on{opacity:1}
+.splash-logo{position:relative;flex:none;width:248px;height:auto;display:block;overflow:visible}
+.splash-logo .spm{transform-box:fill-box;transform-origin:center}
+.splash-line{position:relative;margin:24px 0 0;max-width:280px;font-size:var(--text-md);line-height:var(--lh-md,24px)}
+.splash-load{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;font-size:15px;line-height:20px;font-weight:500}
+.splash-load i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;vertical-align:1px}
 @media (prefers-reduced-motion:no-preference){
-  .splash .spm .sp-ring,.splash .spm .sp-a{stroke-dasharray:1 1;animation:spDraw 1s cubic-bezier(.65,0,.35,1) .15s both}
-  .splash .spm .sp-a{animation-duration:.7s;animation-delay:calc(1.1s + var(--i) * .09s)}
-  .splash .spm .sp-v,.splash .spm .sp-h{animation:spGrow .7s cubic-bezier(.22,1,.36,1) .75s both}
-  .splash .spm .sp-h{animation-delay:.85s}
+  .splash .sp-ring,.splash .sp-a{stroke-dasharray:1 1;animation:spDraw 1s cubic-bezier(.65,0,.35,1) .15s both}
+  .splash .sp-a{animation-duration:.7s;animation-delay:calc(1.1s + var(--i) * .09s)}
+  .splash .sp-v,.splash .sp-h{animation:spGrow .7s cubic-bezier(.22,1,.36,1) .75s both}
+  .splash .sp-h{animation-delay:.85s}
   .splash .spm{animation:spTwist 2s cubic-bezier(.22,1,.36,1) .15s both}
-  .splash-name .wordmark{animation:spRise .8s cubic-bezier(.22,1,.36,1) 2.3s both}
-  .splash-line{animation:splashUp .7s cubic-bezier(.22,1,.36,1) 3.1s both}
+  .splash .sp-name{animation:splashUp .8s cubic-bezier(.22,1,.36,1) 2s both}
+  .splash-line{animation:splashUp .7s cubic-bezier(.22,1,.36,1) 2.5s both}
+  .splash-load i{animation:spDot 1.2s ease-in-out infinite}
+  .splash-load i:nth-of-type(2){animation-delay:.18s}
+  .splash-load i:nth-of-type(3){animation-delay:.36s}
 }
+@keyframes splashUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes spGrow{from{stroke-dasharray:0 .5 0 .5}to{stroke-dasharray:0 0 1 0}}
 @keyframes spTwist{0%{transform:scale(1.12) rotate(-6deg)}100%{transform:none}}
-@keyframes spRise{from{transform:translateY(110%)}to{transform:none}}
-
-@media (prefers-reduced-motion:reduce){.splash-mark,.splash-name,.splash-line{animation:none}.splash{transition:opacity .2s linear,visibility 0s linear .2s}}
+@keyframes spDot{0%,70%,100%{opacity:.35;transform:none}35%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.splash{transition:opacity .2s linear,visibility 0s linear .2s}.splash-bg{transition:none}}
 /* Communities (Joseph, 4 Dec 2026). One row per community with its group pictures
    stacked; tap to open. Groups inside are indented under a hairline so the layer reads. */
 .comm{border-bottom:1px solid var(--border-secondary)}
@@ -4440,8 +4436,6 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .dirpin{background:var(--green-800)!important}
 /* Wordmark a touch smaller and a touch heavier (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): a thin stroke in
    the same colour thickens the outlined letters without changing the typeface. */
-.wordmark path{stroke:currentColor;stroke-width:40;stroke-linejoin:round;paint-order:stroke}
-.splash-name .wordmark{height:20.5px}
 .intro-brand .wordmark{height:16.5px}
 /* Calendar (Joseph Spanti, 20 Dec 2026): today is always filled light green, the day you pick has an outline
    only, and today picked has both. The week strip pins under This week. */
@@ -4551,10 +4545,10 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 <body>
 <div class="phone" aria-label="App concept">
   <div class="splash" id="splash" role="status" aria-live="polite" aria-label="Loading">
-    <div class="splash-glow" aria-hidden="true"></div>
-    <div class="splash-mark" aria-hidden="true"><svg viewBox="0 0 400 400" class="spm"><g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="butt"><circle class="sp-ring" cx="200" cy="200" r="180" pathLength="1" transform="rotate(-90 200 200)"/><line class="sp-v" x1="200" y1="20" x2="200" y2="380" pathLength="1"/><line class="sp-h" x1="20" y1="200" x2="380" y2="200" pathLength="1"/><path class="sp-a" style="--i:0" d="M61.436,148.000 A160,104 0 0 1 338.564,148.000" pathLength="1"/><path class="sp-a" style="--i:1" d="M338.564,252.000 A160,104 0 0 1 61.436,252.000" pathLength="1"/><path class="sp-a" style="--i:2" d="M148.000,338.564 A104,160 0 0 1 148.000,61.436" pathLength="1"/><path class="sp-a" style="--i:3" d="M252.000,61.436 A104,160 0 0 1 252.000,338.564" pathLength="1"/></g></svg></div>
-    <p class="splash-name"><svg class="wordmark" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="29.0 -737.0 4090.0 746.0"><g fill="currentColor" transform="scale(1,-1)"><path transform="translate(0.0,0)" d="M423 -9Q332 -9 259.5 17.5Q187 44 135.5 93.5Q84 143 56.5 212.0Q29 281 29 364Q29 449 56.5 517.0Q84 585 135.5 634.5Q187 684 259.5 710.5Q332 737 423 737Q522 737 599.5 706.0Q677 675 725.5 619.5Q774 564 786 487H693Q681 540 644.0 579.0Q607 618 550.5 639.0Q494 660 423 660Q330 660 263.0 624.0Q196 588 160.0 522.0Q124 456 124 364Q124 295 144.5 241.0Q165 187 204.0 148.0Q243 109 298.5 89.0Q354 69 423 69Q496 69 553.0 90.5Q610 112 646.5 151.5Q683 191 693 244H786Q776 167 726.5 110.0Q677 53 599.0 22.0Q521 -9 423 -9Z"/><path transform="translate(824.0,0)" d="M9 0 351 729H471L813 0H712L459 557L413 658H409L363 554L109 0ZM181 178 212 250H611L640 178Z"/><path transform="translate(1666.0,0)" d="M65 0V729H208L382 311L471 96H478L567 311L741 729H885V0H798V368L800 649H792L704 432L518 0H430L248 424L157 648H149L153 366V0Z"/><path transform="translate(2646.0,0)" d="M65 0V729H420Q508 729 567.5 701.5Q627 674 657.0 623.5Q687 573 687 502Q687 429 654.5 378.0Q622 327 562.5 301.0Q503 275 420 275H146V346H411Q502 346 547.5 387.5Q593 429 593 500Q593 574 546.0 613.5Q499 653 411 653H132L157 678V0Z"/><path transform="translate(3306.0,0)" d="M9 0 351 729H471L813 0H712L459 557L413 658H409L363 554L109 0ZM181 178 212 250H611L640 178Z"/></g></svg></p>
+    <div class="splash-bg" id="splashBg" aria-hidden="true"></div>
+    <svg class="splash-logo" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="720 100 493.8 350"><g transform="translate(854.642 96.692) scale(0.56129)"><g class="spm" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="butt"><circle class="sp-ring" cx="200" cy="200" r="180" pathLength="1" transform="rotate(-90 200 200)"/><line class="sp-v" x1="200" y1="20" x2="200" y2="380" pathLength="1"/><line class="sp-h" x1="20" y1="200" x2="380" y2="200" pathLength="1"/><path class="sp-a" style="--i:0" d="M61.436,148.000 A160,104 0 0 1 338.564,148.000" pathLength="1"/><path class="sp-a" style="--i:1" d="M338.564,252.000 A160,104 0 0 1 61.436,252.000" pathLength="1"/><path class="sp-a" style="--i:2" d="M148.000,338.564 A104,160 0 0 1 148.000,61.436" pathLength="1"/><path class="sp-a" style="--i:3" d="M252.000,61.436 A104,160 0 0 1 252.000,338.564" pathLength="1"/></g></g><g class="sp-name" fill="currentColor"><path fill-rule="evenodd" d="M798.53 391.28C796.64 379.57 787.41 369.64 769.66 369.64C749.67 369.64 737.01 381.11 737.01 404.18C737.01 420.15 745.65 436.59 768.95 436.59C783.74 436.59 794.98 429.49 798.53 413.05L811.07 413.05C809.06 431.74 792.97 447.47 768.84 447.47C747.54 447.47 724.47 435.76 724.47 402.88C724.47 378.27 739.85 358.75 768.72 358.75C785.63 358.75 808.94 365.97 811.07 391.28L798.53 391.28Z"/><path fill-rule="evenodd" d="M860.75 372.47L844.90 409.86L876.96 409.86L860.75 372.47M881.57 420.74L840.16 420.74L829.40 445.35L815.91 445.35L854.12 360.88L868.44 360.88L906.65 445.35L892.33 445.35L881.57 420.74Z"/><path fill-rule="evenodd" d="M1000.22 360.88L1017.61 360.88L1017.61 445.35L1005.07 445.35L1005.07 375.31L1004.83 375.31L971.94 445.35L960.82 445.35L928.06 376.73L927.82 376.73L927.82 445.35L915.28 445.35L915.28 360.88L932.91 360.88L966.38 430.91L1000.22 360.88Z"/><path fill-rule="evenodd" d="M1079.00 400.63C1091.42 400.63 1095.56 393.89 1095.56 385.37C1095.56 377.33 1090.83 371.77 1081.25 371.77L1048.83 371.77L1048.83 400.63L1079.00 400.63M1036.29 360.88L1079.83 360.88C1098.40 360.88 1108.10 369.40 1108.10 385.13C1108.10 400.98 1098.40 411.51 1080.65 411.51L1048.83 411.51L1048.83 445.35L1036.29 445.35L1036.29 360.88Z"/><path fill-rule="evenodd" d="M1152.10 372.47L1136.25 409.86L1168.31 409.86L1152.10 372.47M1172.92 420.74L1131.52 420.74L1120.75 445.35L1107.27 445.35L1145.48 360.88L1159.79 360.88L1198.00 445.35L1183.69 445.35L1172.92 420.74Z"/><path fill-rule="evenodd" d="M1201.44 360.75L1198.20 360.75L1198.20 358.75L1207.06 358.75L1207.06 360.75L1203.82 360.75L1203.82 369.57L1201.44 369.57L1201.44 360.75Z"/><path fill-rule="evenodd" d="M1208.30 358.75L1211.65 358.75L1214.18 366.19L1214.21 366.19L1216.61 358.75L1219.95 358.75L1219.95 369.57L1217.73 369.57L1217.73 361.90L1217.70 361.90L1215.05 369.57L1213.21 369.57L1210.56 361.98L1210.53 361.98L1210.53 369.57L1208.30 369.57L1208.30 358.75Z"/></g></svg>
     <p class="splash-line" id="splashLine"></p>
+    <p class="splash-load" aria-hidden="true">Loading<i></i><i></i><i></i></p>
   </div>
   <div class="onb hidden" id="onb" role="dialog" aria-modal="true" aria-labelledby="onbTitle"></div>
   <div class="status" aria-hidden="true"><span>9:41</span><span>5G</span></div>
@@ -4943,7 +4937,7 @@ const ico=(k,cls='i')=>`<svg class="${cls} sp" viewBox="0 0 24 24">${SPORT_ICON[
 const cpeHTML=k=>`<span class="cpe"><span class="cpe-ic">${ico(k||'all')}</span><span>No image yet</span></span>`;
 // Free-licence photos bundled with the page (the artifact host blocks remote images). If one fails, the sport icon shows.
 const BRAND='Campa'; // provisional (chosen by Joseph 13 Nov 2026 to use first; overseas trade mark check and attorney review outstanding). Replace via this constant.
-const WORDMARK='<svg class="wordmark" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="29.0 -737.0 4090.0 746.0"><g fill="currentColor" transform="scale(1,-1)"><path transform="translate(0.0,0)" d="M423 -9Q332 -9 259.5 17.5Q187 44 135.5 93.5Q84 143 56.5 212.0Q29 281 29 364Q29 449 56.5 517.0Q84 585 135.5 634.5Q187 684 259.5 710.5Q332 737 423 737Q522 737 599.5 706.0Q677 675 725.5 619.5Q774 564 786 487H693Q681 540 644.0 579.0Q607 618 550.5 639.0Q494 660 423 660Q330 660 263.0 624.0Q196 588 160.0 522.0Q124 456 124 364Q124 295 144.5 241.0Q165 187 204.0 148.0Q243 109 298.5 89.0Q354 69 423 69Q496 69 553.0 90.5Q610 112 646.5 151.5Q683 191 693 244H786Q776 167 726.5 110.0Q677 53 599.0 22.0Q521 -9 423 -9Z"/><path transform="translate(824.0,0)" d="M9 0 351 729H471L813 0H712L459 557L413 658H409L363 554L109 0ZM181 178 212 250H611L640 178Z"/><path transform="translate(1666.0,0)" d="M65 0V729H208L382 311L471 96H478L567 311L741 729H885V0H798V368L800 649H792L704 432L518 0H430L248 424L157 648H149L153 366V0Z"/><path transform="translate(2646.0,0)" d="M65 0V729H420Q508 729 567.5 701.5Q627 674 657.0 623.5Q687 573 687 502Q687 429 654.5 378.0Q622 327 562.5 301.0Q503 275 420 275H146V346H411Q502 346 547.5 387.5Q593 429 593 500Q593 574 546.0 613.5Q499 653 411 653H132L157 678V0Z"/><path transform="translate(3306.0,0)" d="M9 0 351 729H471L813 0H712L459 557L413 658H409L363 554L109 0ZM181 178 212 250H611L640 178Z"/></g></svg>';
+const WORDMARK='<svg class="wordmark" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="724.4 358.7 473.7 88.9"><path fill-rule="evenodd" d="M798.53 391.28C796.64 379.57 787.41 369.64 769.66 369.64C749.67 369.64 737.01 381.11 737.01 404.18C737.01 420.15 745.65 436.59 768.95 436.59C783.74 436.59 794.98 429.49 798.53 413.05L811.07 413.05C809.06 431.74 792.97 447.47 768.84 447.47C747.54 447.47 724.47 435.76 724.47 402.88C724.47 378.27 739.85 358.75 768.72 358.75C785.63 358.75 808.94 365.97 811.07 391.28L798.53 391.28Z"/><path fill-rule="evenodd" d="M860.75 372.47L844.90 409.86L876.96 409.86L860.75 372.47M881.57 420.74L840.16 420.74L829.40 445.35L815.91 445.35L854.12 360.88L868.44 360.88L906.65 445.35L892.33 445.35L881.57 420.74Z"/><path fill-rule="evenodd" d="M1000.22 360.88L1017.61 360.88L1017.61 445.35L1005.07 445.35L1005.07 375.31L1004.83 375.31L971.94 445.35L960.82 445.35L928.06 376.73L927.82 376.73L927.82 445.35L915.28 445.35L915.28 360.88L932.91 360.88L966.38 430.91L1000.22 360.88Z"/><path fill-rule="evenodd" d="M1079.00 400.63C1091.42 400.63 1095.56 393.89 1095.56 385.37C1095.56 377.33 1090.83 371.77 1081.25 371.77L1048.83 371.77L1048.83 400.63L1079.00 400.63M1036.29 360.88L1079.83 360.88C1098.40 360.88 1108.10 369.40 1108.10 385.13C1108.10 400.98 1098.40 411.51 1080.65 411.51L1048.83 411.51L1048.83 445.35L1036.29 445.35L1036.29 360.88Z"/><path fill-rule="evenodd" d="M1152.10 372.47L1136.25 409.86L1168.31 409.86L1152.10 372.47M1172.92 420.74L1131.52 420.74L1120.75 445.35L1107.27 445.35L1145.48 360.88L1159.79 360.88L1198.00 445.35L1183.69 445.35L1172.92 420.74Z"/></svg>';
 const LINK_HOST='join'+BRAND.toLowerCase()+'.com'; // placeholder domain, not registered (campa.com, .app and .io belong to others)
 /* The name is provisional, so it lives in BRAND and nowhere else in the markup.
    These four were hard-coded; they are filled at load instead, which makes a
@@ -13381,6 +13375,9 @@ function holdHome(){
   const SPLASH_LINE='Sport is better shared'; // confirmed by Joseph, 5 Dec 2026 (was "Social sport, sorted.")
   const sp=document.getElementById('splash');if(!sp)return;
   document.getElementById('splashLine').textContent=SPLASH_LINE;
+  /* The huddle photo goes here once Joseph has chosen it, for example 'img/splash.webp'. Empty means plain green. */
+  const SPLASH_PHOTO='';
+  if(SPLASH_PHOTO){const i=new Image();i.onload=()=>{const b=document.getElementById('splashBg');b.style.backgroundImage=`url("${SPLASH_PHOTO}")`;b.classList.add('on');};i.src=SPLASH_PHOTO;}
   const q=location.search;
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
