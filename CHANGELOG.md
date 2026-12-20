@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b5 · 20 Dec 2026
+
 - The current games' names have capitals, for example Sunday Social Tennis. Names hosts type stay as they typed them.
 
 ## trial-b4 · 20 Dec 2026
