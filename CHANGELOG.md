@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b16 · 20 Dec 2026
+
+- Walkthrough: Paying for a game highlights the real Pay & play button, then shows an example payment pop-up that can't be tapped.
+- Walkthrough: new card showing that games you play or host turn green.
+- Walkthrough: the Map highlight follows the button's shape, Settings wording is clearer, and the last card leaves you on Home.
+- Cameron's profile has its own tennis cover photo.
+
 ## trial-b15 · 20 Dec 2026
 
 - Walkthrough: clearer wording for joining a group or coming along for one game, and the highlight on a bottom tab no longer touches the next tab's name.

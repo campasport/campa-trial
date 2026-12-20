@@ -1611,6 +1611,16 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourcard h2{margin:0 0 6px;font-size:var(--text-xl);line-height:1.25;color:var(--text-strong)}
 .tourcard p{margin:0;font-size:var(--text-md);line-height:1.5;color:var(--text-secondary)}
 .tourtree{margin:8px 0 12px;padding:12px 12px 6px;border-radius:16px;background:var(--bg-secondary,#FAFBFA);border:1px solid var(--border-secondary,#E6EBE8)}
+/* The walkthrough's example pay pop-up leaves out empty credit, like the real one. */
+#payPop[inert] [data-pm="credit"][disabled]{display:none}
+@media (max-height:700px){#payPop[inert] .lpv{margin-bottom:56px}.tkey{display:none!important}}
+.tkey{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.tkc{padding:4px 4px 8px;border-radius:12px;background:var(--bg-secondary);box-shadow:inset 0 0 0 1px var(--border-secondary);text-align:center}
+.tkc.on{background:var(--bg-brand-soft);box-shadow:inset 0 0 0 1px var(--green-100)}
+.tkp{position:relative;height:56px;border-radius:8px;overflow:hidden;background:var(--grey-100)}.tkp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tkp>span:last-child{position:absolute;left:4px;top:4px;z-index:2;display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.88);color:var(--text-strong);font:600 12px/16px var(--body)}
+.tkp>span.mk:last-child{background:var(--bg-brand-solid);color:var(--text-on-brand)}.tkp span svg{width:12px;height:12px;stroke:currentColor}
+.tkc b{display:block;margin-top:6px;font:600 12px/16px var(--body);color:var(--text-strong)}
 .tourfoot{display:flex;align-items:center;gap:12px;margin-top:18px}
 .tourfoot .btn{flex:1}
 /* Tour Back is a small arrow, not a labelled button, so it never reads as the screen's own
@@ -6514,7 +6524,7 @@ const HOSTS={
   'James Deacon':{area:'Gold Coast',role:'Organiser'},
   'Nicole M':{area:'Gold Coast',role:'Host'},
   'Shan':{area:'Gold Coast',role:'Host'},
-  'Cameron':{area:'Gold Coast',role:'Host'}
+  'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-tennis-17.webp'}
 };
 const following=new Set(['Tom','Mia']); /* two already followed, so the Following list has something in it */
 const FOLLOWERS=['Jo','Priya','Lou','Ava','Ella','Noah','Grace','Liam','Ben'];
@@ -12818,6 +12828,36 @@ function tourTree(rows){const ICO={community:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2
 const tourGroup=()=>((groups.find(g=>g.member)||groups[0]||{}).name||'your group');
 /* Two different nights, not the same weekly game twice (Joseph Spanti, 20 Dec 2026). */
 const tourGames=()=>[...new Set(games.filter(g=>g.group===tourGroup()&&!g.cancelled&&!g.preview).map(g=>g.title))].slice(0,2);
+/* The pay pop-up in the walkthrough is the sample one, locked, so nothing in it can be tapped or paid. */
+const tourPaySheet=openPay;
+const tourPayGame=()=>games.find(x=>!isPast(x)&&!x.cancelled&&!x.preview&&!x.one&&!isHost(x)&&x.mine!=='in'&&payOf(x).mode!=='free'&&x.in.length<x.cap&&!isSched(x));
+let tourPaid=false;
+/* Shows every way to pay for the example only, then the game's own settings go straight back. */
+function tourPayOpen(g){const was=PAY[g.id];try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};tourPaySheet(g);}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
+  /* Same fee and drop-out wording as the real pay pop-up. */
+  const amt=payOf(g).amt||0,fee=Math.round(amt*6.65+30)/100,l=document.getElementById('payLines'),go=document.getElementById('payGo'),h=document.querySelector('#payFoot .hint');
+  if(l)l.innerHTML=`<div><span>Game</span><b>${money(amt)}</b></div><div><span>Service fee</span><b>${money(fee)}</b></div><div class="tot"><span>Total</span><b>${money(amt+fee)}</b></div>`;
+  if(go)go.textContent=`Pay ${money(amt+fee)} and join`;
+  if(h)h.textContent="Can't make it? Drop out at least 24 hours before and what you paid comes back as Campa credit.";}
+function tourPayShut(){if(!tourPaid)return;tourPaid=false;document.getElementById('payPop').inert=false;closePay();}
+/* Three small game cards, tags where they sit on the real card: open, playing, hosting (Joseph Spanti, 20 Dec 2026). */
+function tourKey(){const g=games.find(x=>!x.preview&&!x.cancelled&&!x.one&&!isPast(x)&&!isHost(x)&&x.mine!=='in');if(!g)return '';
+  const c=(tag,l,on)=>`<div class="tkc${on?' on':''}"><div class="tkp">${pic(g)}<span class="${on?'mk':''}">${on?TICK_SM:''}${tag}</span></div><b>${l}</b></div>`;
+  return `<div class="tkey" aria-hidden="true">${c(payOf(g).mode==='free'?'Free':money(dueOf(g)),'Open to join',false)}${c('Playing','You are in',true)}${c('Hosting','You run it',true)}</div>`;}
+/* Shows a real game card as it looks once you are playing, beside nothing else changing: the card itself is hidden, not edited,
+   and comes back as soon as the step is left (Joseph Spanti, 20 Dec 2026). */
+let tourEg=null,tourEgCard=null,tourEgObs=null;
+function tourGreenOn(){
+  const box=document.getElementById('h-games');if(!box||box.querySelector('.ecard.mine:not(.pend)'))return;
+  const ok=x=>x&&!x.preview&&!x.cancelled&&!x.one&&!isPast(x);
+  const cards=[...box.querySelectorAll('.ecard[data-open]')].filter(c=>ok(games.find(g=>String(g.id)===c.dataset.open)));
+  const card=cards[0];if(!card)return;
+  const g=games.find(x=>String(x.id)===card.dataset.open),t=document.createElement('template');
+  t.innerHTML=ecard({...g,mine:'in'}).trim();tourEg=t.content.firstElementChild;tourEg.inert=true;
+  tourEgCard=card;card.style.display='none';card.before(tourEg);
+  if(!tourEgObs){tourEgObs=new MutationObserver(()=>{if(tourEg&&!tourEg.isConnected){tourEg=null;tourGreenOn();tourPlace();}});tourEgObs.observe(box,{childList:true,subtree:true});}
+}
+function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way
@@ -12835,6 +12875,11 @@ const TOUR_STEPS=[
    b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game to see the details, then join the group to play regularly, or just come along for one game.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
+  /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
+  {sel:'#h-games .ecard.mine:not(.pend)', t:'Your games turn green', html:()=>tourKey(),
+   b:'Any game you are playing or hosting has a green card and a label, so you can tell it apart from the rest.',
+   cta:'Next',
+   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
   {sel:'#mapBtn', t:'Or find games on the map',
    b:'Tap Map to see the same games as pins, so you can pick one near home or work.',
    cta:'Next',
@@ -12853,13 +12898,19 @@ const TOUR_STEPS=[
    before(){stack=[];goTab('calendar');}},
   /* Paying and dropping out (updated 20 Dec 2026): each game sets which ways to pay it takes.
      Update the Paying card again when PayID moves to PayTo. */
-  {t:'Paying for a game',
-   b:()=>'Tap Pay & play, then choose card, Apple Pay, Google Pay or PayID, whichever the game takes. With PayID, pay in your bank app, then tap I\u2019ve sent it. The organiser ticks you off when it lands.',
-   cta:'Next'},
+  {sel:'#rsvpBar', t:'Paying for a game',
+   b:'Open a game and check the details. When you are ready to book your spot, tap Pay & play.',
+   cta:'Next',
+   before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
+  {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, t:'Choose how to pay',
+   b:'Pick card, Apple Pay, Google Pay or PayID, whichever the game takes. You see the total before you pay.',
+   cta:'Next',
+   before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {t:'If you can\u2019t make it',
    b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid usually comes back as Campa credit for your next game. Inside 24 hours there\u2019s no credit or refund.',
-   cta:'Next'},
-  {sel:'#tabs [data-tab="settings"]', t:'Settings is where you change things',
+   cta:'Next',
+   before(){stack=[];goTab('home');}},
+  {sel:'#tabs [data-tab="settings"]', t:'Settings is where you change your details',
    b:'Your name, photo, area and alerts. You can replay this tour from here any time.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
@@ -12882,11 +12933,10 @@ const TOUR_STEPS=[
    b:'On your game, under Courts, build the courts by level and shuffle until you\u2019re happy. Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
    before(){stack=[];goTab('home');openGame(TRIAL_GAME);setTimeout(()=>{const el=document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},60);}},
-  {sel:'#h-games .ecard', t:"You're all set",
-   b:'Open a game and book your spot. The organiser sees it straight away.',
-   cta:'Open the game',
-   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();},
-   finish(){const g=games[0];if(g)openGame(g.id);}}
+  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard';}, t:"You're all set",
+   b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
+   cta:'Done',
+   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}}
 ];
 /* Trial: the hosting steps point at the organiser's strip in Alerts, which is not rendered
    for a player. A tour must never dim the screen around a control the viewer has not got,
@@ -12900,7 +12950,7 @@ let tourAt=-1, tourTapTarget=null;
    first one with real size, or the step would dim the screen with no highlight. */
 function tourEl(st){ if(!st||!st.sel)return null;
   return [...document.querySelectorAll(st.sel)].find(n=>n.getBoundingClientRect().width>0)||null; }
-function tourEnd(){tourAt=-1;tourTapTarget=null;
+function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourGreenOff();
   document.querySelectorAll('.tour-lift').forEach(n=>n.classList.remove('tour-lift'));
   document.getElementById('tour').classList.add('hidden');
   window.removeEventListener('resize',tourPlace);
@@ -12913,7 +12963,7 @@ function tourStart(){clearOverlays();tourAt=-1;document.getElementById('tour').c
   tourGo(0);}
 function tourGo(i){
   if(i>=TOUR().length){tourEnd();toast('Tour finished.');return;}
-  tourAt=i;const st=TOUR()[i];
+  tourAt=i;const st=TOUR()[i];tourPayShut();tourGreenOff();
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
   const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
@@ -12983,7 +13033,7 @@ function tourPlace(){
   /* Match the target's own shape, so a round button gets a round spotlight rather
      than a white square cut out of the header. */
   const br=parseFloat(getComputedStyle(el).borderRadius)||0;
-  const rad=br>=Math.min(r.width,r.height)/2-1 ? '50%' : (br+pad)+'px';
+  const rad=br>=Math.min(r.width,r.height)/2-1 ? '999px' : (br+pad)+'px'; /* follows a pill button's shape, never an oval (Joseph Spanti, 20 Dec 2026) */
   ring.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${rad}`;
   /* The spotlight always stays on. Removing the dim when a hit test failed is what left the
      tour with no highlight on iPhone, where that test is unreliable inside the preview frame.
