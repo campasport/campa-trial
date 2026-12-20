@@ -410,7 +410,8 @@ window.addEventListener("load", function () {
         box.querySelectorAll("[data-lcopy]").forEach((x) => x.onclick = () => { try { navigator.clipboard.writeText(x.dataset.lcopy); } catch (e) {} x.classList.add("done"); toast("PayID copied."); });
       }
     };
-    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = () => { pm = x.dataset.lpm; draw(); });
+    /* Choosing PayID brings its details, reference included, into view (21 Dec 2026). */
+    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = async () => { pm = x.dataset.lpm; await draw(); if (pm === "payid") { const bx = document.getElementById("lpPayid"); if (bx && !bx.classList.contains("hidden")) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
     const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; draw(); };
     go.onclick = async () => {
       go.disabled = true;

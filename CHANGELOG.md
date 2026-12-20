@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b31 · 21 Dec 2026
+
+- Join and pay: a little taller and tighter, and choosing PayID brings its details into view, so the Reference shows without scrolling.
+
 ## trial-b30 · 21 Dec 2026
 
 - Walkthrough: the map step shows the still picture map straight away instead of loading the live map.
