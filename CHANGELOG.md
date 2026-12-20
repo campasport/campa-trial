@@ -4,7 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Home: games you've joined or host show in My games. They could be missing from Home altogether.
+- Home: two headings, Live games and Preview games. Games you've joined or host stay in date order under Live games, marked Playing or Hosting. They could be missing from Home altogether.
+- Home: less space between a heading and its first card (8px, was 24px).
+- Sort and filter: Other games no longer lists games you're in or hosting.
 
 ## trial-b5 · 20 Dec 2026
 

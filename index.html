@@ -2219,7 +2219,10 @@ h2.sec + .hint{margin-top:0!important}
    anything closer than that and the grouping stops being legible at a glance. */
 .wkhead+.ecard,.dayhead+.ecard,.lane+.ecard{margin-top:0}
 #myGames .wkhead:first-child{margin-top:var(--space-group)}
-#gameList .wkhead,#myGames .wkhead{grid-column:1/-1}
+#gameList .wkhead,#myGames .wkhead,#gameList h2.sec{grid-column:1/-1}
+/* Label spacing on Home: 8px under a heading, 24px above it (Joseph, 20 Dec 2026: it was 24px under). */
+#gameList h2.sec{margin-bottom:0}
+#gameList h2.sec+:is(.ecard,.onec),#myGames .wkhead:first-child+:is(.ecard,.onec){margin-top:var(--space-label)}
 .ygrow{gap:12px}
 .dtile{flex:0 0 44px;width:44px;height:44px;border-radius:var(--radius-xl);background:var(--green-50);color:var(--green-700);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .dtile small{font-size:var(--text-xs);font-weight:700}.dtile b{font-size:var(--text-lg);font-weight:700;margin-top:2px}
@@ -6329,7 +6332,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
    and turns bold green only when 3 or fewer are left, so green means "nearly full". */
 function spotsCls(g){if(g.cancelled)return 'sl cx';if(g.preview)return 'sl';const left=g.cap-g.in.length-(g.offered?1:0);
   return left<=0?'sl full':left<=3?'sl near':'sl';}
-function gameMatches(g){return !isSched(g)&&!isPast(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
+function gameMatches(g){return !isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
 /* Redraw a list without flashing (Joseph, 17 Dec 2026: Home went white for a moment after
    loading). Live data arrives a moment after the page shows; rebuilding the cards made iPhone
@@ -6346,12 +6349,10 @@ function setHTML(el,html){if(!el)return;
 (function(){const mark=i=>{if(i.classList&&i.classList.contains('ph')&&!i.classList.contains('loaded')&&i.complete&&i.naturalWidth)i.classList.add('loaded');};
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='IMG')mark(n);else n.querySelectorAll&&n.querySelectorAll('img.ph:not(.loaded)').forEach(mark);}}).observe(document.documentElement,{childList:true,subtree:true});})();
 function renderList(){
-  const nx=games.filter(g=>g.mine==='in'&&!g.cancelled&&!isPast(g)).sort((a,b)=>a.day-b.day)[0];
-  /* My games sits directly above, so repeating those games here was showing each one twice
-     (Joseph, 8 Dec 2026). They come back when My games is hidden. */
-  const mineShown=filt.who!=='other';
-  const list=games.filter(g=>!isSched(g)&&!isPast(g)&&!(mineShown&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
-    .sort((a,b)=>(a.cancelled?1:0)-(b.cancelled?1:0)||(a.preview?1:0)-(b.preview?1:0)/* trial: the live Sunday game leads (Joseph, 11 Dec 2026) */||SORTS[sortBy](a,b));
+  /* Two headings, Live games then Preview games, and every live game stays in the first one, yours marked
+     Playing or Hosting where it sits (Joseph, 20 Dec 2026). Yours only drop out when the filter says Other games. */
+  const list=games.filter(g=>!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
+    .sort((a,b)=>(a.preview?1:0)-(b.preview?1:0)||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
   /* The tab already says Discover, so the heading only earns its line once a
      filter narrows the list and the reader needs telling what they are seeing. */
   {const lt=document.getElementById('listTitle');
@@ -6367,7 +6368,7 @@ function renderList(){
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Edit area</button>`);return;}
-  setHTML(el,list.length?list.map(g=>{let h='';if(sortBy==='date'&&!query){/* trial: preview nights sit under one heading below the live games (Joseph, 16 Dec 2026) */const w=g.preview?'preview':wkKey(g);if(w!==lw){h=`<p class="wkhead">${w==='preview'?'More nights in the group (preview)':wkLabel(w)}</p>`;lw=w;}}return h+ecard(g);}).join('')
+  setHTML(el,list.length?list.map(g=>{let h='';const w=g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
        ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
@@ -6543,8 +6544,8 @@ function renderMyGames(){const el=document.getElementById('myGames');if(!el)retu
     /* With a sport chosen and nothing of yours in it, the list below still has games, so an
        empty state here just pushes them down. The section goes quiet and All games leads.
        The button is only for a sport with nothing at all in it (Joseph, 8 Dec 2026). */
-    const anyOther=games.some(g=>!isSched(g)&&!isPast(g)&&!isYours(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g));
-    el.innerHTML=anyOther?'':`<div class="list">${emptyState(EI.cal,'No games yet','Games you join will show up here.','<button class="btn btn-secondary btn-md" data-scrollto="listTitle">Discover games</button>')}</div>`;
+    const anyOther=filt.who!=='mine'&&games.some(g=>!isSched(g)&&!isPast(g)&&!isYours(g)&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g));
+    el.innerHTML=anyOther?'':`<div class="list">${emptyState(EI.cal,'No games yet','Games you join will show up here.','<button class="btn btn-secondary btn-md" id="gameClear">Show all games</button>')}</div>`;
     el.dataset.quiet=anyOther?'1':'';}
   else if(!mine.length)
     el.innerHTML=out+`<div class="list">${emptyState(EI.search,'Nothing matches','Try another sport, or clear the filter.','<button class="btn btn-secondary btn-md" id="myClear">Clear filter</button>')}</div>`;
@@ -6784,7 +6785,7 @@ function renderHome(){renderChips();renderWeek();renderMyGames();renderList();re
    a hidden section never leaves its title behind. Set from the Sort and filter sheet. */
 function renderWho(){const mg=document.getElementById('myGames');
   const quiet=!!(mg&&mg.dataset.quiet);
-  const mine=filt.who!=='other'&&!quiet,other=filt.who!=='mine';
+  const mine=filt.who==='mine'&&!quiet,other=filt.who!=='mine';   // one list unless you filter to My games (20 Dec 2026)
   /* A section title only earns its place when there is a second section to tell it apart
      from. One list on screen is already the whole screen, so the title goes and the cards
      start 42px higher, straight after the sport row (Joseph, 8 Dec 2026). Colour coding
