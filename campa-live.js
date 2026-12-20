@@ -165,7 +165,6 @@ window.addEventListener("load", function () {
   }
   function applyGame(d) {
     const g = d.g;
-    if (g.title) g.title = properTitle(g.title);   // title case, however the host typed it (20 Dec 2026)
     row = g; list = d.bk;
     payeeId = d.payee;
     hostsList = d.hl;
@@ -1214,7 +1213,7 @@ window.addEventListener("load", function () {
         const $ = (id) => document.getElementById(id), d = $("egDesc"), c = $("egCount");
         const cnt = () => { c.textContent = `${d.value.length} of 300`; }; cnt(); d.oninput = cnt;
         $("egSave").onclick = async () => {
-          const title = properTitle($("egTitle").value), cap = parseInt($("egCap").value, 10);
+          const title = $("egTitle").value.trim(), cap = parseInt($("egCap").value, 10);
           const pr = $("egPrice").value.trim().replace(/^\$/, ""), cents = Math.round(parseFloat(pr) * 100);
           if (title.length < 2) return toast(WORDS.bad_title, "warn");
           if (!$("egDate").value || !$("egTime").value) return toast(WORDS.bad_time, "warn");
