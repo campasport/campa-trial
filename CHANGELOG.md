@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b28 · 21 Dec 2026
+
+- Walkthrough shows the screens instead of only describing them. Tapping Map, or Next, opens the map with its own step. Alerts, Community, Calendar and Settings stay bright, with the card above the bottom menu.
+- Alerts shows three example alerts, marked Example, when you have none yet. They go when the step does.
+- Calendar opens on the week of the next game. The pay step shows the whole pay screen with what you pay outlined first, then how to pay.
+- A little more room either side of the highlighted tab name.
+
 ## trial-b27 · 21 Dec 2026
 
 - Sign-up: tapping Terms of Use or Privacy Policy now opens the document, on top of the sign-up screen, without ticking the box. The Privacy Policy link on the 1 on 1 reply opens it too.

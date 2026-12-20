@@ -1593,6 +1593,11 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourring{position:absolute;border:2px solid rgba(255,255,255,.9);border-radius:var(--radius-2xl);
   pointer-events:none;box-shadow:0 0 0 9999px rgba(8,26,22,.62);transition:all .22s ease}
 .tourring.off{display:none}
+/* Steps that show a whole screen (Joseph Spanti, 21 Dec 2026, TRIAL): the page stays bright under a light tint, and
+   the card sits just above the bottom menu, so the layout shows above it and the tab stays in view. */
+.tourring.lite{box-shadow:0 0 0 9999px rgba(8,26,22,.12)}
+.tourcard.at-tabs{top:auto;bottom:calc(var(--tour-tabs,72px) + 12px)}
+.tour-eg-note .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 .tourring.pulse{border-color:var(--green-300)}
 .tourring.pulse::after{content:'';position:absolute;inset:-3px;border:3px solid var(--green-300);border-radius:inherit;animation:tourPulse 1.4s ease-out infinite;pointer-events:none}
 @keyframes tourPulse{0%{opacity:1;transform:scale(1)}70%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
@@ -1605,6 +1610,8 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* Every step moves on with Next, so the highlighted thing is for looking at, not tapping.
    A tap on it used to open the screen underneath and leave the spotlight behind. */
 .tour-lift,.tour-lift *{pointer-events:none!important}
+/* Except a step that lets its control be tapped, like Map (21 Dec 2026). */
+.tour-lift.tour-tap,.tour-lift.tour-tap *{pointer-events:auto!important}
 .tourcard{position:absolute;left:16px;right:16px;background:var(--bg-primary);
   border-radius:var(--radius-3xl);padding:20px;box-shadow:0 12px 40px rgba(8,26,22,.3);
   pointer-events:auto;max-width:400px;margin:0 auto}
@@ -12994,6 +13001,15 @@ function tourGreenOn(){
   tourEgCard=card;card.style.display='none';card.before(tourEg);
   if(!tourEgObs){tourEgObs=new MutationObserver(()=>{if(tourEg&&!tourEg.isConnected){tourEg=null;tourGreenOn();tourPlace();}});tourEgObs.observe(box,{childList:true,subtree:true});}
 }
+/* Example alerts for the Alerts step when there are none yet (Joseph Spanti, 21 Dec 2026). They are marked Example and
+   leave as soon as the step does. */
+function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.querySelector('.tour-eg-note'))return;
+  if([...document.querySelectorAll('#tab-notifications .row')].some(r=>r.offsetParent))return;
+  const grp=esc(tourGroup()),gm=tourGames(),BELL='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  const row=(t,b,w)=>`<div class="row tour-eg-note" data-ctx="${grp}" aria-label="Example alert"><div class="sicon">${BELL}</div><div class="main"><b>${t} <em class="tegtag">Example</em></b><span>${b}</span></div><span class="ntime">${w}</span></div>`;
+  l.insertAdjacentHTML('afterbegin',row('A spot opened up',`${esc(gm[0]||'Your game')}: someone dropped out. First to pay gets it.`,'2m')+row('New game posted',`${grp} added ${esc(gm[1]||gm[0]||'a game')}.`,'1h')+row('Court change',`${esc(gm[0]||'Your game')} moves to courts 3 and 4.`,'Yesterday'));
+  const ln=document.getElementById('nPlayHead');if(ln)ln.classList.remove('hidden');}
+function tourEgNotesOff(){document.querySelectorAll('.tour-eg-note').forEach(n=>n.remove());}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
@@ -13017,28 +13033,39 @@ const TOUR_STEPS=[
    b:'Any game you are playing or hosting has a green card and a label, so you can tell it apart from the rest.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
-  {sel:'#mapBtn', t:'Or find games on the map',
+  /* Tapping Map or Next both open the map (Joseph Spanti, 21 Dec 2026). */
+  {sel:'#mapBtn', t:'Or find games on the map', tapOk:true,
    b:'Tap Map to see the same games as pins, so you can pick one near home or work.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
-  {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop',
+  {t:'Every pin is a game', show:true,
+   b:'Tap a pin to see that game, or move the map to look around. Tap List to go back to the cards.',
+   cta:'Next',
+   before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');push({type:'map'});}}},
+  {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
    b:'News from your groups: new games, offers, a spot opening up, or a change to the time or court. You choose what you get in Settings.',
    cta:'Next',
-   before(){stack=[];goTab('notifications');}},
-  {sel:'#tabs [data-tab="groups"]', t:'Community: your group and its games',
+   before(){stack=[];goTab('notifications');tourEgNotesOn();}},
+  {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: your group and its games',
    b:()=>'The other way to find games: by organiser, club or venue. For this trial there is one group, '+tourGroup()+', with its members, all its games and the group chat.',
    cta:'Next',
    before(){stack=[];goTab('groups');}},
-  {sel:'#tabs [data-tab="calendar"]', t:'Calendar shows the weeks ahead',
+  {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
    b:'Every game, day by day, with yours first. Turn on calendar sync and the games you are in appear on your phone too.',
    cta:'Next',
-   before(){stack=[];goTab('calendar');}},
+   /* Opens on the week of the next game, not an empty week (21 Dec 2026). */
+   before(){stack=[];const g=games.filter(x=>!x.preview&&!x.cancelled&&!isPast(x)&&!isLater(x)).sort((a,b)=>dkey(a)-dkey(b))[0];if(g){calWeek=g.week||0;calSel=null;}goTab('calendar');}},
   /* Paying and dropping out (updated 20 Dec 2026): each game sets which ways to pay it takes.
      Update the Paying card again when PayID moves to PayTo. */
   {sel:'#rsvpBar', t:'Paying for a game',
    b:'Open a game and check the details. When you are ready to book your spot, tap Pay & play.',
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
+  /* The whole pay sheet first, with what you pay outlined, then how to pay (Joseph Spanti, 21 Dec 2026). */
+  {get sel(){const m=document.getElementById('payLines');return m&&m.offsetParent?'#payLines':undefined;}, lite:true, t:'See what you pay',
+   b:'The pay screen shows the game, the service fee and the total before you pay anything.',
+   cta:'Next',
+   before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, t:'Choose how to pay',
    b:'Pick card, Apple Pay, Google Pay or PayID, whichever the game takes. You see the total before you pay.',
    cta:'Next',
@@ -13047,7 +13074,7 @@ const TOUR_STEPS=[
    b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid usually comes back as Campa credit for your next game. Inside 24 hours there\u2019s no credit or refund.',
    cta:'Next',
    before(){stack=[];goTab('home');}},
-  {sel:'#tabs [data-tab="settings"]', t:'Settings is where you change your details',
+  {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
    b:'Your name, photo, area and alerts. You can replay this tour from here any time.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
@@ -13087,7 +13114,7 @@ let tourAt=-1, tourTapTarget=null;
    first one with real size, or the step would dim the screen with no highlight. */
 function tourEl(st){ if(!st||!st.sel)return null;
   return [...document.querySelectorAll(st.sel)].find(n=>n.getBoundingClientRect().width>0)||null; }
-function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourGreenOff();
+function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourGreenOff();tourEgNotesOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
   document.querySelectorAll('.tour-lift').forEach(n=>n.classList.remove('tour-lift'));
   document.getElementById('tour').classList.add('hidden');
   window.removeEventListener('resize',tourPlace);
@@ -13100,7 +13127,7 @@ function tourStart(){clearOverlays();tourAt=-1;document.getElementById('tour').c
   tourGo(0);}
 function tourGo(i){
   if(i>=TOUR().length){tourEnd();toast('Tour finished.');return;}
-  tourAt=i;const st=TOUR()[i];tourPayShut();tourGreenOff();
+  tourAt=i;const st=TOUR()[i];tourPayShut();tourGreenOff();tourEgNotesOff();
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
   const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
@@ -13123,6 +13150,8 @@ function tourGo(i){
     const fr=(document.querySelector('.phone')||document.body).getBoundingClientRect();
     const r=tel.getBoundingClientRect();
     if((r.top<fr.top+80||r.bottom>fr.bottom-80)&&!tel.closest('#tabs'))tel.scrollIntoView({block:'center',behavior:'auto'});}
+  document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
+  if(st.tapOk&&tel){tel.classList.add('tour-tap');tourTapTarget=tel;}
   if(st.tap&&st.sel){const el=tel;
     if(el){tourTapTarget=el;}
     else {/* Target missing: do not strand the user behind a mask with no way on. */
@@ -13148,6 +13177,7 @@ function tourPlace(){
     panels[0].style.cssText=noTarget?'inset:0':'width:0;height:0';panels[0].classList.toggle('dim',noTarget);
     [1,2,3].forEach(n=>panels[n].style.cssText='width:0;height:0');
     ring.classList.add('off');
+    if(st.show){panels[0].style.cssText='width:0;height:0';panels[0].classList.remove('dim');tourDock(card,'tabs');return;}
     tourDock(card,'bottom');return;}
   const vr=el.getBoundingClientRect(), pad=8;
   /* Frame-relative, not viewport-relative. */
@@ -13157,7 +13187,7 @@ function tourPlace(){
   /* A wide target (a row, a card) gets a spotlight as wide as the tour card below it,
      so the two line up (Joseph, 5 Dec 2026). */
   /* A bottom tab keeps to its own width, so the spotlight never touches the next tab's name (Joseph Spanti, 20 Dec 2026). */
-  if(el.closest('#tabs')){x=r.left;w=r.width;}
+  if(el.closest('#tabs')){const tp=5;x=Math.max(0,r.left-tp);w=Math.min(W-x,r.width+tp*2);}   /* a little room either side of the name (21 Dec 2026) */
   if(r.width>W*0.6){const cw=Math.min(W-32,400),cx0=(W-cw)/2;if(cw>w){x=cx0;w=cw;}}
   panels[0].classList.remove('dim');
   panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${y}px`;
@@ -13167,6 +13197,7 @@ function tourPlace(){
   ring.classList.remove('off');
   /* Steps that need a tap get a pulsing green outline (Joseph, 5 Dec 2026). */
   ring.classList.toggle('pulse',!!st.tap);
+  ring.classList.toggle('lite',!!(st.show||st.lite));
   /* Match the target's own shape, so a round button gets a round spotlight rather
      than a white square cut out of the header. */
   const br=parseFloat(getComputedStyle(el).borderRadius)||0;
@@ -13187,6 +13218,7 @@ function tourPlace(){
      card meant two things moved on every step, and the card often sat right against
      the hole, hiding the screen the player was meant to be learning. It goes to the
      top only when the bottom would cover the highlighted control. */
+  if(st.show){tourDock(card,'tabs');return;}
   const ch=card.offsetHeight||180, below=H-(y+hh), above=y;
   const coversBottom=below<ch+28, coversTop=above<ch+28;
   const where=(coversBottom&&(!coversTop||above>below))?'top':'bottom';
@@ -13200,7 +13232,10 @@ let tourNudged=-1;
 function tourDock(card,where){
   card.style.top=''; card.style.bottom='';
   card.classList.toggle('at-top',where==='top');
-  card.classList.toggle('at-bottom',where!=='top');
+  card.classList.toggle('at-tabs',where==='tabs');
+  card.classList.toggle('at-bottom',where==='bottom');
+  if(where==='tabs'){const t=document.getElementById('tabs'),f=(document.getElementById('tour').offsetParent||document.body).getBoundingClientRect();
+    const h=t&&t.offsetParent?f.bottom-t.getBoundingClientRect().top:16;card.style.setProperty('--tour-tabs',Math.max(16,h)+'px');}
 }
 /* The tap that advances a tap step is the user's own tap on the real control. */
 document.addEventListener('click',e=>{
