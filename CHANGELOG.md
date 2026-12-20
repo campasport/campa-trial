@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b32 · 21 Dec 2026
+
+- Sunday 10 Jan is $15 like the other games, and both Sundays show 92 spots, matching the database. The 40 fill accounts that were booked into Sunday 10 Jan were removed from the database (Joseph's OK, 21 Dec).
+
 ## trial-b31 · 21 Dec 2026
 
 - Join and pay: a little taller and tighter, and choosing PayID brings its details into view, so the Reference shows without scrolling.

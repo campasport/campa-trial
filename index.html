@@ -6562,12 +6562,12 @@ const TRIAL_GAME=8;
   const TG='Social Tennis Gold Coast', T={sport:'tennis',group:TG,maybe:[],wait:[],mine:null};
   games.length=0;
   games.push(
-    {...T,id:TRIAL_GAME,week:3,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
-      desc:"All levels are welcome. Your $12 covers the courts and the balls provided.",
+    {...T,id:TRIAL_GAME,week:3,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
+      desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
-    {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:44, /* 11 courts of 4 (Joseph, 13 Dec 2026) */
+    {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
@@ -6605,7 +6605,7 @@ const TRIAL_GAME=8;
   );
   games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
-  [[TRIAL_GAME,12],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
+  [[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-gca-trio';g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
