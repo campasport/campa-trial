@@ -23,13 +23,12 @@ Start:
 - Plain language, Australian English, no em dashes. Keep replies short, with one next step.
 
 What Joseph's words mean:
-- "Release to sandbox": merge the finished change into `dev` and push `dev`. It shows on https://campa-trial-dev.pages.dev a minute or two later. Nothing goes live.
-- "Make it go live", "release it to the live site" or "release it to the live app": put it live, with the steps below.
-- Just "release": ask which one, sandbox or live.
-- From 23 Dec 2026 (two weeks before the first real game, Wed 6 Jan 2027), every change goes to the sandbox first. Joseph checks it, then says to go live.
+- He asks for a change: build it, check it, and put it live with the steps below. He doesn't have to say "go live" (20 Dec 2026). Don't stop at the sandbox first.
+- "Release to sandbox": only then, merge into `dev` and push `dev`, and stop. It shows on https://campa-trial-dev.pages.dev a minute or two later.
+- This lasts until Joseph says TRIAL is live with real people. From then on every change goes to the sandbox first, he checks it, then says to go live. The current rule is in `DECISIONS.md` in campa-hq.
 
 Sign-in, payments and bookings:
-- Before the first real game, these can go live when Joseph says so. Tell him the Mac will run the full test round next time Claude opens there.
+- Before the first real game, these can go live too. Tell him the Mac will run the full test round next time Claude opens there.
 - From the first real game, only prepare them on their own branch and leave them for the Mac. If Joseph says it's urgent, they can go to the sandbox and then live without waiting for the Mac.
 - The sandbox runs on sample data, so it can't check real sign-in, payments or bookings. Say so.
 - Anything stored in Supabase (for example game names) needs a step Joseph runs himself. Write it out for him in the chat, and wait until he says it has run before going live. Never ask for passwords, secret keys or card details.
