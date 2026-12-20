@@ -1195,7 +1195,7 @@ window.addEventListener("load", function () {
     return {
       title: "Edit game",
       html: `<p class="gplead">Changes show for everyone straight away. If you change the day or time, everyone booked in gets an alert.</p>
-        <label class="field"><span>Name</span><input id="egTitle" maxlength="60" autocomplete="off" value="${esc(row.title || "")}"></label>
+        <label class="field"><span>Game title</span><input id="egTitle" maxlength="60" autocomplete="off" value="${esc(row.title || "")}"></label>
         <div class="egrow">
           <label class="field"><span>Day</span><input id="egDate" type="date" min="${today}" value="${w.date}"></label>
           <label class="field"><span>Start time</span><input id="egTime" type="time" step="900" value="${w.time}"></label>
@@ -1205,13 +1205,17 @@ window.addEventListener("load", function () {
           <label class="field"><span>Price per player</span><span class="egmoney"><i>$</i><input id="egPrice" type="text" inputmode="decimal" maxlength="6" value="${price}"${anyPaid ? " disabled" : ""}></span></label>
         </div>
         <p class="hint">${inNow} ${inNow === 1 ? "player is" : "players are"} in, so spots can't go below ${Math.max(2, inNow)}.${anyPaid ? " The price is locked because someone has already paid." : ""}</p>
-        <label class="field"><span>About this game</span><textarea id="egDesc" rows="4" maxlength="300" placeholder="e.g. Social doubles, all levels welcome. Bring water.">${esc(row.description || "")}</textarea></label>
+        ${kpHTML()}
         <p class="hint" id="egCount"></p>
         ${row.venue ? `<p class="hint">Where it's played: ${esc(row.venue)}</p>` : ""}
         <button type="button" class="btn btn-primary" id="egSave" style="width:100%;margin-top:16px">Save changes</button>`,
       after() {
-        const $ = (id) => document.getElementById(id), d = $("egDesc"), c = $("egCount");
-        const cnt = () => { c.textContent = `${d.value.length} of 300`; }; cnt(); d.oninput = cnt;
+        const $ = (id) => document.getElementById(id), c = $("egCount");
+        /* The summary and key points are saved together as the description, which holds 300 letters. */
+        let K = null;
+        const over = () => kpText(K.read()).length - 300;
+        const cnt = () => { const o = over(); c.textContent = o > 0 ? `${o} letter${o === 1 ? "" : "s"} too long. Shorten the summary or a point.` : ""; };
+        K = kpWire(knowOf(current), cnt); cnt(); $("kpList").addEventListener("input", cnt);
         $("egSave").onclick = async () => {
           const title = $("egTitle").value.trim(), cap = parseInt($("egCap").value, 10);
           const pr = $("egPrice").value.trim().replace(/^\$/, ""), cents = Math.round(parseFloat(pr) * 100);
@@ -1220,11 +1224,13 @@ window.addEventListener("load", function () {
           if (!(cap >= 2 && cap <= 200)) return toast(WORDS.bad_spots, "warn");
           if (cap < inNow) return toast(WORDS.too_few_spots, "warn");
           if (!anyPaid && !(/^\d{1,3}(\.\d{1,2})?$/.test(pr) && cents <= 20000)) return toast(WORDS.bad_price, "warn");
+          if (K.check()) return;
+          if (over() > 0) { cnt(); c.scrollIntoView({ block: "center", behavior: "smooth" }); return toast(WORDS.bad_description, "warn"); }
           const iso = new Date(`${$("egDate").value}T${$("egTime").value}:00+10:00`).toISOString();
           if (new Date(iso).getTime() <= Date.now()) return toast(WORDS.bad_time, "warn");
           const moved = new Date(iso).getTime() !== new Date(row.starts_at).getTime();
           const args = { p_game: GID, p_title: title, p_starts_at: iso, p_venue: null, p_capacity: cap,
-            p_price_cents: anyPaid ? null : cents, p_dropout_policy: null, p_description: d.value.trim() };
+            p_price_cents: anyPaid ? null : cents, p_dropout_policy: null, p_description: kpText(K.read()) };
           const go = async () => {
             const done = busy("Saving");
             try {

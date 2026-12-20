@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b23 · 21 Dec 2026
+
+- Edit game now matches New game: title, day and time, spots and price, then the summary and key points instead of one box of text. The approved wording is already filled in for the Wednesday and Sunday games.
+- Key points appear by themselves when the host leaves the Summary box, with a note saying what happened and Undo.
+- New game has the same new order, and the separate Notes field is gone.
+
 ## trial-b22 · 21 Dec 2026
 
 - Game and group pages: a new tick says what you get back if you drop out 24 hours or more before.
