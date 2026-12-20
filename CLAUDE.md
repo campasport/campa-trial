@@ -26,7 +26,7 @@ What Joseph's words mean:
 - "Release to sandbox": merge the finished change into `dev` and push `dev`. It shows on https://campa-trial-dev.pages.dev a minute or two later. Nothing goes live.
 - "Make it go live", "release it to the live site" or "release it to the live app": put it live, with the steps below.
 - Just "release": ask which one, sandbox or live.
-- From the first real game (Wed 6 Jan 2027 is the first one listed), every change goes to the sandbox first. Joseph checks it, then says to go live.
+- From 23 Dec 2026 (two weeks before the first real game, Wed 6 Jan 2027), every change goes to the sandbox first. Joseph checks it, then says to go live.
 
 Sign-in, payments and bookings:
 - Before the first real game, these can go live when Joseph says so. Tell him the Mac will run the full test round next time Claude opens there.
