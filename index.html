@@ -4379,6 +4379,8 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .seat b{font:500 var(--text-xs)/16px var(--body);color:var(--text-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #detail .seat.open b{color:var(--text-brand-secondary,var(--bg-brand-solid))}
 #detail .seat .sring{width:48px;height:48px;border-radius:50%;border:1.8px dashed var(--bg-brand-solid);display:flex;align-items:center;justify-content:center;color:var(--bg-brand-solid);font:300 24px/1 var(--body);box-sizing:border-box}
+/* The + is drawn, not typed, so it sits exactly in the middle: fonts draw it a little low (Joseph, 20 Dec 2026). */
+#detail .seat.open .sring{font-size:0;background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat border-box,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat border-box}
 #detail span.seat.open .sring{border-color:var(--grey-300);color:var(--grey-400)}
 #detail span.seat.open b{color:var(--text-tertiary)}
 #detail .seatvs{align-self:flex-start;height:48px;display:flex;align-items:center;font:700 var(--text-sm) var(--display);color:var(--text-tertiary)}
@@ -4432,9 +4434,11 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .wordmark path{stroke:currentColor;stroke-width:40;stroke-linejoin:round;paint-order:stroke}
 .splash-name .wordmark{height:20.5px}
 .intro-brand .wordmark{height:16.5px}
-/* Calendar (Joseph Spanti, 19 Dec 2026), same as MAIN: today always has an outline, the week strip pins under This week. */
-.md.today,.wd.today{background:none!important;box-shadow:inset 0 0 0 1.5px var(--green-500)}
-.md.today[aria-pressed="true"],.wd.today[aria-pressed="true"]{background:var(--sel-bg)!important;box-shadow:inset 0 0 0 1.5px var(--sel-border)!important}
+/* Calendar (Joseph Spanti, 20 Dec 2026): today is always filled light green, the day you pick has an outline
+   only, and today picked has both. The week strip pins under This week. */
+.md.today,.wd.today{background:var(--sel-bg)!important;box-shadow:none}
+.wd.today small{color:var(--sel-text)}
+.md[aria-pressed="true"]:not(.today),.wd[aria-pressed="true"]:not(.today){background:none!important}
 .calsticky #calGrid{margin-top:4px}
 #calList .cnone{margin:0 0 4px;font-size:14px;color:var(--text-tertiary)}
 /* Stock picker: photos only with Load more (Joseph Spanti, 19 Dec 2026), same as MAIN */
