@@ -6520,11 +6520,12 @@ function renderInvites(){const el=document.getElementById('invList');if(!el)retu
 const myFilt={sport:'all',hosting:false};
 const MY_FILT_GAMES=8, MY_FILT_SPORTS=3;
 function renderMyGames(){const el=document.getElementById('myGames');if(!el)return;
-  /* The hero above already shows your next game, so the list starts after it. */
-  const nx=games.filter(g=>g.mine==='in'&&!g.cancelled&&!isPast(g)).sort((a,b)=>a.day-b.day)[0];
+  el.dataset.quiet='';   // only quiet while you have no games: it used to stay hidden after yours loaded (20 Dec 2026)
+  /* Every game of yours shows here, the next one too: the card that used to show it is gone, so it
+     was missing from Home altogether (Joseph, 20 Dec 2026). */
   /* The sport chips changed the list below but not this one, so tapping AFL left five
      pickleball games sitting at the top and the tap read as broken (Joseph, 8 Dec 2026). */
-  const all=yourGames().filter(g=>(!nx||g.id!==nx.id)&&(sport==='all'||g.sport===sport));
+  const all=yourGames().filter(g=>sport==='all'||g.sport===sport);
   const sports=[...new Set(all.map(g=>g.sport))];
   const showFilt=all.length>=MY_FILT_GAMES||sports.length>=MY_FILT_SPORTS;
   if(!showFilt){myFilt.sport='all';myFilt.hosting=false;}
