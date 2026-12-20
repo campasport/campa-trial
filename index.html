@@ -7582,9 +7582,12 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Long descriptions (organisers paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
   {const da=document.getElementById('dAbout'),dm=document.getElementById('dAboutMore');
-   if(da&&dm){requestAnimationFrame(()=>{const lh=parseFloat(getComputedStyle(da).lineHeight)||24;da.parentElement.style.setProperty('--dalh',lh+'px');
+   /* Measured when the text is actually on screen. It used to be measured once, while the page was
+      still hidden, so it read as 0 tall and See more never showed (20 Dec 2026). */
+   if(da&&dm){const fit=()=>{if(!da.clientWidth||dm.classList.contains('open'))return;const lh=parseFloat(getComputedStyle(da).lineHeight)||24;da.parentElement.style.setProperty('--dalh',lh+'px');
        /* Hiding one or two lines behind a link is worse than showing them. */
-       if(da.scrollHeight<=lh*6+2){da.classList.remove('clamp');dm.classList.add('hidden');}else dm.classList.remove('hidden');});
+       const short=da.scrollHeight<=lh*6+2;da.classList.toggle('clamp',!short);dm.classList.toggle('hidden',short);};
+     if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(da.parentElement);else setTimeout(fit,400);
      dm.onclick=()=>{const open=da.classList.toggle('clamp')===false;dm.classList.toggle('open',open);dm.querySelector('.dmtx').textContent=open?'See less':'See more';dm.setAttribute('aria-expanded',open);};}}
   const nm=document.getElementById('nightMap'); if(nm) nm.addEventListener('click',()=>openCourtMap(g));
   document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.note;if(g.sentNotes&&g.sentNotes[k]){unsendNote(g,k);return;}sendNote(g,k);}));

@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b19 · 20 Dec 2026
+
+- Game page: a long description is cut to 4 lines with See more again. It had been showing in full.
+
 ## trial-b18 · 20 Dec 2026
 
 - Who's playing always lists the organiser first, even when they run the game without playing.
