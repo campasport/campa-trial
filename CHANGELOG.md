@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b40 · 21 Dec 2026
+
+- Questionnaires: questions that ask for a photo or screenshot now have Add a photo (up to 3, 10 MB each). Photos go to a private Supabase folder that can only be added to. Organisers: the spots-open and minimum-level questions are gone, so 31 questions each.
+
 ## trial-b39 · 21 Dec 2026
 
 - Sunday Social Tennis has a new group photo.

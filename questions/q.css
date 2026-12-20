@@ -129,3 +129,16 @@ textarea.field{min-height:52px;overflow:hidden}
 .review .n.full{color:var(--mint);font-weight:700}
 @media (min-width:700px){.screen{padding:40px 48px 0}h1{font-size:44px;line-height:48px}h2{font-size:30px;line-height:38px}}
 @media (prefers-reduced-motion:reduce){.screen,.done-ico path,.opt.blink{animation:none!important;stroke-dashoffset:0}.bar i{transition:none}}
+
+/* Photo upload on a question (21 Dec 2026) */
+.ups{margin-top:16px}
+.upl{display:flex;flex-direction:column;gap:8px}
+.upc{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 8px;border:1px solid var(--line);background:var(--fill);border-radius:12px;font-size:14px;color:var(--soft)}
+.upc img,.upc>svg{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.upc>svg{padding:12px;box-sizing:border-box;color:var(--mint)}
+.upc>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upx{flex:none;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer;border-radius:50%}
+.upbtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border:1px dashed var(--line);border-radius:999px;color:var(--mint);font-weight:600;font-size:15px;cursor:pointer}
+.upbtn svg{width:18px;height:18px}
+.uperr{margin:8px 0 0;font-size:14px;color:#FFB4A8}
+.uperr:empty{display:none}

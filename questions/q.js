@@ -10,22 +10,20 @@
   const EMAIL = "joseph@campasport.com.au";
 
   /* ---------------------------------------------------------------- Questions */
-  const PHOTO = "Got a photo or screenshot? Text it to Joseph, it helps a lot.";
+  const PHOTO = "Got a photo or screenshot? Add it here, or text it to Joseph. It helps a lot.";
   const ORG = [
-    { s: "You and your groups", id: "setup", q: "Sketch your setup for me: which nights run, who runs each one, and who is in charge overall?", h: "Is there a hierarchy (a lead organiser, an organiser for each night, helpers)? Who has the final say on rules, prices and new nights?", photo: "A photo of a hand sketch is perfect. Text it to Joseph." },
+    { s: "You and your groups", id: "setup", q: "Sketch your setup for me: which nights run, who runs each one, and who is in charge overall?", h: "Is there a hierarchy (a lead organiser, an organiser for each night, helpers)? Who has the final say on rules, prices and new nights?", photo: "A photo of a hand sketch is perfect. Add it here, or text it to Joseph." },
     { s: "You and your groups", id: "money_who", q: "Who collects the money for each night, and who takes over when an organiser is away or sick?" },
     { s: "You and your groups", id: "players", q: "Roughly how many players come in a month, and how many are regulars?", h: "Do people play more than one night?" },
     { s: "Your game week", id: "week", q: "Take last week's night. List every step from first thinking about it to getting home.", h: "Roughly how long each took, and what you used: notes, spreadsheet, group chat, bank app.", photo: PHOTO },
     { s: "Your game week", id: "never_again", q: "Which of those steps would you happily never do again, and which do you enjoy doing yourself?" },
-    { s: "Getting players in", id: "spots_open", q: "How and when do spots open for your night?", h: "Would you rather they opened at a set time automatically?" },
     { s: "Getting players in", id: "waitlist", q: "When the night is full and a spot opens, who should get it?", t: "choice", o: ["Whoever joined the waitlist first", "Everyone on the waitlist is told, first to claim it", "Not sure"], h: "Some people may have changed plans or forgotten by then.", more: "Anything to add?" },
-    { s: "Getting players in", id: "level", q: "Does your night have a minimum playing level?", h: "How do you check new players meet it, and how could the app help when someone doesn't?" },
     { s: "Getting players in", id: "find_players", q: "How do new players find you now, and what has worked best?", h: "Word of mouth, Facebook, Instagram, something else." },
     { s: "Getting players in", id: "social", q: "Would your players use sharing a game to bring friends along, or a profile with games played and achievements?", h: "Or would that feel like too much for social tennis?" },
     { s: "Money", id: "paid_check", q: "Walk me through how you check who has paid and chase those who haven't.", h: "Including which app you open." },
     { s: "Money", id: "dropouts", q: "What happens now when someone drops out?", h: "How often do you end up sorting it out yourself?" },
     { s: "Money", id: "payments", q: "In Campa, players pay by card, Apple Pay, Google Pay or PayID. Each adds the same small service fee on top of your price, so you always get your full price, paid to you every Monday.", t: "choice", o: ["That suits us", "Mostly, with a tweak", "Not really"], more: "What would you change?" },
-    { s: "On the night", id: "draw", q: "How do you work out who plays who, how many rounds there are, and who sits out when numbers are odd?", h: "What makes a good draw for you: even levels, mixing people up, keeping friends together?", photo: "A photo of last week's draw helps. Text it to Joseph." },
+    { s: "On the night", id: "draw", q: "How do you work out who plays who, how many rounds there are, and who sits out when numbers are odd?", h: "What makes a good draw for you: even levels, mixing people up, keeping friends together?", photo: "A photo of last week's draw helps. Add it here, or text it to Joseph." },
     { s: "On the night", id: "on_the_spot", q: "Late arrivals, no-shows and bad weather: what do you do on the spot?", h: "And how do you let everyone know?" },
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Do you record scores or winners now?" },
     { s: "Messages and alerts", id: "talk", q: "Where do players talk to you now?", h: "In Campa, should they be able to message the whole group, or only the organiser?" },
@@ -45,7 +43,7 @@
     { s: "Your night's settings", id: "unpaid_hours", q: "How long should an unpaid player keep their spot before it's released to the waitlist?", t: "choice", o: ["12 hours", "24 hours", "48 hours", "Until the day before"], more: "Or something else?" },
     { s: "Your ideas", id: "one_thing", q: "If Campa could only do one thing perfectly, what should it be?", h: "Any other features you'd love, even if they sound small or a bit wild?" },
     { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
-    { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Text them to Joseph." },
+    { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Add them here, or text them to Joseph." },
     { s: "Your ideas", id: "missed", q: "Is there anything I didn't ask that I should have?" },
     { s: "Anything else", id: "players_say", q: "What do players ask or say most?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
     { s: "Anything else", id: "comments", q: "Any other comments, feedback or questions?", h: "Write as much as you like." },
@@ -82,7 +80,7 @@
     list.push({ k: "review" }, { k: "done" });
     return list;
   }
-  const answered = (q) => { const v = st.a[q.id]; if (!v) return false; if (Array.isArray(v.c)) return v.c.length > 0 || !!(v.t && v.t.trim()); return !!((v.c && v.c.length) || (v.t && v.t.trim())); };
+  const answered = (q) => { const v = st.a[q.id]; if (!v) return false; if (v.f && v.f.length) return true; if (Array.isArray(v.c)) return v.c.length > 0 || !!(v.t && v.t.trim()); return !!((v.c && v.c.length) || (v.t && v.t.trim())); };
 
   /* ------------------------------------------------------------------ Render */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -159,9 +157,37 @@
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
       ${q.link ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">Open the app in a new tab</a></p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
-      <div class="body">${input}</div>
+      <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
       <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>
       </div></div>`;
+  }
+  /* Photo upload (Joseph Spanti, 21 Dec 2026): pictures go straight to Campa's private storage, which can only be added to,
+     never read back through the app. Up to 3 per question, 10 MB each. */
+  const UPMAX = 3, previews = {}, upErr = {};
+  function upHTML(q) {
+    const f = (st.a[q.id] || {}).f || [];
+    return `<div class="ups"><div class="upl">${f.map((x, i) => `<span class="upc">${previews[x.p] ? `<img src="${previews[x.p]}" alt="">` : I.cam}<span>${esc(x.n)}</span><button type="button" class="upx" data-upx="${i}" aria-label="Remove ${esc(x.n)}">×</button></span>`).join("")}</div>
+      ${f.length < UPMAX ? `<label class="upbtn">${I.cam}<span id="upLbl">${f.length ? "Add another photo" : "Add a photo"}</span><input type="file" id="upf" accept="image/*,application/pdf" ${UPMAX - f.length > 1 ? "multiple" : ""} hidden></label>` : ""}
+      <p class="uperr" id="uperr" role="alert">${esc(upErr[q.id] || "")}</p></div>`;
+  }
+  async function upload(q, files) {
+    const lbl = $("#upLbl"); upErr[q.id] = "";
+    const have = ((st.a[q.id] || {}).f || []).slice();
+    for (const file of [...files].slice(0, UPMAX - have.length)) {
+      if (file.size > 10 * 1024 * 1024) { upErr[q.id] = `${file.name} is over 10 MB. Try a smaller photo, or text it to Joseph.`; continue; }
+      if (lbl) lbl.innerHTML = 'Uploading<span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span>';
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
+      const path = `${FORM}/${st.client}/${q.id}-${Date.now()}-${have.length + 1}.${ext}`;
+      try {
+        if (!CFG.supabaseUrl || !CFG.supabasePublishableKey) throw new Error("not_configured");
+        const r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/questionnaire/" + path, {
+          method: "POST", headers: { apikey: CFG.supabasePublishableKey, Authorization: "Bearer " + CFG.supabasePublishableKey, "Content-Type": file.type || "application/octet-stream", "x-upsert": "false" }, body: file });
+        if (!r.ok) throw new Error("http_" + r.status);
+        try { previews[path] = URL.createObjectURL(file); } catch (e) {}
+        have.push({ p: path, n: String(file.name).slice(0, 60) }); setAns(q.id, { f: have });
+      } catch (e) { upErr[q.id] = "That photo didn't upload. Check your connection and try again, or text it to Joseph."; }
+    }
+    render(); refreshSkip(q);
   }
   function reviewHTML(list) {
     const secs = [];
@@ -198,6 +224,8 @@
     if (step.k === "q") {
       const q = step.q, t = $("#txt"), more = $("#more");
       [t, more].forEach((el) => { if (!el) return; grow(el); el.oninput = () => { grow(el); setAns(q.id, { t: el.value }); refreshSkip(q); }; });
+      const upf = $("#upf"); if (upf) upf.onchange = () => { if (upf.files && upf.files.length) upload(q, upf.files); };
+      document.querySelectorAll("[data-upx]").forEach((b) => b.onclick = () => { const f = ((st.a[q.id] || {}).f || []).slice(); f.splice(+b.dataset.upx, 1); setAns(q.id, { f }); render(); refreshSkip(q); });
       if (t && matchMedia("(hover:hover)").matches) t.focus({ preventScroll: true });
       document.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
         const o = b.dataset.o;
@@ -231,7 +259,7 @@
   async function send() {
     if (sending) return; sending = true;
     const b = $("#send"), err = $("#err"); b.innerHTML = 'Sending<span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span>'; b.disabled = true; err.innerHTML = "";
-    const answers = qs().filter(answered).map((q) => { const v = st.a[q.id]; return { id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null }; });
+    const answers = qs().filter(answered).map((q) => { const v = st.a[q.id]; return { id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null, files: (v.f || []).map((x) => x.p) }; });
     const who = (WHO.find((w) => w.v === st.who) || {}).l || null;
     try {
       if (!CFG.supabaseUrl || !CFG.supabasePublishableKey) throw new Error("not_configured");
