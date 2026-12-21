@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b42 · 21 Dec 2026
+
+- Organisers questionnaire: sharing and profile ideas, and ways to pay, are now pick-lists with All of the above and a box for anything else. The competition question asks what players have said. The messaging question is gone, so 30 questions each.
+
 ## trial-b41 · 21 Dec 2026
 
 - Sign in has a Back button next to Sign in, the same as the sign up steps, so you can go back to the start.
