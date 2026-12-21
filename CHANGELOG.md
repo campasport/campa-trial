@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b68 · 21 Dec 2026
+
+- A player's three-dot menu now starts with a clearer payment line: a big amount, how they pay, and the status in a coloured badge (Paid, To check, Paying or Not received).
+
 ## trial-b50 · 21 Dec 2026
 
 - Calendar month view: the sideways month name in the gap is gone, and the gap is back to the same small space as the week strip.

@@ -4244,7 +4244,7 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 .lhpayto{width:100%;margin:12px 0 0;background:none;border:0;border-bottom:1px solid var(--border-secondary);text-align:left;font:inherit;color:inherit}
 .lhsearch{margin:12px 0 0}.lhsearch input{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;height:auto!important;min-height:0!important;border-radius:0!important}
 .lhrow{flex-wrap:wrap}.lhrow.hidden{display:none!important}
-.lhrow .main span .lhmoney,.lhwho .lhmoney{display:inline!important;font-size:inherit!important;font-weight:600!important;color:var(--text-primary)!important;font-variant-numeric:tabular-nums}
+.lhrow .main span .lhmoney{display:inline!important;font-size:inherit!important;font-weight:600!important;color:var(--text-primary)!important;font-variant-numeric:tabular-nums}
 .lhbtn{width:96px;height:36px;border-radius:99px;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;padding:0;cursor:pointer;box-sizing:border-box}
 .lhbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .lhbtn.conf{background:var(--green-500);color:#fff;border:0}
@@ -4254,7 +4254,15 @@ span.lhbtn{cursor:default}
 .lhkeb{width:44px;height:44px;margin:0 -12px 0 -6px;display:grid;place-items:center;border:0;background:none;color:var(--text-secondary);border-radius:50%;flex:none;cursor:pointer;padding:0}
 .lhkeb:focus-visible{outline:2px solid var(--green-500)}
 .lhrow .lhnr{flex-basis:100%;margin:0 0 0 52px}
-.lhwho{margin:-4px 0 8px;font-size:15px;color:var(--text-tertiary)}
+/* Who paid what, at the top of a player's three-dot menu: big amount, how they pay, status in a badge (Joseph, 21 Dec 2026) */
+.lhwho{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:12px 16px;border-radius:var(--radius-xl);background:var(--bg-secondary);border:1px solid var(--grey-100)}
+.lhwho .lhmoney{display:block!important;font-size:26px!important;line-height:32px;font-weight:700!important}
+.lhwho .lhhow{display:block;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.lhst{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:var(--radius-full);border:1px solid;font-size:14px;font-weight:700;line-height:1;white-space:nowrap}
+.lhst svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lhst.ok{background:var(--green-50);color:var(--green-700);border-color:var(--green-500)}
+.lhst.wait{background:var(--apricot-50);color:var(--apricot-700);border-color:var(--apricot-600)}
+.lhst.late{background:var(--red-50);color:var(--red-700);border-color:var(--red-600)}
 .lhsheet .act{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--text-primary);text-align:left;padding:8px 0;border-bottom:1px solid var(--border-secondary);cursor:pointer}
 .lhsheet .act:last-child{border-bottom:0}.lhsheet .act small{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);font-weight:400}
 .lhsheet .act.red{color:var(--alert)}
@@ -5002,7 +5010,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612220011"></script>
+<script src="campa-live.js?v=202612220012"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -8575,6 +8583,8 @@ const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="tru
   refund:i('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),undo:i('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
   check:i('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),remove:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>')};})();
 /* The three-dot menu for one player in host Payments (Joseph Spanti, 17 Dec 2026). */
+const PAY_ST={Paid:['ok','<path d="M20 6 9 17l-5-5"/>'],'To check':['wait','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],Paying:['wait','<path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/>'],'Not received':['late','<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>']};
+function payLine(amt,how,st){const s=PAY_ST[st]||PAY_ST['To check'];return `<div class="lhwho"><div><b class="lhmoney">${amt}</b><span class="lhhow">${how}</span></div><span class="lhst ${s[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${s[1]}</svg>${st}</span></div>`;}
 function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.paid||[]).includes(n),venue=p.mode==='venue',nm=n==='You'?'You':n;
   shareOpener=document.activeElement;
   /* The test games' menu, the same as a live game's (Joseph Spanti, 21 Dec 2026). */
@@ -8587,7 +8597,7 @@ function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.pa
     !ok?['paid','Mark as paid','The transfer has arrived',LH_I.check]:null,
     n!=='You'?['remove','Remove from game','Their spot goes to the waitlist',LH_I.remove,1]:null].filter(Boolean);
   document.getElementById('shareTitle').textContent=nm;
-  document.getElementById('shareBody').innerHTML=`<p class="lhwho"><b class="lhmoney">${money(each)}</b> · ${ok?(venue?'PayID':'Card')+' · Paid':'PayID · '+(late?'Not received':'To check')}</p><div class="lhsheet">${acts.map(a=>`<button type="button" class="act${a[4]?' red':''}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`;
+  document.getElementById('shareBody').innerHTML=`${payLine(money(each),ok&&!venue?'Card':'PayID',ok?'Paid':late?'Not received':'To check')}<div class="lhsheet">${acts.map(a=>`<button type="button" class="act${a[4]?' red':''}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`;
   document.querySelectorAll('#shareBody [data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;closeShare();
     if(a==='msg')openDM('dm-'+n,nm);
     else if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
