@@ -28,15 +28,15 @@
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", h: "Have you had any feedback from players either way?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Have players said they want more competition, or that they like it relaxed and casual?" },
     { s: "Messages and alerts", id: "reminders", q: "Do the regular group messages help remind people to book?", h: "Which reminders and alerts would help players, and which would annoy them?" },
     { s: "Stories", id: "best_worst", q: "Tell me about your worst and your best organising nights.", h: "What went wrong, and what made the good one work?" },
-    { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", link: "https://app.campasport.com.au" },
+    { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", h: "Home shows three kinds of games:", kinds: ["live", "test", "preview"], link: "https://app.campasport.com.au" },
     { s: "Trying Campa", id: "missing", q: "Is anything missing from the app that would help you or your players?" },
-    { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Open your Sunday test game. Mark someone paid, build the courts and share them.", h: "It's full of sample players, so nothing you do there is real. What felt easy, and what felt slow or confusing?", link: "https://app.campasport.com.au/?game=3001" },
-    { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Open your Wednesday test game. Mark someone paid, build the courts and share them.", h: "It's full of sample players, so nothing you do there is real. What felt easy, and what felt slow or confusing?", link: "https://app.campasport.com.au/?game=3002" },
+    { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Your Sunday test game is where you can practise and get comfortable with Campa. How did it go?", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "What felt easy, and what felt slow or confusing?", sign: "Sign in with your own Campa account first. Test games only show to hosts.", link: "https://app.campasport.com.au/?game=3001" },
+    { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Your Wednesday test game is where you can practise and get comfortable with Campa. How did it go?", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "What felt easy, and what felt slow or confusing?", sign: "Sign in with your own Campa account first. Test games only show to hosts.", link: "https://app.campasport.com.au/?game=3002" },
     { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
-    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $15. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $15. Is that right?", h: "Only the next one shows in the app for now.", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?" },
-    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 24 spots, $15. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
+    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 24 spots, $15. Is that right?", h: "Only the next one shows in the app for now.", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Wednesday set-up", id: "wed_cohosts", only: "cameron", q: "Who else should be a co-host for Wednesday, able to mark payments and share courts?" },
     { s: "Your night's settings", id: "dropout_policy", q: "When someone drops out early enough, what should they get?", t: "choice", o: ["Credit for a future night", "A refund from me", "Their choice"], h: "You can set this differently for each night." },
     { s: "Your night's settings", id: "late_payid", q: "Someone drops out with less than 24 hours to go, and a player from the waitlist takes their spot and pays. How should a player who paid you by PayID get their money back?", t: "choice", o: ["As Campa credit for my nights, done automatically", "I send it back to their bank myself", "Not sure, let's talk"], h: "The first player gets the game price back. Card players lose only the service fee." },
@@ -60,6 +60,12 @@
     { s: "Ideas", id: "loved_apps", q: "Are there any apps you use and love, for sport or anything else?", h: "What do you like about them?" },
     { s: "Anything else", id: "anything", q: "Anything else you'd like to say, or anything you'd change about the nights?" },
   ];
+  /* The three headings on TRIAL's Home, in the app's own order and words (Joseph Spanti, 21 Dec 2026) */
+  const KINDS = {
+    live: ["Live games", "The real January nights. Players book and pay for these."],
+    test: ["Test games", "Just for you and the other hosts. This is where you try things out and get used to the app. Nothing in them is real."],
+    preview: ["Preview games", "Examples of the group's other nights, so you can picture the whole week on Campa. Nobody can join them."],
+  };
   const WHO = [
     { v: "james", l: "James", sub: "Sunday social tennis" },
     { v: "cameron", l: "Cameron", sub: "Wednesday social doubles" },
@@ -155,6 +161,10 @@
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
+      ${q.kinds ? `<dl class="kinds">${q.kinds.map((k) => `<div${k === "test" ? ' class="on"' : ""}><dt>${esc(KINDS[k][0])}</dt><dd>${esc(KINDS[k][1])}</dd></div>`).join("")}</dl>` : ""}
+      ${q.tasks ? `<p class="lead">Things to try:</p><ul class="tasks">${q.tasks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${q.after ? `<p class="lead">${esc(q.after)}</p>` : ""}
+      ${q.sign ? `<p class="hint">${esc(q.sign)}</p>` : ""}
       ${q.link ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">${/game=/.test(q.link) ? "Open your test game" : "Open the app in a new tab"}</a></p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
