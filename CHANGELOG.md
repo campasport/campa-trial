@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b80 · 21 Dec 2026
+
+- TRIAL: Groups, People, Messages and Invites in Community each get a search bar once they hold 10 or more, and none below that.
+- TRIAL: the search in a game's player list works again. It was reading Community's search box by mistake.
+- TRIAL: the keyboard ring around a tab no longer touches its letters.
+
 ## trial-b79 · 21 Dec 2026
 
 - TRIAL: rows that show something you've saved now carry an Edit button (Add or Set up when nothing is saved): Players pay, Card payments, PayID and Get paid, 1 on 1 invites, Contact sharing and a group's Community.
