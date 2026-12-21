@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b101 · 22 Dec 2026
+
+- TRIAL: hosts no longer get "players haven't paid" alerts from the built-in Test games. Test games still show on Home for hosts.
+
 ## trial-b100 · 22 Dec 2026
 
 - TRIAL: dropping out of a full game with less than 24 hours to go now gives the game price back if someone from the waitlist takes the spot and pays. The drop-out screen says so before you confirm, and an alert tells you when it happens.
