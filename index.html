@@ -2110,6 +2110,7 @@ nav.tabs button[data-tab="notifications"] .badge{background:var(--apricot-500);c
 .nthumb .gthumb{width:46px;height:46px}
 .nbadge{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--grey-100);color:var(--text-secondary);box-shadow:0 0 0 2px var(--bg-secondary)}
 .nbadge .i{width:13px;height:13px;stroke-width:2.4}
+.nbadge.nat{font-size:13px;font-weight:700;line-height:1}
 /* The badge is just the icon: urgency is the title's job, and saying it here too put a
    second red mark 40px from the first (Joseph, 9 Dec 2026). */
 .npop-face{display:flex;justify-content:center;margin:0 0 12px}.npop-face .avatar{width:72px;height:72px;font-size:var(--text-2xl)}
@@ -5032,8 +5033,8 @@ window.SPLASH_PHOTO='img/splash.webp';
 
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="campa-auth.js?v=202612220100"></script>
-<script src="campa-live.js?v=202612220100"></script>
+<script src="campa-auth.js?v=202612220200"></script>
+<script src="campa-live.js?v=202612220200"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -7359,12 +7360,16 @@ function sendNote(g,k){
   if(k==='out'){reply._from='top';reply('out');return;}
   const gear=GEAR[g.sport]||'racquet';
   const text={late:"Running about 10 minutes late, sorry! Start without me.",borrow:`Could anyone lend me a ${gear} tonight?`,spare:`I can bring a spare ${gear} if anyone needs one.`}[k];
+  if(realChat('game-'+g.id)){const msg=g.sentNotes[k]={who:'You',text,busy:true};renderDetail();
+    window.__campaChat.send('game-'+g.id,text,{quiet:true}).then(id=>{if(!id){if(g.sentNotes[k]===msg)delete g.sentNotes[k];renderDetail();return;}
+      msg.id=id;msg.busy=false;haptic('success');toastUndo('Posted to the game chat. Everyone in this game can see it.',()=>unsendNote(g,k));});return;}
   const c=ensureChat('game-'+g.id);const msg={who:'You',text};c.msgs.push(msg);g.sentNotes[k]=msg;
   haptic('success');toastUndo('Posted to the game chat. Everyone in this game can see it.',()=>unsendNote(g,k));
   renderDetail();
 }
 function unsendNote(g,k){
-  const msg=g.sentNotes&&g.sentNotes[k];if(!msg)return;
+  const msg=g.sentNotes&&g.sentNotes[k];if(!msg||msg.busy)return;
+  if(msg.id){delete g.sentNotes[k];renderDetail();window.__campaChat.del('game-'+g.id,msg,'Undone. Your note is gone from the game chat.').then(ok=>{if(!ok){g.sentNotes[k]=msg;renderDetail();}});return;}
   const c=ensureChat('game-'+g.id);const i=c.msgs.indexOf(msg);if(i>=0)c.msgs.splice(i,1);
   delete g.sentNotes[k];toast('Undone. Your note is gone from the game chat.');renderDetail();
 }
@@ -10578,10 +10583,12 @@ function myChatKeys(scope){
     c.group=grp; const g=groups.find(x=>x.name===grp);
     return g&&g.member&&(!scope||grp===scope);});
 }
-/* Signed in, Messages lists real chats between two people. Group and game chats join the list once they're real too (backlog 157). */
+/* Signed in, Messages lists only real chats: between two people, in your games, and in the group. */
 const liveMsgs=()=>!!window.__campaDmSend;
-const msgKeys=()=>liveMsgs()?myChatKeys().filter(isDM):myChatKeys();
-function unreadTotal(){return msgKeys().reduce((a,k)=>a+(chats[k].unread||0),0);}
+/* Real game and group chats (Joseph Spanti, 21 Dec 2026, TRIAL): sent and loaded by campa-live.js. The test games stay on this phone. */
+const realChat=k=>!!(window.__campaChat&&window.__campaChat.real(k));
+const msgKeys=()=>liveMsgs()?myChatKeys().filter(k=>isDM(k)||realChat(k)):myChatKeys();
+function unreadTotal(){return msgKeys().reduce((a,k)=>a+(chats[k].muted?0:chats[k].unread||0),0);}   /* a muted chat keeps its dot but adds no number */
 function updateMsgBadge(){
   const n=unreadTotal(), fab=document.getElementById('chatFab');
   renderMsgs();
@@ -10693,7 +10700,8 @@ function renderSheetTabs(){const el=document.getElementById('sheetTabs');const k
   el.innerHTML=ks.map(k=>{const c=ensureChat(k);const lab=k.startsWith('grp-')?'Group chat':(()=>{const g=games.find(x=>'game-'+x.id===k);return g?esc(g.title):esc(c.title);})();return `<button role="tab" data-chatkey="${k}" aria-selected="${k===sheetKey}">${lab}${c.unread&&k!==sheetKey?'<span class="tdot">'+c.unread+'</span>':''}</button>`;}).join('');
   const on=el.querySelector('[aria-selected="true"]');if(on)el.scrollLeft=Math.max(0,on.offsetLeft-16);}
 function chatGroup(key){return groups.find(x=>x.name===key.replace(/^grp-/,''));}
-function canPin(key){const g=chatGroup(key);return !!(g&&(g.organiser==='You'||g.role==='Organiser'));}
+function canPin(key){if(realChat(key))return window.__campaChat.host(key);
+  const g=chatGroup(key),gm=String(key||'').startsWith('game-')&&games.find(x=>x.id===+key.slice(5));return gm?isHost(gm):!!(g&&(g.organiser==='You'||g.role==='Organiser'));}
 const PIN_I='<svg class="i sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
 /* The Messages sheet has two jobs with different needs. A chat needs a tall, steady
    sheet so the composer does not move as messages arrive. The list of chats has no
@@ -10723,8 +10731,9 @@ function sheetMode(list){
    Game chats (Joseph Spanti, 13 Dec 2026): you can message a game before you join or pay,
    so you can ask questions first. In a public group anyone can post; in a private group
    (or a private community) you join the group first, and until then the chat stays hidden. */
-const IN_GAME=gm=>['in','wait','offered'].includes(gm.mine)||isHost(gm)||gm.one;
+const IN_GAME=gm=>['in','wait','offered'].includes(gm.mine)||isHost(gm)||gm.liveHost||gm.one;
 function chatAccess(key){const gm=key&&key.startsWith('game-')?games.find(x=>x.id===+key.slice(5)):null;
+  if(gm&&gm.preview&&liveMsgs())return 'none';   /* nobody is in a preview game, so there is no one to read it */
   if(gm&&IN_GAME(gm))return 'full';
   const gg=gm?groups.find(x=>x.name===gm.group):chatGroup(key);
   if(!gg){const gn=gm?gm.group:String(key||'').replace(/^grp-/,'');return invites.some(i=>i.group===gn)?'none':'full';}
@@ -10741,11 +10750,11 @@ function chatJoined(key){if(!key||!key.startsWith('game-'))return chatAccess(key
 function showChat(key,keepFilter){
   sheetMode(false);
   key=chatKey(key);if(key!==sheetKey&&!keepFilter){chatFilter='';chatQ='';hideChatSearch();}
-  const c=ensureChat(key); sheetKey=key; c.unread=0; if(c.dm&&window.__campaDmOpen)window.__campaDmOpen(key); updateMsgBadge(); renderSheetTabs();
+  const c=ensureChat(key); sheetKey=key; c.unread=0; if(c.dm&&window.__campaDmOpen)window.__campaDmOpen(key); if(realChat(key))window.__campaChat.open(key); updateMsgBadge(); renderSheetTabs();
   /* The header always names the chat: group photo, group name, and what kind of chat it is. */
   {const gg=chatGroup(key),gm=(!gg&&key.startsWith('game-'))?games.find(x=>x.id===+key.slice(5)):null,
     o=gg||gm,t=document.getElementById('sheetTitle'),mut=c.muted?`<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>`:'';
-   t.innerHTML=`<button type="button" class="chhead" id="chatMenuBtn" aria-haspopup="dialog" aria-label="${esc(gg?gg.name:c.title)}, chat options">${o?`<span class="chthumb${c.muted?' ismuted':''}">${pic(o)}${mut}</span>`:c.dm?`<span class="avatar sm">${ini(c.title)}${face(c.title)}</span>`:''}<span class="chtxt"><span class="chname">${esc(gg?gg.name:c.title)}</span><small>${gg?`Group chat · ${mem(gg.members)}`:gm?`Game chat · ${longDate(gm)} ${gm.time}`:c.dm?(realDM(key)?'Just the two of you':'Test only, nothing is sent'):'Chat'}</small></span></button>`;
+   t.innerHTML=`<button type="button" class="chhead" id="chatMenuBtn" aria-haspopup="dialog" aria-label="${esc(gg?gg.name:c.title)}, chat options">${o?`<span class="chthumb${c.muted?' ismuted':''}">${pic(o)}${mut}</span>`:c.dm?`<span class="avatar sm">${ini(c.title)}${face(c.title)}</span>`:''}<span class="chtxt"><span class="chname">${esc(gg?gg.name:c.title)}</span><small>${gg?`Group chat · ${mem(gg.members)}`:gm?(gm.test&&liveMsgs()?'Test only, nothing is sent':`Game chat · ${longDate(gm)} ${gm.time}`):c.dm?(realDM(key)?'Just the two of you':'Test only, nothing is sent'):'Chat'}</small></span></button>`;
    {const mb=t.querySelector('#chatMenuBtn');if(c.dm){mb.removeAttribute('aria-haspopup');mb.setAttribute('aria-label',c.title);mb.style.cursor='default';}else mb.onclick=()=>openChatMenu(key);}}
   document.getElementById('sheetTitle').classList.add('haschat');
   document.querySelector('.sheet-head').classList.toggle('noback',!!sheetScope||document.getElementById('tab-groups').classList.contains('hidden'));   /* Back only where there is a list behind it */
@@ -10771,7 +10780,7 @@ function showChat(key,keepFilter){
   document.getElementById('sheetBody').innerHTML=
     (c.pinned?`<button class="pinned" data-jump aria-label="Pinned by ${esc(c.pinned.by||c.pinned.who)}: ${esc(c.pinned.text)}. Go to message"><span class="pi">${PIN_I}</span><span class="ptxt">${esc(c.pinned.text)}</span></button>`:'')+
     (acc==='none'?`<div class="chatempty"><b>This chat is private</b><span>Only members can see it. Ask to join the group, or accept your invite, to read and post.</span></div>`:
-    `<div class="chatlog">${chatLogHTML(c)||(acc==='read'?`<div class="chatempty"><b>No messages yet</b><span>${key.startsWith('game-')?'Players chat here once they are in.':'Members chat here.'}</span></div>`:(key.startsWith('game-')&&!chatJoined(key)?'<div class="chatempty"><b>No messages yet</b><span>Got a question before you join? Ask the host and players here.</span></div>':'<div class="chatempty"><b>No messages yet</b><span>Say hi to get things going.</span></div>'))}</div>`)+
+    `<div class="chatlog">${chatLogHTML(c)||(realChat(key)&&!window.__campaChat.ready()?'<div class="skload"><span class="sr-only" role="status">Loading messages</span>'+'<div class="skrow" aria-hidden="true"><i class="sk av"></i><div><i class="sk l1"></i><i class="sk l2"></i></div></div>'.repeat(4)+'</div>':acc==='read'?`<div class="chatempty"><b>No messages yet</b><span>${key.startsWith('game-')?'Players chat here once they are in.':'Members chat here.'}</span></div>`:(key.startsWith('game-')&&!chatJoined(key)?'<div class="chatempty"><b>No messages yet</b><span>Got a question before you join? Ask the host and players here.</span></div>':'<div class="chatempty"><b>No messages yet</b><span>Say hi to get things going.</span></div>'))}</div>`)+
     (c.msgs.length&&acc==='full'&&!c.dm?'<p class="hint" style="text-align:center;margin:12px 0 0">Press and hold a message to react, reply, star'+(pin?' or pin':'')+'.</p>':'');
   renderReplyBar();
   const b=document.getElementById('sheetBody'); b.scrollTop=b.scrollHeight;
@@ -11249,24 +11258,47 @@ function chatLogHTML(c){stampChat(c);let last='';
     return `<p class="starhead">${lab}</p>`+hits.map(({m,i})=>bubbleHTML(c,m,i)).join('');}
   return c.msgs.map((m,i)=>{const dp=dayPill(m.ts);const sep=dp!==last?`<div class="daysep" role="separator"><span>${dp}</span></div>`:'';last=dp;return sep+bubbleHTML(c,m,i);}).join('');}
 let replyTo=null,msgMi=null,chatFilter='',chatQ='';
-/* @mentions. Typing @ in a chat lists the group's members; a mention sends that person an alert even when their
-   chat alerts are off, so it is the one exception to "chat stays quiet". Only hosts can use @everyone. */
+/* @mentions (Joseph Spanti, 21 Dec 2026). Typing @ lists the people in this chat. Only the people mentioned get an
+   alert; everyone else just sees the number on Community. Only hosts can use @everyone. */
 const MY_FIRST=()=>String(me.name||'You').split(' ')[0];
-function mentionNames(){const g=sheetKey&&chatGroup(sheetKey);const ppl=g?memberList(g).filter(n=>n!=='You'):[];const host=g&&(g.organiser==='You'||g.role==='Organiser');return host?['everyone',...ppl]:ppl;}
-function mentionHTML(t){const g=sheetKey&&chatGroup(sheetKey);const all=new Set([...(g?memberList(g):[]),'everyone',MY_FIRST()]);
-  return esc(t).replace(/@([A-Za-z][A-Za-z'-]*)/g,(m,n)=>all.has(n)?`<b class="mention${n===MY_FIRST()||n==='everyone'?' me':''}">@${n}</b>`:m);}
-function mentionPop(){const i=document.getElementById('sheetIn'),pop=document.getElementById('mentionPop');const m=i.value.slice(0,i.selectionStart).match(/(^|\s)@([A-Za-z'-]*)$/);
-  const list=m?mentionNames().filter(n=>n.toLowerCase().startsWith(m[2].toLowerCase())).slice(0,6):[];
+function chatNames(key){if(realChat(key))return window.__campaChat.people(key).map(p=>p.name);
+  const gm=String(key||'').startsWith('game-')&&games.find(x=>x.id===+key.slice(5)),g=!gm&&key&&chatGroup(key);
+  const l=gm?[...(gm.hosts||[]).map(h=>h.n),...gm.in,...gm.wait]:g?memberList(g):[];return [...new Set(l)].filter(n=>n&&n!=='You'&&n!==me.name);}
+function mentionNames(){const l=sheetKey&&!isDM(sheetKey)?chatNames(sheetKey):[];return sheetKey&&!isDM(sheetKey)&&canPin(sheetKey)?['everyone',...l]:l;}
+/* Finds each @name in a message, longest name first so "Sam K. 2" isn't read as "Sam K.". An email address isn't a mention. */
+const mNorm=t=>String(t).toLowerCase().replace(/\u2019/g,"'");
+function findMentions(t,names){const out=[],low=mNorm(t),ns=names.slice().sort((a,b)=>b.length-a.length);let i=0;
+  while((i=t.indexOf('@',i))>=0){const n=i&&/[A-Za-z0-9._-]/.test(t[i-1])?null:ns.find(n=>low.startsWith(mNorm(n),i+1)&&!/[A-Za-z0-9]/.test(t[i+1+n.length]||''));
+    if(n){out.push({i,n,len:n.length+1});i+=n.length+1;}else i++;}
+  return out;}
+/* Typed by hand rather than picked: "@tess" or "@Tess J" becomes "@Tess J." when only one person fits. */
+function fixMentions(t,names){let i=0;
+  while((i=t.indexOf('@',i))>=0){if((i&&/[A-Za-z0-9._-]/.test(t[i-1]))||findMentions(t.slice(i),names).some(x=>!x.i)){i++;continue;}
+    const w=(t.slice(i+1).match(/^[A-Za-z\u00c0-\u024f'\u2019-]+( [A-Za-z](?![A-Za-z]))?/)||[''])[0],one=w.split(' ')[0],
+      full=names.filter(n=>w!==one&&mNorm(n).replace(/\.$/,'')===mNorm(w)),first=names.filter(n=>one&&mNorm(n.split(' ')[0])===mNorm(one)),
+      hit=full.length===1?[full[0],w]:first.length===1?[first[0],one]:null;
+    if(hit)t=t.slice(0,i+1)+hit[0]+t.slice(i+1+hit[1].length);i++;}
+  return t;}
+function mentionHTML(t,m){const real=sheetKey&&realChat(sheetKey),mine=real?window.__campaChat.me():MY_FIRST();
+  const all=sheetKey&&!isDM(sheetKey)?[...chatNames(sheetKey),mine,...(!real||m&&m.everyone?['everyone']:[])]:[];
+  let h='',at=0;findMentions(t,all).forEach(x=>{const me2=x.n==='everyone'||(real?!!(m&&m.toMe)&&x.n===mine:x.n===mine);
+    h+=esc(t.slice(at,x.i))+`<b class="mention${me2?' me':''}">${esc(t.slice(x.i,x.i+x.len))}</b>`;at=x.i+x.len;});return h+esc(t.slice(at));}
+function mentionPop(){const i=document.getElementById('sheetIn'),pop=document.getElementById('mentionPop');const m=i.value.slice(0,i.selectionStart).match(/(^|\s)@([A-Za-z\u00c0-\u024f'\u2019-]*)$/);
+  const list=m?mentionNames().filter(n=>mNorm(n).startsWith(mNorm(m[2]))).slice(0,6):[];
   if(!list.length){pop.classList.add('hidden');pop.innerHTML='';return;}
-  pop.innerHTML=list.map(n=>`<button type="button" role="option" data-mn="${esc(n)}">${n==='everyone'?'<span class="avatar xs mall">@</span>':FACES.includes(n)?`<span class="avatar xs">${face(n)}</span>`:`<span class="avatar xs">${ini(n)}</span>`}<span><b>${esc(n)}</b>${n==='everyone'?'<small>Alerts the whole group. Hosts only.</small>':''}</span></button>`).join('');
+  const real=realChat(sheetKey),all=String(sheetKey).startsWith('game-')?'Alerts everyone in this game. Hosts only.':'Alerts the whole group. Hosts only.';
+  pop.innerHTML=list.map(n=>`<button type="button" role="option" data-mn="${esc(n)}">${n==='everyone'?'<span class="avatar xs mall">@</span>':!real&&FACES.includes(n)?`<span class="avatar xs">${face(n)}</span>`:`<span class="avatar xs">${ini(n)}</span>`}<span><b>${esc(n)}</b>${n==='everyone'?`<small>${all}</small>`:''}</span></button>`).join('');
   pop.classList.remove('hidden');}
+/* "Tess J. will get an alert." */
+function mentionToast(names){if(!names.length)return;const l=String(sheetKey).startsWith('game-')?'Everyone in this game':'Everyone in the group';
+  toast(`${names.includes('everyone')?l:andList(names)} will get an alert.`);}
 function bubbleHTML(c,m,i){
   const me=m.who==='You',isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;
   const rx=m.react?Object.entries(m.react).filter(([,v])=>v.n>0):[];
   return `<div class="bubble${me?' me':''}${m.deleted?' gone':''}" data-mi="${i}" tabindex="0" role="button" aria-haspopup="menu" aria-label="${esc(m.who)}: ${esc(m.deleted?'Message deleted':m.text)}. Press and hold for options.">
     <span class="who">${!me&&(FACES.includes(m.who)||FACE_SRC[m.who])?`<span class="avatar xs">${face(m.who)}</span>`:''}${esc(m.who)}</span>
     ${m.reply&&!m.deleted?`<span class="quote"><b>${esc(m.reply.who)}</b>${esc(m.reply.text)}</span>`:''}
-    <span class="mtxt">${m.deleted?'This message was deleted':mentionHTML(m.text)}</span>
+    <span class="mtxt">${m.deleted?'This message was deleted':mentionHTML(m.text,m)}</span>
     <span class="mmeta">${m.star&&!m.deleted?STAR_I:''}${isPin&&!m.deleted?PIN_I:''}<time>${m.ts?hm(m.ts):''}</time></span>
     ${rx.length?`<span class="reacts">${rx.map(([e,v])=>`<span class="${v.mine?'mine':''}">${e}${v.n>1?' '+v.n:''}</span>`).join('')}</span>`:''}
   </div>`;}
@@ -11336,7 +11368,7 @@ function openChatMenu(key){
   document.querySelectorAll('#cmBody [data-cmi]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.cmi;
     if(k==='mute'){/* Stays open: muting is a setting, and closing would hide that it took. */
-      c.muted=!c.muted;openChatMenu(key);
+      c.muted=!c.muted;if(realChat(key)){window.__campaChat.mute(key,c.muted);updateMsgBadge();}openChatMenu(key);
       toast(c.muted?'Muted. Messages still arrive, just quietly.':'Notifications on.');return;}
     closeChatMenu();
     if(k==='star'){if(!stars){toast('Press and hold a message, then tap Star.');return;}
@@ -11429,28 +11461,30 @@ function closeMsgMenu(){const mm=document.getElementById('msgMenu');mm.classList
     const c=chats[sheetKey],m=c&&c.msgs[msgMi];if(!m)return;
     const r=e.target.closest('[data-react]');
     if(r){const em=r.dataset.react;m.react=m.react||{};Object.keys(m.react).forEach(k=>{if(k!==em&&m.react[k].mine){m.react[k].n--;m.react[k].mine=false;}});
-      const v=m.react[em]=m.react[em]||{n:0,mine:false};v.mine=!v.mine;v.n+=v.mine?1:-1;closeMsgMenu();showChat(sheetKey);return;}
+      const v=m.react[em]=m.react[em]||{n:0,mine:false};v.mine=!v.mine;v.n+=v.mine?1:-1;closeMsgMenu();if(realChat(sheetKey)){window.__campaChat.react(sheetKey,m,em);return;}showChat(sheetKey);return;}
     const a=e.target.closest('[data-ma]');if(!a){if(e.target===mm||e.target.classList.contains('mmcol'))closeMsgMenu();return;}
     const k=a.dataset.ma;closeMsgMenu();
-    if(k==='reply'){replyTo={who:m.who,text:m.text};renderReplyBar();document.getElementById('sheetIn').focus({preventScroll:true});return;}
+    if(k==='reply'){replyTo={who:m.who,text:m.text,id:m.id};renderReplyBar();document.getElementById('sheetIn').focus({preventScroll:true});return;}
     if(k==='copy'){try{navigator.clipboard&&navigator.clipboard.writeText(m.text);}catch(_){}toast('Copied.');return;}
-    if(k==='star'){m.star=!m.star;toast(m.star?'Starred. Find it in Settings, Starred messages.':'Unstarred.');}
+    if(k==='star'){m.star=!m.star;if(realChat(sheetKey))window.__campaChat.star(m);toast(m.star?'Starred. Find it in Settings, Starred messages.':'Unstarred.');}
+    if(k==='pin'&&realChat(sheetKey)){window.__campaChat.pin(sheetKey,m,!isPinned(c,m));return;}
     if(k==='pin'){const isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;if(isPin){delete c.pinned;toast('Unpinned.');}else{c.pinned={who:m.who,text:m.text,by:'You'};toast('Pinned. Everyone in the group gets a notification.');}}
     if(k==='report'){openReport('message',null);return;}
-    if(k==='del'){confirmBox('Delete this message?',m.who==='You'?'It will be removed for everyone in the group.':`You organise this group, so you can remove ${esc(m.who)}'s message for everyone.`,'Delete',()=>{m.deleted=true;if(c.pinned&&c.pinned.text===m.text)delete c.pinned;showChat(sheetKey);toast('Message deleted.');});return;}
+    if(k==='del'){confirmBox('Delete this message?',m.who==='You'?`It will be removed for everyone in the ${String(sheetKey).startsWith('game-')?'game':'group'}.`:`You ${String(sheetKey).startsWith('game-')?'host this game':'organise this group'}, so you can remove ${esc(m.who)}'s message for everyone.`,'Delete',()=>{if(realChat(sheetKey)){window.__campaChat.del(sheetKey,m);return;}m.deleted=true;if(c.pinned&&c.pinned.text===m.text)delete c.pinned;showChat(sheetKey);toast('Message deleted.');});return;}
     showChat(sheetKey);});
   mm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeMsgMenu();}});
   document.getElementById('sheet').addEventListener('click',e=>{if(e.target.closest('#replyX')){replyTo=null;renderReplyBar();}});
 })();
 document.getElementById('sheetComposer').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('sheetIn');const t=i.value.trim();if(!t||!sheetKey)return;
   if(realDM(sheetKey)){if(window.__campaDmSend){i.value='';window.__campaDmSend(sheetKey,t);i.focus();}return;}
-  chats[sheetKey].msgs.push(replyTo?{who:'You',text:t,reply:replyTo}:{who:'You',text:t});replyTo=null;i.value='';document.getElementById('mentionPop').classList.add('hidden');
-  {const names=mentionNames(),hit=[...new Set((t.match(/@([A-Za-z][A-Za-z'-]*)/g)||[]).map(x=>x.slice(1)).filter(n=>names.includes(n)))];
-   if(hit.includes('everyone'))toast('Everyone in the group will get an alert.');else if(hit.length)toast(`${hit.length>2?hit.slice(0,-1).join(', ')+' and '+hit.slice(-1):hit.join(' and ')} will get an alert.`);}
+  const names=mentionNames(),txt=fixMentions(t,names),hit=[...new Set(findMentions(txt,names).map(x=>x.n))],re=replyTo;
+  replyTo=null;i.value='';document.getElementById('mentionPop').classList.add('hidden');
+  if(realChat(sheetKey)){window.__campaChat.send(sheetKey,txt,{reply:re,names:hit});i.focus();return;}
+  chats[sheetKey].msgs.push(re?{who:'You',text:txt,reply:re}:{who:'You',text:txt});mentionToast(hit);
   showChat(sheetKey);i.focus();});
 document.getElementById('sheetIn').addEventListener('input',mentionPop);
 document.getElementById('sheetIn').addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('mentionPop').classList.contains('hidden')){e.stopPropagation();document.getElementById('mentionPop').classList.add('hidden');}});
-document.getElementById('mentionPop').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;const i=document.getElementById('sheetIn');const pos=i.selectionStart;const before=i.value.slice(0,pos).replace(/@([A-Za-z'-]*)$/,'@'+b.dataset.mn+' ');i.value=before+i.value.slice(pos);i.focus();i.setSelectionRange(before.length,before.length);mentionPop();});
+document.getElementById('mentionPop').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;const i=document.getElementById('sheetIn');const pos=i.selectionStart;const before=i.value.slice(0,pos).replace(/@([A-Za-z\u00c0-\u024f'\u2019-]*)$/,()=>'@'+b.dataset.mn+' ');i.value=before+i.value.slice(pos);i.focus();i.setSelectionRange(before.length,before.length);mentionPop();});
 document.getElementById('vAgenda').addEventListener('click',()=>{calView='agenda';calSel=null;renderCalendar();});
 document.getElementById('vMonth').addEventListener('click',()=>{calView='month';calSel=null;renderCalendar();});
 
@@ -13382,7 +13416,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-mine');}},
   {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, t:'Messages keeps your chats together',
-   b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. A number on Community tells you something new has arrived.',
+   b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-msg');tourMsgEg=true;renderMsgs();}},
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',

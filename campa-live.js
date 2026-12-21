@@ -59,6 +59,10 @@ window.addEventListener("load", function () {
     not_signed_in: "Please sign in again.",
     cant_message: "You can message people in games you host, and reply to anyone who has messaged you.",
     message_too_long: "That's a long one. Keep it under 1000 letters.",
+    everyone_hosts_only: "Only hosts can use @everyone.",
+    chat_not_found: "That chat isn't there any more.",
+    message_gone: "That message has been deleted.",
+    not_your_message: "You can only delete your own messages.",
     too_many_messages: "That's a lot of messages at once. Try again in a few minutes.",
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
@@ -93,6 +97,7 @@ window.addEventListener("load", function () {
   let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
+  const inGame = {}, bookedAt = {}; let liveGroup = null; // who is in each live game, when you joined, and the group, for the chats (21 Dec 2026)
   let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
 
   async function fn(name, body) {
@@ -226,6 +231,12 @@ window.addEventListener("load", function () {
       }
       peopleIn[g.id] = Object.keys(rows).map((id) => ({ id, name: rows[id], game: ag.title, host: hosts.has(id), can: !!d.host || hosts.has(id) }));
     }
+    /* Game and group chats: who can be mentioned with @. Everyone sees who is in a game, so this doesn't depend on being in it. */
+    if (g.group_id && ag.group) liveGroup = { id: g.group_id, key: "grp-" + ag.group };
+    bookedAt[g.id] = mine && mine.created_at ? new Date(mine.created_at).getTime() : 0;
+    inGame[g.id] = {};
+    d.hl.forEach((x) => { inGame[g.id][x.user_id] = nameOf({ user_id: x.user_id, profiles: x }); });
+    list.forEach((b) => { if (b.status === "in" || b.status === "waitlist" || holding(b)) inGame[g.id][b.user_id] = nameOf(b); });
     applyDraw(ag);
     loaded = true;
     // Everyone signed in can become a host, so Settings > Get paid needs their own row.
@@ -642,7 +653,11 @@ window.addEventListener("load", function () {
        outline stays until that switch has drawn, 2.5 seconds at the most (Joseph Spanti, 21 Dec 2026). */
     let readyAt = 0, shownForm = false;
     const reveal = () => { if (shownForm || !go.isConnected) return; shownForm = true; formShown(); go.disabled = false; const c = cardBox(); c.classList.add("lphold"); const t0 = Date.now(), iv = setInterval(() => { const f = c.querySelector("iframe"); if ((f && f.offsetHeight < 260) || Date.now() - t0 > 4000) { clearInterval(iv); c.classList.remove("lphold"); } }, 150); };
-    card.on("ready", () => { readyAt = Date.now(); setTimeout(reveal, 2500); });
+    card.on("ready", () => {
+      readyAt = Date.now(); setTimeout(reveal, 2500);
+      /* A short form has no postcode box, so it's already on Australia and can show. */
+      let ok = 0; const iv = setInterval(() => { const f = document.querySelector("#lpCardIn iframe"), h = f ? f.offsetHeight : 0; ok = h > 200 && h < 290 ? ok + 1 : 0; if (ok > 4) reveal(); if (shownForm || !go.isConnected) clearInterval(iv); }, 100);
+    });
     card.on("change", () => { er.hidden = true; if (readyAt && Date.now() - readyAt > 150) setTimeout(reveal, 500); });
     card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
     card.mount("#lpCardIn");
@@ -1572,6 +1587,153 @@ window.addEventListener("load", function () {
     return true;
   };
 
+  /* ------------------------------------------------------------- Game and group chats */
+  /* Real chats for each live game and for the group (Joseph Spanti, 21 Dec 2026). Only people mentioned with @ get an
+     alert, and only hosts can use @everyone. The database checks both. Everyone else sees the number on Community.
+     Read with the messages above, and again every 5 seconds while one is open; after the first load, only what changed. */
+  let chatState = "loading", chatBusy = null, chatSince = null, chatOwner = null;
+  const chatRows = new Map(), chatRead = {}, chatDrawn = {};
+  const saved = (k) => { try { return new Set(JSON.parse(localStorage.getItem(`campa.${k}.${who && who.id}`) || "[]")); } catch (e) { return new Set(); } };
+  const save = (k, set) => { try { localStorage.setItem(`campa.${k}.${who && who.id}`, JSON.stringify([...set].slice(-300))); } catch (e) {} };
+  let starred = new Set(), mutedChats = new Set();
+  /* The app's chat key to the database's ids, and back. */
+  const chatAt = (key) => {
+    if (liveGroup && key === liveGroup.key) return { group: liveGroup.id, id: liveGroup.id };
+    const e = String(key || "").startsWith("game-") && LIVE.find((x) => x.app === +key.slice(5));
+    return e ? { game: e.gid, id: e.gid } : null;
+  };
+  const chatKeyOf = (m) => m.group_id ? (liveGroup && liveGroup.id === m.group_id ? liveGroup.key : null) : ((e) => e ? "game-" + e.app : null)(LIVE.find((x) => x.gid === m.game_id));
+  const chatKeys = () => [...LIVE.map((e) => "game-" + e.app), ...(liveGroup ? [liveGroup.key] : [])];
+  const rowsOf = (key) => { const at = chatAt(key); return at ? [...chatRows.values()].filter((m) => (m.group_id || m.game_id) === at.id).sort((a, b) => a.id - b.id) : []; };
+  /* Everyone in a chat, or who has written in it, with one name each: two people called Sam K. become "Sam K." and "Sam K. 2". */
+  function chatFolk(key) {
+    const at = chatAt(key), by = {}; if (!at) return [];
+    (at.group ? Object.values(inGame) : [inGame[at.game] || {}]).forEach((x) => Object.assign(by, x));
+    rowsOf(key).forEach((m) => { if (!by[m.sender_id]) by[m.sender_id] = nameOf({ user_id: m.sender_id, profiles: m.sender }); });
+    if (who) delete by[who.id];
+    const seen = {};
+    return Object.keys(by).map((id) => ({ id, name: by[id] })).sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
+      .map((x) => { const k = x.name.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? { id: x.id, name: x.name + " " + seen[k] } : x; });
+  }
+  let myName = "";
+  const chatHost = (key) => {
+    const at = chatAt(key); if (!at) return false;
+    const on = (e) => { const g = games.find((x) => x.id === e.app); return !!(g && g.liveHost); };
+    return at.group ? LIVE.some(on) : LIVE.some((e) => e.gid === at.game && on(e));
+  };
+  const openChat = () => (typeof sheetKey !== "undefined" && sheetKey && chatAt(sheetKey) && !document.getElementById("sheet").classList.contains("hidden")) ? sheetKey : null;
+  function buildChat(key) {
+    const c = ensureChat(key), me = who.id, folk = {}, waiting = c.msgs.filter((m) => m.sending), at = chatAt(key), rows = rowsOf(key);
+    chatFolk(key).forEach((p) => { folk[p.id] = p.name; });
+    const by = (id) => id === me ? "You" : folk[id] || "Player";
+    c._stamped = 1; c.muted = mutedChats.has(at.id);
+    c.msgs = rows.map((m) => {
+      const re = m.reply_to && chatRows.get(m.reply_to), react = {};
+      Object.keys(m.reactions || {}).forEach((e) => { const l = m.reactions[e] || []; react[e] = { n: l.length, mine: l.includes(me) }; });
+      return { id: m.id, who: by(m.sender_id), text: m.body, ts: dmTs(m.created_at), deleted: !!m.deleted_at, everyone: m.everyone, toMe: (m.mentions || []).includes(me),
+        star: starred.has(m.id), react, reply: re ? { id: re.id, who: by(re.sender_id), text: re.deleted_at ? "Message deleted" : re.body } : undefined };
+    }).concat(waiting);
+    const pin = rows.filter((m) => m.pinned_at).sort((a, b) => (a.pinned_at < b.pinned_at ? 1 : -1))[0];
+    if (pin) c.pinned = { who: by(pin.sender_id), text: pin.body, by: "a host" }; else delete c.pinned;
+    /* New since you last read it. Someone who has never opened it starts from when they joined, not from the first message ever. */
+    const read = chatRead[at.id], since = Math.max(who.created_at ? new Date(who.created_at).getTime() : 0, (at.game && bookedAt[at.game]) || 0);
+    c.unread = (key === openChat() && !document.hidden) || !chatJoined(key) ? 0
+      : rows.filter((m) => m.sender_id !== me && !m.deleted_at && (read != null ? m.id > read : new Date(m.created_at).getTime() > since)).length;
+    return c;
+  }
+  /* Draws a chat again without moving someone who has scrolled up to read. */
+  function drawChat(key) {
+    const b = document.getElementById("sheetBody"), low = b.scrollHeight - b.scrollTop - b.clientHeight < 80, top = b.scrollTop;
+    showChat(key, true); if (!low) b.scrollTop = top;
+  }
+  function chatsChanged() {
+    const open = openChat();
+    chatKeys().forEach(buildChat);
+    if (open && document.getElementById("msgMenu").classList.contains("hidden")) {
+      const rows = rowsOf(open), sig = rows.length + "|" + rows.reduce((a, m) => (m.updated_at > a ? m.updated_at : a), "") + "|" + chatFolk(open).length;
+      if (chatDrawn[open] !== sig) { chatDrawn[open] = sig; drawChat(open); return; }
+      window.__campaChat.open(open); // seen while the phone was asleep
+    }
+    updateMsgBadge();
+  }
+  const putRow = (m) => { if (m && m.id) { const old = chatRows.get(m.id); chatRows.set(m.id, Object.assign({}, m, { sender: m.sender || (old && old.sender) })); } };
+  function loadChats() {
+    if (chatBusy) return chatBusy;
+    if (!who || chatState === "off") return Promise.resolve();
+    return (chatBusy = (async () => {
+      try {
+        const me = who.id;
+        if (chatOwner !== me) { chatOwner = me; chatRows.clear(); chatSince = null; Object.keys(chatRead).forEach((k) => delete chatRead[k]); starred = saved("starred"); mutedChats = saved("mutedChats"); chatState = "loading"; }
+        let q = db.from("chat_messages").select("id,game_id,group_id,sender_id,body,reply_to,mentions,everyone,reactions,pinned_at,created_at,updated_at,deleted_at,sender:profiles!chat_messages_sender_id_fkey(first_name,last_name)");
+        /* Ten seconds of overlap, so two messages saved at the same moment can't slip past each other. */
+        q = chatSince ? q.gte("updated_at", new Date(new Date(chatSince).getTime() - 1e4).toISOString()).order("updated_at", { ascending: true }).limit(500) : q.order("id", { ascending: false }).limit(500);
+        const [{ data, error }, rd, pr] = await Promise.all([q, db.from("chat_reads").select("chat_id,last_id"), myName ? null : db.from("profiles").select("first_name,last_name").eq("id", me).maybeSingle()]);
+        if (!who || who.id !== me) return;
+        if (error) { if (/PGRST205|42P01/.test(error.code || "")) { chatState = "off"; updateMsgBadge(); } return; } // the database step hasn't been run
+        (data || []).forEach((m) => { putRow(m); if (!chatSince || m.updated_at > chatSince) chatSince = m.updated_at; });
+        if (rd && rd.data) rd.data.forEach((x) => { chatRead[x.chat_id] = Math.max(chatRead[x.chat_id] || 0, x.last_id); });
+        if (pr && pr.data) myName = nameOf({ user_id: null, profiles: pr.data });
+        const first = chatState !== "on"; chatState = "on";
+        if (first) chatKeys().forEach((k) => { delete chatDrawn[k]; });
+        chatsChanged();
+      } catch (e) {} finally { chatBusy = null; }
+    })());
+  }
+  /* Reactions, pins and deletes: shown straight away, put back if the database says no. */
+  async function chatDo(key, call, msg) {
+    let out = null;
+    try { out = await call(); } catch (e) { out = { error: e }; }
+    if (out.error) { chatsChanged(); if (openChat() === key) drawChat(key); toast(word(out.error), "warn"); return false; }
+    putRow(out.data); buildChat(key);
+    if (openChat() === key) drawChat(key); else updateMsgBadge();
+    if (msg) toast(msg);
+    return true;
+  }
+  window.__campaChat = {
+    real: (key) => chatState !== "off" && !!chatAt(key),
+    ready: () => chatState === "on",
+    host: chatHost,
+    me: () => myName,
+    people: chatFolk,
+    /* Reading a chat clears its number here and on your other phones, and any alert that brought you to it. */
+    open(key) {
+      if (chatState !== "on") return;
+      const at = chatAt(key), rows = rowsOf(key), last = rows.length ? rows[rows.length - 1].id : 0;
+      document.querySelectorAll("#nList [data-msgchat]").forEach((r) => { if (r.dataset.msgchat !== key) return; const d = r.querySelector(".unreaddot"); if (d) { d.remove(); const w = r.closest(".swipe"); if (w) swipeActs(w); updateNBadge(); } });
+      if (!last || document.hidden || (chatRead[at.id] || 0) >= last) return;
+      chatRead[at.id] = last;
+      db.rpc("mark_chat_read", { p_game: at.game || null, p_group: at.group || null, p_last: last }).then(() => {}, () => {});
+    },
+    /* Answers with the message's id once it's sent, or null. */
+    async send(key, text, o = {}) {
+      const c = ensureChat(key), at = chatAt(key), names = o.names || [], ids = chatFolk(key).filter((p) => names.includes(p.name)).map((p) => p.id);
+      const m = { who: "You", text, ts: NOW_BNE().getTime(), sending: true, everyone: names.includes("everyone"), reply: o.reply || undefined };
+      c._stamped = 1; c.msgs.push(m);
+      if (openChat() === key) showChat(key, true);
+      let out;
+      try { out = await db.rpc("send_chat_message", { p_game: at.game || null, p_group: at.group || null, p_body: text, p_reply: (o.reply && o.reply.id) || null, p_mentions: ids, p_everyone: m.everyone }); } catch (e) { out = { error: e }; }
+      c.msgs = c.msgs.filter((x) => x !== m);
+      if (out.error || !out.data) {
+        const i = document.getElementById("sheetIn");
+        if (openChat() === key) { if (!o.quiet && !i.value) { i.value = text; if (o.reply && !replyTo) replyTo = o.reply; } showChat(key, true); } else updateMsgBadge();
+        toast(word(out.error), "warn"); return null;
+      }
+      putRow(out.data); chatRead[at.id] = Math.max(chatRead[at.id] || 0, out.data.id);
+      buildChat(key); if (openChat() === key) showChat(key, true); else updateMsgBadge();
+      if (!o.quiet && openChat() === key) { const got = out.data.mentions || []; mentionToast(out.data.everyone ? ["everyone"] : chatFolk(key).filter((p) => got.includes(p.id)).map((p) => p.name)); }
+      loadChats();
+      return out.data.id;
+    },
+    react: (key, m, emoji) => chatDo(key, () => db.rpc("react_chat_message", { p_id: m.id, p_emoji: emoji })),
+    pin: (key, m, on) => chatDo(key, () => db.rpc("pin_chat_message", { p_id: m.id, p_on: on }), on ? "Pinned to the top of this chat for everyone." : "Unpinned."),
+    del: (key, m, msg) => chatDo(key, () => db.rpc("delete_chat_message", { p_id: m.id }), msg || "Message deleted."),
+    /* Stars and mutes are yours alone, so they stay on this phone. */
+    star(m) { if (m.star) starred.add(m.id); else starred.delete(m.id); save("starred", starred); },
+    mute(key, on) { const at = chatAt(key); if (on) mutedChats.add(at.id); else mutedChats.delete(at.id); save("mutedChats", mutedChats); },
+  };
+  /* The sample group chat never shows to someone signed in. */
+  LIVE.forEach((e) => { const g = games.find((x) => x.id === e.app), c = g && chats["grp-" + g.group]; if (c) { c.msgs = []; c.unread = 0; delete c.pinned; } });
+
   /* ------------------------------------------------------------- Alerts */
   /* Alerts from your games (Joseph, 17 Dec 2026): what the server sends you (not received,
      spot released, refunds, courts and so on) shows at the top of Alerts, unread until you
@@ -1593,12 +1755,22 @@ window.addEventListener("load", function () {
     const l = document.getElementById("nList"); if (!l || !who) return;
     const { data, error } = await db.from("notifications").select("*").order("created_at", { ascending: false }).limit(40);
     if (error || !data) return;
+    /* A message that was deleted takes its alert with it. */
+    l.querySelectorAll("[data-msgchat][data-nid]").forEach((r) => { if (data.length < 40 && !data.some((n) => String(n.id) === r.dataset.nid)) { (r.closest(".swipe") || r).remove(); updateNBadge(); } });
     const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
     data.slice().reverse().forEach((n) => {
       if (n.kind === "message") return; // messages live in Community, not here as well (21 Dec 2026)
       if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
       if (have) { const t = have.querySelector(".ntime"); if (t) { t.dataset.t = ago(n.created_at); t.innerHTML = agoHTML(t.dataset.t); } return; }
+      /* Someone mentioned you: the game or group's photo with an @, and tapping it opens that chat (21 Dec 2026). */
+      if (n.kind === "mention") {
+        const m = chatRows.get(n.chat_message_id), key = n.game_id ? (appFor(n.game_id) ? "game-" + appFor(n.game_id) : null) : liveGroup && liveGroup.key;
+        if (!key) return;
+        const o = key.startsWith("game-") ? games.find((x) => "game-" + x.id === key) : groups.find((x) => "grp-" + x.name === key), f = m && chatFolk(key).find((p) => p.id === m.sender_id);
+        addNote(`<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        return;
+      }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
       addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
@@ -1631,7 +1803,7 @@ window.addEventListener("load", function () {
     started = true; clearInterval(tick);
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
     try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { liveReady(); liveSettled(); }
-    loadMessages().then(loadAlerts).catch(() => {});
+    Promise.all([loadMessages(), loadChats()]).then(loadAlerts).catch(() => {});
     if (L.pending === "1") {
       await wait("Confirming your spot", async () => {
         for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
@@ -1650,8 +1822,8 @@ window.addEventListener("load", function () {
       history.replaceState(null, "", location.pathname);
       try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
     }
-    setInterval(() => { if (!document.hidden) { refresh(); loadMessages().then(loadAlerts).catch(() => {}); } }, 20000);
-    setInterval(() => { if (!document.hidden && dmOpenKey()) loadMessages(); }, 5000);
+    setInterval(() => { if (!document.hidden) { refresh(); Promise.all([loadMessages(), loadChats()]).then(loadAlerts).catch(() => {}); } }, 20000);
+    setInterval(() => { if (document.hidden) return; if (dmOpenKey()) loadMessages(); if (openChat()) loadChats(); }, 5000);
     setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   };

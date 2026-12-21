@@ -4,7 +4,20 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- TRIAL: the card form is never a blank space. While it loads you see a spinner, "Loading the secure card form" and a grey outline of the boxes. Apple Pay and Google Pay do the same, and go to the card form if they don't load. It also starts loading sooner, and the empty gap above the card number is gone.
+## trial-b83 · 21 Dec 2026
+
+- TRIAL: the card form is never a blank space. A grey outline of the boxes shows until the real form is ready. Apple Pay and Google Pay do the same, and go to the card form if they don't load.
+- TRIAL: every wait on the server now shows something: three dots in a button, a grey outline where a form or list is coming, or the wheel when the whole screen waits. Never two together. After 8 seconds it says the connection looks slow.
+- TRIAL: the loading dots sit a little further from the words.
+- TRIAL: the card form asks to start on Australia, where no postcode is needed.
+- TRIAL: after leaving a payment, Pay & play no longer sometimes asks "Drop out?".
+
+## trial-b82 · 21 Dec 2026
+
+- TRIAL: game chats and the group chat are real. Messages reach everyone, on every phone, with replies, reactions, pinning (hosts) and deleting. (Database step "Campa TRIAL game and group chat 21 Dec 2026.sql" was run first.)
+- TRIAL: only people mentioned with @ get an alert, and tapping it opens the chat. Hosts can use @everyone. Everyone else sees the number on Community.
+- TRIAL: "Running late" and the other quick notes on a game page now really go to the game chat, and Undo really takes them back.
+- TRIAL: preview games have no Chat button, since nobody is in them.
 
 ## trial-b81 · 21 Dec 2026
 
