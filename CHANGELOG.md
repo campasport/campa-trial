@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b54 · 21 Dec 2026
+
+- Organisers questionnaire: the waitlist question sets the scene first (a full night, people on the waiting list, then a spot opens up).
+
 ## trial-b53 · 21 Dec 2026
 
 - Organisers questionnaire: tells people new to Campa that they sign up first, then their test game opens.
