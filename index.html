@@ -13786,7 +13786,9 @@ document.getElementById('tab-notifications').addEventListener('click',e=>{const 
   const run=f=>{try{f();}catch(e){}};
   const LAYERS=[['osBg',null],['cmBg',()=>closeChatMenu()],['ctBg',()=>closeContact()],['docBg',()=>closeDoc()],
     ['filtBg',()=>closeFilt()],['gfiltBg',()=>closeGfilt()],['payBg',()=>closePay()],['pplBg',()=>closePeopleSheet()],
-    ['shareBg',()=>closeShare()],['sheetBg',()=>closeSheet()]];
+    ['shareBg',()=>closeShare()],['sheetBg',()=>closeSheet()],
+    /* The full-screen photo views too (22 Dec 2026): Back used to change the page behind them. */
+    ['galPop',()=>closeGallery()],['pickWrap',()=>closePicker()],['cropWrap',()=>closeCrop()]];
   const z=el=>parseInt(getComputedStyle(el).zIndex,10)||0;
   function appBack(){
     const open=LAYERS.map(([id,f])=>[document.getElementById(id),f]).filter(([el])=>vis(el)).sort((a,b)=>z(b[0])-z(a[0]));

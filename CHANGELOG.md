@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b92 · 22 Dec 2026
+
+- TRIAL: the phone's or browser's Back button now closes the photo gallery, Add photos and Position photo screens. Before, it changed the page behind them.
+
 ## trial-b91 · 22 Dec 2026
 
 - TRIAL: someone set up as a host by their email sees the host steps in their first walkthrough, opened on their own game.
