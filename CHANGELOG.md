@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b56 · 21 Dec 2026
+
+- Profile photos: Nicole's and James's are the full photos now, not zoomed in on their faces.
+
 ## trial-b55 · 21 Dec 2026
 
 - Organisers questionnaire: the waitlist question says a game is full, not a night.
