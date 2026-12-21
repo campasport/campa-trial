@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b94 · 22 Dec 2026
+
+- TRIAL: a sharper version of the Sunday Social Tennis group photo, on the game and in the group's gallery.
+
 ## trial-b93 · 22 Dec 2026
 
 - TRIAL: Social Tennis Gold Coast has a new, sharper photo of the trio, and a new night photo in its gallery. The gallery holds six photos now, not five.
