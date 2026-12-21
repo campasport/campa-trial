@@ -43,7 +43,7 @@
     { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
     { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Add them here, or text them to Joseph." },
     { s: "Anything else", id: "players_say", q: "What do players ask or say most?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
-    { s: "Anything else", id: "comments", q: "Any other comments, or anything I didn't ask that I should have?", h: "Write as much as you like." },
+    { s: "Anything else", id: "comments", q: "Do you have any more feedback after using the app, or anything that would help shape it better around you and your players?", h: "Write as much as you like." },
   ];
   const PLAYER = [
     { s: "You", id: "found", q: "How did you first find these tennis nights, and how long have you been playing with the group?" },
