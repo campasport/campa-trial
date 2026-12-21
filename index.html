@@ -10834,7 +10834,7 @@ function renderCalendar(){
    and the next or previous week or month comes in beside it after a small gap. Let go past a
    quarter of its width, or flick it, and the new one settles into place. Otherwise both spring
    back. Where there is no week or month to go to, it only stretches a little. In month view
-   (Joseph, 21 Dec 2026) the gap is wider and holds the new month's name, turned to read bottom
+   (Joseph, 21 Dec 2026) the gap is wide (80px) and holds the new month's name, turned to read bottom
    to top; it goes with the new month once that settles and the title above shows it. */
 (()=>{let s=null,moved=false,busy=false,settle=null;const E='cubic-bezier(.2,.8,.2,1)';
   const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10842,7 +10842,7 @@ function renderCalendar(){
   const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;
     /* a new swipe while the last one settles finishes that one at once, so quick swipes all count */
     if(settle)settle();if(busy)return;const g=document.getElementById('calGrid'),p=g&&g.firstElementChild;if(!p)return;
-    s={x,y,g,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now(),ghost:null,side:0,gap:calView==='month'?40:16};moved=false;};
+    s={x,y,g,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now(),ghost:null,side:0,gap:calView==='month'?80:16};moved=false;};
   /* the next (d=1) or previous (d=-1) week or month, drawn beside the current one */
   const drop=()=>{if(s.ghost){s.ghost.remove();s.ghost=null;}s.side=0;};
   const make=d=>{drop();const n=document.createElement('div');n.className='calghost';n.setAttribute('aria-hidden','true');n.inert=true;

@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b49 · 21 Dec 2026
+
+- Calendar month view: twice the space either side of the sideways month name while you swipe.
+
 ## trial-b48 · 21 Dec 2026
 
 - Calendar month view: while you swipe, the gap between the two months is wider and shows the new month's name, turned on its side to read bottom to top. It goes once the new month settles and the title shows it. The week strip is unchanged.
