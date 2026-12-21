@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b47 · 21 Dec 2026
+
+- Calendar: swiping now works like a carousel. As you drag, the next or previous week or month slides in beside the current one with a small gap, and on letting go it settles into place. A short swipe springs both back. Quick swipes one after another each count.
+
 ## trial-b46 · 21 Dec 2026
 
 - 1 on 1 games: the weather tag sits top right, level with the player's photo, the same corner as on group games' photos. It used to sit on the date line. Tapping it still opens the forecast.

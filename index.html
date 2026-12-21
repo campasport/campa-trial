@@ -169,7 +169,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 /* Same gap under the bar as between the Who's playing heading and "9 of 44 going" (Joseph, 15 Dec 2026). */
 .fillbar+#seeAll{margin-top:16px!important}
 /* Calendar swipe (18 Dec 2026): sideways swipes go to the app, up and down still scroll. */
-#calGrid{touch-action:pan-y}
+#calGrid{touch-action:pan-y;position:relative}
 /* The strip follows the finger (21 Dec 2026): never let it push the page sideways. */
 #tab-calendar{overflow-x:hidden}
 /* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
@@ -10597,6 +10597,18 @@ function calJump(k){const sc=document.getElementById('tab-calendar'),st=sc.query
   const y=sc.scrollTop+h.getBoundingClientRect().top-st.getBoundingClientRect().bottom-8;
   sc.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});calSpy();
   setTimeout(()=>{if(calPin===k)calPinY=sc.scrollTop;},700);}
+/* The week strip or month grid for any week or month. The arguments carry the same names as the
+   globals so the markup reads the same as it always did; the swipe uses it to draw the next one. */
+function calPane(calView,calWeek,calMonth,calSel){
+  if(calView==='agenda')return '<div class="wk" role="group" aria-label="Days this week">'+DAYS.map((d,i)=>{const dt=new Date(AY,AM,AD+calWeek*7+i);const has=gamesOn(dt).length;
+      return `<button class="wd${has?' has':''}${calWeek===0&&i===TODAY?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${d} ${dt.getDate()}${has?', '+has+(has===1?' game':' games'):''}"><small>${d.slice(0,2)}</small><b>${dt.getDate()}</b><i>${calDots(gamesOn(dt))}</i></button>`;}).join('')+'</div>';
+  const first=new Date(AY,calMonth,1), start=(first.getDay()+6)%7, days=new Date(AY,calMonth+1,0).getDate(), mName=MONTHS[first.getMonth()]+' '+first.getFullYear();
+  let cells=DAYS.map(d=>`<div class="h" aria-hidden="true">${d.slice(0,2)}</div>`).join('');
+  for(let i=0;i<start;i++) cells+='<span class="md out" aria-hidden="true"></span>';
+  for(let n=1;n<=days;n++){const dt=new Date(AY,calMonth,n);const gs=gamesOn(dt);const past=dt<TODAY_D;
+    cells+=`<button class="md${past?' past':''}${dayKey(dt)===dayKey(TODAY_D)?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${n} ${MONTHS[first.getMonth()]}${gs.length?', '+gs.length+(gs.length===1?' game':' games'):''}">${n}<i>${calDots(gs)}</i></button>`;}
+  return `<div class="month" role="group" aria-label="${mName}">`+cells+'</div>';
+}
 function renderCalendar(){
   {const cg=document.getElementById('calGrid'),cs=document.querySelector('#tab-calendar .calsticky');
    if(cg&&cs){if(calView==='agenda'&&cg.parentElement!==cs)cs.appendChild(cg);else if(calView!=='agenda'&&cg.parentElement===cs)cs.after(cg);}}
@@ -10607,16 +10619,11 @@ function renderCalendar(){
   const grid=document.getElementById('calGrid');
   if(calView==='agenda'){
     const w0=new Date(AY,AM,AD+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-8?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWeek===0?'This week':calWeek===1?'Next week':calWeek===-1?'Last week':`Week of ${w0.getDate()} ${MON3[w0.getMonth()]}`}<button class="navb" id="calNext" aria-label="Next week"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
-    grid.innerHTML='<div class="wk" role="group" aria-label="Days this week">'+DAYS.map((d,i)=>{const dt=new Date(AY,AM,AD+calWeek*7+i);const has=gamesOn(dt).length;
-      return `<button class="wd${has?' has':''}${calWeek===0&&i===TODAY?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${d} ${dt.getDate()}${has?', '+has+(has===1?' game':' games'):''}"><small>${d.slice(0,2)}</small><b>${dt.getDate()}</b><i>${calDots(gamesOn(dt))}</i></button>`;}).join('')+'</div>';
+    grid.innerHTML=calPane('agenda',calWeek,calMonth,calSel);
   } else {
     const first=new Date(AY,calMonth,1), start=(first.getDay()+6)%7, days=new Date(AY,calMonth+1,0).getDate(), mName=MONTHS[first.getMonth()]+' '+first.getFullYear();
     document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous month" ${calMonth>CM0-2?'':'disabled'}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${mName}<button class="navb" id="calNext" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
-    let cells=DAYS.map(d=>`<div class="h" aria-hidden="true">${d.slice(0,2)}</div>`).join('');
-    for(let i=0;i<start;i++) cells+='<span class="md out" aria-hidden="true"></span>';
-    for(let n=1;n<=days;n++){const dt=new Date(AY,calMonth,n);const gs=gamesOn(dt);const past=dt<TODAY_D;
-      cells+=`<button class="md${past?' past':''}${dayKey(dt)===dayKey(TODAY_D)?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${n} ${MONTHS[first.getMonth()]}${gs.length?', '+gs.length+(gs.length===1?' game':' games'):''}">${n}<i>${calDots(gs)}</i></button>`;}
-    grid.innerHTML=`<div class="month" role="group" aria-label="${mName}">`+cells+'</div>';
+    grid.innerHTML=calPane('month',calWeek,calMonth,calSel);
   }
   calFx(_pk,_nk,_ph);
   // list: selected day, else the next 7 days grouped
@@ -10643,31 +10650,52 @@ function renderCalendar(){
    where they were; closing it eases the height back. Nothing moves on first paint. */
 /* Swipe the calendar (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): swipe the week strip or the
    month grid left for the next week or month, right for the previous one, like the arrows.
-   From 21 Dec 2026 (Joseph, BOTH) the strip or grid follows the finger. Let go past a quarter of
-   its width, or flick it, and it carries on to the next or previous week or month. Otherwise it
-   springs back. Where there is no week or month to go to, it only stretches a little. */
-(()=>{let s=null,moved=false;
+   From 21 Dec 2026 (Joseph, BOTH) it works like a carousel: the strip or grid follows the finger
+   and the next or previous week or month comes in beside it after a small gap. Let go past a
+   quarter of its width, or flick it, and the new one settles into place. Otherwise both spring
+   back. Where there is no week or month to go to, it only stretches a little. */
+(()=>{let s=null,moved=false,busy=false,settle=null;const GAP=16,E='cubic-bezier(.2,.8,.2,1)';
   const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn=dx=>{const b=document.getElementById(dx<0?'calNext':'calPrev');return b&&!b.disabled?b:null;};
-  const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;const g=document.getElementById('calGrid'),p=g&&g.firstElementChild;if(!p)return;
-    if(p._back){p._back.cancel();p._back=null;}
-    s={x,y,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now()};moved=false;};
+  const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;
+    /* a new swipe while the last one settles finishes that one at once, so quick swipes all count */
+    if(settle)settle();if(busy)return;const g=document.getElementById('calGrid'),p=g&&g.firstElementChild;if(!p)return;
+    s={x,y,g,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now(),ghost:null,side:0};moved=false;};
+  /* the next (d=1) or previous (d=-1) week or month, drawn beside the current one */
+  const drop=()=>{if(s.ghost){s.ghost.remove();s.ghost=null;}s.side=0;};
+  const make=d=>{drop();const n=document.createElement('div');n.className='calghost';n.setAttribute('aria-hidden','true');n.inert=true;
+    const ag=calView==='agenda';n.innerHTML=calPane(calView,calWeek+(ag?d:0),calMonth+(ag?0:d),null);
+    n.style.cssText=`position:absolute;left:0;top:0;width:${s.w}px;pointer-events:none`;s.g.appendChild(n);
+    const c=n.firstElementChild;if(!c){n.remove();return;}
+    const pr=s.p.getBoundingClientRect(),cr=c.getBoundingClientRect();
+    n.style.left=(pr.left-s.dx-cr.left+d*(s.w+GAP))+'px';n.style.top=(pr.top-cr.top)+'px';
+    s.ghost=n;s.side=d;};
+  const paint=X=>{const t=`translateX(${X}px)`;s.p.style.transform=t;if(s.ghost)s.ghost.style.transform=t;};
   const move=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;
-    if(!s.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
+    if(!s.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      /* a taller month coming in must not cover the games list below while it is dragged */
+      if(s.lock==='x'&&!still())s.g.style.clipPath='inset(0 -100vw 0 -100vw)';}
     if(s.lock!=='x')return;
     const t=performance.now(),v=(x-s.lx)/Math.max(1,t-s.lt);s.vx=s.vx*.3+v*.7;s.lx=x;s.lt=t;
-    s.dx=btn(dx)?dx:dx/4;
-    if(!still()){s.p.style.transform=`translateX(${s.dx}px)`;s.p.style.opacity=String(1-Math.min(.5,Math.abs(s.dx)/s.w*.7));}};
-  const end=cancel=>{if(!s)return;const {p,dx,vx,w,lock}=s;s=null;if(lock!=='x')return;
+    const can=btn(dx),d=dx<0?1:-1;
+    if(still())return;
+    if(can&&s.side!==d)make(d);else if(!can&&s.ghost)drop();
+    s.dx=can?dx:dx/4;paint(s.dx);};
+  const end=cancel=>{if(!s)return;const st=s;s=null;if(st.lock!=='x')return;
     moved=true;setTimeout(()=>{moved=false;},400);
+    const {p,g,dx,vx,w,ghost}=st;
     const b=btn(dx),go=!cancel&&b&&(Math.abs(dx)>w*.25||(Math.abs(dx)>24&&Math.abs(vx)>.35&&Math.sign(vx)===Math.sign(dx)));
-    const op=p.style.opacity||'1',clear=()=>{p.style.transform='';p.style.opacity='';};
-    if(still()||!p.animate){clear();if(go)b.click();return;}
-    if(go){const a=p.animate([{transform:`translateX(${dx}px)`,opacity:op},{transform:`translateX(${Math.sign(dx)*w*.45}px)`,opacity:0}],{duration:120,easing:'ease-in',fill:'forwards'});
-      a.finished.then(()=>{b.click();a.cancel();clear();},clear);return;}
-    clear();p._back=p.animate([{transform:`translateX(${dx}px)`,opacity:op},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-    p._back.finished.then(()=>{p._back=null;},()=>{});};
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY,e.target);else s=null;},{passive:true});
+    const tidy=()=>{p.style.transform='';if(ghost)ghost.remove();g.style.clipPath='';busy=false;};
+    const turn=()=>{tidy();calFx.swiped=1;try{b.click();}finally{calFx.swiped=0;}};
+    if(still()||!p.animate||(go&&!ghost)){tidy();if(go)b.click();return;}
+    if(!dx){tidy();return;}
+    const to=go?Math.sign(dx)*(w+GAP):0,o={duration:go?Math.max(160,Math.min(280,Math.abs(to-dx)*.9)):260,easing:E,fill:'forwards'};
+    const kf=[{transform:`translateX(${dx}px)`},{transform:`translateX(${to}px)`}];
+    busy=true;const a=p.animate(kf,o);if(ghost)ghost.animate(kf,o);
+    let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(safe);settle=null;if(go)turn();else{a.cancel();tidy();}};
+    const safe=setTimeout(fin,o.duration+400);settle=()=>{fin();a.cancel();};
+    a.finished.then(fin,fin);};
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY,e.target);else end(true);},{passive:true});
   document.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move(t.clientX,t.clientY);},{passive:true});
   document.addEventListener('touchend',()=>end(),{passive:true});
   document.addEventListener('touchcancel',()=>end(true),{passive:true});
@@ -10698,7 +10726,7 @@ function calFx(prev,key,prevH){
   } else if(pv===nv){
     const dir=(+nn)>(+pn)?1:-1;
     const els=nv==='agenda'?grid.querySelectorAll('.wk .wd'):grid.querySelectorAll('.month .md');
-    els.forEach(el=>el.animate([{opacity:0,transform:`translateX(${dir*32}px)`},{opacity:1,transform:'none'}],{duration:300,easing:E}));
+    if(!calFx.swiped)els.forEach(el=>el.animate([{opacity:0,transform:`translateX(${dir*32}px)`},{opacity:1,transform:'none'}],{duration:300,easing:E}));
     const t=document.getElementById('calTitle');if(t)t.animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease'});
   }
   const list=document.getElementById('calList');if(list)list.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,delay:60,easing:E,fill:'backwards'});
