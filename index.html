@@ -13246,8 +13246,10 @@ document.getElementById('onb').addEventListener('keydown',e=>{
 /* ===== Hosting: one place for everything an organiser does ===== */
 /* Test games only count for a real host: players were getting their Payments to confirm alerts (21 Dec 2026). */
 function hostedGames(){return games.filter(g=>isHost(g)&&!g.cancelled&&!(g.test&&!testOk())).sort((a,b)=>a.day-b.day);}
+/* Alerts and the Hosting to-do list are for real games only: the built-in Test games made it look like real players owed money (Joseph, 22 Dec 2026). */
+const todoGames=()=>hostedGames().filter(g=>!g.test);
 function hostAttention(){const out=[];
-  hostedGames().forEach(g=>{const p=payOf(g);(p.pending||[]).forEach(n=>out.push({g,t:`${n} says they paid ${money(p.amt||0)}`,s:`${g.title} · confirm the transfer`,i:'$'}));
+  todoGames().forEach(g=>{const p=payOf(g);(p.pending||[]).forEach(n=>out.push({g,t:`${n} says they paid ${money(p.amt||0)}`,s:`${g.title} · confirm the transfer`,i:'$'}));
     const left=g.cap-g.in.length;if(g.minp&&g.in.length<g.minp)out.push({g,t:`${g.title} is short`,s:`${g.in.length} of ${g.minp} needed · ${DAYS[g.day%7]} ${g.time}`,i:'!'});
     else if(left>0&&left>=Math.ceil(g.cap/2))out.push({g,t:`${left} spots to fill`,s:`${g.title} · ${DAYS[g.day%7]} ${g.time}`,i:'!'});});
   return out;}
@@ -13262,7 +13264,7 @@ function needsYouItems(){const out=[];
      when the game is more than half empty. Otherwise a busy host drowns in their own fixtures
      (Joseph, 8 Dec 2026). */
   const daysOff=g=>(g.day||0)+((g.week||0)*7)-TODAY;
-  hostedGames().forEach(g=>{const p=payOf(g),pend=(p.pending||[]),d=daysOff(g);
+  todoGames().forEach(g=>{const p=payOf(g),pend=(p.pending||[]),d=daysOff(g);
     if(pend.length)out.push({g,t:'Payments to confirm',x:`${pend.length} player${pend.length===1?'':'s'} haven't paid`,i:'card',dot:true});
     const left=g.cap-g.in.length;
     if(g.minp&&g.in.length<g.minp)out.push({g,t:'Below the minimum',x:`${g.minp-g.in.length} more needed`,i:'warn',bar:[g.in.length,g.minp],dot:true});
