@@ -983,7 +983,7 @@ window.addEventListener("load", function () {
         <span class="lhmeta">${paidList.length} paid${toCheck ? ` · ${toCheck} to check` : ""} · ${left} spot${left === 1 ? "" : "s"} left</span>
         <div class="lhbar" role="progressbar" aria-label="Players paid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       </div>
-      <button type="button" class="lhset lhpayto" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${payee ? (payee.user_id === who.id ? "you" : esc(hName(payee))) : esc(hostFirst)}</b><span>Hosts and Paid to</span></div></button>
+      <button type="button" class="lhset lhpayto" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${payee ? (payee.user_id === who.id ? "you" : esc(hName(payee))) : esc(hostFirst)}</b><span>Hosts and Paid to</span></div>${edBtn()}</button>
       ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="lhq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
       <div class="lhcard lhplist">
         <div class="lhhead">Players · <span class="lhcount">${going.length}</span></div>
@@ -1007,11 +1007,11 @@ window.addEventListener("load", function () {
       <div class="lhcard">
         <div class="lhhead">Hosts and payments</div>
         ${row.cancelled ? "" : `<button type="button" class="lhset" data-lhost="edit"><span class="lhic sm">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</span><div class="main"><b>Edit game</b><span>Name, time, spots, price and description</span></div></button>`}
-        <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div></button>
+        <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${edBtn(cardSub === "Not set up" ? "Set up" : "Edit")}</button>
         <button type="button" class="lhset" data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"><span class="lhic sm">${ico('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>')}</span><div class="main"><b>Repeat every week</b><span>${row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off. Turn on to run this game every week."}</span></div><span class="lsw" aria-hidden="true"><i></i></span></button>
         <div class="lhset lhpol" role="group" aria-label="When someone drops out early enough"><span class="lhic sm">${I.refund}</span><div class="main"><b>When someone drops out</b><span>${row.dropout_policy ? "Early enough, before " + (row.credit_cutoff_hours || 24) + " hours" : "Not chosen yet. Until you choose, they get credit."}</span>
           <div class="lhopts">${[["credit", "Credit"], ["refund", "Refund"], ["choice", "Their choice"]].map(([k, l]) => `<button type="button" class="lhopt" data-lpol="${k}" aria-pressed="${row.dropout_policy === k}">${l}</button>`).join("")}</div></div></div>
-        <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button>
+        <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
       </div>
       ${row.cancelled ? '<div class="lhcard"><p class="lhempty"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p></div>' : `<button type="button" class="lhcancel" data-lhost="cancel"><span class="lhic sm">${I.x}</span><div class="main"><b>Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>`}`;
     d.appendChild(sec);
@@ -1385,7 +1385,7 @@ window.addEventListener("load", function () {
         <div class="feelines"><div><span>Your price</span><b>${money(price / 100)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(price) / 100)}</b></div><div><span>Player pays by card</span><b>${money((price + svcFee(price)) / 100)}</b></div><div class="t"><span>You get</span><b>${money(price / 100)}</b></div></div>
         <p class="hint" style="margin-top:8px">The service fee covers Campa and the card costs, so you keep your full price. Players paying by PayID pay your price only, straight to you.</p>
         <h2 class="sec">Bank transfer (PayID)</h2>
-        <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set. Tap to add."}</span></div></button></div>
+        <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
         <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
       after() {
         const su = document.getElementById("gpSetup"); if (su) su.onclick = () => push({ type: "stripe", c: "onboarding" });

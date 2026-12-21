@@ -73,6 +73,9 @@
 .lhtx .main,.lhset .main{flex:1;min-width:0}
 .lhtx .main b,.lhset .main b{display:block;font-size:var(--text-md);font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhtx .main span,.lhset .main span{display:block;font-size:var(--text-sm);color:var(--text-tertiary)}
+#hostsRow>svg:last-child,.vpickrow>svg:last-child{color:var(--action)}
+/* Edit on a row that shows something saved (Joseph Spanti, 21 Dec 2026, BOTH). The whole row is the button, so this is only its label. */
+.edbtn.btn{display:inline-flex;flex:0 0 auto!important;width:auto;margin:0 0 0 auto;align-self:center;pointer-events:none}
 .lhset .main span.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .lhav{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green-100);color:var(--green-800);font-weight:700;font-size:var(--text-md);flex:none}
 .lhright{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.lhright b{font-size:var(--text-md);font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary)}
@@ -4831,14 +4834,14 @@ window.SPLASH_PHOTO='img/splash.webp';
     </div>
     <div class="set-group">
       <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
-      <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span></button>
+      <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
       <button class="toggle" data-view="ratings" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Linked ratings<small>UTR or Playtomic, optional</small></span></button>
       <button class="toggle" data-view="wallet" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments and wallet<small>Cards, credit and payouts</small></span></button>
       <button class="toggle" data-view="getpaid" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg><span>Get paid<small>How players pay you, payouts and PayID</small></span></button>
       <button class="toggle" data-view="hstats" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg><span>Hosting stats<small>Spots filled, regulars and busiest nights</small></span></button>
       <button class="toggle" data-view="starred" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.6 5.1.75a.6.6 0 0 1 .33 1.02l-3.7 3.6.87 5.08a.6.6 0 0 1-.87.63L12 16.5l-4.56 2.4a.6.6 0 0 1-.87-.64l.87-5.07-3.7-3.6a.6.6 0 0 1 .34-1.03l5.1-.74z"/></svg><span>Starred messages<small>Messages you starred in group chats</small></span></button>
       <button class="toggle" data-view="follows" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Following and followers<small id="setFollow">2 following · 9 followers</small></span></button>
-      <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span></button>
+      <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
       <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span></button>
       <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A short tour of where things live</small></span></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span></button>
       <button class="toggle" data-view="help" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help and feedback<small>Questions, problems and ideas</small></span></button>
@@ -5022,7 +5025,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612220015"></script>
+<script src="campa-live.js?v=202612220016"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5372,7 +5375,7 @@ const PLACE_SAMPLES=[
   {name:'Southport Broadwater Parklands',street:'Marine Parade, Southport QLD 4215',custom:true},
   {name:'Labrador Park',street:'Muir Street, Labrador QLD 4215',custom:true}];
 function venueRowHTML(cur,name){const v=VENUES.find(x=>x.area===cur);const label=v?v.name:cur&&cur!=='Other'?cur:'Search for a venue';
-  return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span></button>
+  return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span>${foldChev()}</button>
     <input type="hidden" name="${name||'venue'}" value="${esc(cur||'')}"><input type="hidden" name="${name||'venue'}Place" value="">`;}
 function openVenueSearch(row){const form=row.closest('form')||document;const nm=row.dataset.venuepick;
   const hid=form.querySelector(`input[name="${nm}"]`),hidP=form.querySelector(`input[name="${nm}Place"]`);
@@ -7588,10 +7591,10 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   <div class="list">${hosted.map(gameCardSmall).join('')||emptyState(EI.cal,'No paid games yet','Set a price when you create a game and payouts show here.')}</div>
   <h2 class="sec">Settings</h2>
   <div class="list">
-    <button type="button" class="row" data-view="getpaid"><div class="main"><b>Get paid</b><span>${how}</span></div></button>
+    <button type="button" class="row" data-view="getpaid"><div class="main"><b>Get paid</b><span>${how}</span></div>${edBtn(how==='Not set up'?'Set up':'Edit')}</button>
     <button type="button" class="row" data-act="Payouts go every Monday. Once Campa is live you can change this in your payout settings."><div class="main"><b>Payout schedule</b><span>Weekly, every Monday</span></div></button>
     <button type="button" class="row" data-act="Your bank account is held by Stripe. Campa never sees or stores it."><div class="main"><b>Bank account</b><span>${set?'Held by Stripe':'Not set up'}</span></div></button>
-    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${pid?esc(pid):'Not set up'}</span></div></button>
+    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${pid?esc(pid):'Not set up'}</span></div>${edBtn(pid?'Edit':'Add')}</button>
     <button type="button" class="row" data-view="hstats"><div class="main"><b>Hosting stats</b><span>Spots filled, regulars and busiest nights</span></div></button>
   </div>
   <h2 class="sec">Defaults for new games</h2>
@@ -9394,7 +9397,7 @@ const VIEWS={
           ${frow('vibe','Vibe',`<div class="seg2 vibeseg" role="radiogroup" aria-label="Vibe">${VIBES.map(([k,t,d])=>`<button type="button" role="radio" data-vibe="${k}" aria-checked="${(v.edit?vibeOf(v.edit):'mixed')===k}">${t}</button>`).join('')}</div><input type="hidden" name="vibe" value="${v.edit?vibeOf(v.edit):'mixed'}"><small class="hint vibehint">${vibeDesc(v.edit?vibeOf(v.edit):'mixed')}</small>`)}
         </div>
         <div class="fgroup">
-          <button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span></button>
+          <button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>
         </div>
         ${isEdit?'':`<div class="fgroup">
           ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks']],'none')}</select>`)}
@@ -10468,7 +10471,7 @@ const VIEWS={
         </div></div>
         <label class="field"><span>About</span><textarea name="about" rows="3" maxlength="300">${esc(g.about||'')}</textarea></label>
       </form>
-      ${runsGroup(g)?`<div class="list" style="margin-top:8px"><button type="button" class="row" data-view="commpick" data-groupname="${esc(g.name)}"><div class="sicon">${STACK_I}</div><div class="main"><b>Community</b><span>${g.community?esc((COMMUNITIES.find(x=>x.id===g.community)||{}).name||'None'):'Not in a community'}</span></div></button></div>`:''}
+      ${runsGroup(g)?`<div class="list" style="margin-top:8px"><button type="button" class="row" data-view="commpick" data-groupname="${esc(g.name)}"><div class="sicon">${STACK_I}</div><div class="main"><b>Community</b><span>${g.community?esc((COMMUNITIES.find(x=>x.id===g.community)||{}).name||'None'):'Not in a community'}</span></div>${edBtn(g.community?'Edit':'Add')}</button></div>`:''}
       <div style="height:84px" aria-hidden="true"></div>`,
     after(){
       /* The save bar only appears once something has actually changed, so an
@@ -13648,6 +13651,8 @@ function longAgo(t){const v=String(t||'').trim();
   const m=v.match(/^(\d+)\s*([mhdw])$/i);if(!m)return v;
   const n=+m[1],u={m:'minute',h:'hour',d:'day',w:'week'}[m[2].toLowerCase()];
   return `${n} ${u}${n===1?'':'s'} ago`;}
+/* The Edit label for rows that show something saved; Add or Set up when nothing is saved yet. */
+function edBtn(t='Edit'){return `<span class="btn btn-secondary btn-sm edbtn">${t}</span>`;}
 /* On screen it is short (6m, 2h, 2d, 1w); a screen reader still hears "6 minutes ago". */
 function agoHTML(t){let v=String(t||'').trim();const m=v.match(/^(\d+)d$/);if(m&&+m[1]>=7)v=Math.floor(+m[1]/7)+'w';
   if(!/^(now|\d+[mhdw])$/i.test(v))return esc(v);
