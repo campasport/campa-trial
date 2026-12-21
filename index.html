@@ -3506,17 +3506,15 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .splash-load{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;font-size:14px;line-height:20px;font-weight:500}
 .splash-load i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;vertical-align:1px}
 @media (prefers-reduced-motion:no-preference){
-  .splash .sp-ring,.splash .sp-a{stroke-dasharray:1 1;animation:spDraw 1s cubic-bezier(.65,0,.35,1) .15s both}
-  .splash .sp-a{animation-duration:.7s;animation-delay:calc(1.1s + var(--i) * .09s)}
-  .splash .sp-v,.splash .sp-h{animation:spGrow .7s cubic-bezier(.22,1,.36,1) .75s both}
-  .splash .sp-h{animation-delay:.85s}
-  .splash .spm{animation:spTwist 2s cubic-bezier(.22,1,.36,1) .15s both}
-  .splash .sp-name{animation:splashUp .8s cubic-bezier(.22,1,.36,1) 2s both}
-  .splash-line{animation:splashUp .7s cubic-bezier(.22,1,.36,1) 2.5s both}
+  /* No drawing animation (Joseph Spanti, 21 Dec 2026): the whole logo fades in softly, then the tagline, then Loading. */
+  .splash .splash-logo{animation:spFade .9s ease-out .2s both}
+  .splash-line{animation:spFade .8s ease-out 1.1s both}
+  .splash-load{animation:spFade .6s ease-out 1.8s both}
   .splash-load i{animation:spDot 1.2s ease-in-out infinite}
   .splash-load i:nth-of-type(2){animation-delay:.18s}
   .splash-load i:nth-of-type(3){animation-delay:.36s}
 }
+@keyframes spFade{from{opacity:0}to{opacity:1}}
 @keyframes splashUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes spGrow{from{stroke-dasharray:0 .5 0 .5}to{stroke-dasharray:0 0 1 0}}
@@ -6281,7 +6279,7 @@ function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includ
    preview night stays on show for everyone, to show how the whole group could run on Campa. Nothing is
    deleted: take an id out of LATER to show it again. */
 const LATER=new Set([9,2006]);
-const isLater=g=>(LATER.has(g.id)&&!isYours(g)&&!g.liveHost)||(g.test&&!testOk());
+const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
 const testOk=()=>/[?&]demo\b/.test(location.search)||window.__campaIsHost===true||games.some(x=>x.liveHost);
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)).sort((a,b)=>dkey(a)-dkey(b));}
@@ -6523,7 +6521,7 @@ function renderList(){renderPrev();
   /* Two headings, Live games then Preview games, and every live game stays in the first one, yours marked
      Playing or Hosting where it sits (Joseph, 20 Dec 2026). Yours only drop out when the filter says Other games. */
   const list=games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
-    .sort((a,b)=>(b.test?1:0)-(a.test?1:0)||(a.preview?1:0)-(b.preview?1:0)||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
+    .sort((a,b)=>((a.preview?2:a.test?1:0)-(b.preview?2:b.test?1:0))||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
   /* The tab already says Discover, so the heading only earns its line once a
      filter narrows the list and the reader needs telling what they are seeing. */
   {const lt=document.getElementById('listTitle');

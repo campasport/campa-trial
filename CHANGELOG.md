@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b49 · 21 Dec 2026
+
+- Opening screen: no drawing animation. The whole logo fades in softly, then the tagline, then Loading.
+- Home: Live games first, then Test games, then Preview games. The second Sunday and Wednesday are hidden from hosts too, so only the next one of each shows (anyone booked still sees theirs).
+
 ## trial-b48 · 21 Dec 2026
 
 - Test games show TEST ONLY in big white letters across the photo, like PREVIEW ONLY, and the game page banner says TEST ONLY.
