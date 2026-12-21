@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b84 · 21 Dec 2026
+
 - TRIAL: the top of the group, organiser and venue pages now matches the game page: the same narrow name, the same plain line under it.
 
 ## trial-b83 · 21 Dec 2026
