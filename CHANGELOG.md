@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b59 · 21 Dec 2026
+
+- Cameron's profile photo is the full photo, not zoomed in.
+
 ## trial-b58 · 21 Dec 2026
 
 - Organisers questionnaire: "Which would you use?" has a box for any extras that would help. The dates and price question is gone for Sunday and Wednesday, so 31 questions each.
