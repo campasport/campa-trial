@@ -5089,7 +5089,9 @@ const cpeHTML=k=>`<span class="cpe"><span class="cpe-ic">${ico(k||'all')}</span>
 // Free-licence photos bundled with the page (the artifact host blocks remote images). If one fails, the sport icon shows.
 const BRAND='Campa'; // provisional (chosen by Joseph 13 Nov 2026 to use first; overseas trade mark check and attorney review outstanding). Replace via this constant.
 const WORDMARK='<svg class="wordmark" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="724.4 358.7 473.7 88.9"><path fill-rule="evenodd" d="M798.53 391.28C796.64 379.57 787.41 369.64 769.66 369.64C749.67 369.64 737.01 381.11 737.01 404.18C737.01 420.15 745.65 436.59 768.95 436.59C783.74 436.59 794.98 429.49 798.53 413.05L811.07 413.05C809.06 431.74 792.97 447.47 768.84 447.47C747.54 447.47 724.47 435.76 724.47 402.88C724.47 378.27 739.85 358.75 768.72 358.75C785.63 358.75 808.94 365.97 811.07 391.28L798.53 391.28Z"/><path fill-rule="evenodd" d="M860.75 372.47L844.90 409.86L876.96 409.86L860.75 372.47M881.57 420.74L840.16 420.74L829.40 445.35L815.91 445.35L854.12 360.88L868.44 360.88L906.65 445.35L892.33 445.35L881.57 420.74Z"/><path fill-rule="evenodd" d="M1000.22 360.88L1017.61 360.88L1017.61 445.35L1005.07 445.35L1005.07 375.31L1004.83 375.31L971.94 445.35L960.82 445.35L928.06 376.73L927.82 376.73L927.82 445.35L915.28 445.35L915.28 360.88L932.91 360.88L966.38 430.91L1000.22 360.88Z"/><path fill-rule="evenodd" d="M1079.00 400.63C1091.42 400.63 1095.56 393.89 1095.56 385.37C1095.56 377.33 1090.83 371.77 1081.25 371.77L1048.83 371.77L1048.83 400.63L1079.00 400.63M1036.29 360.88L1079.83 360.88C1098.40 360.88 1108.10 369.40 1108.10 385.13C1108.10 400.98 1098.40 411.51 1080.65 411.51L1048.83 411.51L1048.83 445.35L1036.29 445.35L1036.29 360.88Z"/><path fill-rule="evenodd" d="M1152.10 372.47L1136.25 409.86L1168.31 409.86L1152.10 372.47M1172.92 420.74L1131.52 420.74L1120.75 445.35L1107.27 445.35L1145.48 360.88L1159.79 360.88L1198.00 445.35L1183.69 445.35L1172.92 420.74Z"/></svg>';
-const LINK_HOST='join'+BRAND.toLowerCase()+'.com'; // placeholder domain, not registered (campa.com, .app and .io belong to others)
+/* Real, working links (22 Dec 2026): a game's link opens that game, after signing in or up if needed. */
+const LINK_HOST='app.campasport.com.au';
+const gameLink=g=>'https://'+LINK_HOST+'/?game='+g.id;
 /* The name is provisional, so it lives in BRAND and nowhere else in the markup.
    These four were hard-coded; they are filled at load instead, which makes a
    rename one edit here. The only other file to touch is manifest.webmanifest,
@@ -7529,7 +7531,8 @@ const STREET_NO={'Burleigh Heads':'27','Robina':'19','Southport':'12','Nerang':'
 /* Street, suburb and postcode, without the state: everyone here is in Queensland. */
 function addrText(g){const st=venueOf(g).street;if(g.venueOpen)return st;const m=st.match(/^(.*), (.*) [A-Z]{2,3} (\d{4})$/);if(!m)return st.replace(/ QLD\b/,'');const no=g.place&&g.place.custom?'':STREET_NO[g.venue];return `${no?no+' ':''}${m[1]}, ${m[2]} ${m[3]}`;}
 const durText=g=>lenText(+g.dur||90);
-/* Players see one all-in price and "Includes all fees", never the amount Campa keeps
+/* Players see the host's flat price here; the service fee is added in the payment step, so this line
+   never says fees are included (22 Dec 2026). Players never see the amount Campa keeps
    (Joseph, 8 Dec 2026). Hosts still see the full breakdown on their payout screens. */
 /* Keeps each short sentence in one piece, so when a two-sentence line has to wrap it breaks
    between the sentences and not in the middle of one (Joseph, 8 Dec 2026). A sentence wider
@@ -7540,12 +7543,13 @@ function sentHTML(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>`<span class
 function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
   if(!(g.mine==='in'&&p.mode!=='free'&&iPaid(g)&&!iPending(g)))return d;
   const m='<b class="paidmark">'+TICK+'Paid</b>';
-  return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
+  if(p.mode==='venue')return d.replace(/^Paid /,m+' ');
+  const r=d.replace(/\.? ?(Paid when you join|Pay in the app or by bank transfer)$/,'');return r?m+' · '+r:m;}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
   if(p.mode==='venue')return [`${money(p.amt)} per player`,({card:'Paid to Campa · card','Campa credit':'Paid with Campa credit','card or bank transfer':'Pay by card or bank transfer'})[payWay(g)]||`Paid to ${esc(payToLabel(g))} · bank transfer`];
-  if(p.mode==='split')return [`${money(dueOf(g))} per player`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
-  return [`${money(p.amt)} per player`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
+  if(p.mode==='split')return [`${money(dueOf(g))} per player`,`${money(p.amt)} court hire split ${g.cap} ways${p.bank?'. Pay in the app or by bank transfer':''}`];
+  return [`${money(p.amt)} per player`,p.bank?'Pay in the app or by bank transfer':'Paid when you join'];}
 
 /* ---------- Replies close (Joseph, 7 Dec 2026) ----------
    Hosts pick when replies close in New game. The game page shows the deadline, with a
@@ -11687,7 +11691,7 @@ document.getElementById('payBg').addEventListener('click',closePay);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('payPop').classList.contains('hidden'))closePay();});
 let shareOpener=null;
 const tok=seed=>{let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;const al='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<10;i++){h=(h*1103515245+12345)>>>0;o+=al[h%al.length];}return o;};
-function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g)} ${g.time}\n${venueOf(g).name}, ${venueOf(g).street}\n${g.in.length} in, ${left>0?left+' spot'+(left===1?'':'s')+' left':'full, waitlist open'} · ${priceText(g)}\nTap to say you're in: ${LINK_HOST}/g/${tok(g.id)}`;}
+function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g)} ${g.time}\n${venueOf(g).name}, ${venueOf(g).street}\n${g.in.length} in, ${left>0?left+' spot'+(left===1?'':'s')+' left':'full, waitlist open'} · ${priceParts(g)[0]}\nSee the game: ${gameLink(g)}`;}
 /* Terms and Privacy, in a bottom sheet. The text below is a PLAIN-ENGLISH DRAFT that
    describes what the app actually does, written so a lawyer has something concrete to
    work from. It is not legal advice and it is not fit to publish: section 8 of the
@@ -11751,15 +11755,20 @@ function openShare(o){
   shareOpener=document.activeElement;
   const I={copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',wa:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'};
   let title,sub,sport,link,hint,what,srcObj;
-  if(o.type==='game'){const g=games.find(x=>x.id===o.id);srcObj=g;title=g.title;sub=`${DAYS[g.day%7]} ${g.time} · ${g.venue} · ${spotsText(g)}`;sport=g.sport;link=LINK_HOST+'/g/'+tok(g.id);hint='Anyone with the link can reply In with just a name. No account needed.';what='Share game';}
-  else{const g=groups.find(x=>x.name===o.name)||invites.find(x=>x.group===o.name)||{sport:'all',members:''};srcObj=g;title=o.name;sub=`${mem(g.members)} · ${g.privacy||''}`;sport=g.sport;link=LINK_HOST+'/j/'+tok(o.name);hint=g.privacy==='Private'?'People who use this link ask to join. An organiser approves them.':'Anyone with the link can join.';what='Invite people';}
+  if(o.type==='game'){const g=games.find(x=>x.id===o.id);srcObj=g;title=g.title;sub=`${DAYS[g.day%7]} ${g.time} · ${g.venue} · ${spotsText(g)}`;sport=g.sport;link=gameLink(g);hint='The link opens this game. New people sign up first, then land on it.';what='Share game';}
+  else{const g=groups.find(x=>x.name===o.name)||invites.find(x=>x.group===o.name)||{sport:'all',members:''};srcObj=g;title=o.name;sub=`${mem(g.members)} · ${g.privacy||''}`;sport=g.sport;link='https://'+LINK_HOST;hint=g.privacy==='Private'?'People who use this link ask to join. An organiser approves them.':'Anyone with the link can join.';what='Invite people';}
   document.getElementById('shareTitle').textContent=what;
-  document.getElementById('shareBody').innerHTML=`<div class="lpv"><div class="th">${ico(sport)}${pic(srcObj)}</div><div class="main"><b>${esc(title)}</b><span>${esc(sub)}</span><span>${link}</span></div></div>
-    <div class="shareopts">${[['copy','Copy link','Link copied.'],['wa','WhatsApp','Would open WhatsApp with the link.'],['sms','Messages','Would open Messages with the link.'],['mail','Email','Would open your email app with the link.']].map(([k,l,m])=>`<button type="button" data-sh="${m}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${I[k]}</svg></span>${l}</button>`).join('')}</div>
-    ${o.type==='game'?`<div class="wapreview"><small>What your WhatsApp group sees</small><pre>${esc(waText(srcObj))}</pre><button type="button" class="link" id="seeGuest">See what someone without the app sees</button></div>`:''}
+  document.getElementById('shareBody').innerHTML=`<div class="lpv"><div class="th">${ico(sport)}${pic(srcObj)}</div><div class="main"><b>${esc(title)}</b><span>${esc(sub)}</span><span>${link.replace('https://','')}</span></div></div>
+    <div class="shareopts">${[['copy','Copy link'],['wa','WhatsApp'],['sms','Messages'],['mail','Email']].map(([k,l])=>`<button type="button" data-sh="${k}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${I[k]}</svg></span>${l}</button>`).join('')}</div>
+    ${o.type==='game'?`<div class="wapreview"><small>What your WhatsApp group sees</small><pre>${esc(waText(srcObj))}</pre></div>`:''}
     <p class="hint">${hint}</p>`;
-  const sg=document.getElementById('seeGuest'); if(sg) sg.onclick=()=>{closeShare();push({type:'guest',id:o.id});};
-  document.querySelectorAll('#shareBody [data-sh]').forEach(b=>b.onclick=()=>{closeShare();toast(b.dataset.sh);});
+  /* Copy, WhatsApp, Messages and Email really send now, with the message shown above. */
+  const msg=o.type==='game'?waText(srcObj):`Join ${title} on ${BRAND}: ${link}`,enc=encodeURIComponent;
+  document.querySelectorAll('#shareBody [data-sh]').forEach(b=>b.onclick=()=>{const k=b.dataset.sh;
+    if(k==='copy'){copyText(link).then(()=>{closeShare();toast('Link copied.');}).catch(()=>toast('Could not copy. Press and hold the link to copy it.','warn'));return;}
+    closeShare();
+    if(k==='wa')window.open('https://wa.me/?text='+enc(msg),'_blank','noopener');
+    else location.href=k==='sms'?'sms:?&body='+enc(msg):'mailto:?subject='+enc(title)+'&body='+enc(msg);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   document.getElementById('shareClose').focus({preventScroll:true});
 }

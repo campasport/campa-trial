@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b89 · 22 Dec 2026
+
+- TRIAL: sharing works. Copy link, WhatsApp, Messages and Email now send a real link that opens that game. Before, they only showed a message, and the link was a made-up address.
+- TRIAL: the share screen no longer says people can reply without an account, because they sign up first.
+- TRIAL: Add to Home Screen now has Campa's name and icon to use on Android.
+- TRIAL: price lines no longer say "Includes all fees", because the service fee is added when you pay.
+
 ## trial-b88 · 22 Dec 2026
 
 - TRIAL: paying by card now says it's paid to Campa, not the host. Credit says "Paid with Campa credit". A bank transfer keeps the host's name, because it goes to their own PayID.
