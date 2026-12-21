@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b76 · 21 Dec 2026
+
+- TRIAL: no right arrows on any row or link, Settings included. A down arrow now always means the row folds open in place, and it turns up when open (Date and Price per player on New game). Next buttons for photos, weeks and months keep theirs, as does Next in sign-up, beside Back.
+
 ## trial-b75 · 21 Dec 2026
 
 - TRIAL: no arrow on rows with a photo in Messages, Alerts and lists of groups, so there is more room for the words. It stays in Settings, and points down on rows that fold open.

@@ -1062,7 +1062,6 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* Same card as the Hosting strip. Green fill is reserved for booked, done or paid. */
 .bookcta{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--grey-50);border-radius:var(--radius-3xl);padding:12px 16px;margin:12px 0 0;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .bookcta .bt{flex:1;min-width:0}
-.bookcta .chev{flex:none;width:20px;height:20px;color:var(--text-tertiary)}
 .bookcta b{display:block;font-size:var(--text-sm)}
 .bookcta small{display:block;font-size:var(--text-xs);color:var(--text-tertiary)}
 .bookcta .soon{flex:0 0 auto}
@@ -1114,7 +1113,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .phone:has(#onb:not(.hidden)) #shareBg{z-index:50}
 .phone:has(#onb:not(.hidden)) #sharePop{z-index:51}
 .takehome{font-size:var(--text-sm);background:var(--bg-brand-soft);border-radius:var(--radius-xl);padding:12px 12px;margin:-4px 0 16px;line-height:1.45}.takehome:empty{display:none}.takehome span{color:var(--text-tertiary);font-size:var(--text-xs)}
-.orgtext{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:var(--lh-sm)}.orgtext>*{line-height:var(--lh-sm)}.orgname,.orgchev{all:unset;cursor:pointer}.orgchev{width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-right:-8px;flex:0 0 auto}.orgline.tappable{cursor:pointer}.orgline.tappable:hover{background:var(--bg-tertiary)}.orgname:focus-visible,.orgchev:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}.orggroup{font-size:var(--text-sm)}
+.orgtext{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:var(--lh-sm)}.orgtext>*{line-height:var(--lh-sm)}.orgname{all:unset;cursor:pointer}.orgline.tappable{cursor:pointer}.orgline.tappable:hover{background:var(--bg-tertiary)}.orgname:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}.orggroup{font-size:var(--text-sm)}
 .orgline{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border-secondary);background:var(--bg-secondary);border-radius:var(--radius-xl);padding:8px 12px;margin:4px 0 12px;cursor:pointer;font:inherit;color:inherit;text-align:left}.orgline>span:nth-child(2){flex:1;font-size:var(--text-sm)}
 .invfrom{display:flex!important;align-items:center;gap:4px}
 /* Payment pending: soft apricot, built like the green Going badge so the two read as a pair. */
@@ -1494,7 +1493,6 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* Selected level number filled in the same dark green as a selected segment (Joseph, 5 Dec 2026). */
 .lvlpick button[aria-checked="true"] .lvnum{background:var(--bg-brand-solid);color:var(--text-on-brand);box-shadow:none}
 .ucount{flex:0 0 auto;min-width:22px;height:22px;padding:0 6px;border-radius:var(--radius-full);background:var(--action);color:var(--text-on-brand);font-size:var(--text-xs);font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-.rowchev{flex:0 0 auto;color:var(--text-quaternary);margin-left:4px}
 .banner .on .tag.in{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border-color:transparent;color:var(--green-700)}
 
 .rules{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -2121,7 +2119,7 @@ button.row.prow{width:100%;text-align:left;font:inherit;background:none;border-l
 /* Chevrons in list rows take the brand green. Buttons are excluded: a green
    chevron on a green primary button is invisible. :where() keeps the
    specificity unchanged so the rest of the rule behaves as before. */
-svg.i:has(> path[d="m9 18 6-6-6-6"]):where(:not(.btn *)){color:var(--action)}
+svg.i:has(> path[d="m9 18 6-6-6-6"]):where(:not(.btn *)),.frow[aria-expanded] > svg:last-child{color:var(--action)}
 .grules summary::after{border:0!important;transform:none;width:16px!important;height:16px!important;margin-right:2px!important;background:var(--action);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -2202,9 +2200,9 @@ h2.sec + .hint{margin-top:0!important}
 .ttabs .tind,.cats .tind{position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:var(--radius-full) 3px 0 0;background:var(--bg-brand-solid);pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1)}
 .ttabs .tind.noanim,.cats .tind.noanim{transition:none!important}
 @media (prefers-reduced-motion:reduce){.ttabs .tind,.cats .tind{transition:none}}
-/* See all links: right arrow when they open a screen, down arrow when they expand in place */
+/* See all links: a down arrow only when they expand in place (no right arrows, 21 Dec 2026) */
 .link.more{display:inline-flex;align-items:center;gap:2px}
-.link.more::after{content:"";width:16px;height:16px;flex:0 0 16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+.link.more[aria-expanded]::after{content:"";width:16px;height:16px;flex:0 0 16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat}
 .link.more[aria-expanded]::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");transition:transform .2s}
 .link.more[aria-expanded="true"]::after{transform:rotate(180deg)}
 /* Setting-row forms (New game) */
@@ -2218,7 +2216,7 @@ h2.sec + .hint{margin-top:0!important}
 .frow .fl{flex:1;font-weight:600;white-space:nowrap}
 .frow .fv{color:var(--text-tertiary);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .frow select,.frow input{border:0;background:transparent;font:inherit;color:var(--text-tertiary);text-align:right;text-align-last:right;padding:0;height:44px;min-width:0;max-width:62%;-webkit-appearance:none;appearance:none;cursor:pointer}
-.frow select{padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23287D6B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") right center/16px no-repeat}
+.frow select{padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23287D6B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center/16px no-repeat}
 .frow input[type=number]{width:64px}
 /* Focus ring only for keyboard focus or a field being typed in, never after a tap that
    opens a row: that left a half-box outline cut off by the panel opening under it
@@ -2227,7 +2225,7 @@ h2.sec + .hint{margin-top:0!important}
 .fgroup>.frow:first-child{border-top-left-radius:var(--radius-2xl,20px);border-top-right-radius:var(--radius-2xl,20px)}
 .fgroup>.frow:last-child{border-bottom-left-radius:var(--radius-2xl,20px);border-bottom-right-radius:var(--radius-2xl,20px)}
 .frow select:focus,.frow input:focus{outline:none}
-.frow[aria-expanded="true"] > svg:last-child{transform:rotate(90deg)}.frow > svg:last-child{transition:transform .2s}
+.frow[aria-expanded="true"] > svg:last-child{transform:rotate(180deg)}.frow > svg:last-child{transition:transform .2s}
 .fexp{padding:4px 16px 16px;border-top:1px solid var(--border-secondary)}
 .ftitle input,.ftitle textarea{display:block;width:100%;border:0;background:transparent;font:inherit;color:var(--text-primary);padding:14px 16px;resize:vertical}
 .ftitle input{font-weight:700;font-size:var(--text-md);border-bottom:1px solid var(--border-secondary)}
@@ -3631,7 +3629,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .ehint .eminus-mini{margin:0 2px;vertical-align:-3px}
 .erow{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:4px 10px 4px 8px;border:1.5px dashed var(--grey-300,#B9C2BF);border-radius:var(--radius-xl);overflow:hidden;animation:ewiggle .5s ease-out}
 .erow .erowin{flex:1;min-width:0;border:0;padding:10px 0;cursor:default}
-.erow .erowin .rowchev,.erow .erowin .ucount{display:none}
+.erow .erowin .ucount{display:none}
 .eminus{flex:0 0 auto;width:44px;height:44px;margin:-4px -6px -4px -8px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .eminus span,.eminus-mini{width:22px;height:22px;border-radius:50%;background:var(--alert);position:relative;display:inline-block;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .eminus span::after,.eminus-mini::after{content:'';position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:-1px;background:#fff;border-radius:1px}
@@ -4716,7 +4714,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="tpane hidden" id="h-org" role="tabpanel"><h2 class="sr-only">Hosting</h2>
     <p class="hint" style="margin:4px 0 10px">People and venues who run regular games near you. Follow to see their new games first.</p><div id="orgList"></div></div>
     <div class="tpane hidden" id="h-offers" role="tabpanel"><h2 class="sr-only">Venues</h2>
-    <button class="bookcta" data-view="book"><span class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></span><span class="bt"><b>Book a court</b><small>See open slots near you and split the cost</small></span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button class="bookcta" data-view="book"><span class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></span><span class="bt"><b>Book a court</b><small>See open slots near you and split the cost</small></span></button>
     <h2 class="sec">Clubs and venues near you</h2>
     <div id="venueList"></div>
     </div>
@@ -4818,13 +4816,13 @@ window.SPLASH_PHOTO='img/splash.webp';
     </div>
     <div id="calGrid"></div>
     <div id="calList"></div>
-    <button class="feed calsync" data-view="calfeed"><span class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m8.5 15.5 2.5 2.5 4.5-5"/></svg></span><span style="flex:1"><b>Sync my games to my phone calendar</b><span>Updates automatically when games change</span></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button class="feed calsync" data-view="calfeed"><span class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m8.5 15.5 2.5 2.5 4.5-5"/></svg></span><span style="flex:1"><b>Sync my games to my phone calendar</b><span>Updates automatically when games change</span></span></button>
   </section>
 
   <!-- SETTINGS -->
   <section class="screen hidden" id="tab-settings" aria-label="Settings">
     <div class="pagehead"><h1 class="page">Settings</h1></div>
-    <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pfring" id="pfRing" aria-hidden="true"></span><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small></span><span class="pfgo">Finish</span></button>
+    <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pfring" id="pfRing" aria-hidden="true"></span><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small></span><span class="pfgo">Finish</span></button>
     <div class="set-group">
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Area<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email and phone<small>joe@example.com · 0491 570 110</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
@@ -4837,19 +4835,19 @@ window.SPLASH_PHOTO='img/splash.webp';
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Game reminders<small>One reminder, 2 hours before</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game reminders"></button></div>
     </div>
     <div class="set-group">
-      <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="ratings" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Linked ratings<small>UTR or Playtomic, optional</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="wallet" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments and wallet<small>Cards, credit and payouts</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="getpaid" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg><span>Get paid<small>How players pay you, payouts and PayID</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="hstats" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg><span>Hosting stats<small>Spots filled, regulars and busiest nights</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="starred" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.6 5.1.75a.6.6 0 0 1 .33 1.02l-3.7 3.6.87 5.08a.6.6 0 0 1-.87.63L12 16.5l-4.56 2.4a.6.6 0 0 1-.87-.64l.87-5.07-3.7-3.6a.6.6 0 0 1 .34-1.03l5.1-.74z"/></svg><span>Starred messages<small>Messages you starred in group chats</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="follows" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Following and followers<small id="setFollow">2 following · 9 followers</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A short tour of where things live</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-view="help" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help and feedback<small>Questions, problems and ideas</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="toggle" data-act="Would show the privacy policy and terms." style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
+      <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span></button>
+      <button class="toggle" data-view="ratings" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Linked ratings<small>UTR or Playtomic, optional</small></span></button>
+      <button class="toggle" data-view="wallet" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments and wallet<small>Cards, credit and payouts</small></span></button>
+      <button class="toggle" data-view="getpaid" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg><span>Get paid<small>How players pay you, payouts and PayID</small></span></button>
+      <button class="toggle" data-view="hstats" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg><span>Hosting stats<small>Spots filled, regulars and busiest nights</small></span></button>
+      <button class="toggle" data-view="starred" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.6 5.1.75a.6.6 0 0 1 .33 1.02l-3.7 3.6.87 5.08a.6.6 0 0 1-.87.63L12 16.5l-4.56 2.4a.6.6 0 0 1-.87-.64l.87-5.07-3.7-3.6a.6.6 0 0 1 .34-1.03l5.1-.74z"/></svg><span>Starred messages<small>Messages you starred in group chats</small></span></button>
+      <button class="toggle" data-view="follows" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Following and followers<small id="setFollow">2 following · 9 followers</small></span></button>
+      <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span></button>
+      <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span></button>
+      <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A short tour of where things live</small></span></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span></button>
+      <button class="toggle" data-view="help" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help and feedback<small>Questions, problems and ideas</small></span></button>
+      <button class="toggle" data-act="Would show the privacy policy and terms." style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span></button>
     </div>
     <button class="btn btn-ghost btn-block" data-signout>Sign out</button>
     <p class="hint" style="text-align:center;margin-top:8px">Version 0.2 prototype · 18+ to use</p>
@@ -5029,7 +5027,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612220013"></script>
+<script src="campa-live.js?v=202612220014"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5379,7 +5377,7 @@ const PLACE_SAMPLES=[
   {name:'Southport Broadwater Parklands',street:'Marine Parade, Southport QLD 4215',custom:true},
   {name:'Labrador Park',street:'Muir Street, Labrador QLD 4215',custom:true}];
 function venueRowHTML(cur,name){const v=VENUES.find(x=>x.area===cur);const label=v?v.name:cur&&cur!=='Other'?cur:'Search for a venue';
-  return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span>${chevron()}</button>
+  return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span></button>
     <input type="hidden" name="${name||'venue'}" value="${esc(cur||'')}"><input type="hidden" name="${name||'venue'}Place" value="">`;}
 function openVenueSearch(row){const form=row.closest('form')||document;const nm=row.dataset.venuepick;
   const hid=form.querySelector(`input[name="${nm}"]`),hidP=form.querySelector(`input[name="${nm}Place"]`);
@@ -6361,7 +6359,7 @@ function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
     :host?`<span class="rc" aria-label="${g.in.length} in, ${(g.noreply||[]).length} not replied, ${g.wait.length} waiting"><span class="rc-in">✓ ${g.in.length}</span>${(g.noreply||[]).length?`<span class="rc-mb">${g.noreply.length} no reply</span>`:''}${g.wait.length?`<span class="rc-wt">+${g.wait.length}</span>`:''}</span>`
     :myTag(g)||'';
   const done=hasEnded(g);
-  return `<button class="row ygrow${done?' isdone':''}" data-open="${g.id}"><span class="dtile"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></span><span class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span></span><span class="ygr">${done?'<span class="badge-s done">Finished</span>':right}</span>${chevron()}</button>`;}
+  return `<button class="row ygrow${done?' isdone':''}" data-open="${g.id}"><span class="dtile"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></span><span class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span></span><span class="ygr">${done?'<span class="badge-s done">Finished</span>':right}</span></button>`;}
 /* Forecast for outdoor games. Demo values by day; the real build would read a weather service for the venue and start time. */
 const WX=[['Partly cloudy',25,10],['Sunny',27,5],['Showers',22,70],['Sunny',26,5],['Partly cloudy',24,20],['Sunny',28,0],['Windy',23,15]];
 const WX_IC={Sunny:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',Showers:'<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/>',Windy:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'};
@@ -6858,7 +6856,7 @@ function myGroupsHTML(list){
         ${open||ed?'':ucountHTML(u)}
         <svg class="i sm commchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>${ed?`<button type="button" class="commdone" data-commdone>Done</button>`:mine?`<button type="button" class="commkebab" data-commmenu="${c.id}" aria-label="Options for ${esc(c.name)}" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>`:''}
-      <div class="commbody" id="cb-${c.id}" role="group" aria-label="Groups in ${esc(c.name)}"><div class="commin">${ed?'<p class="ehint">Tap <span class="eminus-mini" aria-hidden="true"></span> to take a group out. It keeps its members, games and chat.</p>':''}${rows.join('')}${ed?`<button type="button" class="eadd" data-eadd="${c.id}"><span class="eplus" aria-hidden="true"></span>Add groups</button>`:''}<button type="button" class="commlink${ed?' hidden':''}" data-commview="${c.id}">About this community<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="commbody" id="cb-${c.id}" role="group" aria-label="Groups in ${esc(c.name)}"><div class="commin">${ed?'<p class="ehint">Tap <span class="eminus-mini" aria-hidden="true"></span> to take a group out. It keeps its members, games and chat.</p>':''}${rows.join('')}${ed?`<button type="button" class="eadd" data-eadd="${c.id}"><span class="eplus" aria-hidden="true"></span>Add groups</button>`:''}<button type="button" class="commlink${ed?' hidden':''}" data-commview="${c.id}">About this community</button></div></div>
     </div>`);
   });
   return out.join('');
@@ -6902,7 +6900,7 @@ function commRow(c){const gs=commGroups(c).slice().sort((a,b)=>(b.member?1:0)-(a
     <button class="row commhead" type="button" aria-expanded="${open}" aria-controls="cb-d-${c.id}" data-commtoggle="d-${c.id}">${commStack(c)}
     <div class="main"><b>${esc(c.name)}</b><span>${gs.length} group${gs.length===1?'':'s'} · Run by ${c.owner==='You'?'you':esc(c.owner)}</span><span class="rnext">${esc(sports)}</span></div>
     <svg class="i sm commchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="commbody" id="cb-d-${c.id}" role="group" aria-label="Groups in ${esc(c.name)}"><div class="commin">${rows.join('')}<button type="button" class="commlink" data-commview="${c.id}">About this community<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+    <div class="commbody" id="cb-d-${c.id}" role="group" aria-label="Groups in ${esc(c.name)}"><div class="commin">${rows.join('')}<button type="button" class="commlink" data-commview="${c.id}">About this community</button></div></div>
   </div>`;}
 /* Separate a group from its community. If it was the last group, the community goes too.
    Undo puts everything back. */
@@ -7595,11 +7593,11 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   <div class="list">${hosted.map(gameCardSmall).join('')||emptyState(EI.cal,'No paid games yet','Set a price when you create a game and payouts show here.')}</div>
   <h2 class="sec">Settings</h2>
   <div class="list">
-    <button type="button" class="row" data-view="getpaid"><div class="main"><b>Get paid</b><span>${how}</span></div>${chevron()}</button>
-    <button type="button" class="row" data-act="Payouts go every Monday. Once Campa is live you can change this in your payout settings."><div class="main"><b>Payout schedule</b><span>Weekly, every Monday</span></div>${chevron()}</button>
-    <button type="button" class="row" data-act="Your bank account is held by Stripe. Campa never sees or stores it."><div class="main"><b>Bank account</b><span>${set?'Held by Stripe':'Not set up'}</span></div>${chevron()}</button>
-    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${pid?esc(pid):'Not set up'}</span></div>${chevron()}</button>
-    <button type="button" class="row" data-view="hstats"><div class="main"><b>Hosting stats</b><span>Spots filled, regulars and busiest nights</span></div>${chevron()}</button>
+    <button type="button" class="row" data-view="getpaid"><div class="main"><b>Get paid</b><span>${how}</span></div></button>
+    <button type="button" class="row" data-act="Payouts go every Monday. Once Campa is live you can change this in your payout settings."><div class="main"><b>Payout schedule</b><span>Weekly, every Monday</span></div></button>
+    <button type="button" class="row" data-act="Your bank account is held by Stripe. Campa never sees or stores it."><div class="main"><b>Bank account</b><span>${set?'Held by Stripe':'Not set up'}</span></div></button>
+    <button type="button" class="row" data-gpid><div class="main"><b>PayID</b><span>${pid?esc(pid):'Not set up'}</span></div></button>
+    <button type="button" class="row" data-view="hstats"><div class="main"><b>Hosting stats</b><span>Spots filled, regulars and busiest nights</span></div></button>
   </div>
   <h2 class="sec">Defaults for new games</h2>
   <div class="set-group">
@@ -7748,7 +7746,7 @@ function renderDetail(){setTimeout(fixHeads,0);
       if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
-      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?`<button class="orgchev" data-view="host" data-host="${o}" aria-label="View ${o}'s profile">${chevron()}</button>`:''}</div>`:'';})()}
+      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
@@ -8597,7 +8595,7 @@ const LH_TK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-
 const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;return {
   msg:i('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>'),late:i('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'),
   hosts:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
-  chev:i('<path d="m9 18 6-6-6-6"/>'),kebab:i('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
+  kebab:i('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
   search:i('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
   give:i('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
   refund:i('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),undo:i('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
@@ -9195,7 +9193,8 @@ function route(){setTimeout(fixHeads,0);
    sc._subSync();requestAnimationFrame(sc._subSync);setTimeout(sc._subSync,60);setTimeout(sc._subSync,300);setTimeout(sc._subSync,900);}/* 900: after the first-visit skeleton */
   if(!v.seen&&!['addcard','location','profile','trash','contactset','follows','starred'].includes(v.type)){v.seen=1;skeleton('screen-sub',document.querySelector('#subBody .hero-bleed')?'screen-sub-hero':null);}
 }
-function chevron(){return '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';}
+/* No right arrows on rows or links (Joseph Spanti, 21 Dec 2026, BOTH). A down arrow means the row folds open in place. */
+function foldChev(){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';}
 function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
   <span class="mgo">${avStack(g.in.slice(0,3))}<span class="mgot">${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
@@ -9212,10 +9211,9 @@ function pastRow(g){
     <div class="gthumb lg">${pic(g)}</div>
     <div class="main"><b>${esc(g.title)}</b>
       <span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span>
-      <span class="gcs-sub"><span>${g.cancelled?'Cancelled':who}</span></span></div>
-    ${chevron()}</button>`;
+      <span class="gcs-sub"><span>${g.cancelled?'Cancelled':who}</span></span></div></button>`;
 }
-function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div>${chevron()}</button>`;}
+function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div></button>`;}
 /* Start and finish times in 15 minute steps (Joseph Spanti, 20 Dec 2026). Lists, not time boxes, because the
    iPhone's own time picker ignores steps. The finish list stores the length in minutes, so moving the start
    keeps the length and moves the finish with it. */
@@ -9358,7 +9356,7 @@ const VIEWS={
           ${isEdit?frow('users','Group',`<select name="group">${opts(pool.map(g=>[g.name,g.name]),pre)}</select>`):`
           <label class="frow" id="ptGroupRow">${FI('users')}<span class="fl" id="ptGroupLbl">Group</span><select name="group" id="ptGroup">${opts(pool.map(g=>[g.name,g.name]).concat([['__new','+ New group']]),pre)}</select></label>
           <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as organiser. You can add a photo and invite people after.</p></div>`}
-          <button type="button" class="frow" id="dateRow" aria-expanded="false" aria-controls="dateCal">${FI('cal')}<span class="fl" id="calLbl">Date</span><span class="fv" id="dateVal"></span>${chevron()}</button>
+          <button type="button" class="frow" id="dateRow" aria-expanded="false" aria-controls="dateCal">${FI('cal')}<span class="fl" id="calLbl">Date</span><span class="fv" id="dateVal"></span>${foldChev()}</button>
           <div class="mcal fexp hidden" id="dateCal" role="group" aria-labelledby="calLbl"></div>
           ${frow('clock','Starts',`<select name="time" id="gfStart">${startOpts(v.edit?to24(v.edit.time):'18:00')}</select>`)}
           ${frow('timer','Finishes',`<select name="dur" id="gfFinish">${finishOpts(v.edit?to24(v.edit.time):'18:00',v.edit&&v.edit.dur||90)}</select>`)}
@@ -9367,7 +9365,7 @@ const VIEWS={
         <p class="fnote"><span id="sportNote">${label(grp0.sport||'tennis')} game. Format and level options follow it.</span> · <button type="button" class="link" data-view="book">No court yet?</button></p>
         <div class="fgroup">
           ${frow('people','Spots',`<input name="cap" type="number" min="2" max="40" inputmode="numeric" value="${v.edit?v.edit.cap:(RACKET[grp0.sport]?4:10)}">`)}
-          <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costBox">${FI('card')}<span class="fl">Price per player</span><span class="fv" id="costVal">Free</span>${chevron()}</button>
+          <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costBox">${FI('card')}<span class="fl">Price per player</span><span class="fv" id="costVal">Free</span>${foldChev()}</button>
           <div id="costBox" class="hidden"><div class="fexp" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Price">${[['free','Free','No payment needed.'],['paid','Paid','Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div></div>
           <div id="costMore" class="hidden">
           <p class="fsub">How players pay</p>
@@ -9401,7 +9399,7 @@ const VIEWS={
           ${frow('vibe','Vibe',`<div class="seg2 vibeseg" role="radiogroup" aria-label="Vibe">${VIBES.map(([k,t,d])=>`<button type="button" role="radio" data-vibe="${k}" aria-checked="${(v.edit?vibeOf(v.edit):'mixed')===k}">${t}</button>`).join('')}</div><input type="hidden" name="vibe" value="${v.edit?vibeOf(v.edit):'mixed'}"><small class="hint vibehint">${vibeDesc(v.edit?vibeOf(v.edit):'mixed')}</small>`)}
         </div>
         <div class="fgroup">
-          <button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${chevron()}</button>
+          <button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span></button>
         </div>
         ${isEdit?'':`<div class="fgroup">
           ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks']],'none')}</select>`)}
@@ -10075,7 +10073,7 @@ const VIEWS={
       <p class="hint" style="margin:8px 0 0">Your show-up rate is only visible to organisers of games you join.</p>
 
       <h2 class="sec">My sports and levels</h2>
-      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span>${chevron()}</button>`;}).join('')||'<p class="hint notice">Add a sport so organisers can match you to the right games.</p>'}</div>
+      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so organisers can match you to the right games.</p>'}</div>
       ${others.length?`<div class="pkwrap pilot-hide" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:others,selected:[],attr:'data-view="sport" data-sport',hint:'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`:''}
 
       <h2 class="sec">Cover photo</h2>
@@ -10281,7 +10279,7 @@ const VIEWS={
       <div class="hsx" aria-hidden="true">${D.bars.map(b=>`<span>${b[0]}</span>`).join('')}</div>
       <div class="hstiles"><div><b>${D.run}</b><span>Games run</span></div><div><b>${D.pl}</b><span>Players</span></div><div><b>${D.ns}</b><span>No-shows</span></div></div>
       <h2 class="sec">Your regulars</h2>
-      <div class="list">${regs.map(([n,c])=>`<button type="button" class="row" data-view="host" data-host="${esc(n)}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b><span>Played ${Math.max(1,Math.round(c/Math.max(hosted.length,1)*D.run))} of your ${D.run} games</span></div>${chevron()}</button>`).join('')||'<p class="hint">Regulars show here once people play your games.</p>'}</div>
+      <div class="list">${regs.map(([n,c])=>`<button type="button" class="row" data-view="host" data-host="${esc(n)}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b><span>Played ${Math.max(1,Math.round(c/Math.max(hosted.length,1)*D.run))} of your ${D.run} games</span></div></button>`).join('')||'<p class="hint">Regulars show here once people play your games.</p>'}</div>
       <h2 class="sec">Busiest night</h2>
       <p class="hsnote">${bd?FULL[+bd[0]]+'s':'Thursdays'} fill fastest, usually within 9 hours of posting. Post those games a little earlier to give people time to reply.</p>`,
       after(){document.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{v.range=b.dataset.hr;route();});}};},
@@ -10329,7 +10327,7 @@ const VIEWS={
     const sub=st=>String(st||'').replace(/\s*QLD.*$/,'').split(',').pop().trim();
     return {title:'Book a court',html:`
       <h2 class="sec" style="margin-top:4px">${vs.length} venue${vs.length===1?'':'s'} the group plays at</h2>
-      <div class="list">${vs.map(({g,days})=>`<button class="row" data-view="venue" data-venue="g${g.id}"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${esc(g.place.name)}</b><span>${esc(sub(g.place.street))} · ${days.join(', ')} games</span></div>${chevron()}</button>`).join('')}</div>
+      <div class="list">${vs.map(({g,days})=>`<button class="row" data-view="venue" data-venue="g${g.id}"><div class="sicon">${ico('tennis')}</div><div class="main"><b>${esc(g.place.name)}</b><span>${esc(sub(g.place.street))} · ${days.join(', ')} games</span></div></button>`).join('')}</div>
       <p class="hint" style="margin-top:12px">Courts are booked through each venue's own site.</p>`};},
   court(v){const ven=VENUES.find(x=>x.id===v.venue);const sp=ven.sports.includes(bookSport)?bookSport:ven.sports[0];
     v.day=v.day??0; v.court=v.court??1; v.dur=v.dur??60;
@@ -10475,7 +10473,7 @@ const VIEWS={
         </div></div>
         <label class="field"><span>About</span><textarea name="about" rows="3" maxlength="300">${esc(g.about||'')}</textarea></label>
       </form>
-      ${runsGroup(g)?`<div class="list" style="margin-top:8px"><button type="button" class="row" data-view="commpick" data-groupname="${esc(g.name)}"><div class="sicon">${STACK_I}</div><div class="main"><b>Community</b><span>${g.community?esc((COMMUNITIES.find(x=>x.id===g.community)||{}).name||'None'):'Not in a community'}</span></div><svg class="i sm rowchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`:''}
+      ${runsGroup(g)?`<div class="list" style="margin-top:8px"><button type="button" class="row" data-view="commpick" data-groupname="${esc(g.name)}"><div class="sicon">${STACK_I}</div><div class="main"><b>Community</b><span>${g.community?esc((COMMUNITIES.find(x=>x.id===g.community)||{}).name||'None'):'Not in a community'}</span></div></button></div>`:''}
       <div style="height:84px" aria-hidden="true"></div>`,
     after(){
       /* The save bar only appears once something has actually changed, so an
@@ -10529,7 +10527,7 @@ const VIEWS={
         document.getElementById('dl').onclick=()=>toast('We would email you a copy of your data.');
         document.getElementById('del').onclick=()=>toast('Would ask you to confirm. Nothing deleted in this prototype.');}};},
   help(){return {title:'Help and feedback',html:`<div class="list">
-      ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Organiser guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div>${chevron()}</button>`).join('')}</div>
+      ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Organiser guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div></button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="Feedback form would open.">Send feedback</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};}
 };
@@ -12107,7 +12105,7 @@ function openStock(sport,current,done,upload){
   document.getElementById('shareTitle').textContent=upload?'Choose a photo':'Stock images';
   document.getElementById('shareBody').innerHTML=
     (upload?`<button type="button" class="row stup" data-stup><span class="stupic">${
-      obIcon('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>')}</span><span class="main"><b>Upload your own</b><span>From your camera roll</span></span>${chevron()}</button>
+      obIcon('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>')}</span><span class="main"><b>Upload your own</b><span>From your camera roll</span></span></button>
       <p class="rpintro">Or pick one of ours. ${esc(label(sport))} images, free to use.</p>`
      :`<p class="rpintro">${esc(label(sport))} images, free to use in your game.</p>`)+
     `<div class="search withfilt stsearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="stq" type="search" placeholder="Search images, e.g. night, beach" aria-label="Search stock images" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`+
@@ -13126,7 +13124,7 @@ VIEWS.lfg=function(){
     <p style="margin:0 0 16px;color:var(--text-secondary)">Post a game for two. It shows with other games near you as 1/2 players, and the first person to tap In gets the spot.</p>
     <div class="fgroup">
       ${frow('sports','Sport',`<select id="lfSport">${sportOpts(st.sport)}</select>`)}
-      <button type="button" class="frow" id="lfDateRow" aria-expanded="false" aria-controls="lfCal">${FI('cal')}<span class="fl" id="lfCalLbl">Date</span><span class="fv" id="lfDateVal"></span>${chevron()}</button>
+      <button type="button" class="frow" id="lfDateRow" aria-expanded="false" aria-controls="lfCal">${FI('cal')}<span class="fl" id="lfCalLbl">Date</span><span class="fv" id="lfDateVal"></span>${foldChev()}</button>
       <div class="mcal fexp hidden" id="lfCal" role="group" aria-labelledby="lfCalLbl"></div>
       ${frow('clock','Starts',`<select id="lfTime">${startOpts(st.time)}</select>`)}
       ${frow('pin','Area <span class="freq" aria-hidden="true">*</span>',`<input id="lfArea" list="lfAreas" placeholder="Suburb or area" autocomplete="off" enterkeyhint="done" aria-required="true"><datalist id="lfAreas">${AREAS.map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist>`)}
@@ -13203,7 +13201,7 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
     <div class="hq">${q('new','New game','<path d="M5 12h14"/><path d="M12 5v14"/>')}${q('msg','Message','<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>')}${q('invite','Invite',OBI.link)}${q('group','New group',OBI.both)}</div>
     <div class="hstats"><div><b>${hs.length}</b><span>Games this week</span></div><div><b>${cap?Math.round(filled/cap*100):0}%</b><span>Spots filled</span></div><div><b>${hs.reduce((a,g)=>a+g.wait.length,0)}</b><span>Waiting</span></div></div>
     <h2 class="sec lbl">Needs you ${att.length?`<span class="tdot" style="background:var(--apricot-300);color:var(--apricot-900)">${att.length}</span>`:''}</h2>
-    ${att.length?`<div class="list">${att.map(a=>`<button class="row attrow" data-open="${a.g.id}"><div class="sicon"><b>${a.i}</b></div><div class="main"><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div>${chevron()}</button>`).join('')}</div>`:emptyState(obIcon(OBI.check),'All caught up','Nothing needs you right now.')}
+    ${att.length?`<div class="list">${att.map(a=>`<button class="row attrow" data-open="${a.g.id}"><div class="sicon"><b>${a.i}</b></div><div class="main"><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div></button>`).join('')}</div>`:emptyState(obIcon(OBI.check),'All caught up','Nothing needs you right now.')}
     <h2 class="sec lbl">This week</h2>
     ${hs.length?`<div class="list" style="padding:0 16px">${hs.map(g=>{const pct=Math.round(g.in.length/g.cap*100),low=g.in.length<Math.ceil(g.cap/2);return `<button class="hgame" data-open="${g.id}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><div class="hbar${low?' low':''}"><i style="width:${pct}%"></i></div></div><span class="hcount">${g.in.length}/${g.cap}</span></button>`;}).join('')}</div>`:emptyState(EI.cal,'No games this week','Post one and your group gets a single notification.',`<button class="btn btn-primary btn-md" data-view="create-game">Post a game</button>`)}
     <h2 class="sec lbl">Your groups</h2>
