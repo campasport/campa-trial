@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b50 · 21 Dec 2026
+
+- Back on sign in always goes to the start carousel, wherever you came from.
+
 ## trial-b49 · 21 Dec 2026
 
 - Opening screen: no drawing animation. The whole logo fades in softly, then the tagline, then Loading.

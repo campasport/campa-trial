@@ -12778,8 +12778,8 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
   else if(a==='signup'){obSave();ob.returning=false;ob.useCode=false;ob.pwReset=false;ob.fromSignup=false;ob.step=obSteps().indexOf('email');obRender();}
   else if(a==='usecode'){obSave();ob.useCode=true;ob.pwReset=true;obAuthSend();}
   else if(a==='back'){obSave();ob.lvg=null;
-    /* Leaving sign in goes back to the screen they came from, and Get started then means sign up again (20 Dec 2026). */
-    if(ob.returning&&obSteps()[ob.step]==='email'){const su=ob.fromSignup;ob.returning=false;ob.useCode=false;ob.pwReset=false;ob.fromSignup=false;if(su){obRender();return;}}
+    /* Back from sign in always goes to the carousel, wherever they came from, and Get started then means sign up again (Joseph Spanti, 21 Dec 2026). */
+    if(ob.returning&&obSteps()[ob.step]==='email'){ob.returning=false;ob.useCode=false;ob.pwReset=false;ob.fromSignup=false;ob.step=Math.max(0,obSteps().indexOf('intro'));obRender();return;}
     ob.step=Math.max(0,ob.step-1);obRender();}
   else if(a==='sportother'){const q=(document.getElementById('obSportQ')||{}).value||'';openCustomSport(k=>{if(k){if(!ob.sports.includes(k))ob.sports=[...ob.sports,k];obRender();}},q,b);}
   else if(a==='sport'){ob.sports=ob.sports.includes(v)?ob.sports.filter(x=>x!==v):[...ob.sports,v];obRender();}
