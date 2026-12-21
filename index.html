@@ -7196,11 +7196,18 @@ const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491
 const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
 const ctReq={};let myContact='request',ctOpener=null;
-const myCh={phone:true,wa:true,ig:false},MY_IG='joe.s';const sharedWith=['Sam'],blocked=new Set();const CT_MAX_PENDING=3;
+const myCh={phone:true,wa:true,ig:false},MY_IG='joe.s';const sharedWith=['Sam'],blocked=new Set(me.blocked);const CT_MAX_PENDING=3;
 const PHONE_I='<svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>';
 /* Who can ask whom (agreed 11 Nov 2026): players can only ask a host of a group or game they're in;
    hosts can ask anyone in their own groups or games. Player-to-player requests are off for the pilot. */
 function hostsOf(g){const grp=groups.find(x=>x.name===g.group);return [grp&&grp.organiser,...(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n)].filter(Boolean);}
+/* Block and Report for real (Joseph Spanti, 22 Dec 2026, TRIAL). One list of who you've blocked, shown in Settings and used
+   everywhere. Signed in, it's saved with your account and the database enforces it. In demo mode it's only on this screen. */
+const safety=()=>window.__campaSafety&&liveMsgs()?window.__campaSafety:null;
+const blockList=()=>{const s=safety();return s?s.blocks():[...blocked].map(n=>({id:n,name:n}));};
+const isBlocked=id=>blockList().some(x=>String(x.id)===String(id));
+const blockRows=()=>blockList().map(x=>`<div class="row" style="cursor:default"><div class="avatar sm">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b></div><button class="btn btn-secondary btn-sm" data-ctblock="${esc(x.id)}" data-ctname="${esc(x.name)}">Unblock</button></div>`).join('');
+function afterBlock(){renderPeople();renderMsgs();updateMsgBadge();const t=stack.length&&stack[stack.length-1].type;if(t==='contactset'||t==='privacy')route();}
 function canContact(n){if(!n||n==='You'||blocked.has(n))return false;
   const ppl=g=>[...g.in,...g.wait,...g.maybe];
   const toHost=groups.some(g=>g.member&&g.organiser===n)||games.some(g=>hostsOf(g).includes(n)&&ppl(g).includes('You'));
@@ -7240,11 +7247,13 @@ document.addEventListener('click',e=>{
   const ra=e.target.closest('[data-ctreply]');if(ra){const row=ra.closest('.row'),yes=ra.dataset.ctreply==='yes',who=ra.dataset.who;
     row.querySelector('.nacts').remove();if(yes&&!sharedWith.includes(who))sharedWith.push(who);row.querySelector('.nlink span').textContent=yes?`You shared ${myChList()} with ${who}`:`You declined. ${who} can't ask again for 30 days.`;
     const d=row.querySelector('.unreaddot');if(d)d.remove();toast(yes?`${who} can now see your ${myChList()}.`:'Request declined.');return;}
-  const bl=e.target.closest('[data-ctblock]');if(bl){const n=bl.dataset.ctblock;if(blocked.has(n)){blocked.delete(n);toast(`${n} unblocked.`);}else{blocked.add(n);delete ctReq[n];const i=sharedWith.indexOf(n);if(i>-1)sharedWith.splice(i,1);
+  const bl=e.target.closest('[data-ctblock]');if(bl&&safety()){const on=!isBlocked(bl.dataset.ctblock);if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();bl.disabled=true;
+    safety().block(bl.dataset.ctblock,bl.dataset.ctname,on).then(()=>{bl.disabled=false;afterBlock();});return;}
+  if(bl){const n=bl.dataset.ctblock;if(blocked.has(n)){blocked.delete(n);toast(`${n} unblocked.`);}else{blocked.add(n);delete ctReq[n];const i=sharedWith.indexOf(n);if(i>-1)sharedWith.splice(i,1);
       document.querySelectorAll(`#tab-notifications [data-who="${CSS.escape(n)}"]`).forEach(x=>{const r=x.closest('.row');if(r)r.remove();});updateNBadge();
       if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();toast(`${n} is blocked. They can't request your details or see you in search.`);}
-    refreshContact(n);if(stack.length&&stack[stack.length-1].type==='contactset')route();return;}
-  const rp=e.target.closest('[data-ctreport]');if(rp){openReport('person',rp.dataset.ctreport,rp);return;}
+    refreshContact(n);afterBlock();return;}
+  const rp=e.target.closest('[data-ctreport]');if(rp){openReport('person',rp.dataset.ctname||rp.dataset.ctreport,rp,{user:rp.dataset.ctreport});return;}
   const ss=e.target.closest('[data-ctstop]');if(ss){const n=ss.dataset.ctstop,i=sharedWith.indexOf(n);if(i>-1)sharedWith.splice(i,1);toast(`${n} can no longer see your details in the app.`);route();return;}
   const cb=e.target.closest('[name="mych"]');if(cb){myCh[cb.value]=cb.checked;if(!Object.values(myCh).some(Boolean)){myCh[cb.value]=true;cb.checked=true;toast('Keep at least one, or turn sharing off.');return;}toast('Saved.');return;}
   const mc=e.target.closest('[name="myct"]');if(mc){myContact=mc.value;const l=document.getElementById('setContact');if(l)l.textContent=CT_LABEL[myContact];toast('Saved.');}
@@ -9289,12 +9298,12 @@ const VIEWS={
   contactset(){const r=(v,b,t)=>`<label class="radio"><input type="radio" name="myct" value="${v}"${myContact===v?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
     const c=(k,b,t)=>`<label class="radio"><input type="checkbox" name="mych" value="${k}"${myCh[k]?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
     const prow=(n,btn)=>`<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b></div>${btn}</div>`;
-    const bl=[...blocked];
+    const bl=blockList();
     return {title:'Contact sharing',html:`<p class="hint" style="margin-top:0">Only hosts can ask for your details, and only for groups and games you're in. You can ask a host for theirs. Players can't ask each other. Nothing is shared unless you accept, and no one can export players' details, including organisers.</p>
     <h2 class="sec">Requests</h2><div class="set-group">${r('request','On request','You get a notification to share or decline.')}${r('off','Off','No one can ask. Players use the group or game chat instead.')}</div>
     ${myContact==='off'?'':`<h2 class="sec">What you share</h2><div class="set-group">${c('phone','Phone number','0491 570 110. Shared in full once you approve a request.')}${c('wa','WhatsApp','Opens a chat with your number')}${c('ig','Instagram','@'+MY_IG)}</div>`}
     <h2 class="sec">Shared with</h2>${sharedWith.length?`<div class="list">${sharedWith.map(n=>prow(n,`<button class="btn btn-outline btn-sm" data-ctstop="${esc(n)}">Stop sharing</button>`)).join('')}</div><p class="hint">Stopping hides your details in the app. Anything they already saved stays with them.</p>`:'<p class="hint">No one yet.</p>'}
-    <h2 class="sec">Blocked</h2>${bl.length?`<div class="list">${bl.map(n=>prow(n,`<button class="btn btn-outline btn-sm" data-ctblock="${esc(n)}">Unblock</button>`)).join('')}</div>`:'<p class="hint">No one blocked.</p>'}`,
+    <h2 class="sec">Blocked</h2>${bl.length?`<div class="list">${blockRows()}</div>`:'<p class="hint">No one blocked.</p>'}`,
     after(){document.querySelectorAll('[name="myct"]').forEach(x=>x.addEventListener('change',()=>setTimeout(route,0)));}};},
   trash(){return {title:'Trash',html:'',after(){document.getElementById('subBody').appendChild(TRASH_EL);}};},
   group(v){
@@ -10446,7 +10455,7 @@ const VIEWS={
           document.getElementById('shareTitle').textContent='Game options';
           document.getElementById('shareBody').innerHTML=`<button type="button" class="sheetopt" data-ga="share"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>Share game</button><button type="button" class="sheetopt danger" data-ga="report"><svg class="i" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>Report game</button>`;
           document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});
-          document.querySelectorAll('#shareBody [data-ga]').forEach(x=>x.onclick=()=>{const k=x.dataset.ga;closeShare();setTimeout(()=>{k==='share'?openShare({type:'game',id:g.id}):openReport('game',null);},180);});};
+          document.querySelectorAll('#shareBody [data-ga]').forEach(x=>x.onclick=()=>{const k=x.dataset.ga;closeShare();setTimeout(()=>{k==='share'?openShare({type:'game',id:g.id}):openReport('game',null,null,{game:g.id});},180);});};
         document.getElementById('guestForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('guestName').value.trim();if(!n){toast('Add your first name.');return;}
           if(left>0){g.in.push(n);if(p.mode==='fixed'||p.mode==='split')p.paid=(p.paid||[]).concat(n);if(p.mode==='venue')p.pending=(p.pending||[]).concat(n);}else g.wait.push(n);
           const rem=Math.max(0,g.cap-g.in.length);
@@ -10589,10 +10598,10 @@ const VIEWS={
         <div class="toggle"><span>Let discoverable groups find me<small>Suggest you to nearby organisers</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Let groups find me"></button></div>
       </div>
       <h2 class="sec">Blocked</h2>
-      <div class="list" id="blockList">${me.blocked.map(n=>`<div class="row"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b></div><button class="btn btn-secondary btn-sm" data-unblock="${esc(n)}">Unblock</button></div>`).join('')||'<p class="hint notice">No one blocked.</p>'}</div>
+      <div class="list" id="blockList">${blockRows()||'<p class="hint notice">No one blocked.</p>'}</div>
       <button class="btn btn-secondary btn-block" id="dl">Download my data</button>
       <button class="btn btn-danger btn-block" id="del">Delete account</button>`,
-      after(){document.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{me.blocked=me.blocked.filter(n=>n!==b.dataset.unblock);toast('Unblocked.');route();});
+      after(){
         document.getElementById('dl').onclick=()=>toast('We would email you a copy of your data.');
         document.getElementById('del').onclick=()=>toast('Would ask you to confirm. Nothing deleted in this prototype.');}};},
   help(){return {title:'Help and feedback',html:`<div class="list">
@@ -10660,7 +10669,7 @@ function peopleList(){if(window.__campaPeople)return window.__campaPeople();if(l
 const pplChat=x=>{const c=chats['dm-'+x.id];return !!(c&&c.msgs.length);};
 function renderPeople(){const el=document.getElementById('pplList');if(!el)return;
   const q=document.getElementById('cpq').value.trim().toLowerCase(),all=peopleList().sort((a,b)=>a.name.localeCompare(b.name)),list=all.filter(x=>!q||(x.name+' '+x.games.map(g=>g.title).join(' ')).toLowerCase().includes(q));
-  const row=x=>{const ok=x.can||pplChat(x),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${x.host?'Host \u00b7 ':''}${esc(x.games.map(g=>g.title).join(', '))}</span></div></${t}><button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
+  const row=x=>{const no=isBlocked(x.id),ok=!no&&(x.can||pplChat(x)),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${x.host?'Host \u00b7 ':''}${esc(x.games.map(g=>g.title).join(', '))}</span></div></${t}><button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
   listSearch('cpq',all.length);
   const h=!all.length?emptyState(EI.users,'No people yet','When you join a game, the people in it show up here.'):!list.length?`<p class="hint notice" role="status">No one matches \u201c${esc(q)}\u201d.</p>`:`<div class="list">${list.map(row).join('')}</div>${all.some(x=>!x.can&&!pplChat(x))?'<p class="hint">You can message the hosts of your games, and anyone who has messaged you.</p>':''}`;
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
@@ -10670,8 +10679,11 @@ function pplMessage(x){if(x.gid&&window.__campaDmGame)window.__campaDmGame(x.id,
 document.getElementById('pplList').addEventListener('click',e=>{const k=e.target.closest('[data-pkeb]'),b=k||e.target.closest('[data-pperson]');if(!b)return;
   const x=peopleList().find(y=>String(y.id)===(k?k.dataset.pkeb:b.dataset.pperson));if(!x)return;
   if(!k){pplMessage(x);return;}
-  personMenu(x.name,[...(x.can||pplChat(x)?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
-    ...x.games.map(g=>({t:'View game',s:esc(g.title),ic:PM_I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),go:()=>openGame(g.id)}))],k);});
+  const no=isBlocked(x.id),who=` data-ctname="${esc(x.name)}"`;
+  personMenu(x.name,[...(!no&&(x.can||pplChat(x))?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
+    ...x.games.map(g=>({t:'View game',s:esc(g.title),ic:PM_I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),go:()=>openGame(g.id)})),
+    {t:'Report',s:'Tell Campa about a problem',ic:PM_I('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'),attr:` data-ctreport="${esc(x.id)}"${who}`},
+    {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}],k);});
 /* The three-dot menu beside everyone in People (Joseph Spanti, 21 Dec 2026, BOTH): the same sheet as a player's in Payments. */
 const PM_I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 function personMenu(title,acts,opener){shareOpener=opener;document.getElementById('shareTitle').textContent=title;
@@ -11361,13 +11373,14 @@ function openMsgMenu(i){
   const me=m.who==='You',org=canPin(sheetKey),isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;
   const act=(a,label,ic,cls='')=>`<button role="menuitem" class="${cls}" data-ma="${a}">${label}<span>${ic}</span></button>`;
   const mm=document.getElementById('msgMenu');
-  mm.innerHTML=c.dm?`<div class="mmcol${me?' me':''}">${bubbleHTML(c,m,i).replace('tabindex="0"','tabindex="-1"')}<div class="mmlist" role="menu" aria-label="Message options">${act('copy','Copy',MI.copy)}</div></div>`:`<div class="mmcol${me?' me':''}">
+  mm.innerHTML=c.dm?`<div class="mmcol${me?' me':''}">${bubbleHTML(c,m,i).replace('tabindex="0"','tabindex="-1"')}<div class="mmlist" role="menu" aria-label="Message options">${act('copy','Copy',MI.copy)}${!me?act('report','Report',MI.report):''}</div></div>`:`<div class="mmcol${me?' me':''}">
     <div class="mmreact" role="group" aria-label="React">${REACTS.map(e=>`<button data-react="${e}" aria-label="React ${e}" class="${m.react&&m.react[e]&&m.react[e].mine?'on':''}">${e}</button>`).join('')}</div>
     ${bubbleHTML(c,m,i).replace('tabindex="0"','tabindex="-1"')}
     <div class="mmlist" role="menu" aria-label="Message options">
       ${act('reply','Reply',MI.reply)}${act('copy','Copy',MI.copy)}${act('star',m.star?'Unstar':'Star',STAR_I)}
       ${org?act('pin',isPin?'Unpin':'Pin',PIN_I):''}
       ${!me?act('report','Report',MI.report):''}
+      ${!me&&m.sid?act('block','Block '+esc(m.who),PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),'danger'):''}
       ${me||org?act('del','Delete',MI.del,'danger'):''}
     </div></div>`;
   mm.classList.remove('hidden');(mm.querySelector('[data-ma]')||mm).focus();
@@ -11521,7 +11534,8 @@ function closeMsgMenu(){const mm=document.getElementById('msgMenu');mm.classList
     if(k==='star'){m.star=!m.star;if(realChat(sheetKey))window.__campaChat.star(m);toast(m.star?'Starred. Find it in Settings, Starred messages.':'Unstarred.');}
     if(k==='pin'&&realChat(sheetKey)){window.__campaChat.pin(sheetKey,m,!isPinned(c,m));return;}
     if(k==='pin'){const isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;if(isPin){delete c.pinned;toast('Unpinned.');}else{c.pinned={who:m.who,text:m.text,by:'You'};toast('Pinned. Everyone in the group gets a notification.');}}
-    if(k==='report'){openReport('message',null);return;}
+    if(k==='report'){openReport('message',m.who,null,isDM(sheetKey)?{dm:m.id}:{message:m.id});return;}
+    if(k==='block'){const s=safety();if(s)s.block(m.sid,m.who,true).then(afterBlock);return;}
     if(k==='del'){confirmBox('Delete this message?',m.who==='You'?`It will be removed for everyone in the ${String(sheetKey).startsWith('game-')?'game':'group'}.`:`You ${String(sheetKey).startsWith('game-')?'host this game':'organise this group'}, so you can remove ${esc(m.who)}'s message for everyone.`,'Delete',()=>{if(realChat(sheetKey)){window.__campaChat.del(sheetKey,m);return;}m.deleted=true;if(c.pinned&&c.pinned.text===m.text)delete c.pinned;showChat(sheetKey);toast('Message deleted.');});return;}
     showChat(sheetKey);});
   mm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeMsgMenu();}});
@@ -11889,11 +11903,12 @@ const RPT={
     done:'Thanks. Our team will review this group.'},
   message:{title:'Report this message',intro:'Tell us what is wrong with this message. The sender is not told who reported it.',
     reasons:['Harassment or bullying','Spam or advertising','Inappropriate content','Threat or safety concern'],
-    done:'Thanks. The organiser and our team will take a look.'},
+    done:'Thanks. Our team will take a look. NAME will not know you reported it.'},
   person:{title:'Report NAME',intro:'Tell us what NAME has done. They are not told who reported them.',
     reasons:['Harassment or bullying','Spam or scam','Inappropriate messages','Fake profile','Safety concern'],
     done:'Thanks. We will review NAME’s account. They will not know you reported them.'}};
-function openReport(kind,name,opener){
+/* ref says which person, message, game or group it's about, so the database can keep it with the report (22 Dec 2026). */
+function openReport(kind,name,opener,ref){
   const c=RPT[kind],fill=t=>t.split('NAME').join(esc(name||'this person'));
   if(opener)shareOpener=opener;
   document.getElementById('shareTitle').textContent=fill(c.title);
@@ -11922,9 +11937,11 @@ function openReport(kind,name,opener){
   txt.addEventListener('input',sync);
   send.onclick=()=>{const other=c.reasons[pick]===undefined;
     const why=other?txt.value.trim():c.reasons[pick];
-    closeReport();
-    setTimeout(()=>toast(fill(c.done)),180);
-    if(window.console&&why)console.info('report',kind,why.slice(0,60));};
+    const s=safety(),ok=()=>{closeReport();setTimeout(()=>toast(fill(c.done)),180);};
+    if(!s){ok();return;}
+    /* Only says thanks once it's really saved. If it didn't send, the pop-up stays open with what they wrote. */
+    send.disabled=true;send.textContent='Sending…';
+    s.report(kind,other?'Something else':why,txt.value.trim(),ref||{},name).then(sent=>{if(!document.body.contains(send))return;if(sent){ok();return;}send.textContent='Report';sync();});};
   document.getElementById('shareBg').classList.remove('hidden');
   document.getElementById('sharePop').classList.remove('hidden');
   document.getElementById('shareClose').focus({preventScroll:true});
@@ -12431,7 +12448,7 @@ function openGroupMenu(name){
     if(k==='share')setTimeout(()=>openShare({type:'group',name}),280);
     else if(k==='edit')setTimeout(()=>push({type:'editgroup',name}),280);
     else if(k==='leave'){if(g._leave)g._leave();}
-    else if(k==='report')setTimeout(()=>openReport('group',name),280);});
+    else if(k==='report')setTimeout(()=>openReport('group',name,null,{group:name}),280);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   document.getElementById('shareClose').focus({preventScroll:true});
 }
@@ -13782,7 +13799,7 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
       else if(liveM)CampaLive.hostDo(k,g);
       else if(k==='group')push({type:'group',name:g.group});
-      else if(k==='report')openReport('game',null);
+      else if(k==='report')openReport('game',null,null,{game:g.id});
       else if(k==='photos')openGamePhotos(g);
       else if(k==='dup')push({type:'create-game',edit:Object.assign({},g,{id:undefined,in:[],maybe:[],wait:[],hosts:(g.hosts||[]).map(h=>Object.assign({},h))}),dKnow:knowOf(g),dupOf:g.id,groupname:g.group});
       else{orgTool(g,k);const p=document.getElementById('otPanel');if(p&&p.innerHTML.trim())p.scrollIntoView({behavior:'smooth',block:'center'});}},280);});

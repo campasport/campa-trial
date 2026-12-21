@@ -65,6 +65,11 @@ window.addEventListener("load", function () {
     chat_not_found: "That chat isn't there any more.",
     message_gone: "That message has been deleted.",
     not_your_message: "You can only delete your own messages.",
+    cant_deliver: "That message couldn't be sent.",
+    you_blocked_them: "You've blocked this person. Unblock them in Settings, Privacy and blocking, to message them.",
+    cant_block: "Couldn't change that. Try again.",
+    bad_report: "Couldn't send that report. Try again.",
+    too_many_reports: "That's a lot of reports in one day. Try again tomorrow, or call 000 in an emergency.",
     too_many_messages: "That's a lot of messages at once. Try again in a few minutes.",
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
@@ -1624,6 +1629,48 @@ window.addEventListener("load", function () {
   // Kept for older callers: opens Get paid.
   function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
+  /* ------------------------------------------------------------- Report and Block */
+  /* Real reports and blocks (Joseph Spanti, 22 Dec 2026, TRIAL). A report is saved in the database and alerts Joseph. Block is
+     saved with your account, so it's the same on every phone. The database stops messages both ways and any alerts from
+     theirs. What they've written is hidden here. */
+  let blockedBy = new Map(), blockOwner = null;
+  async function loadBlocks() {
+    if (!who) return; const me = who.id;
+    if (blockOwner !== me) { blockOwner = me; blockedBy = new Map(); }
+    try {
+      const { data, error } = await db.from("blocks").select("blocked_id,person:profiles!blocks_blocked_id_fkey(first_name,last_name)").order("created_at", { ascending: true });
+      if (error || !data || !who || who.id !== me) return;
+      blockedBy = new Map(data.map((x) => [x.blocked_id, nameOf({ user_id: x.blocked_id, profiles: x.person })]));
+    } catch (e) {}
+  }
+  window.__campaSafety = {
+    blocks: () => [...blockedBy].map(([id, name]) => ({ id, name })),
+    async block(id, name, on) {
+      let bad = null;
+      try { const { error } = await db.rpc("set_block", { p_user: id, p_on: on }); bad = error || null; } catch (e) { bad = e; }
+      if (bad) { toast(word(bad), "warn"); return false; }
+      if (on) blockedBy.set(id, name || "Player"); else blockedBy.delete(id);
+      const k = "dm-" + id;
+      if (on) { const open = dmOpenKey() === k; delete chats[k]; if (open) closeSheet(); document.querySelectorAll("#nList [data-msgchat][data-nid]").forEach((r) => { const n = r.dataset.from; if (n === id) (r.closest(".swipe") || r).remove(); }); updateNBadge(); }
+      else loadMessages();
+      if (chatState === "on") { const o = openChat(); chatKeys().forEach(buildChat); if (o) drawChat(o); updateMsgBadge(); }
+      toast(on ? `${name} is blocked. You can't message each other, and you won't see what they write.` : `${name} is unblocked.`);
+      return true;
+    },
+    /* Answers true once the report is saved. */
+    async report(kind, reason, details, ref, name) {
+      const e = ref.game != null ? LIVE.find((x) => x.app === ref.game) : null, sample = ref.game != null && !e ? games.find((x) => x.id === ref.game) : null;
+      const grp = ref.group && liveGroup && liveGroup.key === "grp-" + ref.group;
+      if ((kind === "message" && !ref.message && !ref.dm) || (sample && sample.test)) return true; // a test chat or test game: nothing in it is real
+      try {
+        const { error } = await db.rpc("send_report", { p_kind: kind, p_reason: reason, p_details: details || null, p_user: ref.user || null, p_game: e ? e.gid : null,
+          p_group: grp ? liveGroup.id : null, p_chat_message: ref.message || null, p_direct_message: ref.dm || null, p_about: sample ? sample.title : ref.group || null });
+        if (error) throw error;
+        return true;
+      } catch (x) { toast(word(x), "warn"); return false; }
+    },
+  };
+
   /* ------------------------------------------------------------- Messages */
   /* Real messages between a game's hosts and its players (Joseph Spanti, 21 Dec 2026). The host starts one from the
      three-dot menu in Payments, and the player gets an alert and can reply. The database only ever hands over your own
@@ -1662,6 +1709,7 @@ window.addEventListener("load", function () {
       data.slice().reverse().forEach((m) => { const mine = m.sender_id === me, o = mine ? m.recipient_id : m.sender_id; (by[o] = by[o] || { rows: [], name: dmName(mine ? m.recipient : m.sender) }).rows.push(m); });
       const open = dmOpenKey(); let redraw = false;
       Object.keys(by).forEach((o) => {
+        if (blockedBy.has(o)) { delete chats["dm-" + o]; return; }
         const k = "dm-" + o, c = ensureChat(k), t = by[o], last = t.rows[t.rows.length - 1].id, waiting = c.msgs.filter((m) => m.sending);
         c.title = t.name; c.dm = true; c._stamped = 1;
         if (!dmGame[o]) { const g = t.rows.filter((m) => m.game_id).pop(); if (g) dmGame[o] = g.game_id; }
@@ -1714,13 +1762,14 @@ window.addEventListener("load", function () {
   };
   const chatKeyOf = (m) => m.group_id ? (liveGroup && liveGroup.id === m.group_id ? liveGroup.key : null) : ((e) => e ? "game-" + e.app : null)(LIVE.find((x) => x.gid === m.game_id));
   const chatKeys = () => [...LIVE.map((e) => "game-" + e.app), ...(liveGroup ? [liveGroup.key] : [])];
-  const rowsOf = (key) => { const at = chatAt(key); return at ? [...chatRows.values()].filter((m) => (m.group_id || m.game_id) === at.id).sort((a, b) => a.id - b.id) : []; };
+  const rowsOf = (key) => { const at = chatAt(key); return at ? [...chatRows.values()].filter((m) => (m.group_id || m.game_id) === at.id && !blockedBy.has(m.sender_id)).sort((a, b) => a.id - b.id) : []; };
   /* Everyone in a chat, or who has written in it, with one name each: two people called Sam K. become "Sam K." and "Sam K. 2". */
   function chatFolk(key) {
     const at = chatAt(key), by = {}; if (!at) return [];
     (at.group ? Object.values(inGame) : [inGame[at.game] || {}]).forEach((x) => Object.assign(by, x));
     rowsOf(key).forEach((m) => { if (!by[m.sender_id]) by[m.sender_id] = nameOf({ user_id: m.sender_id, profiles: m.sender }); });
     if (who) delete by[who.id];
+    blockedBy.forEach((n, id) => { delete by[id]; });
     const seen = {};
     return Object.keys(by).map((id) => ({ id, name: by[id] })).sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
       .map((x) => { const k = x.name.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? { id: x.id, name: x.name + " " + seen[k] } : x; });
@@ -1740,8 +1789,8 @@ window.addEventListener("load", function () {
     c.msgs = rows.map((m) => {
       const re = m.reply_to && chatRows.get(m.reply_to), react = {};
       Object.keys(m.reactions || {}).forEach((e) => { const l = m.reactions[e] || []; react[e] = { n: l.length, mine: l.includes(me) }; });
-      return { id: m.id, who: by(m.sender_id), text: m.body, ts: dmTs(m.created_at), deleted: !!m.deleted_at, everyone: m.everyone, toMe: (m.mentions || []).includes(me),
-        star: starred.has(m.id), react, reply: re ? { id: re.id, who: by(re.sender_id), text: re.deleted_at ? "Message deleted" : re.body } : undefined };
+      return { id: m.id, sid: m.sender_id === me ? null : m.sender_id, who: by(m.sender_id), text: m.body, ts: dmTs(m.created_at), deleted: !!m.deleted_at, everyone: m.everyone, toMe: (m.mentions || []).includes(me),
+        star: starred.has(m.id), react, reply: re && !blockedBy.has(re.sender_id) ? { id: re.id, who: by(re.sender_id), text: re.deleted_at ? "Message deleted" : re.body } : undefined };
     }).concat(waiting);
     const pin = rows.filter((m) => m.pinned_at).sort((a, b) => (a.pinned_at < b.pinned_at ? 1 : -1))[0];
     if (pin) c.pinned = { who: by(pin.sender_id), text: pin.body, by: "a host" }; else delete c.pinned;
@@ -1851,7 +1900,7 @@ window.addEventListener("load", function () {
   const AL = {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
-    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
+    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -1878,7 +1927,7 @@ window.addEventListener("load", function () {
         const m = chatRows.get(n.chat_message_id), key = n.game_id ? (appFor(n.game_id) ? "game-" + appFor(n.game_id) : null) : liveGroup && liveGroup.key;
         if (!key) return;
         const o = key.startsWith("game-") ? games.find((x) => "game-" + x.id === key) : groups.find((x) => "grp-" + x.name === key), f = m && chatFolk(key).find((p) => p.id === m.sender_id);
-        addNote(`<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        addNote(`<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-from="${esc(n.from_user || "")}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
         return;
       }
       /* A host gave you credit: who and how much, their message under it, and tapping it opens your credit (21 Dec 2026). */
@@ -1888,7 +1937,7 @@ window.addEventListener("load", function () {
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
@@ -1919,7 +1968,7 @@ window.addEventListener("load", function () {
     started = true; clearInterval(tick);
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
     try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { L.late = openLate; try { openLate(); } catch (x) {} liveReady(); liveSettled(); }
-    Promise.all([loadMessages(), loadChats()]).then(loadAlerts).catch(() => {});
+    loadBlocks().then(() => Promise.all([loadMessages(), loadChats()])).then(loadAlerts).catch(() => {});
     /* Back from paying for a copied game: wait for that game, not the one the app starts on. */
     if (L.pending != null && L.back !== undefined) {
       if (L.back === null && current && isLiveApp(current.id)) { if (current.id !== APP_ID) switchTo(current.id); await refresh(true); }
@@ -1943,7 +1992,7 @@ window.addEventListener("load", function () {
       history.replaceState(null, "", location.pathname);
       try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
     }
-    setInterval(() => { if (!document.hidden) { refresh(); Promise.all([loadMessages(), loadChats()]).then(loadAlerts).catch(() => {}); } }, 20000);
+    setInterval(() => { if (!document.hidden) { refresh(); loadBlocks().then(() => Promise.all([loadMessages(), loadChats()])).then(loadAlerts).catch(() => {}); } }, 20000);
     setInterval(() => { if (document.hidden) return; if (dmOpenKey()) loadMessages(); if (openChat()) loadChats(); }, 5000);
     setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });

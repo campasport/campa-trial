@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: Report now really sends. It's saved, Joseph gets an alert, and it only says thanks once it has gone through.
+- TRIAL: Block now works and is saved with your account. You can't message each other, their messages are hidden, and Settings, Privacy and blocking lists who you've blocked.
+- TRIAL: Report and Block are in the three-dot menu in Community, People, and when you hold down a message.
+
 ## trial-b97 · 22 Dec 2026
 
 - TRIAL: games you really host now say Hosting on Home and in Calendar. Only the sample games did before.
