@@ -4,6 +4,15 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b74 · 21 Dec 2026
+
+- TRIAL: Community has four tabs: Groups, People, Messages and Invites. People lists the real people in the games you host or play in, with search and a three-dot menu on everyone (Message, View game).
+- TRIAL: Message opens a small pop-up that sends and closes. Past messages are in Community, Messages, newest first, laid out like Alerts. A new message counts on Community and isn't repeated in Alerts. If a message can't send, what you wrote stays put.
+- TRIAL: the made-up invite that counted on everyone's Community badge is gone. It stays on the demo address only.
+- TRIAL: closed the gap between "Tennis · Joined" and "upcoming games" on the group card.
+- TRIAL: the walkthrough shows the new tabs, with a Messages step and example chats.
+- TRIAL: the line under a tab follows its width when a number appears or clears.
+
 ## trial-b68 · 21 Dec 2026
 
 - A player's three-dot menu now starts with a clearer payment line: a big amount, how they pay, and the status in a coloured badge (Paid, To check, Paying or Not received).

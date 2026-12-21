@@ -92,6 +92,7 @@ window.addEventListener("load", function () {
   let playerRows = null, myNote = null, courtDraft = null;
   let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
+  const peopleIn = {}; // who is in each of your games, for Community › People
   let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
 
   async function fn(name, body) {
@@ -215,6 +216,16 @@ window.addEventListener("load", function () {
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
     if (isHostLive) { playerRows = d.pl || []; credList = d.cl || []; }
     else { myNote = d.nt ? d.nt.body : null; }
+    /* Community › People: who is in this game, if it's yours (21 Dec 2026). */
+    {
+      const inIt = !!mine && mine.status !== "cancelled", hosts = new Set([g.host_id, ...d.hl.map((x) => x.user_id)]), rows = {};
+      if (d.host || inIt) {
+        d.hl.forEach((x) => { rows[x.user_id] = `${safe(x.first_name) || "Host"} ${x.last_name ? safe(x.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim(); });
+        list.forEach((b) => { if (b.status === "in" || b.status === "waitlist" || holding(b)) rows[b.user_id] = b._n; });
+        delete rows[who.id];
+      }
+      peopleIn[g.id] = Object.keys(rows).map((id) => ({ id, name: rows[id], game: ag.title, host: hosts.has(id), can: !!d.host || hosts.has(id) }));
+    }
     applyDraw(ag);
     loaded = true;
     // Everyone signed in can become a host, so Settings > Get paid needs their own row.
@@ -257,6 +268,7 @@ window.addEventListener("load", function () {
       if (k >= 0 && all[k]) { try { applyGame(all[k]); } catch (x) {} }
     } finally { switchTo(keep); syncingAll = false; }
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
+    try { renderPeople(); } catch (x) {}
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
     try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
   }
@@ -1086,7 +1098,7 @@ window.addEventListener("load", function () {
     document.getElementById("shareTitle").textContent = b._n;
     document.getElementById("shareBody").innerHTML = `${payLine(money(row.price_cents / 100), how, st)}<div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
-      if (a === "msg") { dmGame[b.user_id] = GID; openDM("dm-" + b.user_id, b._n); }
+      if (a === "msg") { dmGame[b.user_id] = GID; openMsgPop("dm-" + b.user_id, b._n); }
       else if (a === "give") giveCreditTo(b.user_id, b._n);
       else if (a === "refund") doRefund(b);
       else if (a === "unpaid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: false }), "Unticked.");
@@ -1420,6 +1432,19 @@ window.addEventListener("load", function () {
      messages. They're read every 20 seconds, or every 5 while one of these chats is open. */
   let dmReady = false, dmBusy = false, dmOwner = null;
   const dmGame = {}, dmIdOf = (k) => k.slice(3);
+  window.__campaPeople = () => {
+    const by = {};
+    LIVE.forEach((e) => (peopleIn[e.gid] || []).forEach((p) => {
+      const x = by[p.id] = by[p.id] || { id: p.id, name: p.name, games: [], host: false, can: false, gid: null };
+      if (!x.games.some((y) => y.id === e.app)) x.games.push({ title: p.game, id: e.app });
+      if (p.host) x.host = true;
+      if (p.can && !x.can) { x.can = true; x.gid = e.gid; }
+    }));
+    return Object.values(by);
+  };
+  window.__campaDmGame = (id, gid) => { dmGame[id] = gid; };
+  window.__campaDmReady = () => dmReady;
+  window.__campaDmLoad = () => loadMessages();
   const dmName = (p) => p ? `${p.first_name || "Player"} ${String(p.last_name || "").slice(0, 1).toUpperCase()}`.trim() + (p.last_name ? "." : "") : "Player";
   /* The app's clock runs on Gold Coast time, so message times are moved to match it. */
   const dmTs = (t) => new Date(t).getTime() + Math.round((NOW_BNE().getTime() - Date.now()) / 6e4) * 6e4;
@@ -1454,28 +1479,25 @@ window.addEventListener("load", function () {
   window.__campaDmOpen = (key) => {
     if (!dmReady || !realDM(key)) return;
     const o = dmIdOf(key);
-    document.querySelectorAll(`#nList [data-dm="${o}"] .unreaddot`).forEach((x) => x.remove());
-    try { updateNBadge(); } catch (e) {}
     db.rpc("mark_messages_read", { p_from: o }).then(() => {}, () => {});
   };
-  window.__campaDmSend = async (key, text) => {
+  /* From an open chat, or with a title from the pop-up, which shows nothing but the outcome. Answers true once it's sent. */
+  window.__campaDmSend = async (key, text, title) => {
     const c = ensureChat(key), o = dmIdOf(key), m = { who: "You", text, ts: NOW_BNE().getTime(), sending: true };
-    c.dm = true; c._stamped = 1; c.msgs.push(m); showChat(key, true);
+    c.dm = true; c._stamped = 1; if (title) c.title = title; c.msgs.push(m);
+    if (!title) showChat(key, true);
     let bad = null;
     try { const { error } = await db.rpc("send_message", { p_to: o, p_body: text, p_game: dmGame[o] || null }); bad = error || null; } catch (e) { bad = e; }
     if (bad) {
       c.msgs = c.msgs.filter((x) => x !== m);
       const i = document.getElementById("sheetIn");
-      if (dmOpenKey() === key) { showChat(key, true); if (!i.value) i.value = text; }
-      toast(word(bad), "warn"); return;
+      if (!title && dmOpenKey() === key) { showChat(key, true); if (!i.value) i.value = text; }
+      updateMsgBadge(); toast(word(bad), "warn"); return false;
     }
-    m.sending = false;
-    await loadMessages();
+    m.sending = false; updateMsgBadge();
+    loadMessages();
+    return true;
   };
-  document.addEventListener("click", (e) => {
-    const r = e.target.closest && e.target.closest("#nList [data-dm]"); if (!r || (e.target.closest && e.target.closest(".swipe-acts"))) return;
-    const o = r.dataset.dm; loadMessages().then(() => { const c = chats["dm-" + o]; if (c) openDM("dm-" + o, c.title); });
-  });
 
   /* ------------------------------------------------------------- Alerts */
   /* Alerts from your games (Joseph, 17 Dec 2026): what the server sends you (not received,
@@ -1484,7 +1506,7 @@ window.addEventListener("load", function () {
   const AL = {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
-    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", message: "New message",
+    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -1500,11 +1522,12 @@ window.addEventListener("load", function () {
     if (error || !data) return;
     const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
     data.slice().reverse().forEach((n) => {
+      if (n.kind === "message") return; // messages live in Community, not here as well (21 Dec 2026)
       if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
-      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); if (n.kind === "message") { const s = have.querySelector(".main > span"); if (s) s.textContent = n.body || ""; } return; }
+      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); return; }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${n.kind === "message" && n.from_user ? ` data-dm="${esc(n.from_user)}" data-ctx="${esc((games.find((x) => x.id === app) || {}).title || "Messages")}"` : app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
