@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b51 · 21 Dec 2026
+
+- New photos for the Wednesday night (the group at Miami under the lights), Friday night (the group outside Miami Tennis Club) and Monday night games.
+
 ## trial-b50 · 21 Dec 2026
 
 - Back on sign in always goes to the start carousel, wherever you came from.
