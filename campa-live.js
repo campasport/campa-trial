@@ -1523,7 +1523,7 @@ window.addEventListener("load", function () {
       if (n.kind === "message") return; // messages live in Community, not here as well (21 Dec 2026)
       if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
-      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); return; }
+      if (have) { const t = have.querySelector(".ntime"); if (t) { t.dataset.t = ago(n.created_at); t.innerHTML = agoHTML(t.dataset.t); } return; }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
       addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });

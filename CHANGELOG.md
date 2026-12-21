@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b77 · 21 Dec 2026
+
+- TRIAL: Messages and Alerts show the time at the top right in short form (6m, 2h, 2d, 1w), with the unread dot centred under it. Screen readers still hear it in full.
+- TRIAL: the small headings in the host's Payments (Players, Hosts and payments, Campa credit) use the grey capitals style, like the rest of the app.
+- TRIAL: the walkthrough's example alerts match, and no longer include a message, because messages are in Community. They now show for new players with no alerts yet, who used to see an empty screen there.
+
 ## trial-b76 · 21 Dec 2026
 
 - TRIAL: no right arrows on any row or link, Settings included. A down arrow now always means the row folds open in place, and it turns up when open (Date and Price per player on New game). Next buttons for photos, weeks and months keep theirs, as does Next in sign-up, beside Back.
