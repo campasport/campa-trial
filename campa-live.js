@@ -232,6 +232,8 @@ window.addEventListener("load", function () {
     row = null; list = []; payid = null; playerRows = null; myNote = null; courtDraft = null; loaded = false;
     hostsList = []; myCredit = 0; payeeId = null;
     try { courtEditing = false; swapPick = null; seeRound = 0; } catch (x) {}
+    /* A host's own courts come back with the game (21 Dec 2026): they were dropped on every switch between live games. */
+    try { courtDraft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (x) { courtDraft = null; }
     return true;
   }
   /* Load every live game once, so each card shows its real date, numbers and your status,
@@ -619,11 +621,42 @@ window.addEventListener("load", function () {
      Share changes, so players keep seeing the last shared courts (MAIN 7.29). A copy made
      before the latest share is replaced by what was shared. */
   const sameDraw = (a, b) => !!a && !!b && JSON.stringify([a.rounds, a.bench || []]) === JSON.stringify([b.rounds, b.bench || []]);
+  const saveDraft = () => { try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {} };
+  const agNow = () => games.find((x) => x.id === APP_ID);
+  /* Courts open for the host by themselves once 4 are in, and the host's moves stay when someone joins or drops out
+     (Joseph Spanti, 21 Dec 2026). `auto` marks a draft the host hasn't touched: that one is simply balanced again.
+     Only runs on a list that has really loaded, so a dropped connection can never empty a host's courts. */
+  function keepDraft() {
+    const ag = agNow(); if (!isHostLive || !loaded || !row || row.cancelled || !ag || hasEnded(ag) || window.__liveCourtEdit === APP_ID) return;
+    const ids = going().map((b) => b.user_id), n = ids.length;
+    if (!courtDraft) { if (n >= 4) { courtDraft = Object.assign(buildDraw(false), { auto: true, base: null }); saveDraft(); } return; }
+    if (!n || (n < 4 && !shared())) return;
+    const key = [...ids].sort().join("|"), rk = (cs, ri) => [...cs.flatMap((c) => [...(c.A || []), ...(c.B || [])]), ...((courtDraft.bench || [])[ri] || [])].sort().join("|");
+    if (courtDraft.rounds.length && courtDraft.rounds.every((cs, ri) => rk(cs, ri) === key)) return;
+    if (courtDraft.auto && !shared()) courtDraft = Object.assign(buildDraw(false), { auto: true, base: null });
+    else fitPlan(courtDraft, ids, 4, lvOfId);
+    saveDraft();
+  }
+  /* New tag: kept on this phone by player, so it shows until the host has seen that player once, then never again. */
+  const seenKey = () => "campaCourtSeen:" + GID;
+  const seenIds = () => { try { const a = JSON.parse(localStorage.getItem(seenKey()) || "null"); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
+  let newShow = null;
+  function newIds() {
+    const ids = going().map((b) => b.user_id), v = (agNow() || {})._cvisit || 0;
+    let seen = seenIds(); if (!seen) { seen = ids; try { localStorage.setItem(seenKey(), JSON.stringify(ids)); } catch (e) {} }
+    if (!newShow || newShow.gid !== GID || newShow.v !== v) newShow = { gid: GID, v, ids: new Set() };
+    ids.forEach((id) => { if (id !== who.id && !seen.includes(id)) newShow.ids.add(id); });
+    return newShow.ids;
+  }
+  function markSeen() { const a = new Set(seenIds() || []); going().forEach((b) => a.add(b.user_id)); try { localStorage.setItem(seenKey(), JSON.stringify([...a])); } catch (e) {} }
+  window.__liveCourtNews = (g) => g && g.id === APP_ID && loaded && isHostLive ? new Set([...newIds()].map(nmOf)) : null;
+  window.__liveCourtSeen = (g) => { if (!g || g.id !== APP_ID || !isHostLive) return false; markSeen(); return true; };
   function hostDraft() {
     if (shared() && (!courtDraft || courtDraft.base !== row.courts_shared_at)) {
       courtDraft = { rounds: JSON.parse(JSON.stringify(row.court_draw.rounds)), bench: JSON.parse(JSON.stringify(row.court_draw.bench || [])), base: row.courts_shared_at };
-      try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {}
+      saveDraft();
     }
+    keepDraft();
     return courtDraft;
   }
   const drawNow = () => isHostLive ? hostDraft() : (shared() ? row.court_draw : null);
@@ -631,6 +664,9 @@ window.addEventListener("load", function () {
   let courtEditing = false, swapPick = null, seeRound = 0;
   /* The app's own court map reads teamPlan; give it the draw in on-screen names. */
   function applyDraw(ag) {
+    /* Never swap the courts out from under someone: the live game being edited, or a test game that's open. */
+    if (window.__liveCourtEdit === APP_ID) return;
+    if (typeof teamPlan !== "undefined" && teamPlan && teamPlan.gid !== APP_ID) { if (typeof current !== "undefined" && current && current.id === teamPlan.gid) return; const o = games.find((x) => x.id === teamPlan.gid); if (o) o.draftPlan = teamPlan; }
     const d = drawNow();
     if (!d || !Array.isArray(d.rounds)) { if (typeof teamPlan !== "undefined" && teamPlan && teamPlan.gid === APP_ID) teamPlan = null; return; }
     const N = (a) => (a || []).map(nmOf);
@@ -667,7 +703,9 @@ window.addEventListener("load", function () {
     if (viewRound >= rounds.length) viewRound = 0;
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     const cname = (ci) => { try { return courtName(ag, ci); } catch (e) { return "Court " + (ci + 1); } };
-    const chip = (id) => `<span class="plr${id === meId ? " me" : ""}"><span class="pn">${esc(nmOf(id))}</span><i>${lvOfId(id)}</i></span>`;
+    const fresh = host ? newIds() : new Set();
+    const chip = (id) => `<span class="plr${id === meId ? " me" : ""}">${courtFace(nmOf(id))}<span class="pn">${esc(nmOf(id))}</span><i>${lvOfId(id)}</i>${fresh.has(id) ? NEWTAG : ""}</span>`;
+    const side = (a) => `<div class="side">${(a || []).map(chip).join("")}${host ? '<span class="plrgap">Open spot</span>'.repeat(Math.max(0, 2 - (a || []).length)) : ""}</div>`;
     const sum = (a) => (a || []).reduce((t, id) => t + lvOfId(id), 0);
     let h = `<div class="teams lteams">`;
     if (rounds.length > 1) h += `<div class="rseg" role="tablist" aria-label="Rounds">${rounds.map((_, ri) => `<button type="button" role="tab" data-lround="${ri}" aria-selected="${ri === viewRound}">Round ${ri + 1}<small>${rt(ri)}</small></button>`).join("")}</div>`;
@@ -676,11 +714,11 @@ window.addEventListener("load", function () {
     let lead = "", more = "";
     cs.forEach((c, ci) => {
       const body = `<div class="court${ci === myCi ? " mine" : ""}"><div class="courthd"><b>${esc(cname(ci))}${ci === myCi ? " · You" : ""}</b><span>Levels ${sum(c.A)} v ${sum(c.B)}</span></div>
-        <div class="courtgrid"><div class="side">${(c.A || []).map(chip).join("")}</div><span class="vs" aria-hidden="true">vs</span><div class="side">${(c.B || []).map(chip).join("")}</div></div></div>`;
-      if (ci === myCi || (myCi < 0 && ci === 0)) lead += body; else more += body;
+        <div class="courtgrid">${CTL("tennis")}${side(c.A)}${side(c.B)}</div></div>`;
+      if (ci === myCi || (myCi < 0 && ci < (host ? 4 : 1))) lead += body; else more += body;
     });
     h += lead;
-    if (more) { const n = cs.length - 1; const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
+    if (more) { const n = cs.length - (host ? 4 : 1); const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
     const bn = (d.bench || [])[viewRound] || [];
     /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
     if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
@@ -697,7 +735,7 @@ window.addEventListener("load", function () {
     courtDraft = d; courtDraft.base = courtDraft.base === undefined ? (row.courts_shared_at || null) : courtDraft.base;
     lvKeep = {}; going().forEach((b) => { const n = nmOf(b.user_id); lvKeep[n] = LEVEL[n]; LEVEL[n] = lvOfId(b.user_id); });
     const N = (a) => (a || []).map(nmOf);
-    teamPlan = { gid: APP_ID, roster: [...ag.in].sort().join("|"), rounds: d.rounds.map((cs) => cs.map((c) => ({ A: N(c.A), B: N(c.B) }))), bench: (d.bench || []).map(N), per: 4, spare: 0, edited: true };
+    teamPlan = { gid: APP_ID, roster: [...ag.in].sort().join("|"), rounds: d.rounds.map((cs) => cs.map((c) => ({ A: N(c.A), B: N(c.B) }))), bench: (d.bench || []).map(N), per: 4, spare: 0, edited: !d.auto };
     teamRound = viewRound; teamEdit = false; window.__liveCourtEdit = APP_ID; document.body.classList.add("liveedit");
     current = ag; push({ type: "editcourts" });
   }
@@ -708,10 +746,11 @@ window.addEventListener("load", function () {
   window.__onCourtEditEnd = function (g, save) {
     if (!g || g.id !== APP_ID || window.__liveCourtEdit !== APP_ID) return false;
     if (save && teamPlan) {
-      const idOf = {}; list.forEach((b) => { idOf[nmOf(b.user_id)] = b.user_id; });
+      const was = courtDraft, idOf = {}; list.forEach((b) => { idOf[nmOf(b.user_id)] = b.user_id; });
       const I = (a) => (a || []).map((n) => idOf[n]).filter(Boolean);
       courtDraft = { rounds: teamPlan.rounds.map((cs) => cs.map((c) => ({ A: I(c.A), B: I(c.B) }))), bench: (teamPlan.bench || []).map(I), base: row.courts_shared_at || null };
-      try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {}
+      if (was && was.auto && sameDraw(was, courtDraft)) courtDraft.auto = true;
+      saveDraft();
     }
     endCourtEdit();
     setTimeout(() => { try { renderDetail(); } catch (e) {} if (save) toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes to share." : "Saved. Share the courts when you're ready."); }, 380);
@@ -724,7 +763,7 @@ window.addEventListener("load", function () {
     const mine = list.find((b) => b.user_id === who.id), imIn = mine && (mine.status === "in" || holding(mine));
     if (!isHostLive && !imIn) return;
     const ag = games.find((x) => x.id === APP_ID); applyDraw(ag);
-    const d = drawNow(), sh = shared(), ico = (p) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const sh = shared(), d = isHostLive && !sh && going().length < 4 ? null : drawNow(), ico = (p) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const COURT = ico('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><path d="M12 3v18"/>');
     const SPARKI = ico('<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>');
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
@@ -740,16 +779,16 @@ window.addEventListener("load", function () {
       const n = going().length, chg = changedSinceShare();
       const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
       if (sh && !chg) h += `<div class="lcstatus"><span class="lcbadge">${TICK}Shared with everyone playing</span></div>`;
-      else if (chg) h += `<div class="lcwarn">You've changed the courts since you shared them. Players still see the old courts until you share the changes.</div>`;
-      else if (d) h += `<div class="lcstatus"><span class="lcbadge draft">Draft</span><span>Players see Courts not set yet until you share.</span></div>`;
+      else if (chg) h += `<div class="lcwarn">The courts have changed since you shared them. Players still see the old courts until you share the changes.</div>`;
+      else if (d) h += `<div class="lcstatus"><span>Only you can see these until you share them.</span></div>`;
       if (d) h += teamsBlock(d, ag, true);
-      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? `Build the courts by level for the ${n} players going. You can shuffle or move players before you share.` : `${n} of 4 players going. Courts can be built once 4 are in.`}</span></div></div>`;
+      else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? "This game is over." : `${n} of 4 players going. Courts show here once 4 are in, already sorted by level.`}</span></div></div>`;
       h += `<div class="lcbtns">`;
-      if (!d) h += `<button type="button" class="btn btn-primary btn-block" id="lcBuild"${n >= 4 ? "" : " disabled"}>Build courts by level</button>`;
-      else {
+      if (d) {
         if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button>`;
         else if (chg) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share changes</button>`;
         h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">${SPARKI}Edit courts</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div><p class="lchint">Edit courts lets you ask Campa to rearrange them, or drag players to swap.</p>`;
+        if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild">Rebuild by level</button>`;
       }
       h += `</div>`;
       /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
@@ -784,7 +823,9 @@ window.addEventListener("load", function () {
     if (anchor) anchor.after(sec); else d0.appendChild(sec);
     const $ = (id) => document.getElementById(id);
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
-    if ($("lcBuild")) $("lcBuild").onclick = () => { courtDraft = buildDraw(false); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Courts built by level. Check them, then share."); };
+    if ($("lcRebuild")) $("lcRebuild").onclick = () => { const was = JSON.stringify(courtDraft); courtDraft = Object.assign(buildDraw(false), { base: row.courts_shared_at || null, auto: !shared() }); saveDraft(); renderDetail();
+      const gid = GID; toastUndo("Courts rebuilt by level.", () => { if (GID !== gid) return; courtDraft = JSON.parse(was); saveDraft(); renderDetail(); }); };
+    if (isHostLive && d) watchCourts(sec, markSeen);
     if ($("lcShuffle")) $("lcShuffle").onclick = () => { courtDraft = buildDraw(true); courtDraft.base = row.courts_shared_at || null; localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); renderDetail(); toast("Shuffled. Levels stay close on each court."); };
     /* Only players whose court changed hear about it (Joseph, 15 Dec 2026). A player's "court"
        is, for each round, which court they're on, who's with them and who they're against, or

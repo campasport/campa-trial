@@ -1604,8 +1604,10 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourcard.at-tabs{top:auto;bottom:calc(var(--tour-tabs,72px) + 12px)}
 /* TEST ONLY across the photo, like PREVIEW ONLY (Joseph Spanti, 21 Dec 2026) */
 .ecard.is-test .banner::after{content:"TEST ONLY";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.04em;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-.testbar{display:flex;flex-direction:column;gap:2px;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#FEF3C7;color:#5A3A00;font-size:14px;line-height:20px}
-.testbar b{letter-spacing:.08em;font-size:12px}
+.detail-head:has(>.testbar){flex-wrap:wrap}
+.testbar{display:flex;align-items:center;gap:12px;flex:0 0 calc(100% + 32px);box-sizing:border-box;margin:0 -16px -12px;padding:8px 16px;background:#FEF3C7;color:#5A3A00;text-align:left}
+.testbar .i{flex:none;width:20px;height:20px;stroke:currentColor}
+.testbar b{display:block;font:600 14px/20px var(--body)}.testbar small{display:block;font:400 13px/18px var(--body)}
 .tour-eg-note .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 .tourring.pulse{border-color:var(--green-300)}
 .tourring.pulse::after{content:'';position:absolute;inset:-3px;border:3px solid var(--green-300);border-radius:inherit;animation:tourPulse 1.4s ease-out infinite;pointer-events:none}
@@ -3164,6 +3166,49 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
   padding-top:8px;box-shadow:inset 0 1px 0 var(--grey-100)}
 .courtfoot span{font-size:var(--text-xs);font-weight:700;color:var(--text-tertiary)}
 .courtfoot span:last-child{text-align:right}
+/* Hybrid courts (Joseph Spanti, 21 Dec 2026, MAIN and TRIAL): one court and one player card everywhere, on the game
+   page, in Edit courts and on the host's court map. A green court, and squarer white cards with the player's photo,
+   name and level. Dots on the right mean the card can be moved. New shows until the host has seen that player once. */
+.court{background:none;border-radius:0;padding:0;margin-top:14px}
+.court.mine{box-shadow:none}.court.mine .courtgrid{box-shadow:0 0 0 2px var(--action)}
+.courthd{margin:0 2px 6px}
+.courtgrid{column-gap:20px;row-gap:8px;align-items:center;padding:14px 10px;border-radius:8px;background:#c6eadd;border:1.5px solid var(--green-500)}
+.courtgrid::before{display:none}
+.courtgrid.solo{grid-template-columns:1fr 1fr;column-gap:8px}
+.ctl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.side{position:relative;gap:8px}
+.plr,.hmp{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-width:0;height:44px;min-height:44px;
+  box-sizing:border-box;border:0;border-radius:10px;background:#fff;padding:0 10px 0 6px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;
+  color:var(--text-primary);text-align:left;box-shadow:0 1px 3px rgba(2,30,25,.16);cursor:default;touch-action:auto;user-select:none;-webkit-user-select:none}
+.plr:has(.grip){padding:0 8px 0 6px;gap:8px}
+.plr .pn,.hmp .hmnm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plr .avatar,.hmp .hmav.avatar{width:32px;height:32px;font-size:11px;flex:none;pointer-events:none}
+.plr i,.hmp .hmlv{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--text-tertiary);background:none;padding:0}
+#editTeams .plr{cursor:grab;touch-action:pan-y;box-shadow:0 2px 6px rgba(2,30,25,.2)}
+.plr .grip{width:9px;height:14px;fill:#7d8f8a;margin-left:-2px}
+.plr.picked{background:#fff;color:var(--text-primary);box-shadow:0 0 0 2.5px var(--green-500)}.plr.picked i{color:var(--text-tertiary)}
+.plr.aimoved{background:#fff;box-shadow:0 0 0 2px #f0a35e}
+.plr.dragging{box-shadow:0 8px 20px rgba(2,30,24,.25)}
+.newtag{position:absolute;top:-8px;right:8px;background:var(--green-700);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 8px;border-radius:99px;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.plrgap{display:flex;align-items:center;justify-content:center;height:44px;box-sizing:border-box;border:1.5px dashed rgba(25,69,61,.45);border-radius:10px;background:rgba(255,255,255,.45);font-size:13px;font-weight:600;color:var(--green-800)}
+.plr-slot{border-radius:10px}
+.bench{margin-top:14px;border:1.5px dashed var(--border-primary);border-radius:12px;background:#fff;padding:10px 12px 12px}
+.bench .courtlab{margin:0 0 10px;font-size:13px;color:var(--text-secondary)}
+.benchrow{gap:10px 8px;min-height:44px;padding:0;border:0;border-radius:10px;background:none}
+.benchrow .plr{width:calc(50% - 4px);flex:none;min-width:0;border:1px solid var(--border-secondary)}
+.bench.empty .benchrow{opacity:1}
+.benchrow.zover{background:var(--green-50);box-shadow:0 0 0 2px var(--action)}
+.draftnote{margin:0 0 12px;font-size:var(--text-sm);color:var(--text-secondary)}
+.courtswait{margin:12px 0 0}
+@media (max-width:374px){.plr,.hmp{gap:6px;padding-right:8px;font-size:13px}.plr:has(.grip){gap:6px;padding-right:6px}.plr .avatar,.hmp .hmav.avatar{width:28px;height:28px;font-size:10px}.courtgrid{column-gap:16px;padding:14px 8px}}
+.teams .court{background:none;border-radius:0;padding:0}
+.teams{overflow:visible}
+/* Several hosts read along one line: "Hosted by James Deacon and you" (Joseph Spanti, 21 Dec 2026). */
+#detail .orgline .orgname.hostname{display:inline;min-height:0}
+.hmaibar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;padding:0 14px;border:1px solid var(--green-200);background:var(--green-50);border-radius:var(--radius-full);font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-brand);cursor:pointer;text-align:left}
+.hmaibar span{flex:1}.hmaibar[aria-expanded="true"] .i.sm:last-child{transform:rotate(180deg)}
+.lteams .plr.me{box-shadow:0 0 0 2px var(--action)}
+#liveCourts .lcwait{margin:0}
 /* The filter row is part of the list it governs, so it keeps the section spacing. */
 .fchips.myfilt{margin:0 0 var(--space-sibling)}
 .fchips.myfilt+.wkhead{margin-top:var(--space-group)}
@@ -3979,6 +4024,7 @@ h1,h2,h3,h4,.lead,.radios label,.sheet-head h2,.month,.detail-head .title,.badge
 
 /* Host line: "Organised by <name>" reads as one line that wraps, the group under it (7 Dec 2026). */
 #detail .orgline .orgname{display:block;white-space:normal;text-align:left}
+#detail .orgline .orgname.hostname{display:inline;min-height:0}
 /* Chevrons and the info button sit in the middle of their row, not at the top (7 Dec 2026). */
 #detail .irow .infobtn,#detail .irow > svg.i:not(.di){align-self:center;margin-top:0;margin-bottom:0}
 
@@ -4956,7 +5002,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612212100"></script>
+<script src="campa-live.js?v=202612212330"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -6592,9 +6638,9 @@ const TRIAL_GAME=8;
        Cameron can try marking paid, building courts and sharing. Nothing is saved and no money moves. Shown to hosts
        only, first on Home, never to players. The sample names are not real people. */
     {...T,id:3001,week:3,test:true,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
-      hosts:[{n:'You',st:'yes'}],desc:"TEST ONLY. Sample players only, nothing here is real. Try marking people paid, building the courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
+      hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
     {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,
-      hosts:[{n:'You',st:'yes'}],desc:"TEST ONLY. Sample players only, nothing here is real. Try marking people paid, building the courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
+      hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
@@ -6620,9 +6666,6 @@ const TRIAL_GAME=8;
       desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
     /* The preview nights repeat in the second January week too (16 Dec 2026), so both trial
        weeks look like a full calendar. Preview only, not playable. */
-    {...T,id:2020,week:4,one:true,preview:true,poster:'Priya',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},img:'s1',title:'Singles Hit, Looking for 1',vibe:'social',day:5,time:'8:00am',venue:'Burleigh Waters',level:'Intermediate',cap:2,
-      desc:"Social singles for an hour or so, then a coffee if you're keen. I'll book a court once we match and we split it.",
-      in:['Priya']},
     {...T,id:2021,week:4,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday Night Social Tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
       desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
     {...T,id:2022,week:4,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
@@ -7658,11 +7701,15 @@ function renderDetail(){setTimeout(fixHeads,0);
    ht.classList.add('titlehid');
    if(!sc._titleSync){sc._titleSync=sync;sc.addEventListener('scroll',()=>sc._titleSync(),{passive:true});}
    requestAnimationFrame(sync);setTimeout(sync,0);setTimeout(sync,120);setTimeout(sync,400);}
+  /* Test games: one strip joined to the bottom of the top bar, so it stays in sight all the way down
+     (Joseph Spanti, 21 Dec 2026), like MAIN's venue offer strip. */
+  {const hd=document.querySelector('#screen-game .detail-head');hd.querySelectorAll('.testbar').forEach(x=>x.remove());
+   if(g.test)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Test only</b><small>Sample players. Nothing here is real or saved.</small></span></div>');}
   const pct=Math.min(100,g.in.length/g.cap*100);
   const org=(groups.find(x=>x.name===g.group)||{}).organiser;const ranked=rankPeople(g.in,[org,g.lead].filter(Boolean));
   const top=ranked.slice(0,PEOPLE_MAX).map(n=>person(n,'in',n===org)).join('');
   const bcls='b-'+(g.sport in {tennis:1,padel:1,pickleball:1,basketball:1}?g.sport:'default');
-  document.getElementById('detail').innerHTML=`${g.test?'<div class="testbar" role="note"><b>TEST ONLY</b><span>Sample players, nothing here is real. Try marking people paid, building the courts and sharing them.</span></div>':''}
+  document.getElementById('detail').innerHTML=`
     ${g.one?(()=>{/* 1 on 1: the person, not a sport photo, as in MAIN. No star rating: TRIAL has no ratings. */
       const o=g.poster||'You',H=HOSTS[o];
       return `<div class="o1top"><div class="o1head${H?' tappable':''}"${H?` data-view="host" data-host="${esc(o)}"`:''}><span class="avatar o1ph">${ini(o)}${face(o)}</span><span class="o1tx"><span class="o1nm">${o==='You'?'You':esc(o)}</span>${H&&H.area?`<span class="o1mt">${esc(H.area)}</span>`:''}${H?`<button type="button" class="o1lk" data-view="host" data-host="${esc(o)}">See profile</button>`:''}</span></div><span class="o1wx">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`;})()
@@ -7699,7 +7746,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${seatsHTML(g,ranked)}
     ${isHost(g)?`<div id="otPanel"></div>`:''}
     ${isHost(g)&&payOf(g).mode!=='free'?hostPayments(g):''}
-    ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?`<button class="btn btn-secondary btn-block" id="buildTeams" style="margin-top:12px">Build ${RACKET[g.sport]?"courts":"teams"} by level</button>`:g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>sent by the host</span></summary><div id="teams"></div></details>`:''}
+    ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?(g.in.length<courtsPer(g)&&!g.cancelled&&!hasEnded(g)?`<p class="hint notice courtswait">${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} show here once ${courtsPer(g)} players are in, already sorted by level.</p>`:''):g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>sent by the host</span></summary><div id="teams"></div></details>`:''}
     ${isHost(g)?'<div id="teams"></div>':''}
     ${goodToKnow(g)?`<div class="drule"></div>${goodToKnow(g)}`:''}
     <div class="drule"></div>
@@ -7711,12 +7758,11 @@ function renderDetail(){setTimeout(fixHeads,0);
   bar.classList.toggle('hidden',!!g.cancelled);
   updateMsgBadge();
   drawRsvp(g);
-  const bt=document.getElementById('buildTeams'); if(bt) bt.addEventListener('click',buildTeams);
   /* A draft the host is still moving around is not something players should be reading.
      The courts appear on their side only once the host sends them (Joseph, 8 Dec 2026). */
 
-  /* Courts the host has built stay on show, the way players see them, with Edit courts. */
-  if(isHost(g)&&teamPlan&&teamPlan.gid===g.id&&!g.one&&!NO_TEAMS[g.sport]&&document.getElementById('teams')){if(bt)bt.remove();paintTeams();}
+  /* Courts open for the host by themselves (Joseph Spanti, 21 Dec 2026), with Edit courts. */
+  if(courtsOpen(g)&&document.getElementById('teams'))buildTeams();
   document.querySelectorAll('#detail [data-poll]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true'){toast('Join the game to vote.');return;}votePoll(g,+b.dataset.poll);});
   document.querySelectorAll('#detail [data-pollx]').forEach(b=>b.onclick=()=>{if(b.dataset.pollx==='edit')openPollSheet(g);else confirmBox('Remove this poll?','The question and everyone\'s votes are deleted.','Remove poll',()=>{g.poll=null;renderDetail();toast('Poll removed.');},true);});
   const tdd=document.getElementById('teamsDD'); if(tdd) tdd.addEventListener('toggle',()=>{if(tdd.open)buildTeams();});
@@ -8508,11 +8554,51 @@ function hostPayments(g){const p=payOf(g),each=dueOf(g);
   /* The organiser's own place is not money in: it was counted as income and as a payer. */
   const payers=g.in.filter(n=>!(n==='You'&&ownGame(g)));
   const paid=payers.filter(n=>(p.paid||[]).includes(n));const pend=payers.filter(n=>(p.pending||[]).includes(n));
-  return `<h2 class="sec">Payments <span class="tag" style="margin-left:auto">You organise this</span></h2>
-  <div class="paysum"><div><b>${money(paid.length*(p.mode==='venue'?each:takeHome(each)))}</b><span>${p.mode==='venue'?'received':'you receive'}</span></div><div><b>${money(pend.length*each)}</b><span>to confirm</span></div><div><b>${paid.length}/${payers.length}</b><span>confirmed</span></div></div>
-  <div class="list">${payers.map(n=>{const ok=(p.paid||[]).includes(n);return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':n}</b><span>${money(each)}${ok?' · '+(p.mode==='venue'?'confirmed':'paid in app'):' · says they have transferred'}</span></div>${ok?(p.mode==='venue'?`<button type="button" class="tag in paidundo" data-unpaid="${esc(n)}" aria-label="${esc(n==='You'?'You':n)} paid. Undo">${TICK}Paid</button>`:'<span class="tag in">'+TICK+'Paid</span>'):`<button class="btn btn-secondary btn-sm" data-markpaid="${esc(n)}">Confirm</button>`}</div>`;}).join('')}</div>
-  ${pend.length?`<button class="btn btn-secondary btn-block" id="declinePay">Not received? Release ${esc(pend[0])}'s spot</button>`:''}
-  <p class="hint" style="margin:12px 0 0">${p.mode==='venue'?'Players only count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':`Card payments go to your bank every Monday. You get your full ${money(each)} per player; players pay the ${money(svcFee(each))} service fee.`}</p>`;}
+  /* New host Payments (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): dark balance card with a paid bar, Players pay
+     you, a search at 10 or more players, then one row per player: name, "$12 · how they paid", Confirm or a Paid
+     tag with a tick (the same size), and a three-dot menu with everything about that player. */
+  const venue=p.mode==='venue',got=paid.length*(venue?each:takeHome(each)),left=Math.max(0,(g.cap||0)-g.in.length),pct=payers.length?Math.round(paid.length/payers.length*100):0;
+  return `<h2 class="sec lhtitle">Payments <small>Only you see this</small></h2>
+  <div class="lhbal"><span class="lhlab">${'Collected for this game'}</span><b class="lhamt">${money(got)}</b><span class="lhmeta">${paid.length} paid${pend.length?` · ${pend.length} to check`:''} · ${left} spot${left===1?'':'s'} left</span><div class="lhbar" role="progressbar" aria-label="Players paid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
+  ${payers.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="lhq" placeholder="Search ${payers.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
+  <div class="lhcard lhplist"><div class="lhhead">Players · <span class="lhcount">${payers.length}</span></div>${payers.map(n=>{const ok=(p.paid||[]).includes(n),nm=n==='You'?'You':n;
+    const tag=ok?(venue?`<button type="button" class="lhbtn paid" data-unpaid="${esc(n)}" aria-label="${esc(nm)} paid. Tap to undo">${LH_TK}Paid</button>`:`<span class="lhbtn paid">${LH_TK}Paid</span>`):`<button type="button" class="lhbtn conf" data-markpaid="${esc(n)}">Confirm</button>`;
+    return `<div class="lhtx lhrow" data-q="${esc(nm.toLowerCase())}"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${esc(nm)}</b><span><b class="lhmoney">${money(each)}</b> · ${ok?(venue?'PayID':'Card'):'PayID'}</span></div>${tag}<button type="button" class="lhkeb" data-lhkeb="${esc(n)}" aria-label="More for ${esc(nm)}">${LH_I.kebab}</button>${!ok&&(p.nr||[]).includes(n)?'<p class="lhnr">Not received. Their spot is released in 24 hours unless it arrives.</p>':''}</div>`;}).join('')}<p class="lhempty lhnone hidden">No player matches that.</p></div>
+  <p class="hint" style="margin:12px 0 0">${venue?'Players only count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':`Card payments are paid out on Mondays.`}</p>`;}
+const LH_TK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;return {
+  msg:i('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>'),late:i('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'),
+  hosts:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  chev:i('<path d="m9 18 6-6-6-6"/>'),kebab:i('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
+  search:i('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  give:i('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
+  refund:i('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),undo:i('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
+  check:i('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),remove:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>')};})();
+/* The three-dot menu for one player in host Payments (Joseph Spanti, 17 Dec 2026). */
+function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.paid||[]).includes(n),venue=p.mode==='venue',nm=n==='You'?'You':n;
+  shareOpener=document.activeElement;
+  /* The test games' menu, the same as a live game's (Joseph Spanti, 21 Dec 2026). Message waits for real messages between players. */
+  const late=(p.nr||[]).includes(n);
+  const acts=[!ok&&n!=='You'?(late?['nrundo','Undo not received','Tell them their spot is safe',LH_I.refund]:['nr','Payment not received','Reminds them; their spot is released after 24 hours',LH_I.late]):null,
+    ['give','Give credit','Campa credit for a future game',LH_I.give],
+    ok?['refund','Refund '+money(each),venue?'You send it by bank transfer, then record it':'Back to their card in 3 to 5 business days',LH_I.refund]:null,
+    ok&&venue?['unpaid','Mark as not paid','If the transfer didn\'t arrive',LH_I.undo]:null,
+    !ok?['paid','Mark as paid','The transfer has arrived',LH_I.check]:null,
+    n!=='You'?['remove','Remove from game','Their spot goes to the waitlist',LH_I.remove,1]:null].filter(Boolean);
+  document.getElementById('shareTitle').textContent=nm;
+  document.getElementById('shareBody').innerHTML=`<p class="lhwho"><b class="lhmoney">${money(each)}</b> · ${ok?(venue?'PayID':'Card')+' · Paid':'PayID · '+(late?'Not received':'To check')}</p><div class="lhsheet">${acts.map(a=>`<button type="button" class="act${a[4]?' red':''}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`;
+  document.querySelectorAll('#shareBody [data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;closeShare();
+    if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
+    else if(a==='nrundo'){p.nr=(p.nr||[]).filter(x=>x!==n);renderDetail();toast("Undone. They've been told their spot is safe.");}
+    else if(a==='give')toast(`${money(each)} credit given to ${nm}, for any ${g.group} game.`);
+    else if(a==='refund'){p.paid=(p.paid||[]).filter(x=>x!==n);renderDetail();toast(venue?`Recorded: ${money(each)} refunded to ${nm} by bank transfer.`:`${money(each)} refunded to ${nm}'s card. It can take 3 to 5 business days.`);}
+    else if(a==='unpaid')document.querySelector(`#detail [data-unpaid="${CSS.escape(n)}"]`)?.click();
+    else if(a==='paid')document.querySelector(`#detail [data-markpaid="${CSS.escape(n)}"]`)?.click();
+    else if(a==='remove')confirmBox(`Remove ${nm} from this game?`,`${ok?money(each)+' goes back to them as credit. ':''}They'll be told, and anyone on the waitlist hears a spot has opened.`,'Remove',()=>{g.in=g.in.filter(x=>x!==n);p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=(p.pending||[]).filter(x=>x!==n);offerNext(g);renderDetail();toast(`${nm} removed.`);},true);});
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
+document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-lhkeb]');if(!k||typeof current==='undefined')return;openPlayerPay(current,k.dataset.lhkeb);});
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.lhq');if(!q)return;const card=q.closest('label').nextElementSibling;if(!card)return;const t=q.value.trim().toLowerCase();let n=0;const rows=card.querySelectorAll('.lhrow');
+  rows.forEach(r=>{const m=!t||r.dataset.q.includes(t);r.classList.toggle('hidden',!m);if(m)n++;});card.querySelector('.lhcount').textContent=t?`${n} of ${rows.length}`:String(rows.length);card.querySelector('.lhnone').classList.toggle('hidden',n>0);});
 function orgTool(g,k){
   const panel=document.getElementById('otPanel');
   if(k==='poll'){openPollSheet(g);return;}
@@ -8622,19 +8708,86 @@ function planTeams(g){
   return {gid:g.id, roster:[...g.in].sort().join('|'), rounds:out, bench:benches, per,
           spare:players.length%per, edited:false};
 }
+/* ---------- Courts that open by themselves and keep the host's moves (Joseph Spanti, 21 Dec 2026, MAIN and TRIAL) ----------
+   The host sees courts as soon as there are enough players, drafted by level, and only they see them until they share.
+   When someone joins or drops out the draft is adjusted, not rebuilt: whoever is sitting out takes an empty spot first,
+   then the new player. With nowhere to go they sit out, and four sitting out become a new court. An untouched draft that
+   nobody has seen yet is simply balanced again. */
+const courtCopy=p=>JSON.parse(JSON.stringify(p));
+const courtKey=p=>p?JSON.stringify([p.rounds,p.bench]):'';
+const rosterOf=g=>[...g.in].sort().join('|');
+function fitPlan(p,ids,per,lv){
+  const half=per/2,here=new Set(ids);p.bench=p.bench||[];
+  p.rounds.forEach((cs,ri)=>{
+    const seated=new Set();
+    cs.forEach(c=>['A','B'].forEach(sd=>{c[sd]=(c[sd]||[]).filter(n=>here.has(n)&&!seated.has(n)&&seated.add(n));}));
+    const wait=(p.bench[ri]||[]).filter(n=>here.has(n)&&!seated.has(n)&&seated.add(n));
+    ids.forEach(n=>{if(!seated.has(n)){seated.add(n);wait.push(n);}});
+    const size=c=>c.A.length+c.B.length;
+    const fill=()=>cs.forEach(c=>{while(wait.length&&size(c)<per)(c.A.length<=c.B.length?c.A:c.B).push(wait.shift());});
+    fill();
+    /* Enough empty spots to lose a whole court: the smallest court closes and its players fill the others. */
+    while(cs.length>1&&cs.reduce((t,c)=>t+per-size(c),0)>=per){let k=cs.length-1;cs.forEach((c,i)=>{if(size(c)<size(cs[k]))k=i;});const c=cs.splice(k,1)[0];wait.push(...c.A,...c.B);fill();}
+    for(let i=cs.length-1;i>=0;i--)if(!size(cs[i]))cs.splice(i,1);
+    while(wait.length>=per){const four=wait.splice(0,per).sort((a,b)=>lv(b)-lv(a)),A=[],B=[];four.forEach((n,i)=>(Math.floor(i/2)%2===i%2?A:B).push(n));cs.push({A,B});}
+    p.bench[ri]=wait;
+  });
+  return p;
+}
+function keepPlan(p,g){
+  const r=rosterOf(g);if(p.roster===r)return p;
+  if(!p.edited&&!g.courtsShared&&!g.courtsPushed){const f=planTeams(g);Object.keys(p).forEach(k=>delete p[k]);return Object.assign(p,f);}
+  fitPlan(p,g.in,p.per||PER_SIDE[g.sport]||4,lvlOf);p.roster=r;p.spare=g.in.length%(p.per||4);return p;
+}
+/* The host's working courts for a game, each game keeping its own draft. */
+function hostPlanFor(g){
+  if(teamPlan&&teamPlan.gid===g.id)return keepPlan(teamPlan,g);
+  if(g.draftPlan)return keepPlan(g.draftPlan,g);
+  const sp=typeof sharedPlanOf==='function'?sharedPlanOf(g):null;return sp?keepPlan(courtCopy(sp),g):planTeams(g);
+}
+function ensurePlan(g){
+  if(teamPlan&&teamPlan.gid!==g.id){const o=games.find(x=>x.id===teamPlan.gid);if(o)o.draftPlan=teamPlan;}
+  if(!teamPlan||teamPlan.gid!==g.id)teamRound=0;
+  return teamPlan=hostPlanFor(g);
+}
+const courtsPer=g=>PER_SIDE[g.sport]||4;
+const courtsOpen=g=>isHost(g)&&window.__liveCourtEdit!==g.id&&!g.one&&!NO_TEAMS[g.sport]&&!g.cancelled&&g.in.length>=courtsPer(g)&&(!hasEnded(g)||!!g.courtsShared||!!g.courtsPushed);
+/* New tag: from the first time the host opens the courts, anyone who joins after that is New until the host has had the
+   courts on screen once. It lasts for that visit, then never comes back, even if the player drops out and rejoins. */
+function courtNews(g){
+  if(window.__liveCourtNews){const s=window.__liveCourtNews(g);if(s)return s;}   /* live games remember it by player, in campa-live.js */
+  if(!g._cseen)g._cseen=new Set(g.in.filter(n=>!(g.courtFresh||[]).includes(n)));
+  if(!g._cshow||g._cv!==g._cvisit){g._cshow=new Set();g._cv=g._cvisit;}
+  g.in.forEach(n=>{if(n!=='You'&&!g._cseen.has(n))g._cshow.add(n);});return g._cshow;
+}
+let courtEye=null;
+function watchCourts(el,seen){
+  if(courtEye){courtEye.disconnect();courtEye=null;}
+  const t=el&&el.querySelector('.newtag');if(!t)return;
+  if(!window.IntersectionObserver){seen();return;}
+  courtEye=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){courtEye&&courtEye.disconnect();courtEye=null;seen();}},{threshold:1});courtEye.observe(t);
+}
+const courtFace=n=>`<span class="avatar hmav" aria-hidden="true">${ini(n)}${face(n)}</span>`;
+const NEWTAG='<span class="newtag">New</span>';
+const CTL=k=>`<svg class="ctl" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">${RACKET[k]?'<g fill="none" stroke="#fff" stroke-width="1.2"><rect x="6" y="6" width="288" height="108"/><path d="M6 18H294M6 102H294M80 18V102M220 18V102"/></g>':''}<path d="M150 0V120" stroke="#1b5e4f" stroke-width="1.6"/></svg>`;
+/* Sample and test games share the same way the live ones do: players keep the last shared courts until Share changes. */
+const sharedPlanOf=g=>g.sharedPlan||null;
+const courtsChanged=g=>!!g.sharedPlan&&courtKey(g.sharedPlan)!==courtKey(hostPlanFor(g));
+function shareCourts(g){ensurePlan(g);const again=!!g.courtsPushed,noun=RACKET[g.sport]?'Courts':'Teams';g.sharedPlan=courtCopy(teamPlan);g.courtsPushed=true;haptic('success');
+  toast(g.test?`${noun} ${again?'changes ':''}shared. Test only, so nobody is told.`:again?`${noun} updated. Everyone playing has been told about the change.`:`${noun} shared. Everyone playing has been told.`);}
 /* Six-dot grip: the familiar sign that a row can be picked up and moved. Hosts only,
    because only hosts can swap players. */
 const GRIP='<svg class="grip" viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.4"/><circle cx="7" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="7" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="7" cy="13" r="1.4"/></svg>';
 function teamsHTML(g){
   const k=g.sport, pl=teamPlan, golf=k==='golf';
   const unit=golf?'Group':RACKET[k]?'Court':'Team';
-  const ed=isHost(g)&&teamEdit;
-  const chip=(n,ri,ci,sd)=>{const mv=ed&&aiMoved.has(n+'|'+ri);return `<button type="button" class="plr${ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri?' picked':''}${mv?' aimoved':''}" data-p="${esc(n)}" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}" aria-pressed="${!!(ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri)}" aria-label="${esc(n)}, level ${lvlOf(n)}${mv?', moved by Campa':''}${ed?'. Swap with another player':''}">${ed?GRIP:''}<span class="pn">${esc(n)}</span><i>${lvlOf(n)}</i></button>`;};
-  const side=(arr,ri,ci,sd)=>`<div class="side" data-zone="1" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}">${arr.map(n=>chip(n,ri,ci,sd)).join('')}</div>`;
+  const ed=isHost(g)&&teamEdit,news=isHost(g)?courtNews(g):new Set(),half=(pl.per||4)/2;
+  const chip=(n,ri,ci,sd)=>{const mv=ed&&aiMoved.has(n+'|'+ri);return `<button type="button" class="plr${ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri?' picked':''}${mv?' aimoved':''}" data-p="${esc(n)}" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}" aria-pressed="${!!(ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri)}" aria-label="${esc(n)}, level ${lvlOf(n)}${mv?', moved by Campa':''}${ed?'. Swap with another player':''}">${courtFace(n)}<span class="pn">${esc(n)}</span><i>${lvlOf(n)}</i>${ed?GRIP:''}${news.has(n)?NEWTAG:''}</button>`;};
+  const side=(arr,ri,ci,sd)=>`<div class="side" data-zone="1" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}">${arr.map(n=>chip(n,ri,ci,sd)).join('')}${isHost(g)&&sd!=='BENCH'?'<span class="plrgap">Open spot</span>'.repeat(Math.max(0,half-arr.length)):''}</div>`;
   const noun=golf?'groups':RACKET[k]?'courts':'teams';
   let html=`<div class="teams"><div class="teamtop">${ed?`<b>${pl.edited?'Edited by you':'Balanced by level'}</b><span class="ttacts"><button type="button" class="link" id="teamUndo"${teamUndo.length?'':' disabled'}>${UNDO_I}Undo</button>${pl.edited?'<button type="button" class="link" id="teamReset">Reset</button>':''}</span>`
-    :isHost(g)?`<b>${pl.edited?'Set by you':'Balanced by level'}</b><button type="button" class="btn btn-secondary btn-sm" id="editCourts">${PEN_I}Edit ${noun}</button>`
-    :`<b>${pl.edited?'Set by the host':'Balanced by level'}</b>`}</div>`;
+    :isHost(g)?`<b>${pl.edited?'Set by you':'Drafted by level'}</b><button type="button" class="btn btn-secondary btn-sm" id="editCourts">${PEN_I}Edit ${noun}</button>`
+    :`<b>${pl.edited?'Set by the host':'Balanced by level'}</b>`}</div>${isHost(g)&&!ed&&!g.courtsPushed?'<p class="draftnote">Only you can see these until you share them.</p>':''}`;
   /* Courts first, one round at a time, with the rounds as a switch on top (Joseph, 6 Dec 2026). */
   if(teamRound>=pl.rounds.length)teamRound=0;
   if(pl.rounds.length>1) html+=`<div class="rseg" role="tablist" aria-label="Rounds">${pl.rounds.map((_,ri)=>`<button type="button" role="tab" data-tround="${ri}" aria-selected="${ri===teamRound}">Round ${ri+1}<small>${roundTime(g,ri)}</small></button>`).join('')}</div>`;
@@ -8648,14 +8801,15 @@ function teamsHTML(g){
       const body = golf
         ? `<div class="court solo">${lab}<div class="courtgrid solo" data-zone="1" data-ri="${ri}" data-ci="${ci}" data-sd="A">${c.A.map(n=>chip(n,ri,ci,'A')).join('')}${c.B.map(n=>chip(n,ri,ci,'B')).join('')}</div></div>`
         : `<div class="court${mine?' mine':''}">${lab}
-             <div class="courtgrid">${side(c.A,ri,ci,'A')}<span class="vs" aria-hidden="true">vs</span>${side(c.B,ri,ci,'B')}</div>
+             <div class="courtgrid">${CTL(k)}${side(c.A,ri,ci,'A')}${side(c.B,ri,ci,'B')}</div>
            </div>`;
       /* Your own court, or the first one, stays open. The rest fold away, so a sixteen-player
-         night is not a wall of names you have to scroll past (Joseph, 8 Dec 2026). */
-      const lead = ed || mine || (!courts.some(x=>!isHost(g)&&(x.A.includes('You')||x.B.includes('You'))) && ci===0);
+         night is not a wall of names you have to scroll past (Joseph, 8 Dec 2026). A host sees the
+         first four, because arranging them is their job (21 Dec 2026). */
+      const lead = ed || mine || (isHost(g) ? ci<4 : !courts.some(x=>x.A.includes('You')||x.B.includes('You')) && ci===0);
       if(lead) html+=body; else moreHtml+=body;
     });
-    if(moreHtml){const n=courts.length-1;
+    if(moreHtml){const n=isHost(g)?courts.length-4:courts.length-1;
       const w=n===1?(RACKET[k]?'court':'team'):(RACKET[k]?'courts':'teams');
       /* Open, it says what tapping does next, with a proper chevron (Joseph, 18 Dec 2026). */
       html+=`<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${moreHtml}</details>`;
@@ -8670,18 +8824,19 @@ function teamsHTML(g){
   });
   const un=unevenNote(); if(un) html+=`<p class="rule uneven">${un}</p>`;
   html+=`<p class="rule">${golf?'Groups of four, mixed by level.':RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
-  if(isHost(g)&&!ed){const sent=!!g.courtsPushed;
-    html+=`<div class="courtsend${sent?' sent':''}">`
-      +(sent?`<span class="csnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sent to everyone playing</span><button type="button" class="link" id="pushCourts">Send again</button>`
-            :`<button type="button" class="btn btn-primary btn-block" id="pushCourts">Send ${RACKET[k]?'courts':'teams'} to players</button>`)
+  if(isHost(g)&&!ed){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
+    /* Share courts (15 Dec 2026): nothing reaches players until the host shares. */
+    html+=`<div class="courtsend${sent&&!chg?' sent':''}">`
+      +(!sent?`<p class="csnote">Players see "${RACKET[k]?'Courts':'Teams'} not set yet" until you share. Sharing locks the draw and tells everyone playing.</p><button type="button" class="btn btn-primary btn-block" id="pushCourts">Share ${nn}</button>`
+        :chg?`<p class="csnote warn">The ${nn} have changed since you shared them. Players still see the old draw.</p><button type="button" class="btn btn-primary btn-block" id="pushCourts">Share changes</button>`
+        :`<span class="csnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Shared with everyone playing</span>`)
       +`</div>`;}
-  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${RACKET[k]?'<div class="courtbtns"><button type="button" class="btn btn-secondary" id="hostMap">Court map</button></div>':''}<button type="button" class="btn btn-secondary btn-block" id="shareTeams" style="margin-top:8px">Post ${noun} to the game chat</button>`:''}</div>`;
+  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${RACKET[k]?'<div class="courtbtns"><button type="button" class="btn btn-secondary" id="hostMap">Court map</button></div>':''}<button type="button" class="btn btn-secondary btn-block" id="shareTeams" style="margin-top:8px">Post ${noun} to the game chat</button>${courtKey(pl)!==courtKey(planTeams(g))?`<button type="button" class="btn btn-secondary btn-block" id="reTeams" style="margin-top:8px">Rebuild by level</button>`:''}`:''}</div>`;
   return html;
 }
 
 document.addEventListener('click',e=>{if(!e.target.closest('#pushCourts'))return;
-  const gg=current;if(!gg)return;gg.courtsPushed=true;
-  toast(`${RACKET[gg.sport]?'Courts':'Teams'} sent to everyone playing.`);paintTeams();});
+  const gg=current;if(!gg)return;shareCourts(gg);paintTeams();});
 /* Airbnb's pattern: tap the header, every photo in one scroll, nothing else on screen. */
 let galOpener=null;
 function openGallery(name){const g=groups.find(x=>x.name===name);if(!g)return;
@@ -8700,6 +8855,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gallery]')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('galPop').classList.contains('hidden'))closeGallery();});
 function paintTeams(){
   const g=current, host=document.getElementById(teamEdit?'editTeams':'teams'); if(!host||!g)return;
+  if(!teamPlan||teamPlan.gid!==g.id)ensurePlan(g);
   host.innerHTML=teamsHTML(g);
   /* Looked up inside this block: the game page keeps its own copy in the DOM while the
      edit screen is open, and the two share ids. */
@@ -8714,6 +8870,9 @@ function paintTeams(){
   host.querySelectorAll('[data-tround]').forEach(b=>b.onclick=()=>{teamRound=+b.dataset.tround;teamPick=null;paintTeams();const nb=host.querySelector(`[data-tround="${teamRound}"]`);if(nb)nb.focus({preventScroll:true});});
   const cn=host.querySelector('#courtNames');if(cn)cn.onclick=()=>openCourtNames(g);
   const hm=host.querySelector('#hostMap');if(hm)hm.onclick=()=>openCourtMap(g,teamRound);
+  const rb=host.querySelector('#reTeams');
+  if(rb)rb.onclick=()=>{const was=JSON.stringify(teamPlan);teamPlan=planTeams(g);paintTeams();toastUndo(`${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} rebuilt by level.`,()=>{teamPlan=JSON.parse(was);paintTeams();});};
+  if(isHost(g))watchCourts(host,()=>{if(window.__liveCourtSeen&&window.__liveCourtSeen(g))return;if(g._cseen)g.in.forEach(n=>g._cseen.add(n));});
   if(isHost(g)&&teamEdit)wireTeamSwap(host);
 }
 function openCourtNames(g){shareOpener=document.activeElement;const n=Math.max(...teamPlan.rounds.map(r=>r.length),(VENUES.find(x=>x.area===g.venue)||{}).courts||0,1);
@@ -8902,9 +9061,8 @@ function wireTeamSwap(host){
 function buildTeams(){
   const g=current, k=g.sport, per=PER_SIDE[k]||4;
   if(g.in.length<per){document.getElementById('teams').innerHTML=`<p class="hint notice">Need at least ${per} players to build ${k==='golf'?'groups':RACKET[k]?'courts':'teams'}.</p>`;return;}
-  const roster=[...g.in].sort().join('|');
-  /* Keep the host's edits unless the roster itself changed. */
-  if(!teamPlan||teamPlan.gid!==g.id||teamPlan.roster!==roster){teamPlan=planTeams(g);teamRound=0;}
+  /* The host's moves stay when someone joins or drops out (Joseph Spanti, 21 Dec 2026). */
+  ensurePlan(g);
   teamPick=null; paintTeams();
 }
 
@@ -8965,7 +9123,7 @@ function navFx(dir,change){
 }
 /* Views that rise from the bottom (a modal on iPhone) rather than slide in from the side. */
 const NAV_UP=['map','location'];
-function push(v){navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
+function push(v){if(v.type==='game'){const x=games.find(y=>y.id===v.id);if(x)x._cvisit=(x._cvisit||0)+1;}navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
 function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit){leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(current,false);}}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
 function route(){setTimeout(fixHeads,0);
   if(!stack.length){mapZoomLock(false);goTab(tab);return;}
@@ -10096,19 +10254,21 @@ const VIEWS={
       <p class="hsnote">${bd?FULL[+bd[0]]+'s':'Thursdays'} fill fastest, usually within 9 hours of posting. Post those games a little earlier to give people time to reply.</p>`,
       after(){document.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{v.range=b.dataset.hr;route();});}};},
   editcourts(){const g=current;if(!g)return {title:'Edit courts',html:''};const noun=g.sport==='golf'?'groups':RACKET[g.sport]?'courts':'teams';
-    return {title:`Edit ${noun}`,html:`<div class="askcampa"><div class="ahd">${SPARK_I}<span>Ask Campa to arrange the ${noun}</span></div>
+    return {title:`Edit ${noun}`,html:`<button type="button" class="hmaibar" id="ecAi" aria-expanded="false" aria-controls="ecAiBox">${SPARK_I}<span>Ask Campa to arrange the ${noun}</span><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="askcampa hidden" id="ecAiBox">
       <div class="asug" role="group" aria-label="Quick options">${AI_CHIPS.map(c=>`<button type="button" data-aichip="${c}">${c}</button>`).join('')}</div>
       <div class="athread hidden" id="aiThread" tabindex="0" role="log" aria-live="polite" aria-label="Campa's suggestions"></div>
       <form class="ainp" id="aiForm" autocomplete="off"><input type="text" id="aiText" maxlength="160" placeholder='e.g. "Keep Mia and Liam apart"' aria-label="Ask Campa"><button type="submit" aria-label="Send">${SEND_I}</button></form></div>
       <div id="editTeams"></div>
       <div class="vfoot ecfoot"><button type="button" class="btn btn-secondary" id="ecCancel">Cancel</button><button type="button" class="btn btn-primary" id="ecSave">Save ${noun}</button></div>`,
-      after(){if(!teamPlan||teamPlan.gid!==g.id){teamPlan=planTeams(g);teamRound=0;}
+      after(){ensurePlan(g);
         if(!teamEdit){teamEdit=true;teamSnap=JSON.stringify(teamPlan);teamUndo=[];aiMoved=new Set();aiThread=[];}
         paintTeams();drawThread();
+        document.getElementById('ecAi').onclick=e=>{const x=document.getElementById('ecAiBox').classList.toggle('hidden');e.currentTarget.setAttribute('aria-expanded',String(!x));};
         document.querySelectorAll('[data-aichip]').forEach(b=>b.onclick=()=>aiAsk(b.dataset.aichip));
         document.getElementById('aiForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('aiText');const t=i.value.trim();if(!t)return;i.value='';aiAsk(t);};
         document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(g,false);pop();};
-        document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. Players can see them now.`),380);};}};},
+        document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. ${g.courtsPushed?'Players still see the old draw until you share the changes.':'Players see them once you share.'}`),380);};}};},
   wallet(){const hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>
@@ -13195,7 +13355,7 @@ const TOUR_STEPS=[
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
      lists every player for them. Shown on the live app only, where the Courts section exists. */
   {host:true, liveOnly:true, sel:'#liveCourts', t:'Share courts and See more',
-   b:'On your game, under Courts, build the courts by level and shuffle until you\u2019re happy. Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
+   b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
    before(){stack=[];goTab('home');openGame(TRIAL_GAME);setTimeout(()=>{const el=document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},60);}},
   {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard';}, t:"You're all set",
