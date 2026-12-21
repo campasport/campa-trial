@@ -1106,6 +1106,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* Join and pay a touch tighter (Joseph Spanti, 21 Dec 2026): 12px inside each way to pay and each PayID row. */
 #payPop .paymethods{margin:12px 0 8px}
 #payPop .paymethods button{padding:12px 16px}
+/* Room between the last line and the footer line when the sheet is scrolled to the end (Joseph Spanti, 22 Dec 2026). */
+#payPop>#payBody{padding-bottom:var(--space-sibling)}
 /* Only the body of a pop-up scrolls; the grip and title stay put. Scrolling the whole
    panel let the title and grip slide up out of view (Joseph, 5 Dec 2026). The body
    takes the panel's side padding as its own so full-bleed rows are not clipped. */
@@ -5975,6 +5977,8 @@ function priceText(g,long){const p=payOf(g);
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
 const iPending=g=>(payOf(g).pending||[]).includes('You');
 const dueOf=g=>{const p=payOf(g);return p.mode==='split'?Math.round(p.amt/Math.max(g.cap,1)*100)/100:p.amt||0;};
+/* Hosting marks on cards and lists: a real host of a live game counts as well as the sample ones (22 Dec 2026). */
+const hostsIt=g=>isHost(g)||!!(g&&g.liveHost);
 const isHost=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||!!(g.hosts||[]).some(h=>h.n==='You'&&h.st==='yes')||(window.__liveCourtEdit!=null&&g&&g.id===window.__liveCourtEdit);
 /* Scheduled invites: a repeating week stays hidden from players until N days before, at 9am. Hosts see it with a tag. */
 const isSched=g=>!!g.inviteDays&&!g.sent&&!g.cancelled&&((g.week||0)*7+g.day)-g.inviteDays>0;
@@ -6372,7 +6376,7 @@ const wkKey=g=>Math.floor(dkey(g)/7);
 function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';const a=dayDate(w*7),b=dayDate(w*7+6);return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}`:`${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`;}
 /* One test for "is this game mine", used by Home > Your games and by the calendar's My games.
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
-function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||isHost(g));}
+function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||hostsIt(g));}
 /* One live game of each at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday
    live games show. Wed 13 and Sun 17 Jan are hidden, except from anyone who has booked or hosts them. Every
    preview night stays on show for everyone, to show how the whole group could run on Campa. Nothing is
@@ -6381,7 +6385,7 @@ const LATER=new Set([9,2006]);
 const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
 const testOk=()=>/[?&]demo\b/.test(location.search)||window.__campaIsHost===true||games.some(x=>x.liveHost);
-function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)).sort((a,b)=>dkey(a)-dkey(b));}
+function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)&&!isLater(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
     :host?`<span class="rc" aria-label="${g.in.length} in, ${(g.noreply||[]).length} not replied, ${g.wait.length} waiting"><span class="rc-in">✓ ${g.in.length}</span>${(g.noreply||[]).length?`<span class="rc-mb">${g.noreply.length} no reply</span>`:''}${g.wait.length?`<span class="rc-wt">+${g.wait.length}</span>`:''}</span>`
@@ -6527,7 +6531,7 @@ function renderPrev(){const el=document.getElementById('prevList');if(!el)return
   const h=l.length?l.slice(0,PREV_SHOW).map(prevCard).join(''):'<p class="hint" style="margin:0">Games move here once they\u2019ve been played.</p>';
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
 /* The Home card as a record: your part in it, and how many played. No spots left and no save ribbon. */
-function prevCard(g){const on=!hasEnded(g),me=g.mine==='in'&&!iPending(g),h=isHost(g),att=attendedOf(g),n=att?att.length:g.in.length;
+function prevCard(g){const on=!hasEnded(g),me=g.mine==='in'&&!iPending(g),h=hostsIt(g),att=attendedOf(g),n=att?att.length:g.in.length;
   const mark=on?(h?'Hosting':me?'Playing':''):(h&&me?'Hosted &amp; Played':h?'Hosted':me?'Played':'');
   return `<button class="ecard${h||me?' mine':''}" data-open="${g.id}">
       <div class="banner b-default">${ico(g.sport)}${picCar(g)}${mark?`<span class="price mark">${TICK}${mark}</span>`:on?'<span class="price">On now</span>':''}</div>
@@ -6572,16 +6576,16 @@ document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest
   wrap.querySelectorAll('.pkrow .cat').forEach(b=>{const m=!t||b.textContent.toLowerCase().includes(t);b.classList.toggle('hidden',!m);if(m)n++;});
   const row=wrap.querySelector('.pkrow');if(row)row.scrollLeft=0;const no=wrap.querySelector('.pknone');if(no)no.classList.toggle('hidden',n>0);});
 function obHide(k){return typeof ob!=='undefined'&&ob.sq&&!label(k).toLowerCase().includes(ob.sq.trim().toLowerCase())?' hidden':'';}
-function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.test?' is-test':''}${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
+function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.test?' is-test':''}${g.mine==='in'||g.mine==='offered'||hostsIt(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
       <div class="banner b-default">
         ${ico(g.sport)}${picCar(g)}
         ${(()=>{const live=!g.cancelled&&!isSched(g),
-          inn=live&&g.mine==='in'&&!iPending(g), hst=live&&isHost(g),
+          inn=live&&g.mine==='in'&&!iPending(g), hst=live&&hostsIt(g),
           /* One mark for "this one is yours", and the word says how. The tick is
              deliberately the same on all three: the glyph carries belonging, not
              state, so Hosting and Playing are told apart by the word alone. */
           mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
-          st=mark?'':(g.one&&!myTag(g)&&!isHost(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
+          st=mark?'':(g.one&&!myTag(g)&&!hostsIt(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
           /* The photo tag carries the price alone (card version B): who it's paid to is on the game page. */
           pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${payOf(g).mode==='venue'?money(payOf(g).amt):priceText(g)}</span>`;
           /* One tag only, top-left (Joseph, 6 Dec 2026): your part in the game first (Hosting,
@@ -6593,7 +6597,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
       <h3>${esc(g.title)}</h3>
       <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
       <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!isHost(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
@@ -6811,7 +6815,7 @@ function renderMyGames(){const el=document.getElementById('myGames');if(!el)retu
   const sports=[...new Set(all.map(g=>g.sport))];
   const showFilt=all.length>=MY_FILT_GAMES||sports.length>=MY_FILT_SPORTS;
   if(!showFilt){myFilt.sport='all';myFilt.hosting=false;}
-  const mine=all.filter(g=>(myFilt.sport==='all'||g.sport===myFilt.sport)&&(!myFilt.hosting||isHost(g)));
+  const mine=all.filter(g=>(myFilt.sport==='all'||g.sport===myFilt.sport)&&(!myFilt.hosting||hostsIt(g)));
   let lw=null,out='';
   if(showFilt){
     const chip=(k,t)=>`<button class="chip" data-myf="${k}" aria-pressed="${myFilt.sport===k}">${t}</button>`;
@@ -9243,7 +9247,7 @@ function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" d
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
 const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
 /* Hosting and playing is one tag with one tick, as on the game cards (Joseph, 18 Dec 2026). */
-const yoursTag=g=>{const mt=myTag(g),h=isHost(g);if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
+const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
    number an organiser actually wants afterwards is who turned up. */
 function pastRow(g){
@@ -10924,7 +10928,7 @@ function renderCalendar(){
   /* Every game, day by day, the same as MAIN (Joseph Spanti, 19 Dec 2026): under each day your own games come first. In the
      week view every day gets a heading, even an empty one, so the list and the week strip line up as you scroll. */
   const week=calView==='agenda'&&!calSel,at=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m,d);};
-  const card=g=>`<div class="list calcard${g.mine||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}">${gameCardSmall(g)}</div>`;
+  const card=g=>`<div class="list calcard${g.mine||hostsIt(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}">${gameCardSmall(g)}</div>`;
   const dayBlock=k=>{const dt=at(k),gs=gamesOn(dt);if(!gs.length&&!week)return '';
     return `<p class="dayhead" data-dayk="${k}">${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}${k===dayKey(TODAY_D)?' · Today':''}</p>`
       +(gs.length?gs.filter(g=>isYours(g)).concat(gs.filter(g=>!isYours(g))).map(card).join(''):'<p class="cnone">No games</p>');};
@@ -13550,7 +13554,12 @@ const TOUR_STEPS=[
    b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
    before(){stack=[];goTab('home');openGame((tourHostGame()||{id:TRIAL_GAME}).id);/* Opening a game goes back to its top a moment later, so scroll again after that (22 Dec 2026). */
-     const n=tourAt;[60,350,750].forEach(ms=>setTimeout(()=>{const el=tourAt===n&&document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},ms));}},
+     const n=tourAt;
+     /* On a slower connection Courts arrives, or is redrawn, later than that: keep watching for a few seconds. */
+     let seen=null,left=30;const go=()=>{if(tourAt!==n||!left--)return;const el=document.getElementById('liveCourts');
+       if(el){const r=el.getBoundingClientRect(),c=document.getElementById('tourCard').getBoundingClientRect();
+         if(el!==seen||r.bottom<80||r.top>c.top-40){seen=el;el.scrollIntoView({block:'center'});tourPlace();}}
+       setTimeout(go,200);};setTimeout(go,60);}},
   {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, t:"You're all set",
    b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
    cta:'Done',

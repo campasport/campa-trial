@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b97 · 22 Dec 2026
+
+- TRIAL: games you really host now say Hosting on Home and in Calendar. Only the sample games did before.
+- TRIAL: the walkthrough's courts step now moves down to Courts on slower connections too.
+- TRIAL: Join and pay has a little more space under the last line of the PayID details.
+
 ## trial-b96 · 22 Dec 2026
 
 - TRIAL: when a host gives a player credit, the player gets an alert with the amount and the host's message. Tapping it opens their Campa credit.
