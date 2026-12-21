@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b64 · 21 Dec 2026
+
+- Organiser questionnaire: new question on what happens when not enough players sign up, and the last two questions reworded. 30 questions in all.
+
 ## trial-b63 · 21 Dec 2026
 
 - Organiser questionnaire: the steps you enjoy or dread, and your best and worst nights, are now one question.

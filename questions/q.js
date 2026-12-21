@@ -35,14 +35,15 @@
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
     { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?" },
     { s: "Wednesday set-up", id: "wed_cohosts", only: "cameron", q: "Who else should be a co-host for Wednesday, able to mark payments and share courts?" },
+    { s: "Your night's settings", id: "min_players", q: "What happens when not enough players sign up? Does the night still go ahead?", h: "Should there be a rule that cancels the game if a certain number of spots aren't filled? If so, how many spots, and how long before the start?" },
     { s: "Your night's settings", id: "dropout_policy", q: "When someone drops out early enough, what should they get?", t: "choice", o: ["Credit for a future night", "A refund from me", "Their choice"], h: "You can set this differently for each night." },
     { s: "Your night's settings", id: "late_payid", q: "Someone drops out with less than 24 hours to go, and a player from the waitlist takes their spot and pays. How should a player who paid you by PayID get their money back?", t: "choice", o: ["The player receives Campa credit for the game, done automatically", "I send it back to their bank myself", "Not sure, let's talk"], h: "The first player gets the game price back. Card players lose only the service fee." },
     { s: "Your night's settings", id: "unpaid_hours", q: "How long should an unpaid player keep their spot before it's released to the waitlist?", t: "choice", o: ["12 hours", "24 hours", "48 hours", "Until the day before"], more: "Or something else?" },
     { s: "Your ideas", id: "one_thing", q: "If Campa could only do one thing perfectly, what should it be?", h: "Any other features you'd love, even if they sound small or a bit wild?" },
     { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
     { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Add them here, or text them to Joseph." },
-    { s: "Anything else", id: "players_say", q: "What do players ask or say most, and is there anything I didn't ask that I should have?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
-    { s: "Anything else", id: "comments", q: "Any other comments, feedback or questions?", h: "Write as much as you like." },
+    { s: "Anything else", id: "players_say", q: "What do players ask or say most?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
+    { s: "Anything else", id: "comments", q: "Any other comments, or anything I didn't ask that I should have?", h: "Write as much as you like." },
   ];
   const PLAYER = [
     { s: "You", id: "found", q: "How did you first find these tennis nights, and how long have you been playing with the group?" },
