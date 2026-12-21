@@ -170,6 +170,8 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .fillbar+#seeAll{margin-top:16px!important}
 /* Calendar swipe (18 Dec 2026): sideways swipes go to the app, up and down still scroll. */
 #calGrid{touch-action:pan-y}
+/* The strip follows the finger (21 Dec 2026): never let it push the page sideways. */
+#tab-calendar{overflow-x:hidden}
 /* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
 .banner .price.mark .tick{width:12px;height:12px;stroke-width:1.5}
 .banner .price.mark{-webkit-backdrop-filter:none;backdrop-filter:none}/* solid tag: the frosted blur only thickened its tick */
@@ -10635,19 +10637,39 @@ function renderCalendar(){
    drops its rows in from the week, top to bottom, while the day letters stay exactly
    where they were; closing it eases the height back. Nothing moves on first paint. */
 /* Swipe the calendar (Joseph Spanti, 18 Dec 2026, MAIN and TRIAL): swipe the week strip or the
-   month grid left for the next week or month, right for the previous one, like the arrows. */
-(()=>{let x0=null,y0=0,t0=0,moved=false;
-  const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;x0=x;y0=y;t0=Date.now();moved=false;};
-  const end=(x,y)=>{if(x0===null)return;const dx=x-x0,dy=y-y0;x0=null;
-    if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>800)return;
-    const b=document.getElementById(dx<0?'calNext':'calPrev');if(!b||b.disabled)return;
-    moved=true;setTimeout(()=>{moved=false;},400);b.click();};
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY,e.target);},{passive:true});
-  document.addEventListener('touchend',e=>{const t=e.changedTouches[0];end(t.clientX,t.clientY);},{passive:true});
-  document.addEventListener('touchcancel',()=>{x0=null;},{passive:true});
+   month grid left for the next week or month, right for the previous one, like the arrows.
+   From 21 Dec 2026 (Joseph, BOTH) the strip or grid follows the finger. Let go past a quarter of
+   its width, or flick it, and it carries on to the next or previous week or month. Otherwise it
+   springs back. Where there is no week or month to go to, it only stretches a little. */
+(()=>{let s=null,moved=false;
+  const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const btn=dx=>{const b=document.getElementById(dx<0?'calNext':'calPrev');return b&&!b.disabled?b:null;};
+  const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;const g=document.getElementById('calGrid'),p=g&&g.firstElementChild;if(!p)return;
+    if(p._back){p._back.cancel();p._back=null;}
+    s={x,y,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now()};moved=false;};
+  const move=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;
+    if(!s.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
+    if(s.lock!=='x')return;
+    const t=performance.now(),v=(x-s.lx)/Math.max(1,t-s.lt);s.vx=s.vx*.3+v*.7;s.lx=x;s.lt=t;
+    s.dx=btn(dx)?dx:dx/4;
+    if(!still()){s.p.style.transform=`translateX(${s.dx}px)`;s.p.style.opacity=String(1-Math.min(.5,Math.abs(s.dx)/s.w*.7));}};
+  const end=cancel=>{if(!s)return;const {p,dx,vx,w,lock}=s;s=null;if(lock!=='x')return;
+    moved=true;setTimeout(()=>{moved=false;},400);
+    const b=btn(dx),go=!cancel&&b&&(Math.abs(dx)>w*.25||(Math.abs(dx)>24&&Math.abs(vx)>.35&&Math.sign(vx)===Math.sign(dx)));
+    const op=p.style.opacity||'1',clear=()=>{p.style.transform='';p.style.opacity='';};
+    if(still()||!p.animate){clear();if(go)b.click();return;}
+    if(go){const a=p.animate([{transform:`translateX(${dx}px)`,opacity:op},{transform:`translateX(${Math.sign(dx)*w*.45}px)`,opacity:0}],{duration:120,easing:'ease-in',fill:'forwards'});
+      a.finished.then(()=>{b.click();a.cancel();clear();},clear);return;}
+    clear();p._back=p.animate([{transform:`translateX(${dx}px)`,opacity:op},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    p._back.finished.then(()=>{p._back=null;},()=>{});};
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY,e.target);else s=null;},{passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move(t.clientX,t.clientY);},{passive:true});
+  document.addEventListener('touchend',()=>end(),{passive:true});
+  document.addEventListener('touchcancel',()=>end(true),{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)start(e.clientX,e.clientY,e.target);});
-  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e.clientX,e.clientY);});
-  /* a mouse drag that turned the page should not also tap the day it started on */
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e.clientX,e.clientY);});
+  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end();});
+  /* a drag that turned the page should not also tap the day it started on */
   document.addEventListener('click',e=>{if(moved&&e.target.closest('#calGrid')){e.preventDefault();e.stopPropagation();}moved=false;},true);
 })();
 
