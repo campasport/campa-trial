@@ -4,6 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b95 · 22 Dec 2026
+
+- TRIAL: hosts can duplicate their game. Duplicate game, in the game's three dots, opens the New game form filled in for one week later. Check it, post it, and the new game shows for everyone with the same hosts, Paid to and ways to pay, and nobody in it yet.
+- TRIAL: hosts of a real game now get Manage game from its three dots: Share, Edit, Message players, Payments, Player list, Hosts and Paid to, Duplicate and Cancel. Players still see the menu they had.
+- TRIAL: a duplicated game keeps its own venue and starts one week later. It used to change to another venue in the same suburb, with the wrong date.
+- TRIAL: a host reading Payments on a game is no longer jumped back up the page when it refreshes in the background.
+- TRIAL: a game opened while the app is refreshing now finishes loading. It could stay on "One moment, loading this game".
+
 ## trial-b94 · 22 Dec 2026
 
 - TRIAL: a sharper version of the Sunday Social Tennis group photo, on the game and in the group's gallery.

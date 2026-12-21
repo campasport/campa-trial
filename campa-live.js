@@ -24,6 +24,8 @@
     history.replaceState(null, "", location.pathname + "?game=" + back.app + (paid != null ? "&paid=" + encodeURIComponent(paid) : ""));
   }
   window.CampaLive = { pending: q.get("paid") };
+  // A copied game isn't in the list above: its number comes from the database, so it's opened once that has loaded.
+  if (!back && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(q.get("game") || "")) window.CampaLive.back = q.get("game").toLowerCase();
 })();
 
 window.addEventListener("load", function () {
@@ -31,7 +33,7 @@ window.addEventListener("load", function () {
   /* Several live games (16 Dec 2026). The code below works on one game at a time: GID and
      APP_ID point at the game that's open. Opening another live game switches to it and loads
      it; the others are loaded in the background so their cards show real dates and numbers. */
-  const LIVE = (C.trialGames && C.trialGames.length) ? C.trialGames
+  const LIVE = (C.trialGames && C.trialGames.length) ? C.trialGames.slice()
     : (C.trialGameId ? [{ gid: C.trialGameId, app: typeof TRIAL_GAME !== "undefined" ? TRIAL_GAME : 8 }] : []);
   let GID = LIVE.length ? LIVE[0].gid : null;
   if (!window.CampaAuth || !CampaAuth.live || !CampaAuth.db || !GID) return;
@@ -84,6 +86,11 @@ window.addEventListener("load", function () {
     pick_credit_or_refund: "Choose credit or a refund.",
     nothing_to_refund: "That player hasn't paid, so there's nothing to refund.",
     no_card_payment: "Couldn't find that card payment. Try again, or contact Campa.",
+    too_far: "Pick a date in the next 8 weeks.",
+    already_copied: "There's already a copy of this game on that day and time.",
+    too_many_copies: "That's a lot of new games in one day. Try again tomorrow.",
+    no_way_to_pay: "The game you're copying has no way to pay set up, so the copy has to be free.",
+    bad_details: "Something in the form couldn't be saved. Check the venue and cover, then try again.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -268,6 +275,56 @@ window.addEventListener("load", function () {
     try { courtDraft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (x) { courtDraft = null; }
     return true;
   }
+  /* Games hosts have duplicated (Joseph Spanti, 22 Dec 2026, TRIAL). A copy is a row in the database with a number of
+     its own (5001 and up), used in its links. It isn't written into the app, so it starts from the game it was copied
+     from ("root": photos, place, key points), then takes what the host changed. After that it's a live game like any
+     other. If the database doesn't have the columns yet, none of this runs and nothing is asked for. */
+  const ROOTS = {};
+  LIVE.forEach((e) => { const g = games.find((x) => x.id === e.app); if (g) ROOTS[e.gid] = Object.assign({}, g); });
+  let copiesOn = false;
+  try { copiesOn = localStorage.getItem("campa.copies") === "1"; } catch (x) {}
+  const setCopies = (on) => { copiesOn = on; try { if (on) localStorage.setItem("campa.copies", "1"); else localStorage.removeItem("campa.copies"); } catch (x) {} };
+  let copiesRead = false;
+  /* Coming copies, and played ones from the last 60 days for Previous games, each with its players. */
+  async function newCopies() {
+    const { data, error } = await db.from("games").select("*").gte("app_no", 5001).gte("starts_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("app_no").limit(60);
+    if (error) { if (/app_no/.test(error.message || "")) setCopies(false); return []; }
+    const rows = (data || []).filter((r) => !LIVE.some((e) => e.gid === r.id));
+    const got = await Promise.all(rows.map((r) => fetchGame(r.id).catch(() => null)));
+    copiesRead = got.every(Boolean);
+    return rows.map((r, i) => ({ r, d: got[i] })).filter((x) => x.d);
+  }
+  function addCopy(r) {
+    const no = r.app_no, det = r.details && typeof r.details === "object" ? r.details : {};
+    const root = LIVE.find((e) => e.gid === det.root) || LIVE.find((e) => e.gid === r.copied_from), from = root && ROOTS[root.gid];
+    if (!from || !Number.isInteger(no) || no < 5001 || LIVE.some((e) => e.gid === r.id) || games.some((g) => g.id === no)) return false;
+    const say = (t, n) => safe(t).slice(0, n), g = Object.assign({}, from, { id: no, in: [], wait: [], maybe: [], noreply: [], mine: null });
+    if (det.place && det.place.name) {
+      const name = say(det.place.name, 120), street = say(det.place.street, 120);
+      g.place = { custom: true, name, street, address: street ? `${name}, ${street}` : name };
+      g.venue = say(det.place.area, 120) || name;
+    }
+    if (det.level && say(det.level, 60) !== from.level) { g.level = say(det.level, 60); delete g.lvl; }
+    if (/^[a-z]{2,20}$/.test(det.vibe || "")) g.vibe = det.vibe;
+    if (det.dur >= 15 && det.dur <= 720) g.dur = Math.round(det.dur);
+    if (Array.isArray(det.photos)) {
+      const ps = det.photos.filter((x) => x && /^img\/ev\/[a-z0-9_-]{1,60}\.webp$/.test(x.src || "")).slice(0, 5)
+        .map((x) => +x.w > 0 ? { src: x.src, w: +x.w, px: +x.px || 0, py: +x.py || 0 } : { src: x.src });
+      g.photos = ps.length ? ps : null; g.photo = null; g.img = null;
+    }
+    KNOW_OF[no] = KNOW_OF[root.app];
+    PAY[no] = { mode: "venue", amt: r.price_cents / 100, pending: [] };
+    games.push(g); LIVE.push({ gid: r.id, app: no }); window.__campaLiveApps.push(no); ROOTS[r.id] = Object.assign({}, g);
+    return true;
+  }
+  /* A link to a copied game, or coming back from paying for one, opens it once it's here. */
+  function openLate() {
+    if (L.back) { const e = LIVE.find((x) => x.gid === L.back); if (e) { L.back = null; stack = []; goTab("home"); openGame(e.app); return; } }
+    if (typeof linkLate === "undefined" || !linkLate || LINK_GAME < 5001 || !copiesRead) return;
+    linkLate = false;
+    if (stack.length || tab !== "home") return; // they've already gone somewhere else
+    if (!openLinkedGame()) { linkLate = false; toast(WORDS.game_not_found, "warn"); }
+  }
   /* Load every live game once, so each card shows its real date, numbers and your status,
      then come back to the one that's open. */
   let syncingAll = false;
@@ -278,13 +335,22 @@ window.addEventListener("load", function () {
     try {
       if (!(await whoNow())) return;
       // Every live game at once, then each is copied into the app in turn (18 Dec 2026).
-      const all = await Promise.all(LIVE.map((e) => fetchGame(e.gid).catch(() => null)));
+      // Copies played over a day ago don't change, so they're only read the first time.
+      const soon = copiesOn ? newCopies().catch(() => []) : null;
+      const set = LIVE.filter((e) => { const g = e.app > 5000 && e.app !== keep && games.find((x) => x.id === e.app); return !(g && isGone(g)); });
+      const all = await Promise.all(set.map((e) => fetchGame(e.gid).catch(() => null)));
+      let fresh = soon ? await soon : [];
+      if (!soon && all.some((d) => d && "app_no" in d.g)) { setCopies(true); fresh = await newCopies().catch(() => []); }
       if (no <= oldTo) return;
-      LIVE.forEach((e, i) => { if (e.app === keep || !all[i]) return; switchTo(e.app); try { applyGame(all[i]); } catch (x) {} });
+      fresh.forEach(({ r, d }) => { if (addCopy(r)) { set.push(LIVE[LIVE.length - 1]); all.push(d); } });
+      set.forEach((e, i) => { if (e.app === keep || !all[i]) return; switchTo(e.app); try { applyGame(all[i]); } catch (x) {} });
       switchTo(keep);
-      const k = LIVE.findIndex((e) => e.app === keep);
+      const k = set.findIndex((e) => e.app === keep);
       if (k >= 0 && all[k]) { try { applyGame(all[k]); } catch (x) {} }
     } finally { switchTo(keep); syncingAll = false; }
+    /* A different live game was opened while they were all reloading: load that one now. It used to stay on "One moment,
+       loading this game…" until it was opened again (22 Dec 2026). */
+    try { if (current && isLiveApp(current.id) && current.id !== APP_ID && !document.getElementById("screen-game").classList.contains("hidden")) window.renderDetail(); } catch (x) {}
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
     try { renderPeople(); } catch (x) {}
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
@@ -404,7 +470,7 @@ window.addEventListener("load", function () {
      so Paid stayed Paid (Joseph Spanti, 17 Dec 2026). Now each action waits for that reload to finish,
      then reloads and redraws this game. */
   // Signing up can make someone a host (22 Dec 2026), so sign-up asks for every game again.
-  L.recheck = async () => { try { await waitForSync(); await syncAll(); await loadAlerts(); } catch (x) {} };
+  L.recheck = async () => { try { await waitForSync(); await syncAll(); openLate(); await loadAlerts(); } catch (x) {} };
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
   const settle = async () => { oldTo = loadNo; await refresh(true); };
@@ -990,7 +1056,12 @@ window.addEventListener("load", function () {
 
   /* ------------------------------------------------------------- Host panel */
   const origDetail = window.renderDetail;
+  /* The host's panel is added after the page is drawn, so for a moment the page is shorter. When the game reloaded in
+     the background, that threw a host who was reading Payments back up the page (22 Dec 2026). */
+  let drawn = null;
+  const pageOf = (el) => { for (let e = el; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null; };
   window.renderDetail = function () {
+    const same = typeof current !== "undefined" && current && drawn === current.id, box = same && pageOf(document.getElementById("detail")), was = box ? box.scrollTop : 0;
     /* Opening a different live game switches to it, loads it, then draws it again. */
     if (typeof current !== "undefined" && current && isLiveApp(current.id) && current.id !== APP_ID && !syncingAll) {
       const want = current.id;
@@ -999,6 +1070,8 @@ window.addEventListener("load", function () {
     }
     const r = origDetail.apply(this, arguments);
     try { if (loaded && current && current.id === APP_ID) { courtsPanel(); if (isHostLive) hostPanel(); playerNote(); } } catch (e) { console.error(e); }
+    drawn = current ? current.id : null;
+    if (box && box.scrollTop !== was) box.scrollTop = was;
     return r;
   };
   /* A player's own credit / refund note when the host cancels. */
@@ -1391,6 +1464,52 @@ window.addEventListener("load", function () {
       },
     };
   };
+  /* Manage game, from the three dots on a live game (Joseph Spanti, 22 Dec 2026, TRIAL): only for its hosts, and only
+     what really saves. Polls, guests, reminders, attendance and photos stay out until they do. */
+  L.hostMenu = (g) => {
+    if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
+    const on = !row.cancelled;
+    return [["share", "Share game"], on && ["edit", "Edit game"], ["msg", "Message players"], ["pay", "Payments"], ["players", "Player list"],
+      ["hosts", "Hosts and Paid to"], copiesOn && ["dup", "Duplicate game"], on && ["cancel", "Cancel game", true]].filter(Boolean);
+  };
+  L.hostDo = (k, g) => {
+    if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
+    if (k === "edit") push({ type: "editgame" });
+    else if (k === "hosts") push({ type: "hosts" });
+    else if (k === "cancel") cancelGame();
+    else if (k === "msg") { const gr = groups.find((x) => x.name === g.group); openSheet("game-" + g.id, gr && gr.member ? gr.name : null); }
+    else if (k === "pay" || k === "players") {
+      const el = document.querySelector(k === "pay" ? "#liveHost .lhtitle" : "#liveHost .lhplist"); if (!el) return;
+      el.style.scrollMarginTop = "72px"; el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    } else if (k === "dup") {
+      const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
+      push({ type: "create-game", dupOf: g.id, groupname: g.group, dKnow: knowOf(g),
+        edit: Object.assign({}, g, { id: undefined, in: [], maybe: [], wait: [], hosts: undefined }),
+        liveDup: { words: WORDS, hosts: names.join(", "), repeats: !!row.repeat_weekly && !row.cancelled, post: (f) => postCopy(row, hostsList, f) } });
+    }
+  };
+  /* Post game: the database makes the copy, with its hosts and nobody in it, then the app adds it and opens it. */
+  async function postCopy(src, hosts, f) {
+    const det = { place: { name: f.place.name.slice(0, 120), street: f.place.street.slice(0, 120), area: f.place.area.slice(0, 120) }, level: f.level, vibe: f.vibe, dur: f.dur };
+    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    try {
+      const app = await wait("Posting your game", async () => {
+        const { data, error } = await db.rpc("host_duplicate_game", { p_game: src.id, p_title: f.title, p_starts_at: f.startsAt, p_capacity: f.cap,
+          p_price_cents: f.cents, p_venue: det.place.name.slice(0, 80), p_description: f.desc, p_details: det });
+        // It may have been posted just before the connection dropped, so bring it in and say so.
+        if (error) { if (/already_copied/.test(error.message || "")) { await waitForSync(); await syncAll(); } throw error; }
+        const r = Array.isArray(data) ? data[0] : data;
+        const d = (await fetchGame(r.id).catch(() => null)) || { g: r, bk: [], hl: hosts, host: true, payee: r.payee_id || r.host_id };
+        await waitForSync();
+        addCopy(r); switchTo(r.app_no); applyGame(d);
+        return r.app_no;
+      });
+      renderHome(); try { renderPeople(); } catch (x) {}
+      stack.pop(); push({ type: "game", id: app });
+      toast("Game posted. Share it to your group.");
+      setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
+    } catch (e) { toast(word(e), "warn"); }
+  }
   VIEWS.hosts = function () {
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
@@ -1800,8 +1919,13 @@ window.addEventListener("load", function () {
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
-    try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { liveReady(); liveSettled(); }
+    try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { L.late = openLate; try { openLate(); } catch (x) {} liveReady(); liveSettled(); }
     Promise.all([loadMessages(), loadChats()]).then(loadAlerts).catch(() => {});
+    /* Back from paying for a copied game: wait for that game, not the one the app starts on. */
+    if (L.pending != null && L.back !== undefined) {
+      if (L.back === null && current && isLiveApp(current.id)) { if (current.id !== APP_ID) switchTo(current.id); await refresh(true); }
+      else { toast(L.pending === "1" ? "Payment received. Your spot will show as paid shortly." : "Payment cancelled. You haven't been charged."); L.pending = null; history.replaceState(null, "", location.pathname); }
+    }
     if (L.pending === "1") {
       await wait("Confirming your spot", async () => {
         for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }

@@ -2222,6 +2222,7 @@ h2.sec + .hint{margin-top:0!important}
 .fnote{font-size:var(--text-sm);color:var(--text-tertiary);margin:-8px 4px 16px;line-height:24px}/* The inline link inside carries a 24px tap box. A shorter line box here lets that
    box overlap the wrapped line above it, so a tap at the end of one line can land
    on the link. Match the line box to the control. */.fnote .link{font-size:inherit;display:inline-block;min-height:24px;line-height:24px}
+.frow.fixed{cursor:default}
 .frow{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--border-secondary);background:none;width:100%;font:inherit;color:var(--text-primary);text-align:left;cursor:pointer;margin:0}
 .fgroup > .frow:first-child,.fgroup > div:first-child > .frow:first-child{border-top:0}
 .frow .fi{color:var(--text-tertiary);flex:0 0 20px}
@@ -2236,6 +2237,7 @@ h2.sec + .hint{margin-top:0!important}
 .frow:focus-visible,.frow:has(input:focus-visible,select:focus-visible,textarea:focus-visible){outline:2px solid var(--action);outline-offset:-2px}
 .fgroup>.frow:first-child{border-top-left-radius:var(--radius-2xl,20px);border-top-right-radius:var(--radius-2xl,20px)}
 .fgroup>.frow:last-child{border-bottom-left-radius:var(--radius-2xl,20px);border-bottom-right-radius:var(--radius-2xl,20px)}
+.frow select[name="level"]{max-width:80%;padding-right:20px}.frow.fixed .fv{max-width:76%}/* "Intermediate to Advanced" fits */
 .frow select:focus,.frow input:focus{outline:none}
 .frow[aria-expanded="true"] > svg:last-child{transform:rotate(180deg)}.frow > svg:last-child{transition:transform .2s}
 .fexp{padding:4px 16px 16px;border-top:1px solid var(--border-secondary)}
@@ -5036,7 +5038,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612220600"></script>
+<script src="campa-live.js?v=202612220900"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5388,9 +5390,11 @@ const PLACE_SAMPLES=[
   {name:'Coolangatta beachfront',street:'Marine Parade, Coolangatta QLD 4225',custom:true},
   {name:'Southport Broadwater Parklands',street:'Marine Parade, Southport QLD 4215',custom:true},
   {name:'Labrador Park',street:'Muir Street, Labrador QLD 4215',custom:true}];
-function venueRowHTML(cur,name){const v=VENUES.find(x=>x.area===cur);const label=v?v.name:cur&&cur!=='Other'?cur:'Search for a venue';
+/* A game's own place wins over a listed venue in the same suburb: a Miami Tennis Courts game used to open as Miami
+   Sports Fields (22 Dec 2026). */
+function venueRowHTML(cur,name,place){const v=VENUES.find(x=>x.area===cur);const label=place&&place.name?place.name:v?v.name:cur&&cur!=='Other'?cur:'Search for a venue';
   return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span>${foldChev()}</button>
-    <input type="hidden" name="${name||'venue'}" value="${esc(cur||'')}"><input type="hidden" name="${name||'venue'}Place" value="">`;}
+    <input type="hidden" name="${name||'venue'}" value="${esc(cur||'')}"><input type="hidden" name="${name||'venue'}Place" value="${place&&place.name?esc(JSON.stringify(place)):''}">`;}
 function openVenueSearch(row){const form=row.closest('form')||document;const nm=row.dataset.venuepick;
   const hid=form.querySelector(`input[name="${nm}"]`),hidP=form.querySelector(`input[name="${nm}Place"]`);
   shareOpener=row;document.getElementById('shareTitle').textContent='Where is it?';
@@ -5399,14 +5403,17 @@ function openVenueSearch(row){const form=row.closest('form')||document;const nm=
     <p class="hint vsnote">In the live app these suggestions come from Google Maps, so any venue or address worldwide can be found.</p>`;
   const q=document.getElementById('vsQ'),list=document.getElementById('vsList');
   const PIN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+  /* A real game offers the group's real courts, never the sample venues (22 Dec 2026). */
+  const real=!!row.dataset.real,PL=real?games.filter(g=>g.place&&g.place.custom&&g.place.name).map(g=>({name:g.place.name,street:g.place.street||'',area:g.venue,custom:true})).filter((p,i,a)=>a.findIndex(x=>x.name===p.name)===i):PLACE_SAMPLES;
+  if(real)document.querySelector('#shareBody .vsnote').textContent='Pick one of the group\u2019s courts, or type any venue or address.';
   const draw=()=>{const t=q.value.trim().toLowerCase();
-    const hits=(t?PLACE_SAMPLES.filter(p=>(p.name+' '+p.street).toLowerCase().includes(t)):PLACE_SAMPLES.slice(0,6)).slice(0,6);
-    list.innerHTML=(t?'':'<p class="vshead">Suggested near you</p>')+hits.map((p,i)=>`<button type="button" class="row vsrow" role="option" data-vs="${PLACE_SAMPLES.indexOf(p)}">${PIN}<span class="main"><b>${esc(p.name)}</b><span>${esc(p.street)}</span></span></button>`).join('')
+    const hits=(t?PL.filter(p=>(p.name+' '+p.street).toLowerCase().includes(t)):PL.slice(0,6)).slice(0,6);
+    list.innerHTML=(t?'':`<p class="vshead">${real?'Where this group plays':'Suggested near you'}</p>`)+hits.map((p,i)=>`<button type="button" class="row vsrow" role="option" data-vs="${PL.indexOf(p)}">${PIN}<span class="main"><b>${esc(p.name)}</b><span>${esc(p.street)}</span></span></button>`).join('')
       +(t?`<button type="button" class="row vsrow vsown" role="option" data-vsown="1">${PIN}<span class="main"><b>Use “${esc(q.value.trim())}”</b><span>As typed, for anywhere not listed</span></span></button>`:'');};
   draw();q.oninput=draw;
   list.onclick=e=>{const r=e.target.closest('[data-vs],[data-vsown]');if(!r)return;let p;
-    if(r.dataset.vsown)p={name:q.value.trim(),street:q.value.trim(),custom:true};else p=PLACE_SAMPLES[+r.dataset.vs];
-    hid.value=p.custom?p.name:p.area;hidP.value=p.custom?JSON.stringify(p):'';
+    if(r.dataset.vsown)p={name:q.value.trim().slice(0,real?80:200),street:real?'Gold Coast QLD':q.value.trim(),custom:true};else p=PL[+r.dataset.vs];
+    hid.value=p.custom?p.area||p.name:p.area;hidP.value=p.custom?JSON.stringify(p):'';
     row.querySelector('[data-vlabel]').textContent=p.name;row.querySelector('[data-vlabel]').classList.add('set');
     hid.dispatchEvent(new Event('input',{bubbles:true}));hid.dispatchEvent(new Event('change',{bubbles:true}));
     closeShare();toast('Venue set.');};
@@ -9373,8 +9380,11 @@ const VIEWS={
        as an edit of that copy, so Post saved the copy nowhere and nothing appeared. The
        form only edits when the game it was given really exists. */
     const isEdit=!!(v.edit&&v.edit.id!=null&&games.includes(v.edit));
+    /* Duplicating a live game (Joseph Spanti, 22 Dec 2026, TRIAL, option A): the same form, filled in, showing only
+       what a live game can save. The group, hosts and ways to pay stay as they are on the game being copied. */
+    const live=v.liveDup||null;
     const myGroups=groups.filter(g=>g.member&&(g.role==='Organiser'||g.organiser==='You'));
-    const all=groups.filter(g=>g.member); const pool=myGroups.length?myGroups:all;
+    const all=groups.filter(g=>g.member); const pool=live?groups.filter(g=>g.name===v.edit.group):myGroups.length?myGroups:all;
     if(!pool.length)return {title:'New game',html:`<div class="estate"><p><b>Join a group first</b></p><p class="hint" style="margin:8px 0 16px">Games are posted to a group, so its members hear about them. Join one, or start your own.</p><button class="btn btn-primary btn-block" type="button" onclick="stack.pop();push({type:'create-group'})">Start a group</button></div>`};
     const pre=v.groupname||pool[0].name; const grp0=groups.find(g=>g.name===pre)||{};
     const d0=new Date(AY,AM,AD); const dates=[...Array(28)].map((_,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);return d;});
@@ -9387,28 +9397,28 @@ const VIEWS={
       <form id="gameForm" novalidate>
         <label class="field req"><span>Game title</span><input name="title" aria-required="true" autocomplete="off" placeholder="e.g. Wednesday doubles" value="${esc(v.dTitle!=null?v.dTitle:v.edit?v.edit.title:'')}"></label>
         <div class="fgroup">
-          ${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
+          ${live?`<div class="frow fixed">${FI('users')}<span class="fl">Group</span><span class="fv">${esc(pre)}</span></div><input type="hidden" name="sport" id="gameSport" value="${esc(v.edit.sport)}"><input type="hidden" name="group" value="${esc(pre)}">`:`${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
           ${isEdit?frow('users','Group',`<select name="group">${opts(pool.map(g=>[g.name,g.name]),pre)}</select>`):`
           <label class="frow" id="ptGroupRow">${FI('users')}<span class="fl" id="ptGroupLbl">Group</span><select name="group" id="ptGroup">${opts(pool.map(g=>[g.name,g.name]).concat([['__new','+ New group']]),pre)}</select></label>
-          <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as organiser. You can add a photo and invite people after.</p></div>`}
+          <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as organiser. You can add a photo and invite people after.</p></div>`}`}
           <button type="button" class="frow" id="dateRow" aria-expanded="false" aria-controls="dateCal">${FI('cal')}<span class="fl" id="calLbl">Date</span><span class="fv" id="dateVal"></span>${foldChev()}</button>
           <div class="mcal fexp hidden" id="dateCal" role="group" aria-labelledby="calLbl"></div>
           ${frow('clock','Starts',`<select name="time" id="gfStart">${startOpts(v.edit?to24(v.edit.time):'18:00')}</select>`)}
           ${frow('timer','Finishes',`<select name="dur" id="gfFinish">${finishOpts(v.edit?to24(v.edit.time):'18:00',v.edit&&v.edit.dur||90)}</select>`)}
-          ${venueRowHTML(v.edit?v.edit.venue:'Burleigh Heads','venue')}
+          ${venueRowHTML(v.edit?v.edit.venue:'Burleigh Heads','venue',v.edit&&v.edit.place)}
         </div>
-        <p class="fnote"><span id="sportNote">${label(grp0.sport||'tennis')} game. Format and level options follow it.</span> · <button type="button" class="link" data-view="book">No court yet?</button></p>
+        <p class="fnote${live&&!live.repeats?' hidden':''}"><span id="sportNote">${live?'This game repeats every week, so its next week opens by itself once it is over. Turn that off first if you\u2019d rather post each week yourself.':label(grp0.sport||'tennis')+' game. Format and level options follow it.'}</span>${live?'':' · <button type="button" class="link" data-view="book">No court yet?</button>'}</p>
         <div class="fgroup">
-          ${frow('people','Spots',`<input name="cap" type="number" min="2" max="40" inputmode="numeric" value="${v.edit?v.edit.cap:(RACKET[grp0.sport]?4:10)}">`)}
+          ${frow('people','Spots',`<input name="cap" type="number" min="2" max="${live?200:40}" inputmode="numeric" value="${v.edit?v.edit.cap:(RACKET[grp0.sport]?4:10)}">`)}
           <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costBox">${FI('card')}<span class="fl">Price per player</span><span class="fv" id="costVal">Free</span>${foldChev()}</button>
-          <div id="costBox" class="hidden"><div class="fexp" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Price">${[['free','Free','No payment needed.'],['paid','Paid','Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div></div>
+          <div id="costBox" class="hidden"><div class="fexp" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Price">${[['free','Free','No payment needed.'],['paid','Paid',live?'Set the price each player pays.':'Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div></div>
           <div id="costMore" class="hidden">
-          <p class="fsub">How players pay</p>
-          <div class="paychecks" role="group" aria-label="How players pay">
+          <p class="fsub${live?' hidden':''}">How players pay</p>
+          <div class="paychecks${live?' hidden':''}" role="group" aria-label="How players pay">
             <label class="pcheck"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payment</b><small>Card, Apple Pay or Google Pay when they join. Players add a small service fee.</small></span><input type="checkbox" id="pcApp" ${wallet.gp.defApp?'checked':''}></label>
             <label class="pcheck"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer</b><small>To your PayID. You tick people off. No service fee.</small></span><input type="checkbox" id="pcBank" ${wallet.gp.defBank||!wallet.gp.defApp?'checked':''}></label>
           </div>
-          <p class="hint" style="margin:0 0 16px">Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.</p>
+          <p class="hint" style="margin:0 0 16px">${live?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.'}</p>
           <div class="row2"><label class="field" style="flex:1"><span>Players pay (AUD)</span><input name="amt" type="number" min="0" step="0.5" value="10" inputmode="decimal"></label>
           <label class="field" style="flex:1" id="splitRow"><span>Or split a total</span><input name="total" type="number" min="0" step="1" placeholder="e.g. 60" inputmode="decimal"></label></div>
           <div class="takehome" id="takeHome"></div>
@@ -9421,6 +9431,7 @@ const VIEWS={
           </div></div>
         </div>
         ${kpHTML()}
+        <p class="hint" id="kpCount" role="status"></p>
         <div class="field"><span id="coverLbl">Cover</span>
           <div class="coverpick" id="coverBox" aria-labelledby="coverLbl"></div>
           <p class="hint" id="coverCount" style="margin:8px 0 0"></p>
@@ -9429,14 +9440,14 @@ const VIEWS={
           <input type="file" id="coverFile" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true">
           <small class="hint" id="coverHint"></small></div>
         <div class="fgroup">
-          ${frow('grid','Format',`<select name="format" id="fmtSel">${opts(fmtOpts(grp0.sport||'tennis'),v.edit?v.edit.format:undefined)}</select>`)}
-          ${frow('level','Level',`<select name="level">${opts(levelOpts(grp0.sport||'tennis'),v.edit?v.edit.level:'All levels')}</select>`)}
+          ${live?'':frow('grid','Format',`<select name="format" id="fmtSel">${opts(fmtOpts(grp0.sport||'tennis'),v.edit?v.edit.format:undefined)}</select>`)}
+          ${frow('level','Level',`<select name="level">${opts((live&&!levelOpts().some(o=>o[0]===v.edit.level)?[[v.edit.level,bandText(v.edit)]]:[]).concat(levelOpts(grp0.sport||'tennis')),v.edit?v.edit.level:'All levels')}</select>`)}
           ${frow('vibe','Vibe',`<div class="seg2 vibeseg" role="radiogroup" aria-label="Vibe">${VIBES.map(([k,t,d])=>`<button type="button" role="radio" data-vibe="${k}" aria-checked="${(v.edit?vibeOf(v.edit):'mixed')===k}">${t}</button>`).join('')}</div><input type="hidden" name="vibe" value="${v.edit?vibeOf(v.edit):'mixed'}"><small class="hint vibehint">${vibeDesc(v.edit?vibeOf(v.edit):'mixed')}</small>`)}
         </div>
         <div class="fgroup">
-          <button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>
+          ${live?`<div class="frow fixed">${FI('star')}<span class="fl">Hosts</span><span class="fv">${esc(live.hosts||'You')}</span></div>`:`<button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>`}
         </div>
-        ${isEdit?'':`<div class="fgroup">
+        ${isEdit||live?'':`<div class="fgroup">
           ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks']],'none')}</select>`)}
           <div id="repeatMore" class="hidden">
           ${frow('stop','Stop repeating',`<select name="stop">${opts([['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']],'0')}</select>`)}
@@ -9444,17 +9455,22 @@ const VIEWS={
           </div>
         </div>
         <p class="fnote hidden" id="repeatNote">Each week's invite goes out at 9am on the day you choose. Players can't see or reply to a week until then. You can edit or cancel any single week.</p>`}
-        <div class="fgroup">
+        ${live?'':`<div class="fgroup">
           ${frow('min','Needs at least',`<select name="minp">${opts([['0','No minimum'],['2','2 players'],['4','4 players'],['6','6 players'],['8','8 players'],['10','10 players']],v.edit&&v.edit.minp!=null&&!isNaN(v.edit.minp)?String(v.edit.minp):(RACKET[grp0.sport]?'4':'0'))}</select>`)}
         </div>
-        <p class="fnote">If the minimum isn't met 2 hours before it starts, the game is cancelled and everyone is told and refunded.</p>
+        <p class="fnote">If the minimum isn't met 2 hours before it starts, the game is cancelled and everyone is told and refunded.</p>`}
         <p class="fnote">Your group rules show on the game automatically.</p>
         <p class="err hidden" id="formErr" role="alert"></p>
         ${isEdit?'':'<div class="vfoot">'}<button class="btn btn-primary btn-block${isEdit?' sr-only':''}" type="submit"${isEdit?' tabindex="-1" aria-hidden="true"':''}>${isEdit?'Save changes':'Post game'}</button>${isEdit?'':'</div><i class="vsent" aria-hidden="true"></i>'}
-        <p class="hint" style="margin-top:12px">${isEdit?'Players who replied are told what changed.':'Members get one notification. Next you can share the link to your WhatsApp group.'}</p>
+        <p class="hint" style="margin-top:12px">${live?'Nobody is added to the new game, you included. Next you can share the link to your WhatsApp group.':isEdit?'Players who replied are told what changed.':'Members get one notification. Next you can share the link to your WhatsApp group.'}</p>
       </form>`,
-      after(){let cost='free', costBank=false, paidOn=false, di=v.edit?v.edit.day:2, repeat=false;
-        const K=kpWire(k0,()=>document.getElementById('gameForm').dispatchEvent(new Event('input')));
+      after(){let cost='free', costBank=false, paidOn=false, di=v.edit?(v.edit.day||0)+7*(v.edit.week||0):2, repeat=false;
+        /* A copy starts one week after the game it came from, on the same weekday, and never in the past (22 Dec 2026). */
+        if(v.dupOf!=null)do di+=7;while(di<=TODAY);
+        /* A live game's summary and points are kept together in 300 letters. */
+        const kpOver=()=>{const o=live?kpText(K.read()).length-300:0;document.getElementById('kpCount').textContent=o>0?`${o} letter${o===1?'':'s'} too long. Shorten the summary or a point.`:'';return o>0;};
+        const K=kpWire(k0,()=>{kpOver();document.getElementById('gameForm').dispatchEvent(new Event('input'));});
+        if(live){const gf=document.getElementById('gameForm');gf.addEventListener('input',kpOver);gf.querySelector('[data-venuepick]').dataset.real='1';kpOver();}
         /* What was typed is still there after a look at another screen, such as No court yet. */
         if(!isEdit){const GF=document.getElementById('gameForm'),keep=()=>{v.dTitle=GF.elements.title.value;v.dKnow=K.read();};GF.addEventListener('input',keep);}
         const grpSel=document.querySelector('#gameForm [name=group]');
@@ -9499,12 +9515,12 @@ const VIEWS={
           document.getElementById('coverStrip').innerHTML=ps.map((pp,i)=>
             `<div class="pickthumb${i||ps.length<2?'':' cover'}"><img src="${pp.src}" alt=""><button type="button" class="rm" data-cvrm="${i}" aria-label="Remove image ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
           document.getElementById('coverTiles').innerHTML=
-            `<button type="button" class="plus" data-ct="photo">Add photo</button>`+
+            (live?'':`<button type="button" class="plus" data-ct="photo">Add photo</button>`)+
             `<button type="button" class="plus" data-ct="stock"${hasIll?'':' disabled'}>Add free stock</button>`;
           if(typeof gameCoverChanged==='function')gameCoverChanged();
           document.getElementById('coverHint').textContent=ps.length
-            ?'Landscape images work best. Use a photo you took or have permission to use.'
-            :`Add up to 5 photos or stock images, in any mix. Leave it empty and a ${label(sp).toLowerCase()} image is used.`;};
+            ?(live?'Shown at the top of the game and on its card.':'Landscape images work best. Use a photo you took or have permission to use.')
+            :live?`Leave it empty and a ${label(sp).toLowerCase()} image is used.`:`Add up to 5 photos or stock images, in any mix. Leave it empty and a ${label(sp).toLowerCase()} image is used.`;};
         document.getElementById('coverStrip').onclick=e=>{const r=e.target.closest('[data-cvrm]');if(!r)return;
           cover.photos.splice(+r.dataset.cvrm,1);drawCover();};
         reorderStrip(document.getElementById('coverStrip'),(from,to)=>{
@@ -9534,13 +9550,13 @@ const VIEWS={
           if(f.size>15*1024*1024){toast('That photo is over 15 MB. Choose a smaller one.');return;}
           const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
             const url=c.toDataURL('image/jpeg',.82);closePicker();openCrop([url],l=>{cover={...cover,photos:(cover.photos||[]).concat(l).slice(0,5),photo:null,img:null,use:'photo'};drawCover();toast('Photo added.');});};im.onerror=()=>toast('That photo could not be opened. Try another.');im.src=r.result;};r.readAsDataURL(f);};
-        drawCover();
+        drawCover();const cover0=JSON.stringify(cover.photos);
         /* One place decides what the rest of the form offers, and it is the Sport field.
            Changing the group moves the Sport field to that group's sport, which then
            re-reads everything downstream: cover images, format, spots, level, minimum. */
         const applySport=()=>{const sp=curSport();
           document.getElementById('sportNote').textContent=`${label(sp)} game. Format and level options follow it.`;
-          document.getElementById('fmtSel').innerHTML=opts(fmtOpts(sp));
+          {const fs=document.getElementById('fmtSel');if(fs)fs.innerHTML=opts(fmtOpts(sp));}
           const lvSel=document.querySelector('#gameForm [name=level]'),keepLv=lvSel.value;
           lvSel.innerHTML=opts(levelOpts(sp),keepLv);
           document.querySelector('#gameForm [name=cap]').value=RACKET[sp]?4:10;
@@ -9554,7 +9570,7 @@ const VIEWS={
           applySport();};
         const dateVal=document.getElementById('dateVal'),dateRow=document.getElementById('dateRow'),dateCal=document.getElementById('dateCal');
         const setDate=()=>{dateVal.textContent=dateLabel(di);};setDate();
-        monthCal(dateCal,di,o=>{di=o;setDate();});
+        monthCal(dateCal,di,o=>{di=o;setDate();},live?TODAY+56:90);
         const toggleExp=(btn,panel,open)=>{open=open??panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);btn.setAttribute('aria-expanded',open);};
         dateRow.onclick=()=>toggleExp(dateRow,dateCal);
         const rs=document.getElementById('repeatSel');
@@ -9563,8 +9579,8 @@ const VIEWS={
         /* Hosts: you plus any organisers or session leads of the group. Each one added is asked to confirm. */
         let hosts=v.edit&&v.edit.hosts?v.edit.hosts.map(h=>Object.assign({},h)):[];
         const hostsVal=document.getElementById('hostsVal');
-        const drawHosts=()=>{const o=hosts.filter(h=>h.n!=='You');hostsVal.textContent=o.length?'You and '+o.map(h=>h.n+(h.st==='pending'?' (invited)':'')).join(', '):'You';};drawHosts();
-        document.getElementById('hostsRow').onclick=()=>openHostPicker(groups.find(x=>x.name===grpSel.value)||{},hosts,h=>{hosts=h;drawHosts();});
+        const drawHosts=()=>{if(!hostsVal)return;const o=hosts.filter(h=>h.n!=='You');hostsVal.textContent=o.length?'You and '+o.map(h=>h.n+(h.st==='pending'?' (invited)':'')).join(', '):'You';};drawHosts();
+        if(hostsVal)document.getElementById('hostsRow').onclick=()=>openHostPicker(groups.find(x=>x.name===grpSel.value)||{},hosts,h=>{hosts=h;drawHosts();});
         const amtEl=document.querySelector('#gameForm [name=amt]'),totEl=document.querySelector('#gameForm [name=total]'),capEl=document.querySelector('#gameForm [name=cap]');
         const updTH=()=>{const el=document.getElementById('takeHome');const a=+amtEl.value||0;
           if(cost==='free'){el.innerHTML='';return;}
@@ -9577,9 +9593,9 @@ const VIEWS={
            'venue' when it is bank transfer only. */
         const syncCost=()=>{const app=document.getElementById('pcApp'),bank=document.getElementById('pcBank');
           cost=!paidOn?'free':app.checked?'fixed':'venue';costBank=paidOn&&app.checked&&bank.checked;
-          document.getElementById('costMore').classList.toggle('hidden',cost==='free');document.getElementById('splitRow').classList.toggle('hidden',cost==='venue');document.getElementById('refBox').classList.toggle('hidden',cost!=='fixed');updTH();
+          document.getElementById('costMore').classList.toggle('hidden',cost==='free');document.getElementById('splitRow').classList.toggle('hidden',cost==='venue'||!!live);document.getElementById('refBox').classList.toggle('hidden',cost!=='fixed'||!!live);updTH();
           document.getElementById('costVal').textContent=cost==='free'?'Free':(!app.checked&&!bank.checked)?'Choose how':+amtEl.value?money(+amtEl.value):'Set a price';
-          document.getElementById('costHint').textContent=cost==='venue'?'Players count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':cost==='fixed'?(costBank?'Card payers are In straight away; bank transfers count once you confirm them.':'Players pay when they join, so nobody counts as In until they have paid.')+' Splitting a total just sets the per-player price.':'';};
+          document.getElementById('costHint').textContent=live?'':cost==='venue'?'Players count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':cost==='fixed'?(costBank?'Card payers are In straight away; bank transfers count once you confirm them.':'Players pay when they join, so nobody counts as In until they have paid.')+' Splitting a total just sets the per-player price.':'';};
         document.querySelectorAll('[data-cost]').forEach(b=>b.onclick=()=>{paidOn=b.dataset.cost!=='free';document.querySelectorAll('[data-cost]').forEach(x=>x.setAttribute('aria-checked',x===b));syncCost();});
         ['pcApp','pcBank'].forEach(id=>{const el=document.getElementById(id);el.onchange=()=>{if(!document.getElementById('pcApp').checked&&!document.getElementById('pcBank').checked){el.checked=true;toast('Pick at least one way to pay.');}syncCost();};});
         amtEl.addEventListener('input',syncCost);
@@ -9587,10 +9603,10 @@ const VIEWS={
         /* Editing a paid game opened with Cost: Free and $10, and saving ignored the cost
            anyway. It now opens with what the game really charges. */
         const pay0=isEdit?PAY[v.edit.id]:v.dupOf!=null?PAY[v.dupOf]:null;
-        if(pay0&&pay0.mode!=='free'){
+        if(pay0&&pay0.mode!=='free'&&!(live&&!pay0.amt)){
           const btn=document.querySelector('[data-cost="paid"]');
           if(btn){amtEl.value=String(pay0.mode==='split'?Math.round(pay0.amt/Math.max(v.edit.cap||1,1)*100)/100:pay0.amt||0);
-            document.getElementById('pcApp').checked=pay0.mode!=='venue';document.getElementById('pcBank').checked=pay0.mode==='venue'||!!pay0.bank;btn.click();
+            document.getElementById('pcApp').checked=live?!!pay0.takesCard:pay0.mode!=='venue';document.getElementById('pcBank').checked=live?!!pay0.takesPayid||!pay0.takesCard:pay0.mode==='venue'||!!pay0.bank;btn.click();
             const r=pay0.ref||{},fs=document.getElementById('gameForm').elements;
             if(r.as&&fs.refAs){fs.refAs.value=r.as;fs.refAs.dispatchEvent(new Event('change'));}
             if(r.hrs&&fs.refHrs)fs.refHrs.value=String(r.hrs);if(r.late&&fs.refLate)fs.refLate.value=r.late;}}
@@ -9650,6 +9666,18 @@ const VIEWS={
           if(others.length&&(cost!==was||Math.abs((+f.get('amt')||0)-wasAmt)>0.001)){
             const el=cost==='free'?costRow:e.target.elements.amt;showCost(true);
             fieldError(el,`${others.length} player${others.length===1?' has':'s have'} already paid, so the cost can't change now. Cancel the game to refund everyone, then post it again.`);return;}}
+        if(live){const cap=+f.get('cap'),amt=cost==='free'?0:+f.get('amt'),d=dayDate(di),W=live.words,two=n=>String(n).padStart(2,'0');
+          if(title.length<2||title.length>60){fieldError(e.target.elements.title,W.bad_title);return;}
+          if(!Number.isInteger(cap)||cap<2||cap>200){fieldError(e.target.elements.cap,W.bad_spots);return;}
+          if(!(amt>=0&&amt<=200)){showCost(true);fieldError(e.target.elements.amt,W.bad_price);return;}
+          if(kpOver()){document.getElementById('kpCount').scrollIntoView({block:'center',behavior:'smooth'});toast(W.bad_description,'warn');return;}
+          const at=new Date(`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}T${f.get('time')}:00+10:00`);
+          if(!(at>Date.now())||di>TODAY+56){toggleExp(dateRow,dateCal,true);dateRow.scrollIntoView({block:'center',behavior:'smooth'});toast(at>Date.now()?W.too_far:W.bad_time,'warn');return;}
+          let pl=null;try{pl=JSON.parse(f.get('venuePlace')||'null');}catch(_){}
+          live.post({title,startsAt:at.toISOString(),cap,cents:Math.round(amt*100),desc:kpText(know),
+            place:{name:pl?pl.name:venueOf({venue:f.get('venue')}).name,street:pl?pl.street||'':venueOf({venue:f.get('venue')}).street,area:f.get('venue')},
+            level:f.get('level'),vibe:f.get('vibe'),dur:+f.get('dur'),photos:JSON.stringify(cover.photos)===cover0?null:cover.photos});
+          return;}
         {const sb=isEdit?(document.getElementById('gfSave')||e.target.querySelector('[type=submit]')):e.target.querySelector('[type=submit]');
          if(!sb.classList.contains('is-loading')){busy(sb,isEdit?'Saving…':'Posting…',()=>{btnDone(sb,isEdit?'Saved':'Posted',()=>{sb.dataset.go='1';e.target.requestSubmit();},600);},700);return;}
          if(sb.dataset.go!=='1')return;sb.dataset.go='0';}
@@ -13036,9 +13064,12 @@ function clearOverlays(){
    on Home with a list to read. ?game=<id> survives the whole of onboarding. Opening the
    link joins nothing: the spot is only taken when they tap In, which is the thing the
    trial is measuring. The id is the game's own and will come from the database. */
-const LINK_GAME=(()=>{const q=new URLSearchParams(location.search).get('game')||(location.hash.match(/game=(\d+)/)||[])[1];return q?+q:null;})();
+const LINK_GAME=(()=>{const q=new URLSearchParams(location.search).get('game')||(location.hash.match(/game=(\d+)/)||[])[1];return q&&+q?+q:null;})();
+/* A game a host duplicated comes from the database, so a link to it can be opened before it has loaded. The
+   live code asks again once it has (22 Dec 2026). */
+let linkLate=false;
 function openLinkedGame(){if(LINK_GAME==null)return false;
-  const g=games.find(x=>x.id===LINK_GAME);if(!g)return false;
+  const g=games.find(x=>x.id===LINK_GAME);linkLate=!g;if(!g){if(window.CampaLive&&CampaLive.late)setTimeout(CampaLive.late,0);return false;}
   stack=[];goTab('home');push({type:'game',id:g.id});return true;}
 function closeOnboarding(){clearOverlays();document.getElementById('onb').classList.add('hidden');try{localStorage.setItem('onbDone','1');}catch(e){}}
 document.getElementById('onb').addEventListener('armoved',e=>{const n=e.detail.name;if(ob.areas[0]===n)return;ob.areas=[n];
@@ -13488,7 +13519,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   {host:true, sel:'#gameMenuBtn', t:'Run the game from the three dots',
-   b:'Open your game, then tap the three dots to share it, edit it, message players, tick off who has paid, add a co-host or change who players pay, and take attendance.',
+   b:'Open your game, then tap the three dots to share it, edit it, message players, tick off who has paid, add a co-host or change who players pay, or cancel it. Duplicate game copies it to next week, ready for you to check and post.',
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourHostGame()||games.find(x=>isHost(x)&&!x.cancelled)||games[0];if(g)openGame(g.id);}},
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
@@ -13707,19 +13738,22 @@ function openGamePhotos(g){
   document.getElementById('shareBg').classList.remove('hidden');
   document.getElementById('sharePop').classList.remove('hidden');
   document.getElementById('shareClose').focus({preventScroll:true});}
-function openGameMenu(){const g=current;if(!g)return;shareOpener=document.activeElement;const host=isHost(g);
-  const I={share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',photos:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',guest:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',attend:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',nudge:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',cancel:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',report:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',group:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',poll:'<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>'};
+/* Hosts of a live game get Manage game too, with only what really works for one (Joseph Spanti, 22 Dec 2026, TRIAL).
+   The live code says what that is; everyone else keeps the menu they had. */
+function openGameMenu(){const g=current;if(!g)return;shareOpener=document.activeElement;const host=isHost(g),liveM=window.CampaLive&&CampaLive.hostMenu?CampaLive.hostMenu(g):null;
+  const I={share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',photos:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',guest:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',attend:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',nudge:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',pay:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',players:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',hosts:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',cancel:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',report:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',group:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',poll:'<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>'};
   const opt=(k,l,danger)=>`<button type="button" class="sheetopt${danger?' danger':''}" data-gmo="${k}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>${l}</button>`;
-  document.getElementById('shareTitle').textContent=host?'Manage game':'Game options';
-  document.getElementById('shareBody').innerHTML=host
+  document.getElementById('shareTitle').textContent=host||liveM?'Manage game':'Game options';
+  document.getElementById('shareBody').innerHTML=liveM?liveM.map(([k,l,red])=>opt(k,l,red)).join(''):host
     ?(isSched(g)?opt('send','Send invite now'):'')+(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('edit','Edit game')+opt('msg','Message players')+opt('poll',g.poll?'Edit poll':'Add a poll')+((g.noreply||[]).length?opt('nudge',`Remind ${g.noreply.length} who ${g.noreply.length===1?"hasn't":"haven't"} replied`):'')+opt('guest','Add a guest')+opt('attend','Attendance')+opt('dup','Duplicate game')+(g.cancelled?'':opt('cancel','Cancel game',true))
     :(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('group','Go to group')+opt('report','Report game',true);
   document.querySelectorAll('#shareBody [data-gmo]').forEach(b=>b.onclick=()=>{const k=b.dataset.gmo;closeShare();
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
+      else if(liveM)CampaLive.hostDo(k,g);
       else if(k==='group')push({type:'group',name:g.group});
       else if(k==='report')openReport('game',null);
       else if(k==='photos')openGamePhotos(g);
-      else if(k==='dup')push({type:'create-game',edit:Object.assign({},g,{id:undefined,in:[],maybe:[],wait:[],hosts:(g.hosts||[]).map(h=>Object.assign({},h))}),dupOf:g.id,groupname:g.group});
+      else if(k==='dup')push({type:'create-game',edit:Object.assign({},g,{id:undefined,in:[],maybe:[],wait:[],hosts:(g.hosts||[]).map(h=>Object.assign({},h))}),dKnow:knowOf(g),dupOf:g.id,groupname:g.group});
       else{orgTool(g,k);const p=document.getElementById('otPanel');if(p&&p.innerHTML.trim())p.scrollIntoView({behavior:'smooth',block:'center'});}},280);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});}
 document.getElementById('gameMenuBtn').addEventListener('click',openGameMenu);
