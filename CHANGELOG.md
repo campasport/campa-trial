@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b88 · 22 Dec 2026
+
+- TRIAL: paying by card now says it's paid to Campa, not the host. Credit says "Paid with Campa credit". A bank transfer keeps the host's name, because it goes to their own PayID.
+
 ## trial-b87 · 22 Dec 2026
 
 - TRIAL: the price line on a game page now says how you paid (card, bank transfer or Campa credit). Before you join, it says what the game takes. It always said bank transfer before.

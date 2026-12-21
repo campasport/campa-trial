@@ -5955,7 +5955,11 @@ function priceText(g,long){const p=payOf(g);
   /* Once the organiser has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
   /* Host wording (Joseph Spanti, 18 Dec 2026): a host reading their own game sees it from their side. */
   if(p.mode==='venue'&&long&&isHost(g))return `<b>${money(p.amt)}</b> per player, paid to you. Bank transfers hold a spot until you confirm them in Payments.`;
-  if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} ${payWay(g)==='Campa credit'?'with':'by'} ${payWay(g)}.${(p.paid||[]).includes('You')||payWay(g)!=='bank transfer'?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
+  /* Card and credit go to Campa, which pays the host. A bank transfer goes straight to the host's own PayID, so it
+     keeps their name until PayTo replaces it (Joseph Spanti, 22 Dec 2026, TRIAL). */
+  if(p.mode==='venue'&&!long)return `${money(p.amt)}${isHost(g)||p.takesCard?'':' to '+esc(payToLabel(g,true))}`;
+  if(p.mode==='venue'){const w=payWay(g),c=`<b>${money(p.amt)}</b>`;
+    return w==='card'?`${c}, paid to Campa by card.`:w==='Campa credit'?`${c}, paid with Campa credit.`:w==='card or bank transfer'?`${c}. Pay Campa by card, or ${esc(payToLabel(g))} by bank transfer.`:`${c}, paid to ${esc(payToLabel(g))} by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`;}
   if(p.mode==='split')return long?`<b>${money(dueOf(g))}</b> per player, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
   return long?`<b>${money(p.amt)}</b> per player, paid when you join`:money(p.amt);}
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
@@ -7539,7 +7543,7 @@ function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
   return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
-  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · ${payWay(g)}`];
+  if(p.mode==='venue')return [`${money(p.amt)} per player`,({card:'Paid to Campa · card','Campa credit':'Paid with Campa credit','card or bank transfer':'Pay by card or bank transfer'})[payWay(g)]||`Paid to ${esc(payToLabel(g))} · bank transfer`];
   if(p.mode==='split')return [`${money(dueOf(g))} per player`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
   return [`${money(p.amt)} per player`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
