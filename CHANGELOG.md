@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: card payments work again. Every card was refused with "Can't reach Campa" because a step Stripe needs was missing. Declined cards now say so.
+
 ## trial-b80 · 21 Dec 2026
 
 - TRIAL: Groups, People, Messages and Invites in Community each get a search bar once they hold 10 or more, and none below that.

@@ -588,11 +588,13 @@ window.addEventListener("load", function () {
       const back = document.getElementById("lpBack"); if (back) back.disabled = true;
       let res;
       try {
-        res = await stripe.confirmPayment({
+        /* Stripe needs the form submitted first, or it refuses every payment (Joseph Spanti, 21 Dec 2026). */
+        const sub = await elements.submit();
+        res = sub && sub.error ? { error: sub.error } : await stripe.confirmPayment({
           elements, clientSecret: out.client_secret, redirect: "if_required",
           confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1` },
         });
-      } catch (e) { res = { error: { message: WORDS.offline } }; }
+      } catch (e) { console.error("Card payment:", e && e.message); res = { error: { message: word(e) } }; }
       if (res.error) {
         L.card.paying = false; if (x) x.disabled = false; if (back) back.disabled = false;
         go.disabled = false; go.textContent = `Pay ${money(amt / 100)} and join`;
