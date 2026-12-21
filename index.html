@@ -2384,6 +2384,12 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .venuebtn .vdir{display:block;font-size:var(--text-xs);font-weight:700;color:var(--action);margin-top:2px;text-decoration:underline;text-underline-offset:3px}
 .dirmap{position:relative;height:150px;border-radius:var(--radius-xl);overflow:hidden;background:var(--map-water);margin:4px 0 12px}
 /* Getting there map you can move (18 Dec 2026): Google's map sits over the picture once ready. */
+/* Getting there is taller, so every choice down to Copy address shows without scrolling (Joseph Spanti, 22 Dec 2026).
+   On a short screen the map gives up the last few pixels, never below 180px, before anything is cut off. */
+.share-pop:has(#shareBody>.dirmap){max-height:calc(100% - 16px)}
+.share-pop>#shareBody:has(>.dirmap){display:flex;flex-direction:column}
+#shareBody:has(>.dirmap)>*{flex:none}
+#shareBody>.dirmap{flex:0 1 260px;min-height:180px}
 .dirmap .dirg{position:absolute;inset:0;opacity:0;transition:opacity .2s}
 .dirmap.live .dirg{opacity:1}
 .dirmap.live>.dirpin{display:none}

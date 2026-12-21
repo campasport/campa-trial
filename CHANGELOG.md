@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b99 · 22 Dec 2026
+
+- TRIAL: Getting there is taller, so Apple Maps, Google Maps, Waze and Copy address all show without scrolling. On short phones the map gets slightly shorter to make room.
+
 ## trial-b98 · 22 Dec 2026
 
 - TRIAL: adding or editing your PayID now uses Campa's own pop-up, and says so if it doesn't look like a mobile number, email or ABN. The browser's question box it used before doesn't show in some browsers.
