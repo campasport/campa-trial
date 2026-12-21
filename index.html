@@ -5038,7 +5038,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612220900"></script>
+<script src="campa-live.js?v=202612221000"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -8651,7 +8651,7 @@ function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.pa
   const late=(p.nr||[]).includes(n);
   const acts=[n!=='You'?['msg','Message','Just the two of you',LH_I.msg]:null,
     !ok&&n!=='You'?(late?['nrundo','Undo not received','Tell them their spot is safe',LH_I.refund]:['nr','Payment not received','Reminds them; their spot is released after 24 hours',LH_I.late]):null,
-    ['give','Give credit','Campa credit for a future game',LH_I.give],
+    n!=='You'?['give','Give credit','Campa credit for a future game',LH_I.give]:null,
     ok?['refund','Refund '+money(each),venue?'You send it by bank transfer, then record it':'Back to their card in 3 to 5 business days',LH_I.refund]:null,
     ok&&venue?['unpaid','Mark as not paid','If the transfer didn\'t arrive',LH_I.undo]:null,
     !ok?['paid','Mark as paid','The transfer has arrived',LH_I.check]:null,
@@ -8662,7 +8662,7 @@ function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.pa
     if(a==='msg')openMsgPop('dm-'+n,nm);
     else if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
     else if(a==='nrundo'){p.nr=(p.nr||[]).filter(x=>x!==n);renderDetail();toast("Undone. They've been told their spot is safe.");}
-    else if(a==='give')toast(`${money(each)} credit given to ${nm}, for any ${g.group} game.`);
+    else if(a==='give')creditSheet({name:nm,price:each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${nm}. They'll get an alert.`),50);}});
     else if(a==='refund'){p.paid=(p.paid||[]).filter(x=>x!==n);renderDetail();toast(venue?`Recorded: ${money(each)} refunded to ${nm} by bank transfer.`:`${money(each)} refunded to ${nm}'s card. It can take 3 to 5 business days.`);}
     else if(a==='unpaid')document.querySelector(`#detail [data-unpaid="${CSS.escape(n)}"]`)?.click();
     else if(a==='paid')document.querySelector(`#detail [data-markpaid="${CSS.escape(n)}"]`)?.click();
@@ -10362,6 +10362,8 @@ const VIEWS={
         document.getElementById('aiForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('aiText');const t=i.value.trim();if(!t)return;i.value='';aiAsk(t);};
         document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(g,false);pop();};
         document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. ${g.courtsPushed?'Players still see the old draw until you share the changes.':'Players see them once you share.'}`),380);};}};},
+  /* Only the player's real credit. The full wallet stays hidden in TRIAL until its cards and payouts are real (21 Dec 2026). */
+  mycredit(){return {title:'Campa credit',html:`<div class="walletcard"><span>Campa credit</span><b data-mycredit>${money(creditTotal())}</b><small>Used first on your next paid game.</small></div>`};},
   wallet(){const hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>
@@ -11229,6 +11231,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#cfAll')){cfFold(cfVis().some(k=>!cfOpen.includes(k))?CF_KEYS.slice():[]);return;}
   const cfh=e.target.closest('#cfBody .fxh'); if(cfh){const k=cfh.parentElement.dataset.cf;cfFold(cfOpen.includes(k)?cfOpen.filter(x=>x!==k):cfOpen.concat(k));return;}
   const cd=e.target.closest('[data-cd]'); if(cd){if(calView==='agenda'&&!calSel&&document.querySelector(`#calList .dayhead[data-dayk="${cd.dataset.cd}"]`)){calJump(cd.dataset.cd);return;}calSel=calSel===cd.dataset.cd?null:cd.dataset.cd;renderCalendar();return;}
+  /* A credit alert opens your credit (Joseph Spanti, 21 Dec 2026). */
+  if(e.target.closest('[data-openwallet]')){push({type:'mycredit'});return;}
   const vw=e.target.closest('[data-view]'); if(vw&&vw.dataset.view==='offer'){openOffer(vw.dataset.offer);return;} if(vw){push({type:vw.dataset.view,offer:vw.dataset.offer,groupname:vw.dataset.groupname,sport:vw.dataset.sport,host:vw.dataset.host,venue:vw.dataset.venue});return;}
   const c=e.target.closest('.cat[data-s]'); if(c){sport=c.dataset.s;renderHome();return;}
   const w=e.target.closest('.time[data-w]'); if(w){when=w.dataset.w;renderHome();return;}
@@ -11706,6 +11710,24 @@ function confirmBox(title,body,okLabel,onOk,danger){
   document.getElementById('payBody').innerHTML=`<p style="font-size:var(--text-sm);margin:0 0 16px">${body}</p><button class="btn ${danger?'btn-danger-solid':'btn-primary'} btn-block" id="cfOk">${okLabel}</button><button class="btn btn-secondary btn-block" id="cfNo">Keep it</button>`;
   document.getElementById('cfOk').onclick=()=>{closePay();onOk();};document.getElementById('cfNo').onclick=closePay;
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
+}
+/* Give a player credit: the amount, and a short message they see in their alert (Joseph Spanti, 21 Dec 2026, option B).
+   o.give(cents,message,button) returns wording to show if it didn't work, or nothing once it has. */
+function creditSheet(o){
+  const nm=esc(String(o.name).split(' ')[0]),was=document.activeElement;
+  confirmBox('','','Give credit',()=>{});payOpener=was;
+  document.getElementById('payTitle').textContent=`Give ${String(o.name).split(' ')[0]} credit`;
+  const body=document.getElementById('payBody');
+  body.innerHTML=`<label class="field"><span>How much</span><span class="egmoney"><i>$</i><input id="crAmt" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.price>=1?money(o.price).slice(1):''}" aria-describedby="crErr"></span><span class="ferr" id="crErr" role="alert" hidden></span></label><label class="field"><span>Message to ${nm} (optional)</span><textarea id="crMsg" rows="3" maxlength="200" aria-describedby="crHint"></textarea><small class="fhint" id="crHint">${nm} sees this in the alert.</small></label><button class="btn btn-primary btn-block" id="crGo"></button><button class="btn btn-secondary btn-block" id="crNo">Cancel</button>`;
+  const amt=document.getElementById('crAmt'),go=document.getElementById('crGo'),err=document.getElementById('crErr');
+  const cents=()=>{const v=amt.value.replace(/[$\s]/g,'');return /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(v)?Math.round(parseFloat(v)*100):0;},good=c=>c>=100&&c<=50000;
+  const say=t=>{err.textContent=t||'';err.hidden=!t;amt.setAttribute('aria-invalid',String(!!t));};
+  const draw=()=>{const c=cents();go.textContent=good(c)?`Give ${money(c/100)} credit`:'Give credit';};
+  amt.oninput=()=>{say('');draw();};amt.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();amt.blur();}};draw();
+  document.getElementById('crNo').onclick=closePay;
+  go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $500.');amt.focus();return;}
+    say('');const no=await o.give(c,document.getElementById('crMsg').value.trim(),go);
+    if(!go.isConnected)return;if(no)say(no);else closePay();};
 }
 function closePay(){document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
@@ -13787,7 +13809,7 @@ function decorateNotes(){document.querySelectorAll('#tab-notifications > .list .
     const sub=[...mn.querySelectorAll(':scope > span, :scope > .nlink > span')].pop();
     /* Only when the detail does not already name it: "Ava asked to join Pickleball Social"
        does not want "\u00b7 Pickleball Social" after it. */
-    if(sub&&ctx&&!r.classList.contains('tour-eg-note')&&!/\u00b7/.test(sub.textContent)&&!sub.textContent.includes(ctx))
+    if(sub&&ctx&&!('openwallet' in r.dataset)&&!r.classList.contains('tour-eg-note')&&!/\u00b7/.test(sub.textContent)&&!sub.textContent.includes(ctx))
       sub.insertAdjacentHTML('beforeend',` \u00b7 <span class="nfrom">${esc(ctx)}</span>`);
     /* The time sits on the card, not in the text. The compact value
        stays on data-t, because that is what the default ordering sorts on. */

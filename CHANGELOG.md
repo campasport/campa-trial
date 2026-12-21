@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b96 · 22 Dec 2026
+
+- TRIAL: when a host gives a player credit, the player gets an alert with the amount and the host's message. Tapping it opens their Campa credit.
+- TRIAL: giving credit now opens Campa's own pop-up with the amount and an optional message, instead of the browser's boxes.
+
 ## trial-b95 · 22 Dec 2026
 
 - TRIAL: hosts can duplicate their game. Duplicate game, in the game's three dots, opens the New game form filled in for one week later. Check it, post it, and the new game shows for everyone with the same hosts, Paid to and ways to pay, and nobody in it yet.

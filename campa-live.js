@@ -221,6 +221,7 @@ window.addEventListener("load", function () {
     p.takesCard = !!g.accepts_card; p.takesPayid = !!g.accepts_payid;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
     myCredit = typeof d.c === "number" ? d.c : 0; window.LIVE_CREDIT = myCredit;
+    document.querySelectorAll("[data-mycredit]").forEach((x) => { x.textContent = money(creditTotal()); });
     const hp = d.hp;
     if (hp) hostFirst = safe(hp.first_name) || hostFirst;
     window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
@@ -1242,7 +1243,7 @@ window.addEventListener("load", function () {
     const amt = row.price_cents - (b.credit_used_cents || 0);
     const acts = [
       dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
-      ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')],
+      b.user_id !== who.id ? ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')] : null,
       b.paid && !b.refunded_at && b.pay_method !== "credit" ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
       b.pay_method === "payid" && b.paid ? ["unpaid", "Mark as not paid", "If the transfer didn't arrive", ico('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>')] : null,
       b.pay_method === "payid" && !b.paid && b.status === "in" ? (b.not_received_at ? ["nrundo", "Undo not received", "Tell them their spot is safe", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')]
@@ -1265,29 +1266,21 @@ window.addEventListener("load", function () {
     });
     document.getElementById("shareBg").classList.remove("hidden"); document.getElementById("sharePop").classList.remove("hidden");
   }
-  async function giveCreditTo(id, name) {
-    const amt = prompt(`How much credit for ${name}? (e.g. 12)`, String(row.price_cents / 100));
-    if (amt == null) return;
-    const cents = Math.round(parseFloat(String(amt).replace(/[^0-9.]/g, "")) * 100);
-    if (!(cents >= 100 && cents <= 50000)) { toast("Credit can be $1 to $500.", "warn"); return; }
-    const note = prompt("Note for your records (optional)", "") || "";
-    await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note, p_group: row.group_id }), `${money(cents / 100)} credit given to ${String(name).replace(/\.$/, "")}.`);
-  }
-  async function giveCredit() {
-    const people = {};
-    list.filter((b) => b.user_id !== who.id).forEach((b) => { people[b.user_id] = b._n; });
-    credList.forEach((c) => { people[c.user_id] = people[c.user_id] || `${safe(c.first_name)} ${safe(c.last_name).slice(0, 1)}.`; });
-    const ids = Object.keys(people);
-    if (!ids.length) { toast("Nobody to give credit to yet. Players show here once they've joined a game of yours.", "warn"); return; }
-    const pick = prompt("Who gets the credit? Type the number:\n" + ids.map((id, i) => `${i + 1}. ${people[id]}`).join("\n"), "1");
-    if (pick == null) return;
-    const id = ids[parseInt(pick, 10) - 1]; if (!id) { toast("Pick a number from the list.", "warn"); return; }
-    const amt = prompt(`How much credit for ${people[id]}? (e.g. 12)`, String(row.price_cents / 100));
-    if (amt == null) return;
-    const cents = Math.round(parseFloat(String(amt).replace(/[^0-9.]/g, "")) * 100);
-    if (!(cents >= 100 && cents <= 50000)) { toast("Credit can be $1 to $500.", "warn"); return; }
-    const note = prompt("Note for your records (optional)", "") || "";
-    await act(() => db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: note, p_group: row.group_id }), `${money(cents / 100)} credit given to ${people[id].replace(/\.$/, "")}.`);
+  /* Campa's own pop-up, and the player gets an alert with the host's message (21 Dec 2026, option B). It only closes
+     once the credit is given. The page refreshes after that, so a slow refresh can't look like a failure and be tried twice. */
+  function giveCreditTo(id, name) {
+    creditSheet({ name, price: row.price_cents / 100, give: async (cents, msg, el) => {
+      const group = row.group_id;
+      try {
+        await wait("Saving", async () => {
+          await waitForSync();
+          const { error } = await db.rpc("host_give_credit", { p_player: id, p_cents: cents, p_note: null, p_group: group, p_message: msg || null });
+          if (error) throw error;
+        }, el);
+      } catch (e) { return word(e); }
+      toast(`${money(cents / 100)} credit given to ${String(name).replace(/\.$/, "")}. They'll get an alert.`);
+      settle().catch(() => {});
+    } });
   }
   async function cancelGame() {
     if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as Campa credit, and can ask for a refund instead. This can't be undone.`)) return;
@@ -1886,6 +1879,12 @@ window.addEventListener("load", function () {
         if (!key) return;
         const o = key.startsWith("game-") ? games.find((x) => "game-" + x.id === key) : groups.find((x) => "grp-" + x.name === key), f = m && chatFolk(key).find((p) => p.id === m.sender_id);
         addNote(`<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        return;
+      }
+      /* A host gave you credit: who and how much, their message under it, and tapping it opens your credit (21 Dec 2026). */
+      if (n.kind === "credit" && (n.body || "").includes("\n")) {
+        const at = n.body.indexOf("\n");
+        addNote(`<button class="row" data-kind="game" data-openwallet data-nid="${esc(n.id)}"><div class="sicon">${LH_I.give}</div><div class="main"><b>${esc(n.body.slice(0, at))}</b><span>${esc(n.body.slice(at + 1))}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
