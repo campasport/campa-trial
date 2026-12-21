@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b67 · 21 Dec 2026
+
+- Fixed: players were getting "Payments to confirm" alerts from the two host-only test games. Only hosts see them now.
+
 ## trial-b49 · 21 Dec 2026
 
 - Calendar month view: twice the space either side of the sideways month name while you swipe.

@@ -5004,7 +5004,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612220010"></script>
+<script src="campa-live.js?v=202612220011"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -13016,7 +13016,8 @@ document.getElementById('onb').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeOnboarding();}});
 
 /* ===== Hosting: one place for everything an organiser does ===== */
-function hostedGames(){return games.filter(g=>isHost(g)&&!g.cancelled).sort((a,b)=>a.day-b.day);}
+/* Test games only count for a real host: players were getting their Payments to confirm alerts (21 Dec 2026). */
+function hostedGames(){return games.filter(g=>isHost(g)&&!g.cancelled&&!(g.test&&!testOk())).sort((a,b)=>a.day-b.day);}
 function hostAttention(){const out=[];
   hostedGames().forEach(g=>{const p=payOf(g);(p.pending||[]).forEach(n=>out.push({g,t:`${n} says they paid ${money(p.amt||0)}`,s:`${g.title} · confirm the transfer`,i:'$'}));
     const left=g.cap-g.in.length;if(g.minp&&g.in.length<g.minp)out.push({g,t:`${g.title} is short`,s:`${g.in.length} of ${g.minp} needed · ${DAYS[g.day%7]} ${g.time}`,i:'!'});

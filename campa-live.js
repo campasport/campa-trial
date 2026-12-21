@@ -183,7 +183,9 @@ window.addEventListener("load", function () {
     ag.wait = list.filter((b) => b.status === "waitlist").map((b) => b._n);
     ag.maybe = [];
     const mine = list.find((b) => who && b.user_id === who.id);
+    const wasHost = !!ag.liveHost;
     ag.liveHost = !!d.host; // kept per game, so a host still sees their own later games (21 Dec 2026)
+    if (wasHost !== ag.liveHost && typeof renderNeedsYou === "function") { try { renderNeedsYou(); if (typeof updateNBadge === "function") updateNBadge(); } catch (e) {} } // host alerts are drawn before we know who hosts (21 Dec 2026)
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
     ag.cancelled = !!g.cancelled;
