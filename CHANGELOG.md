@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the top of the group, organiser and venue pages now matches the game page: the same narrow name, the same plain line under it.
+
 ## trial-b83 · 21 Dec 2026
 
 - TRIAL: the card form is never a blank space. A grey outline of the boxes shows until the real form is ready. Apple Pay and Google Pay do the same, and go to the card form if they don't load.

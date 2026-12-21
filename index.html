@@ -39,7 +39,7 @@
 .vlogo .vbadge img{width:100%;height:100%;object-fit:cover;display:block}
 .vlogo .vbadge b{font-family:var(--display);font-size:var(--text-xl);color:var(--text-on-brand);letter-spacing:.02em}
 .vsum{margin:0 0 4px}
-.vsum .vtitle{margin:54px 0 4px!important;text-wrap:balance}
+.vsum .vtitle{margin:54px 0 6px!important;text-wrap:balance}
 .vsum .gline{text-wrap:balance}
 .vpage .pstats{margin:12px 0 4px}
 .vpage .meta-row{margin-top:12px;text-wrap:balance}
@@ -996,7 +996,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .hme{position:absolute;left:0;top:-52px}
 .hme .avatar{width:72px;height:72px;font-size:var(--text-xl);box-shadow:0 0 0 3px var(--bg-primary)}
 .hme.isvenue .avatar{border-radius:var(--radius-xl)}
-.hsum > .gtitle{margin:4px 0 4px}
+.hsum > .gtitle{margin:4px 0 6px}
 .hosthead span{display:block;font-size:var(--text-sm);color:var(--text-tertiary)}
 .row .main span.tag{display:inline-flex;width:auto;font-size:var(--text-xs)}
 .row .end{flex:0 0 78px;align-self:flex-start;padding-top:2px}
@@ -3723,13 +3723,15 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .gmebadge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--action);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg-primary)}
 .gmebadge svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gsum.hasme > .gtitle{margin-top:44px!important}
-.gsum > .gtitle{margin-bottom:4px!important}
-.gline{margin:0;font-size:var(--text-sm);color:var(--text-tertiary);line-height:1.45}
-.gline b{color:var(--text-secondary);font-weight:600}
+.gsum > .gtitle{margin-bottom:6px!important}
+/* The top of every page about one thing (Joseph Spanti, 21 Dec 2026): the name, then the line under it, look the same
+   on a game, venue, group, community and organiser page. The game page sets the style: narrow name, plain grey line. */
+.gline{margin:0;font-size:var(--text-sm);color:var(--text-tertiary);line-height:var(--lh-sm)}
+.gline b{color:inherit;font-weight:400}
 .gorg{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--text-sm);color:var(--text-secondary);line-height:1.45}
 .gorg .avatar.xs{width:24px;height:24px;font-size:10px;flex:0 0 auto;margin:0;vertical-align:0}
 .gorg .link{font-size:inherit;font-weight:600}
-.gsum > .gtitle,h1.gtitle{font-family:var(--display);font-size:var(--text-title);line-height:1.2;margin:20px 0 12px;color:var(--text-primary)}
+.gsum > .gtitle,h1.gtitle{font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);letter-spacing:-.005em;font-size:var(--text-title);line-height:1.2;margin:20px 0 12px;color:var(--text-primary)}
 #detail .drule{height:1px;background:var(--border-secondary);margin:24px 0}
 #detail .dsec{font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-size:var(--text-lg);line-height:var(--lh-lg);margin:0 0 16px;color:var(--text-primary)}
 #detail .irow{display:flex;gap:16px;align-items:flex-start;width:100%;margin:0 0 20px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
