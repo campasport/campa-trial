@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b86 · 22 Dec 2026
+
+- TRIAL: text sizes are used more strictly, so the same thing looks the same everywhere. "This week" on Calendar matches the venue page's. Your own name on your profile matches a player's name in a 1 on 1. Numbers in boxes and the words under them are one size. The small lines in filters are one size, and the time of day choices fit on one line on small phones.
+- TRIAL: game, group and venue names in lists are in the narrow heading letters everywhere.
+
 ## trial-b85 · 21 Dec 2026
 
 - TRIAL: the card form no longer asks for a country or postcode, only the card number, expiry and code. It shows sooner, and fits small phones without scrolling.
