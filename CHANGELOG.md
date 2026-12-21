@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b48 · 21 Dec 2026
+
+- Test games show TEST ONLY in big white letters across the photo, like PREVIEW ONLY, and the game page banner says TEST ONLY.
+
 ## trial-b46 · 21 Dec 2026
 
 - Test games for hosts: a full Sunday and Wednesday game marked TEST GAME, with sample players, a waitlist and payments to confirm. They show first on Home for hosts only, never for players, and stay out of the calendar. Nothing done in them is saved.
