@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b93 · 22 Dec 2026
+
+- TRIAL: Social Tennis Gold Coast has a new, sharper photo of the trio, and a new night photo in its gallery. The gallery holds six photos now, not five.
+
 ## trial-b92 · 22 Dec 2026
 
 - TRIAL: the phone's or browser's Back button now closes the photo gallery, Add photos and Position photo screens. Before, it changed the page behind them.

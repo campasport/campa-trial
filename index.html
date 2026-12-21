@@ -5179,9 +5179,10 @@ function groupPhotos(g){
   const out=[],seen=new Set();
   const add=src=>{if(src&&!seen.has(src)){seen.add(src);out.push(src);}};
   if(g.img)add('img/ev/'+g.img+'.webp');
+  (g.morePhotos||[]).forEach(add);
   games.filter(x=>x.group===g.name).sort((a,b)=>gameDate(b)-gameDate(a)).forEach(x=>{
     const ps=photosOf(x); if(ps&&ps[0])add(ps[0].src);});
-  return out.slice(0,5);
+  return out.slice(0,6);
 }
 function groupCollage(g){
   const ps=groupPhotos(g);
@@ -6725,7 +6726,7 @@ const TRIAL_GAME=8;
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
   [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
-    g.name=TG;g.img='t-gca-trio';g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
+    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-gca-group.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
     g.rules=['Your spot is held once you have paid','Drop out 24 hours or more before and you get Campa credit or a refund','No refunds with less than 24 hours notice','If weather cancels the night, you get a refund or credit','Courts are balanced by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},unread:0};
