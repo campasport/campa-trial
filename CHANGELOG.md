@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b44 · 21 Dec 2026
+
+- Organisers questionnaire: the try-the-app question no longer mentions skipping the walkthrough.
+
 ## trial-b43 · 21 Dec 2026
 
 - Organisers questionnaire: the "I'd stop running these nights if…" question is gone, so 31 questions each (build 42's note said 30; it was 32).
