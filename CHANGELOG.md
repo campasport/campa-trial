@@ -8,7 +8,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - A player's three-dot menu now starts with a clearer payment line: a big amount, how they pay, and the status in a coloured badge (Paid, To check, Paying or Not received).
 
-## trial-b50 · 21 Dec 2026
+## trial-b73 · 21 Dec 2026 (released as trial-b50, commit 344f773: that number was also used by another session)
 
 - Calendar month view: the sideways month name in the gap is gone, and the gap is back to the same small space as the week strip.
 
@@ -16,11 +16,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - Fixed: players were getting "Payments to confirm" alerts from the two host-only test games. Only hosts see them now.
 
-## trial-b49 · 21 Dec 2026
+## trial-b72 · 21 Dec 2026 (released as trial-b49, commit df971ff: that number was also used by another session)
 
 - Calendar month view: twice the space either side of the sideways month name while you swipe.
 
-## trial-b48 · 21 Dec 2026
+## trial-b71 · 21 Dec 2026 (released as trial-b48, commit 67531f3: that number was also used by another session)
 
 - Calendar month view: while you swipe, the gap between the two months is wider and shows the new month's name, turned on its side to read bottom to top. It goes once the new month settles and the title shows it. The week strip is unchanged.
 
@@ -125,11 +125,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - Calendar: swiping now works like a carousel. As you drag, the next or previous week or month slides in beside the current one with a small gap, and on letting go it settles into place. A short swipe springs both back. Quick swipes one after another each count.
 
-## trial-b46 · 21 Dec 2026
+## trial-b70 · 21 Dec 2026 (released as trial-b46, commit a7a53d0: that number was also used by another session)
 
 - 1 on 1 games: the weather tag sits top right, level with the player's photo, the same corner as on group games' photos. It used to sit on the date line. Tapping it still opens the forecast.
 
-## trial-b45 · 21 Dec 2026
+## trial-b69 · 21 Dec 2026 (released as trial-b45, commit c939d67: that number was also used by another session)
 
 - Calendar: the week strip and the month grid follow your finger when you swipe. Let go past about a quarter of the way, or flick, and it moves to the next or previous week or month. A short swipe springs back.
 
