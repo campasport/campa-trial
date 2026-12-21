@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b81 · 21 Dec 2026
+
 - TRIAL: card payments work again. Every card was refused with "Can't reach Campa" because a step Stripe needs was missing. Declined cards now say so.
 
 ## trial-b80 · 21 Dec 2026
