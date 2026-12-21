@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b90 · 22 Dec 2026
+
+- TRIAL: the opening screen is shorter when you come back, about 3 seconds instead of 6. The first visit stays at 6, and it still waits longer if things are loading.
+
 ## trial-b89 · 22 Dec 2026
 
 - TRIAL: sharing works. Copy link, WhatsApp, Messages and Email now send a real link that opens that game. Before, they only showed a message, and the link was a made-up address.

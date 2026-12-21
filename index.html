@@ -14005,7 +14005,10 @@ function holdHome(){
   if(/[?&](noonb|nosplash|screen=)/.test(q)){sp.classList.add('gone');return;}
   /* The splash also waits for the sign-in check (TRIAL), so a signed-in player never sees the
      page drawn, then redrawn a moment later as their account loads (Joseph, 14 Dec 2026). */
-  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:6000,MAX=10000;
+  /* 6 seconds the first time, about 3 after that: just long enough for the logo, tagline and Loading
+     to rise into place (Joseph, 22 Dec 2026). Still waits longer while things load. */
+  let seen=false;try{seen=localStorage.getItem('campaOpened')==='1';}catch(e){}
+  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:seen?3000:6000,MAX=10000;
   let done=false,full=false;
   /* The photos the next screen needs: every onboarding slide, or whatever is on screen and just below it. */
   const onb=document.getElementById('onb'),pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -14022,7 +14025,7 @@ function holdHome(){
     mo.disconnect();};
   const ready=loaded();
   const hide=()=>{if(done)return;done=true;const wait=Math.max(0,MIN-performance.now());
-    setTimeout(()=>{if(!full)try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');
+    setTimeout(()=>{if(!full)try{holdHome();}catch(e){}sp.classList.add('out');sp.setAttribute('aria-busy','false');try{localStorage.setItem('campaOpened','1');}catch(e){}
       setTimeout(()=>sp.classList.add('gone'),500);
       const f=document.querySelector('#onb:not(.hidden) h1');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}},wait);};
   ready.then(hide,hide);setTimeout(hide,Math.max(2500,MAX-performance.now()));
