@@ -4,7 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- TRIAL: game chats and the group chat are real. Messages reach everyone, on every phone, with replies, reactions, pinning (hosts) and deleting. Needs the database step "Campa TRIAL game and group chat 21 Dec 2026.sql" first.
+## trial-b82 · 21 Dec 2026
+
+- TRIAL: game chats and the group chat are real. Messages reach everyone, on every phone, with replies, reactions, pinning (hosts) and deleting. (Database step "Campa TRIAL game and group chat 21 Dec 2026.sql" was run first.)
 - TRIAL: only people mentioned with @ get an alert, and tapping it opens the chat. Hosts can use @everyone. Everyone else sees the number on Community.
 - TRIAL: "Running late" and the other quick notes on a game page now really go to the game chat, and Undo really takes them back.
 - TRIAL: preview games have no Chat button, since nobody is in them.
