@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b48 · 21 Dec 2026
+
+- Calendar month view: while you swipe, the gap between the two months is wider and shows the new month's name, turned on its side to read bottom to top. It goes once the new month settles and the title shows it. The week strip is unchanged.
+
 ## trial-b66 · 21 Dec 2026
 
 - Hosts can message one player from the three-dot menu in Payments. The player gets an alert, opens the chat from it and can reply.

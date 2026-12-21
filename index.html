@@ -170,6 +170,8 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .fillbar+#seeAll{margin-top:16px!important}
 /* Calendar swipe (18 Dec 2026): sideways swipes go to the app, up and down still scroll. */
 #calGrid{touch-action:pan-y;position:relative}
+/* the incoming month's name in the gap while swiping (21 Dec 2026), read with the head tilted left */
+.calghostlbl{position:absolute;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--body);font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);white-space:nowrap;pointer-events:none}
 /* The strip follows the finger (21 Dec 2026): never let it push the page sideways. */
 #tab-calendar{overflow-x:hidden}
 /* Tick on the Hosting / Playing photo tag (18 Dec 2026), sized like the tags' ticks */
@@ -10831,14 +10833,16 @@ function renderCalendar(){
    From 21 Dec 2026 (Joseph, BOTH) it works like a carousel: the strip or grid follows the finger
    and the next or previous week or month comes in beside it after a small gap. Let go past a
    quarter of its width, or flick it, and the new one settles into place. Otherwise both spring
-   back. Where there is no week or month to go to, it only stretches a little. */
-(()=>{let s=null,moved=false,busy=false,settle=null;const GAP=16,E='cubic-bezier(.2,.8,.2,1)';
+   back. Where there is no week or month to go to, it only stretches a little. In month view
+   (Joseph, 21 Dec 2026) the gap is wider and holds the new month's name, turned to read bottom
+   to top; it goes with the new month once that settles and the title above shows it. */
+(()=>{let s=null,moved=false,busy=false,settle=null;const E='cubic-bezier(.2,.8,.2,1)';
   const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn=dx=>{const b=document.getElementById(dx<0?'calNext':'calPrev');return b&&!b.disabled?b:null;};
   const start=(x,y,el)=>{if(!el.closest('#calGrid'))return;
     /* a new swipe while the last one settles finishes that one at once, so quick swipes all count */
     if(settle)settle();if(busy)return;const g=document.getElementById('calGrid'),p=g&&g.firstElementChild;if(!p)return;
-    s={x,y,g,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now(),ghost:null,side:0};moved=false;};
+    s={x,y,g,p,w:p.getBoundingClientRect().width||320,lock:null,dx:0,vx:0,lx:x,lt:performance.now(),ghost:null,side:0,gap:calView==='month'?40:16};moved=false;};
   /* the next (d=1) or previous (d=-1) week or month, drawn beside the current one */
   const drop=()=>{if(s.ghost){s.ghost.remove();s.ghost=null;}s.side=0;};
   const make=d=>{drop();const n=document.createElement('div');n.className='calghost';n.setAttribute('aria-hidden','true');n.inert=true;
@@ -10846,7 +10850,9 @@ function renderCalendar(){
     n.style.cssText=`position:absolute;left:0;top:0;width:${s.w}px;pointer-events:none`;s.g.appendChild(n);
     const c=n.firstElementChild;if(!c){n.remove();return;}
     const pr=s.p.getBoundingClientRect(),cr=c.getBoundingClientRect();
-    n.style.left=(pr.left-s.dx-cr.left+d*(s.w+GAP))+'px';n.style.top=(pr.top-cr.top)+'px';
+    n.style.left=(pr.left-s.dx-cr.left+d*(s.w+s.gap))+'px';n.style.top=(pr.top-cr.top)+'px';
+    if(!ag){const l=document.createElement('span');l.className='calghostlbl';l.textContent=c.getAttribute('aria-label')||'';
+      l.style.cssText=`top:${c.offsetTop}px;height:${Math.min(c.offsetHeight,s.p.offsetHeight)}px;width:${s.gap}px;${d>0?'right':'left'}:100%`;n.appendChild(l);}
     s.ghost=n;s.side=d;};
   const paint=X=>{const t=`translateX(${X}px)`;s.p.style.transform=t;if(s.ghost)s.ghost.style.transform=t;};
   const move=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;
@@ -10861,13 +10867,13 @@ function renderCalendar(){
     s.dx=can?dx:dx/4;paint(s.dx);};
   const end=cancel=>{if(!s)return;const st=s;s=null;if(st.lock!=='x')return;
     moved=true;setTimeout(()=>{moved=false;},400);
-    const {p,g,dx,vx,w,ghost}=st;
+    const {p,g,dx,vx,w,ghost,gap}=st;
     const b=btn(dx),go=!cancel&&b&&(Math.abs(dx)>w*.25||(Math.abs(dx)>24&&Math.abs(vx)>.35&&Math.sign(vx)===Math.sign(dx)));
     const tidy=()=>{p.style.transform='';if(ghost)ghost.remove();g.style.clipPath='';busy=false;};
     const turn=()=>{tidy();calFx.swiped=1;try{b.click();}finally{calFx.swiped=0;}};
     if(still()||!p.animate||(go&&!ghost)){tidy();if(go)b.click();return;}
     if(!dx){tidy();return;}
-    const to=go?Math.sign(dx)*(w+GAP):0,o={duration:go?Math.max(160,Math.min(280,Math.abs(to-dx)*.9)):260,easing:E,fill:'forwards'};
+    const to=go?Math.sign(dx)*(w+gap):0,o={duration:go?Math.max(160,Math.min(280,Math.abs(to-dx)*.9)):260,easing:E,fill:'forwards'};
     const kf=[{transform:`translateX(${dx}px)`},{transform:`translateX(${to}px)`}];
     busy=true;const a=p.animate(kf,o);if(ghost)ghost.animate(kf,o);
     let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(safe);settle=null;if(go)turn();else{a.cancel();tidy();}};
