@@ -57,6 +57,9 @@ window.addEventListener("load", function () {
     removed_by_host: "The host has removed you from this game, so you can't rejoin it.",
     cant_remove_host: "Hosts can't be removed. Take them off as a co-host first.",
     not_signed_in: "Please sign in again.",
+    cant_message: "You can message people in games you host, and reply to anyone who has messaged you.",
+    message_too_long: "That's a long one. Keep it under 1000 letters.",
+    too_many_messages: "That's a lot of messages at once. Try again in a few minutes.",
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
     offline: "Can't reach Campa. Check your connection and try again.",
@@ -1070,6 +1073,7 @@ window.addEventListener("load", function () {
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
     const amt = row.price_cents - (b.credit_used_cents || 0);
     const acts = [
+      dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
       ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')],
       b.paid && !b.refunded_at && b.pay_method !== "credit" ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
       b.pay_method === "payid" && b.paid ? ["unpaid", "Mark as not paid", "If the transfer didn't arrive", ico('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>')] : null,
@@ -1080,7 +1084,8 @@ window.addEventListener("load", function () {
     document.getElementById("shareTitle").textContent = b._n;
     document.getElementById("shareBody").innerHTML = `<p class="lhwho"><b class="lhmoney">${money(row.price_cents / 100)}</b> · ${how} · ${st}</p><div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
-      if (a === "give") giveCreditTo(b.user_id, b._n);
+      if (a === "msg") { dmGame[b.user_id] = GID; openDM("dm-" + b.user_id, b._n); }
+      else if (a === "give") giveCreditTo(b.user_id, b._n);
       else if (a === "refund") doRefund(b);
       else if (a === "unpaid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: false }), "Unticked.");
       else if (a === "nrundo") act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: false }), "Undone. They've been told their spot is safe.");
@@ -1407,6 +1412,69 @@ window.addEventListener("load", function () {
   // Kept for older callers: opens Get paid.
   function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
+  /* ------------------------------------------------------------- Messages */
+  /* Real messages between a game's hosts and its players (Joseph Spanti, 21 Dec 2026). The host starts one from the
+     three-dot menu in Payments, and the player gets an alert and can reply. The database only ever hands over your own
+     messages. They're read every 20 seconds, or every 5 while one of these chats is open. */
+  let dmReady = false, dmBusy = false, dmOwner = null;
+  const dmGame = {}, dmIdOf = (k) => k.slice(3);
+  const dmName = (p) => p ? `${p.first_name || "Player"} ${String(p.last_name || "").slice(0, 1).toUpperCase()}`.trim() + (p.last_name ? "." : "") : "Player";
+  /* The app's clock runs on Gold Coast time, so message times are moved to match it. */
+  const dmTs = (t) => new Date(t).getTime() + Math.round((NOW_BNE().getTime() - Date.now()) / 6e4) * 6e4;
+  const dmOpenKey = () => (typeof sheetKey !== "undefined" && realDM(sheetKey) && !document.getElementById("sheet").classList.contains("hidden")) ? sheetKey : null;
+  async function loadMessages() {
+    if (dmBusy || !who) return; dmBusy = true;
+    try {
+      const me = who.id;
+      const { data, error } = await db.from("direct_messages")
+        .select("id,sender_id,recipient_id,game_id,body,created_at,read_at,sender:profiles!direct_messages_sender_id_fkey(first_name,last_name),recipient:profiles!direct_messages_recipient_id_fkey(first_name,last_name)")
+        .order("id", { ascending: false }).limit(300);
+      if (error || !data || !who || who.id !== me) return;
+      /* Someone else signed in on this phone: never leave the last person's messages behind. */
+      if (dmOwner && dmOwner !== me) Object.keys(chats).filter(realDM).forEach((k) => delete chats[k]);
+      dmOwner = me; dmReady = true;
+      const by = {};
+      data.slice().reverse().forEach((m) => { const mine = m.sender_id === me, o = mine ? m.recipient_id : m.sender_id; (by[o] = by[o] || { rows: [], name: dmName(mine ? m.recipient : m.sender) }).rows.push(m); });
+      const open = dmOpenKey(); let redraw = false;
+      Object.keys(by).forEach((o) => {
+        const k = "dm-" + o, c = ensureChat(k), t = by[o], last = t.rows[t.rows.length - 1].id, waiting = c.msgs.filter((m) => m.sending);
+        c.title = t.name; c.dm = true; c._stamped = 1;
+        if (!dmGame[o]) { const g = t.rows.filter((m) => m.game_id).pop(); if (g) dmGame[o] = g.game_id; }
+        if (k === open && c._last !== last) redraw = true;
+        c._last = last;
+        c.msgs = t.rows.map((m) => ({ id: m.id, who: m.sender_id === me ? "You" : t.name, text: m.body, ts: dmTs(m.created_at) })).concat(waiting);
+        c.unread = k === open && !document.hidden ? 0 : t.rows.filter((m) => m.recipient_id === me && !m.read_at).length;
+      });
+      if (redraw && document.getElementById("msgMenu").classList.contains("hidden")) showChat(open, true);
+      updateMsgBadge();
+    } catch (e) {} finally { dmBusy = false; }
+  }
+  window.__campaDmOpen = (key) => {
+    if (!dmReady || !realDM(key)) return;
+    const o = dmIdOf(key);
+    document.querySelectorAll(`#nList [data-dm="${o}"] .unreaddot`).forEach((x) => x.remove());
+    try { updateNBadge(); } catch (e) {}
+    db.rpc("mark_messages_read", { p_from: o }).then(() => {}, () => {});
+  };
+  window.__campaDmSend = async (key, text) => {
+    const c = ensureChat(key), o = dmIdOf(key), m = { who: "You", text, ts: NOW_BNE().getTime(), sending: true };
+    c.dm = true; c._stamped = 1; c.msgs.push(m); showChat(key, true);
+    let bad = null;
+    try { const { error } = await db.rpc("send_message", { p_to: o, p_body: text, p_game: dmGame[o] || null }); bad = error || null; } catch (e) { bad = e; }
+    if (bad) {
+      c.msgs = c.msgs.filter((x) => x !== m);
+      const i = document.getElementById("sheetIn");
+      if (dmOpenKey() === key) { showChat(key, true); if (!i.value) i.value = text; }
+      toast(word(bad), "warn"); return;
+    }
+    m.sending = false;
+    await loadMessages();
+  };
+  document.addEventListener("click", (e) => {
+    const r = e.target.closest && e.target.closest("#nList [data-dm]"); if (!r || (e.target.closest && e.target.closest(".swipe-acts"))) return;
+    const o = r.dataset.dm; loadMessages().then(() => { const c = chats["dm-" + o]; if (c) openDM("dm-" + o, c.title); });
+  });
+
   /* ------------------------------------------------------------- Alerts */
   /* Alerts from your games (Joseph, 17 Dec 2026): what the server sends you (not received,
      spot released, refunds, courts and so on) shows at the top of Alerts, unread until you
@@ -1414,7 +1482,7 @@ window.addEventListener("load", function () {
   const AL = {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
-    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
+    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", message: "New message",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -1426,15 +1494,15 @@ window.addEventListener("load", function () {
   window.__campaAlertGone = (id, gone) => { if (gone) goneIds.add(String(id)); else goneIds.delete(String(id)); try { localStorage.setItem("campa.alertsGone", JSON.stringify([...goneIds].slice(-200))); } catch (e) {} };
   async function loadAlerts() {
     const l = document.getElementById("nList"); if (!l || !who) return;
-    const { data, error } = await db.from("notifications").select("id,game_id,kind,body,read,created_at").order("created_at", { ascending: false }).limit(40);
+    const { data, error } = await db.from("notifications").select("*").order("created_at", { ascending: false }).limit(40);
     if (error || !data) return;
     const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
     data.slice().reverse().forEach((n) => {
       if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
-      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); return; }
+      if (have) { const t = have.querySelector(".ntime"); if (t) t.textContent = ago(n.created_at); if (n.kind === "message") { const s = have.querySelector(".main > span"); if (s) s.textContent = n.body || ""; } return; }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      addNote(`<button class="row" data-kind="game"${n.kind === "message" && n.from_user ? ` data-dm="${esc(n.from_user)}" data-ctx="${esc((games.find((x) => x.id === app) || {}).title || "Messages")}"` : app ? ` data-open="${app}"` : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
@@ -1465,7 +1533,7 @@ window.addEventListener("load", function () {
     started = true; clearInterval(tick);
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
     try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { liveReady(); liveSettled(); }
-    loadAlerts().catch(() => {});
+    loadMessages().then(loadAlerts).catch(() => {});
     if (L.pending === "1") {
       toast("Payment received. Confirming your spot…");
       for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
@@ -1483,7 +1551,8 @@ window.addEventListener("load", function () {
       history.replaceState(null, "", location.pathname);
       try { stack = []; goTab("settings"); push({ type: "getpaid" }); if (gp !== "home") setTimeout(() => push({ type: "stripe", c: gp }), 400); } catch (e) {}
     }
-    setInterval(() => { if (!document.hidden) { refresh(); loadAlerts().catch(() => {}); } }, 20000);
+    setInterval(() => { if (!document.hidden) { refresh(); loadMessages().then(loadAlerts).catch(() => {}); } }, 20000);
+    setInterval(() => { if (!document.hidden && dmOpenKey()) loadMessages(); }, 5000);
     setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   };

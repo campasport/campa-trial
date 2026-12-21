@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b66 · 21 Dec 2026
+
+- Hosts can message one player from the three-dot menu in Payments. The player gets an alert, opens the chat from it and can reply.
+- These chats are private: only the two people in them can read them. They also show under Messages, with an unread count.
+- Only a game's hosts and its players can start a chat. Test games have Message too, but nothing is sent.
+
 ## trial-b65 · 21 Dec 2026
 
 - Organiser questionnaire: the last question now asks for feedback after using the app, and anything that would help shape it.

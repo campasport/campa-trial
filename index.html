@@ -4969,7 +4969,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="icon-btn" id="csClose" aria-label="Close search"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="chatgate hidden" id="sheetGate"><span id="sheetGateTxt"></span><button type="button" class="btn btn-primary btn-md" id="sheetGateBtn"></button></div>
-    <form class="composer hidden" id="sheetComposer"><input id="sheetIn" aria-label="Message. Type @ to mention someone" placeholder="Message" autocomplete="off"><button aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
+    <form class="composer hidden" id="sheetComposer"><input id="sheetIn" aria-label="Message. Type @ to mention someone" placeholder="Message" maxlength="1000" autocomplete="off"><button aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
   </div>
   <div class="pickwrap" id="pickWrap" hidden role="dialog" aria-modal="true" aria-label="Add photos">
     <div class="pickhead"><button type="button" class="picklink" id="pickCancel">Cancel</button><b>Add photos</b><button type="button" class="picklink on" id="pickNext">Next</button></div>
@@ -5002,7 +5002,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612212330"></script>
+<script src="campa-live.js?v=202612220010"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -8577,9 +8577,10 @@ const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="tru
 /* The three-dot menu for one player in host Payments (Joseph Spanti, 17 Dec 2026). */
 function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.paid||[]).includes(n),venue=p.mode==='venue',nm=n==='You'?'You':n;
   shareOpener=document.activeElement;
-  /* The test games' menu, the same as a live game's (Joseph Spanti, 21 Dec 2026). Message waits for real messages between players. */
+  /* The test games' menu, the same as a live game's (Joseph Spanti, 21 Dec 2026). */
   const late=(p.nr||[]).includes(n);
-  const acts=[!ok&&n!=='You'?(late?['nrundo','Undo not received','Tell them their spot is safe',LH_I.refund]:['nr','Payment not received','Reminds them; their spot is released after 24 hours',LH_I.late]):null,
+  const acts=[n!=='You'?['msg','Message','Just the two of you',LH_I.msg]:null,
+    !ok&&n!=='You'?(late?['nrundo','Undo not received','Tell them their spot is safe',LH_I.refund]:['nr','Payment not received','Reminds them; their spot is released after 24 hours',LH_I.late]):null,
     ['give','Give credit','Campa credit for a future game',LH_I.give],
     ok?['refund','Refund '+money(each),venue?'You send it by bank transfer, then record it':'Back to their card in 3 to 5 business days',LH_I.refund]:null,
     ok&&venue?['unpaid','Mark as not paid','If the transfer didn\'t arrive',LH_I.undo]:null,
@@ -8588,7 +8589,8 @@ function openPlayerPay(g,n){if(!g)return;const p=payOf(g),each=dueOf(g),ok=(p.pa
   document.getElementById('shareTitle').textContent=nm;
   document.getElementById('shareBody').innerHTML=`<p class="lhwho"><b class="lhmoney">${money(each)}</b> · ${ok?(venue?'PayID':'Card')+' · Paid':'PayID · '+(late?'Not received':'To check')}</p><div class="lhsheet">${acts.map(a=>`<button type="button" class="act${a[4]?' red':''}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`;
   document.querySelectorAll('#shareBody [data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;closeShare();
-    if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
+    if(a==='msg')openDM('dm-'+n,nm);
+    else if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
     else if(a==='nrundo'){p.nr=(p.nr||[]).filter(x=>x!==n);renderDetail();toast("Undone. They've been told their spot is safe.");}
     else if(a==='give')toast(`${money(each)} credit given to ${nm}, for any ${g.group} game.`);
     else if(a==='refund'){p.paid=(p.paid||[]).filter(x=>x!==n);renderDetail();toast(venue?`Recorded: ${money(each)} refunded to ${nm} by bank transfer.`:`${money(each)} refunded to ${nm}'s card. It can take 3 to 5 business days.`);}
@@ -10519,8 +10521,13 @@ function syncMe(){
   setAreaLabel(me.area);
 }
 let sheetKey=null, sheetScope=null, sheetOpener=null;
+/* Messages between two people (Joseph Spanti, 21 Dec 2026): 'dm-' and the other person's id for real ones, sent and
+   loaded by campa-live.js, or 'dm-' and a sample name in the test games, where nothing is sent. */
+const isDM=k=>String(k||'').startsWith('dm-'),realDM=k=>/^dm-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(k||'');
+function openDM(key,title){const c=ensureChat(key);c.title=title;c.dm=true;openSheet(key,null);}
 function myChatKeys(scope){
   return Object.keys(chats).filter(k=>{const c=chats[k];
+    if(isDM(k))return !scope&&c.msgs.length>0;
     if(k.startsWith('game-')){const gm=games.find(x=>x.id===+k.slice(5));if(!gm||gm.cancelled)return false;
       c.group=gm.group||null;
       /* A game chat is listed for the people in the game, once someone has said something. */
@@ -10600,7 +10607,7 @@ function showChatList(){
   const lanes=[null];
   const keys=myChatKeys(sheetScope);
   document.getElementById('sheetBody').innerHTML=lanes.map(l=>{const items=keys;if(!items.length)return '';
-    return `<div class="list">${items.map(k=>{const c=chats[k],m=c.msgs[c.msgs.length-1];return `<button class="row" data-sheetchat="${k}">${(()=>{const gg=k.startsWith('game-')?games.find(x=>'game-'+x.id===k):groups.find(x=>x.name===c.title||('grp-'+x.name)===k);return gg?`<div class="gthumb${c.muted?' ismuted':''}">${pic(gg)}${c.muted?'<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>':''}</div>`:`<div class="avatar${c.muted?' ismuted':''}">${m?ini(m.who)+face(m.who):'..'}${c.muted?'<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>':''}</div>`;})()}<div class="main"><b>${esc(c.title)}</b><span>${m?esc(m.who)+': '+esc(m.text):'No messages yet'}</span></div>${c.unread?`<span class="unread">${c.unread}</span>`:''}</button>`;}).join('')}</div>`;}).join('')||'<p class="hint notice">No chats yet. Join a group to start chatting.</p>';
+    return `<div class="list">${items.map(k=>{const c=chats[k],m=c.msgs[c.msgs.length-1];return `<button class="row" data-sheetchat="${k}">${(()=>{const gg=k.startsWith('game-')?games.find(x=>'game-'+x.id===k):groups.find(x=>x.name===c.title||('grp-'+x.name)===k);return gg?`<div class="gthumb${c.muted?' ismuted':''}">${pic(gg)}${c.muted?'<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>':''}</div>`:`<div class="avatar${c.muted?' ismuted':''}">${c.dm?ini(c.title)+face(c.title):m?ini(m.who)+face(m.who):'..'}${c.muted?'<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>':''}</div>`;})()}<div class="main"><b>${esc(c.title)}</b><span>${m?esc(m.who)+': '+esc(m.text):'No messages yet'}</span></div>${c.unread?`<span class="unread">${c.unread}</span>`:''}</button>`;}).join('')}</div>`;}).join('')||'<p class="hint notice">No chats yet. Join a group to start chatting.</p>';
   sheetMode(true);
 }
 function ensureChat(key){key=chatKey(key);
@@ -10675,12 +10682,12 @@ function showChat(key,keepFilter){
   if(!sheetKey&&!sheetSlide.busy&&sheetVisible()&&document.getElementById('sheet').classList.contains('listmode'))return sheetSlide('fwd',()=>showChat(key,keepFilter));
   sheetMode(false);
   key=chatKey(key);if(key!==sheetKey&&!keepFilter){chatFilter='';chatQ='';hideChatSearch();}
-  const c=ensureChat(key); sheetKey=key; c.unread=0; updateMsgBadge(); renderSheetTabs();
+  const c=ensureChat(key); sheetKey=key; c.unread=0; if(c.dm&&window.__campaDmOpen)window.__campaDmOpen(key); updateMsgBadge(); renderSheetTabs();
   /* The header always names the chat: group photo, group name, and what kind of chat it is. */
   {const gg=chatGroup(key),gm=(!gg&&key.startsWith('game-'))?games.find(x=>x.id===+key.slice(5)):null,
     o=gg||gm,t=document.getElementById('sheetTitle'),mut=c.muted?`<span class="mutebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M4 9a8 8 0 0 1 10-7.9"/><path d="M6 9c0 6-2 7-2 7h14"/><path d="m2 2 20 20"/></svg></span>`:'';
-   t.innerHTML=`<button type="button" class="chhead" id="chatMenuBtn" aria-haspopup="dialog" aria-label="${esc(gg?gg.name:c.title)}, chat options">${o?`<span class="chthumb${c.muted?' ismuted':''}">${pic(o)}${mut}</span>`:''}<span class="chtxt"><span class="chname">${esc(gg?gg.name:c.title)}</span><small>${gg?`Group chat · ${mem(gg.members)}`:gm?`Game chat · ${longDate(gm)} ${gm.time}`:'Chat'}</small></span></button>`;
-   t.querySelector('#chatMenuBtn').onclick=()=>openChatMenu(key);}
+   t.innerHTML=`<button type="button" class="chhead" id="chatMenuBtn" aria-haspopup="dialog" aria-label="${esc(gg?gg.name:c.title)}, chat options">${o?`<span class="chthumb${c.muted?' ismuted':''}">${pic(o)}${mut}</span>`:c.dm?`<span class="avatar sm">${ini(c.title)}${face(c.title)}</span>`:''}<span class="chtxt"><span class="chname">${esc(gg?gg.name:c.title)}</span><small>${gg?`Group chat · ${mem(gg.members)}`:gm?`Game chat · ${longDate(gm)} ${gm.time}`:c.dm?(realDM(key)?'Just the two of you':'Test only, nothing is sent'):'Chat'}</small></span></button>`;
+   {const mb=t.querySelector('#chatMenuBtn');if(c.dm){mb.removeAttribute('aria-haspopup');mb.setAttribute('aria-label',c.title);mb.style.cursor='default';}else mb.onclick=()=>openChatMenu(key);}}
   document.getElementById('sheetTitle').classList.add('haschat');
   document.querySelector('.sheet-head').classList.toggle('noback',!!sheetScope);
   const acc=chatAccess(key);
@@ -10706,7 +10713,7 @@ function showChat(key,keepFilter){
     (c.pinned?`<button class="pinned" data-jump aria-label="Pinned by ${esc(c.pinned.by||c.pinned.who)}: ${esc(c.pinned.text)}. Go to message"><span class="pi">${PIN_I}</span><span class="ptxt">${esc(c.pinned.text)}</span></button>`:'')+
     (acc==='none'?`<div class="chatempty"><b>This chat is private</b><span>Only members can see it. Ask to join the group, or accept your invite, to read and post.</span></div>`:
     `<div class="chatlog">${chatLogHTML(c)||(acc==='read'?`<div class="chatempty"><b>No messages yet</b><span>${key.startsWith('game-')?'Players chat here once they are in.':'Members chat here.'}</span></div>`:(key.startsWith('game-')&&!chatJoined(key)?'<div class="chatempty"><b>No messages yet</b><span>Got a question before you join? Ask the host and players here.</span></div>':'<div class="chatempty"><b>No messages yet</b><span>Say hi to get things going.</span></div>'))}</div>`)+
-    (c.msgs.length&&acc==='full'?'<p class="hint" style="text-align:center;margin:12px 0 0">Press and hold a message to react, reply, star'+(pin?' or pin':'')+'.</p>':'');
+    (c.msgs.length&&acc==='full'&&!c.dm?'<p class="hint" style="text-align:center;margin:12px 0 0">Press and hold a message to react, reply, star'+(pin?' or pin':'')+'.</p>':'');
   renderReplyBar();
   const b=document.getElementById('sheetBody'); b.scrollTop=b.scrollHeight;
 }
@@ -11210,7 +11217,7 @@ function openMsgMenu(i){
   const me=m.who==='You',org=canPin(sheetKey),isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;
   const act=(a,label,ic,cls='')=>`<button role="menuitem" class="${cls}" data-ma="${a}">${label}<span>${ic}</span></button>`;
   const mm=document.getElementById('msgMenu');
-  mm.innerHTML=`<div class="mmcol${me?' me':''}">
+  mm.innerHTML=c.dm?`<div class="mmcol${me?' me':''}">${bubbleHTML(c,m,i).replace('tabindex="0"','tabindex="-1"')}<div class="mmlist" role="menu" aria-label="Message options">${act('copy','Copy',MI.copy)}</div></div>`:`<div class="mmcol${me?' me':''}">
     <div class="mmreact" role="group" aria-label="React">${REACTS.map(e=>`<button data-react="${e}" aria-label="React ${e}" class="${m.react&&m.react[e]&&m.react[e].mine?'on':''}">${e}</button>`).join('')}</div>
     ${bubbleHTML(c,m,i).replace('tabindex="0"','tabindex="-1"')}
     <div class="mmlist" role="menu" aria-label="Message options">
@@ -11375,7 +11382,9 @@ function closeMsgMenu(){const mm=document.getElementById('msgMenu');mm.classList
   mm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeMsgMenu();}});
   document.getElementById('sheet').addEventListener('click',e=>{if(e.target.closest('#replyX')){replyTo=null;renderReplyBar();}});
 })();
-document.getElementById('sheetComposer').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('sheetIn');const t=i.value.trim();if(!t||!sheetKey)return;chats[sheetKey].msgs.push(replyTo?{who:'You',text:t,reply:replyTo}:{who:'You',text:t});replyTo=null;i.value='';document.getElementById('mentionPop').classList.add('hidden');
+document.getElementById('sheetComposer').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('sheetIn');const t=i.value.trim();if(!t||!sheetKey)return;
+  if(realDM(sheetKey)){if(window.__campaDmSend){i.value='';window.__campaDmSend(sheetKey,t);i.focus();}return;}
+  chats[sheetKey].msgs.push(replyTo?{who:'You',text:t,reply:replyTo}:{who:'You',text:t});replyTo=null;i.value='';document.getElementById('mentionPop').classList.add('hidden');
   {const names=mentionNames(),hit=[...new Set((t.match(/@([A-Za-z][A-Za-z'-]*)/g)||[]).map(x=>x.slice(1)).filter(n=>names.includes(n)))];
    if(hit.includes('everyone'))toast('Everyone in the group will get an alert.');else if(hit.length)toast(`${hit.length>2?hit.slice(0,-1).join(', ')+' and '+hit.slice(-1):hit.join(' and ')} will get an alert.`);}
   showChat(sheetKey);i.focus();});
