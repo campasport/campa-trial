@@ -28,7 +28,6 @@
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", h: "Have you had any feedback from players either way?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Have players said they want more competition, or that they like it relaxed and casual?" },
     { s: "Messages and alerts", id: "reminders", q: "Do the regular group messages help remind people to book?", h: "Which reminders and alerts would help players, and which would annoy them?" },
     { s: "Stories", id: "best_worst", q: "Tell me about your worst and your best organising nights.", h: "What went wrong, and what made the good one work?" },
-    { s: "Stories", id: "stop_if", q: "Finish this sentence: “I'd stop running these nights if…”" },
     { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au. Before looking at the walkthrough guide, find your next game, join it and find where to pay.", h: "Where did you hesitate?", link: "https://app.campasport.com.au" },
     { s: "Trying Campa", id: "try_host", q: "As a host, mark someone paid, build the courts and share them.", h: "What felt slow or confusing?" },
     { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },

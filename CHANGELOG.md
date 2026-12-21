@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b43 · 21 Dec 2026
+
+- Organisers questionnaire: the "I'd stop running these nights if…" question is gone, so 31 questions each (build 42's note said 30; it was 32).
+
 ## trial-b42 · 21 Dec 2026
 
 - Organisers questionnaire: sharing and profile ideas, and ways to pay, are now pick-lists with All of the above and a box for anything else. The competition question asks what players have said. The messaging question is gone, so 30 questions each.
