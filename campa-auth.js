@@ -168,14 +168,16 @@ async function obAuthSend(resend) {
   const email = String(ob.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("Check your email address.", "warn"); return; }
   ob.email = email;
+  const rb = resend && document.querySelector('#onb [data-ob="resend"]'), rt = rb && rb.innerHTML;
   if (!resend) obBusy(true, "Sending code…");
+  else if (rb) { rb.disabled = true; rb.textContent = "Sending code…"; }
   try {
     await CampaAuth.sendCode(email);
     if (resend) { toast("New code sent."); return; }
     ob._busy = false; ob.step = obStepIdx("code"); obRender();
   } catch (k) {
     obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
-  }
+  } finally { if (rb && rb.isConnected) { rb.disabled = false; rb.innerHTML = rt; } }
 }
 
 /* Code screen, Continue: check the code, then into the app or on with sign-up. */
@@ -298,7 +300,8 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-signout]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
   if (!CampaAuth.live) { toast("Would sign you out."); return; }
-  await CampaAuth.signOut(); location.reload();
+  const out = async () => { await CampaAuth.signOut(); location.reload(); await new Promise(() => {}); };
+  if (window.__campaWait) window.__campaWait("Signing out", out); else out();
 }, true);
 
 /* Delete account, for real in TRIAL (Joseph Spanti, 17 Dec 2026). The screen stays the same;

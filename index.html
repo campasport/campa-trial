@@ -91,7 +91,7 @@
 .lhnr{order:6;flex-basis:100%;margin:6px 0 0 52px;font-size:var(--text-xs);line-height:18px;color:#912018}
 .lhpol{cursor:default;align-items:flex-start;flex-wrap:wrap}
 .egrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.egrow .field{min-width:0}.field>span.egmoney{position:relative;display:block;font-size:inherit;font-weight:400;margin:0;color:inherit}.egmoney i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--text-muted)}.field .egmoney input{padding-left:28px}.egmoney input:disabled{opacity:.55}
-.pmamt{margin-left:auto;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}.pmic.wal{background:#fff;color:#000;border:1px solid var(--border-primary)}.lpsum{margin:12px 0 0;padding:12px 14px;border-radius:var(--radius-xl);background:var(--bg-secondary,#F6F7F7);font-size:var(--text-sm)}.lpsum>div{display:flex;justify-content:space-between;padding:3px 0}.lpsum .tot{border-top:1px solid var(--border-primary);margin-top:6px;padding-top:8px;font-weight:700}.lpsum p{margin:8px 0 0;color:var(--text-secondary);font-size:13px}.lpcwait{display:none}.lpcardlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:8px}
+.pmamt{margin-left:auto;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}.pmic.wal{background:#fff;color:#000;border:1px solid var(--border-primary)}.lpsum{margin:12px 0 0;padding:12px 14px;border-radius:var(--radius-xl);background:var(--bg-secondary,#F6F7F7);font-size:var(--text-sm)}.lpsum>div{display:flex;justify-content:space-between;padding:3px 0}.lpsum .tot{border-top:1px solid var(--border-primary);margin-top:6px;padding-top:8px;font-weight:700}.lpsum p{margin:8px 0 0;color:var(--text-secondary);font-size:13px}.lpcwait{position:absolute!important;left:0;right:0;height:1px;min-height:0!important;overflow:hidden;opacity:0;pointer-events:none}.lpcardlink[hidden]{display:none!important}.lpcardlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:8px}
 .lhopts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lhopt{min-height:36px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border-primary);background:var(--bg-primary);font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-secondary);cursor:pointer}
 .lhopt[aria-pressed="true"]{border-color:var(--green-500);background:var(--green-50);color:var(--green-700)}
@@ -321,10 +321,11 @@ svg.i.sp,svg.i.sm.sp,svg.i.xs.sp{stroke-width:1.65}
 .gsum .tag.jpop{animation:fxPop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes jspin{to{transform:rotate(360deg)}}
 /* Saving overlay: fades the screen and shows a spinner (Joseph, 15 Dec 2026) */
-.lbusy{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.72);opacity:0;transition:opacity .18s ease;pointer-events:all}
+.lbusy{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.9);opacity:0;transition:opacity .18s ease;pointer-events:all}
 .lbusy.on{opacity:1}
 .lbspin{width:36px;height:36px;border-radius:50%;border:3px solid var(--border-secondary,#EAECF0);border-top-color:var(--action,#287D6B);animation:jspin .7s linear infinite}
 .lblab{font-size:var(--text-sm);font-weight:600;color:var(--text-secondary)}
+.lbslow{min-height:20px;font-size:var(--text-sm);color:var(--text-secondary);text-align:center}
 @media (prefers-reduced-motion:reduce){.lbspin{animation-duration:1.6s}}
 #sharePop:focus{outline:none}
 #h-games.fx-refresh{animation:fxRise .4s ease both}
@@ -1042,7 +1043,10 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lpcard{min-height:160px;margin:0 0 12px;position:relative}
 .lpexpress{position:relative}.lpskw{height:48px;border-radius:24px}
 /* Grey outline of Stripe's card boxes while they load, same size as the real ones (Joseph Spanti, 21 Dec 2026). */
-.lpskel{display:flex;flex-direction:column}.lpskel .cskeltx{margin:0;height:24px}.lpskel .l{height:12px;width:34%;margin:6px 0}.lpskel .f{height:44px;border-radius:12px;margin:0 0 16px}.lpskel .f:last-child{margin:0}.lpskel .two{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.lpskel .two .l{width:70%}
+.lpskel{display:flex;flex-direction:column;position:relative;z-index:1;background:var(--bg-primary)}.lpcard:has(.lpskel){overflow:hidden}.lpcard.lphold{height:237px;overflow:hidden}
+/* The real form loads in place behind the outline: browsers don't draw what's off the screen, so it came up blank. */
+.lpcard .cwait{left:0;opacity:1}#lpWalletLoad{position:relative;z-index:1;background:var(--bg-primary)}.lpexpress .cwait{left:0;opacity:1}
+.lpskel .l{height:12px;width:34%;margin:6px 0}.lpskel .f{height:44px;border-radius:12px;margin:0 0 16px}.lpskel .f:last-child{margin:0}.lpskel .two{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.lpskel .two .l{width:70%}
 .lpsafe{display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--text-tertiary);text-align:left}
 .lpsafe svg{flex:none;width:16px;height:16px;margin-top:1px}
 #liveHost .row .main span,#liveNote .row .main span{white-space:normal;overflow:visible;text-overflow:clip}
@@ -1250,8 +1254,6 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 #detail .vcopy:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 .cskel{display:flex;flex-direction:column;gap:8px;padding:4px 0 0}
 .cskel .sk.cl{height:12px;width:34%;margin-top:10px}.cskel .sk.cf{height:48px;border-radius:12px}.cskel .sk.cf.half{width:55%}.cskel .sk.cb{height:48px;border-radius:24px;margin-top:18px}
-.cskeltx{margin:4px 0 6px;text-align:left;font-size:var(--text-sm);font-weight:600;color:var(--text-secondary)}
-.cskeltx{display:flex;align-items:center;gap:8px}.cspin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--grey-100,#E5E7E7);border-top-color:var(--action,#287D6B);animation:cspin .8s linear infinite}@keyframes cspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.cspin{animation-duration:2.4s}}
 .cwait{position:absolute;left:-9999px;top:0;width:100%;opacity:0;pointer-events:none}.gpconnect{position:relative}
 .cin{animation:cin .25s ease both}@keyframes cin{from{opacity:0}to{opacity:1}}
 .skhid{display:none!important}
@@ -3571,7 +3573,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 /* Loading dots on busy buttons (Joseph Spanti, 21 Dec 2026, BOTH): "Saving…" ends in the same three moving dots
    as the opening screen's Loading, instead of a still "…" or a spinner. */
 .lword{white-space:nowrap}
-.ldots{display:inline-flex;gap:3px;margin-left:3px;vertical-align:1px}
+.ldots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
 .ldots i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor}
 @media (prefers-reduced-motion:no-preference){.ldots i{animation:spDot 1.2s ease-in-out infinite}.ldots i:nth-child(2){animation-delay:.18s}.ldots i:nth-child(3){animation-delay:.36s}}
 @media (prefers-reduced-motion:reduce){.splash{transition:opacity .2s linear,visibility 0s linear .2s}.splash-photo{transition:none}}
@@ -5030,7 +5032,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="campa-auth.js?v=202612171214"></script>
+<script src="campa-auth.js?v=202612220100"></script>
 <script src="campa-live.js?v=202612220100"></script>
 <script>
 const SPORT_ICON={
@@ -6009,11 +6011,11 @@ function busy(btn,label,fn,ms=1100){if(!btn||btn.classList.contains('is-loading'
 /* Any busy button, or the busy note, whose words end in "…" gets the moving dots instead (21 Dec 2026, BOTH).
    It watches the page, so every "Saving…", "Paying…" or "Joining…" picks it up wherever it is set. */
 (function(){const DOTS='<span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span>';
-  const busyEl=e=>e.matches('.lblab')||e.disabled||e.getAttribute('aria-busy')==='true'||e.classList.contains('is-loading');
-  const fix=root=>{if(!root||root.nodeType!==1)return;const els=root.matches&&root.matches('button,.lblab')?[root]:[];root.querySelectorAll&&els.push(...root.querySelectorAll('button,.lblab'));
+  const busyEl=e=>e.disabled||e.getAttribute('aria-busy')==='true'||e.classList.contains('is-loading');
+  const fix=root=>{if(!root||root.nodeType!==1)return;const els=root.matches&&root.matches('button')?[root]:[];root.querySelectorAll&&els.push(...root.querySelectorAll('button'));
     els.forEach(e=>{if(!busyEl(e)||e.querySelector('.ldots'))return;const w=document.createTreeWalker(e,4);let n,last=null;while(n=w.nextNode())if(n.data.trim())last=n;
       if(!last||!/…\s*$/.test(last.data))return;const w2=document.createElement('span');w2.className='lword';last.before(w2);w2.append(last.data.replace(/…\s*$/,''));last.remove();w2.insertAdjacentHTML('beforeend',DOTS);});};
-  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentElement&&m.target.parentElement.closest('button,.lblab'));else if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(x=>fix(x.nodeType===3?x.parentElement:x));}})
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentElement&&m.target.parentElement.closest('button'));else if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(x=>fix(x.nodeType===3?x.parentElement:x));}})
     .observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','aria-busy','class']});})();
 /* Not every input sits in a .field: the game title is in a .fgroup, so closest('.field')
    came back null and this threw before it could show anything. Posting a game with no
@@ -10629,7 +10631,7 @@ function renderMsgs(){const el=document.getElementById('msgList');if(!el)return;
   const ks=msgKeys().filter(k=>chats[k].msgs.length);ks.forEach(k=>stampChat(chats[k]));
   const last=k=>chats[k].msgs[chats[k].msgs.length-1].ts;ks.sort((a,b)=>last(b)-last(a));
   listSearch('mq',ks.length);const mq=listQ('mq'),kq=!mq?ks:ks.filter(k=>{const c=chats[k],m=c.msgs[c.msgs.length-1];return (c.title+' '+m.who+' '+(m.deleted?'':m.text)).toLowerCase().includes(mq);});
-  const h=tourMsgEg?tourMsgHTML():ks.length&&!kq.length?noMatch('messages',mq):ks.length?`<div class="list">${kq.map(msgRow).join('')}</div>`:liveMsgs()&&!window.__campaDmReady()?'<p class="hint" role="status">Loading your messages\u2026</p>':emptyState('<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/></svg>','No messages yet','When you message someone, or they message you, it shows up here.');
+  const h=tourMsgEg?tourMsgHTML():ks.length&&!kq.length?noMatch('messages',mq):ks.length?`<div class="list">${kq.map(msgRow).join('')}</div>`:liveMsgs()&&!window.__campaDmReady()?'<div class="skload"><span class="sr-only" role="status">Loading your messages</span>'+'<div class="skrow" aria-hidden="true"><i class="sk av"></i><div><i class="sk l1"></i><i class="sk l2"></i></div></div>'.repeat(3)+'</div>':emptyState('<svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/></svg>','No messages yet','When you message someone, or they message you, it shows up here.');
   if(el._h!==h){el._h=h;el.innerHTML=h;}   /* only when something changed, so a refresh never interrupts a tap */
   const n=unreadTotal(),d=document.querySelector('#tab-groups [data-pane="g-msg"] .tdot');if(d){d.textContent=n;d.classList.toggle('hidden',!n);}}
 /* Message someone from a small pop-up: send, and it closes. Past messages are under Community, Messages (Joseph Spanti, 21 Dec 2026, BOTH). */

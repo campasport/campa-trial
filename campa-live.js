@@ -232,10 +232,14 @@ window.addEventListener("load", function () {
     if (d.ha !== undefined) hostAcct = d.ha || null;
     return true;
   }
+  /* A reload that set off before a booking changed can land after it and put the old answer back, so
+     Pay & play asked "Drop out?" (Joseph Spanti, 21 Dec 2026). Those late ones are thrown away. */
+  let loadNo = 0, oldTo = 0;
   async function sync() {
+    const no = ++loadNo;
     if (!(await whoNow())) return false;
     const d = await fetchGame(GID);
-    if (!d) return false;
+    if (!d || no <= oldTo) return false;
     return applyGame(d);
   }
   const onGame = () => typeof current !== "undefined" && current && current.id === APP_ID && !document.getElementById("screen-game").classList.contains("hidden");
@@ -257,11 +261,13 @@ window.addEventListener("load", function () {
   let syncingAll = false;
   async function syncAll() {
     if (syncingAll) return; syncingAll = true;
+    const no = ++loadNo;
     const keep = APP_ID;
     try {
       if (!(await whoNow())) return;
       // Every live game at once, then each is copied into the app in turn (18 Dec 2026).
       const all = await Promise.all(LIVE.map((e) => fetchGame(e.gid).catch(() => null)));
+      if (no <= oldTo) return;
       LIVE.forEach((e, i) => { if (e.app === keep || !all[i]) return; switchTo(e.app); try { applyGame(all[i]); } catch (x) {} });
       switchTo(keep);
       const k = LIVE.findIndex((e) => e.app === keep);
@@ -272,7 +278,7 @@ window.addEventListener("load", function () {
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
     try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
   }
-  async function refresh() { if (syncingAll) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
+  async function refresh(now) { if (syncingAll && !now) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
 
   /* ------------------------------------------------------------- Player actions */
   const origReply = window.reply;
@@ -289,7 +295,7 @@ window.addEventListener("load", function () {
     if (v === "msghost") return origReply(v);
     const mine = list.find((b) => b.user_id === who.id);
     const inNow = g.mine === "in";
-    if (v === "leavewait") return act(() => db.rpc("cancel_booking", { p_game: GID }), "You left the waitlist.");
+    if (v === "leavewait") return act(() => db.rpc("cancel_booking", { p_game: GID }), "You left the waitlist.", undefined, "Leaving the waitlist");
     if ((v === "out" || v === "maybe" || v === "in") && inNow) {
       const cut0 = (row && row.credit_cutoff_hours) || 24;
       const early = row && Date.now() < new Date(row.starts_at).getTime() - cut0 * 36e5;
@@ -298,15 +304,19 @@ window.addEventListener("load", function () {
         if (askWay && !want) return chooseWay();
         try {
           if (want || (row && row.dropout_policy === "refund" && mine && mine.paid && early)) {
-            const { data: r, error } = await db.rpc("cancel_booking", { p_game: GID, p_want: want || "refund" });
-            if (error) throw error;
-            await refresh();
+            const r = await wait("Dropping out", async () => {
+              const { data, error } = await db.rpc("cancel_booking", { p_game: GID, p_want: want || "refund" });
+              if (error) throw error;
+              await settle(); return data;
+            });
             if (r && r.way === "refund") return toast(`You've dropped out. ${hostFirst} has been asked to refund ${money(r.cents / 100)}.`, "warn");
             return toast(r && r.cents > 0 ? `You've dropped out. ${money(r.cents / 100)} is back as Campa credit for your next game.` : "You've dropped out. Thanks for letting everyone know.", "warn");
           }
-          const { data: back, error } = await db.rpc("cancel_booking", { p_game: GID });
-          if (error) throw error;
-          await refresh();
+          const back = await wait("Dropping out", async () => {
+            const { data, error } = await db.rpc("cancel_booking", { p_game: GID });
+            if (error) throw error;
+            await settle(); return data;
+          });
           const cut = (row && row.credit_cutoff_hours) || 24;
           toast(back > 0 ? `You've dropped out. ${money(back / 100)} is back as Campa credit for your next game.`
             : mine && mine.paid ? `You've dropped out. It's within ${cut} hours of the start, so there's no credit or refund.`
@@ -329,27 +339,63 @@ window.addEventListener("load", function () {
     if (v === "in" || v === "pay") {
       const me = list.find((b) => who && b.user_id === who.id);
       if (me && me.status === "removed") return toast(WORDS.removed_by_host, "warn");
-      if (g.in.length >= g.cap) return act(() => db.rpc("join_waitlist", { p_game: GID }), "You're on the waitlist. You'll be told if a spot opens. You only pay if you get one.");
+      if (g.in.length >= g.cap) return act(() => db.rpc("join_waitlist", { p_game: GID }), "You're on the waitlist. You'll be told if a spot opens. You only pay if you get one.", undefined, "Joining the waitlist");
       openLivePay(g);
     }
   }
-  /* A faded screen with a spinner while something saves, so it never looks frozen. */
+  /* A faded screen with a wheel while something saves, so it never looks frozen. Loading rule (Joseph Spanti,
+     21 Dec 2026): dots in buttons and on the opening screen, grey outlines where a form or list is coming,
+     the wheel only when the whole screen waits. Never two together. */
   function busy(label) {
     const o = document.createElement("div");
     o.className = "lbusy"; o.setAttribute("role", "status"); o.setAttribute("aria-live", "polite");
-    o.innerHTML = `<span class="lbspin" aria-hidden="true"></span><span class="lblab">${esc(label)}…</span>`;
+    o.innerHTML = `<span class="lbspin" aria-hidden="true"></span><span class="lblab">${esc(label)}</span><span class="lbslow"></span>`;
     document.body.appendChild(o);
     requestAnimationFrame(() => o.classList.add("on"));
-    return () => { o.classList.remove("on"); setTimeout(() => o.remove(), 200); };
+    const slow = setTimeout(() => { o.lastChild.textContent = SLOW; }, 8000);
+    return () => { clearTimeout(slow); o.classList.remove("on"); o.classList.add("lbgone"); setTimeout(() => o.remove(), 200); };
   }
+  const SLOW = "Still working. Your connection looks slow.";
+  /* Every wait on the server shows it's working (Joseph Spanti, 21 Dec 2026). Quick ones, under a
+     third of a second, show nothing, so the screen never flashes. A second tap can't get through.
+     `el` is a button that says so itself, for quick repeated jobs like ticking people in. */
+  async function wait(label, job, el) {
+    if (el) {
+      const was = el.innerHTML; el.disabled = true; el.setAttribute("aria-busy", "true"); el.textContent = label + "…";
+      try { return await job(); }
+      finally { if (el.isConnected) { el.innerHTML = was; el.disabled = false; el.removeAttribute("aria-busy"); } }
+    }
+    if (document.querySelector(".lbusy:not(.lbgone)")) return job();
+    const shield = document.createElement("div"); shield.className = "lbusy"; document.body.appendChild(shield);
+    let done = null; const t = setTimeout(() => { done = busy(label); shield.remove(); }, 300);
+    try { return await job(); }
+    finally { clearTimeout(t); shield.remove(); if (done) done(); }
+  }
+  window.__campaWait = wait;
+  const skSay = (t) => `<span class="sr-only" role="status">${esc(t)}</span>`;
+  const skRows = (t, n) => `<div class="skload">${skSay(t)}${`<div class="skrow" aria-hidden="true"><i class="sk av"></i><div><i class="sk l1"></i><i class="sk l2"></i></div></div>`.repeat(n)}</div>`;
+  const skFields = (t, n) => `<div class="cskel">${skSay(t)}${`<i class="sk cl" aria-hidden="true"></i><i class="sk cf" aria-hidden="true"></i>`.repeat(n)}</div>`;
+  /* Anything else still loading after 8 seconds (a card form, a busy button) gets a note, once. */
+  const slowSeen = new WeakMap();
+  setInterval(() => {
+    if (document.hidden) return;
+    document.querySelectorAll(".lpskel, .cskel, .skload, #lpWalletLoad, button .ldots").forEach((x) => {
+      if (!x.getClientRects().length) { slowSeen.delete(x); return; }
+      const at = slowSeen.get(x);
+      if (at === undefined) slowSeen.set(x, Date.now());
+      else if (at && Date.now() - at > 8000) { slowSeen.set(x, 0); toast(SLOW); const ic = document.querySelector("#toast .ticon"); if (ic) ic.innerHTML = '<svg class="i sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'; }
+    });
+  }, 1000);
   const relUntil = (t) => { const h = Math.round((t - Date.now()) / 36e5); if (h <= 0) return "soon"; if (h < 24) return `in ${h} hour${h === 1 ? "" : "s"}`; const d = new Date(t); return "on " + d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) + " at " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).toLowerCase(); };
   /* Host actions (Undo payment, Confirm, Not received) used to look like they did nothing when the
      background reload of all games was running: the change saved, but the screen was not redrawn,
      so Paid stayed Paid (Joseph Spanti, 17 Dec 2026). Now each action waits for that reload to finish,
      then reloads and redraws this game. */
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
-  async function act(call, msg, tone) {
-    try { await waitForSync(); const { error } = await call(); if (error) throw error; await waitForSync(); await refresh(); toast(msg, tone); }
+  /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
+  const settle = async () => { oldTo = loadNo; await refresh(true); };
+  async function act(call, msg, tone, label, el) {
+    try { await wait(label || "Saving", async () => { await waitForSync(); const { error } = await call(); if (error) throw error; await settle(); }, el); toast(msg, tone); }
     catch (e) { toast(word(e), "warn"); }
   }
 
@@ -420,7 +466,7 @@ window.addEventListener("load", function () {
       go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
-        if (payid === null) { box.innerHTML = '<p class="hint">Getting the PayID…</p>'; const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
+        if (payid === null) { box.innerHTML = skFields("Getting the PayID", 1); const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
         const ref = `${(typeof me !== "undefined" && me.first) || ""} ${(typeof me !== "undefined" && me.last) || ""}`.trim() || "Your name";
         box.innerHTML = payid
           ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(r / 100)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
@@ -441,7 +487,7 @@ window.addEventListener("load", function () {
           go.textContent = "Joining…";
           const { data: bk, error } = await db.rpc("claim_spot", { p_game: GID, p_method: pm || "payid", p_use_credit: true });
           if (error) throw error;
-          closePay(); await refresh();
+          closePay(); await wait("Updating the game", settle);
           try { replyFx("in"); } catch (e) {}
           toast(bk && bk.pay_method === "credit" ? "You're in, paid with credit." : "You're in.");
           return;
@@ -452,7 +498,7 @@ window.addEventListener("load", function () {
             fn("pay-for-game", { game_id: GID, use_credit: useCredit, mode: "in_app" }),
             loadStripe().catch(() => null),
           ]);
-          if (out.already_in) { closePay(); await refresh(); toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in."); return; }
+          if (out.already_in) { closePay(); await wait("Updating the game", settle); toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in."); return; }
           if (out.url) { location.href = out.url; return; }   // older server: Stripe's page
           if (!out.client_secret) throw new Error("generic");
           await cardStep(g, out, pm);
@@ -461,7 +507,7 @@ window.addEventListener("load", function () {
         go.textContent = "Holding your spot…";
         const { error } = await db.rpc("claim_spot", { p_game: GID, p_method: "payid", p_use_credit: useCredit });
         if (error) throw error;
-        closePay(); await refresh();
+        closePay(); await wait("Updating the game", settle);
         try { replyFx("in"); } catch (e) {}
         toast(`You're in. ${org} will tick you off when your transfer lands.`);
       } catch (e) { go.disabled = false; await draw(); const er = document.getElementById("lpErr"); if (er) { er.textContent = word(e); er.hidden = false; } }
@@ -516,17 +562,16 @@ window.addEventListener("load", function () {
   async function releaseCard() {
     const c = L.card; if (!c || !c.live || c.done) return null;
     c.live = false;
-    try { const r = await fn("pay-for-game", { game_id: GID, release: true }); await refresh(); return r; }
-    catch (e) { await refresh(); return null; }
+    try { const r = await fn("pay-for-game", { game_id: GID, release: true }); await settle(); return r; }
+    catch (e) { await settle(); return null; }
   }
   new MutationObserver(() => {
     const pop = document.getElementById("payPop");
-    if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) releaseCard();
+    if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) wait("Letting go of your spot", releaseCard);
   }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
 
-  /* While Stripe's card boxes load: a spinner, a few words and a grey outline the same size as the
-     real form, so the sheet is never blank and doesn't jump (Joseph Spanti, 21 Dec 2026). */
-  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><p class="cskeltx" role="status"><span class="cspin" aria-hidden="true"></span>Loading the secure card form\u2026</p><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i></div>`;
+  /* While Stripe's card boxes load: a grey outline the same size as the real form, so the sheet is never blank and doesn't jump (Joseph Spanti, 21 Dec 2026). */
+  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><span class="sr-only" role="status">Loading the secure card form</span><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i></div>`;
   async function cardStep(g, out, via) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
@@ -535,8 +580,8 @@ window.addEventListener("load", function () {
     L.card = { live: true, paying: false, done: false };
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
       <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
-      ${wallet ? `<div id="lpExpress" class="lpexpress"><p class="cskeltx" id="lpWalletLoad" role="status"><span class="cspin" aria-hidden="true"></span>Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}\u2026</p><i class="sk lpskw" aria-hidden="true"></i><div id="lpExpressIn" class="cwait"></div></div>` : ""}
-      ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard" hidden>Pay by card instead</button>` : ""}
+      ${wallet ? `<div id="lpExpress" class="lpexpress"><div id="lpWalletLoad"><span class="sr-only" role="status">Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}</span><i class="sk lpskw" aria-hidden="true"></i></div><div id="lpExpressIn" class="cwait"></div></div>` : ""}
+      ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard">Pay by card instead</button>` : ""}
       <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}">${CARD_SKEL}<div id="lpCardIn" class="cwait"></div></div>
       <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo" disabled>Pay ${money(amt / 100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
@@ -544,8 +589,7 @@ window.addEventListener("load", function () {
     const showErr = (m) => { er.textContent = m; er.hidden = false; };
     document.getElementById("lpBack").onclick = async () => {
       if (L.card.paying) return;
-      document.getElementById("lpBack").disabled = true;
-      await releaseCard();
+      await wait("Going back", releaseCard, document.getElementById("lpBack"));
       openLivePay(g);
     };
     const formShown = () => { const k = document.getElementById("lpSkel"), c = document.getElementById("lpCardIn"); if (k) k.remove(); if (c) { c.classList.remove("cwait"); c.classList.add("cin"); } };
@@ -557,8 +601,8 @@ window.addEventListener("load", function () {
        Chose Card: just the card boxes. If the wallet isn't set up on this phone, the card
        boxes show instead. */
     const cardBox = () => document.getElementById("lpCard");
-    const showCard = () => { const c = cardBox(); if (c) c.classList.remove("lpcwait"); const u = document.getElementById("lpUseCard"); if (u) u.hidden = true; const fb = document.getElementById("lpGo"); if (fb) fb.hidden = false; };
-    if (wallet) { const fb = document.getElementById("lpGo"); if (fb) fb.hidden = true; }
+    const showCard = () => { const c = cardBox(); if (c) { c.classList.remove("lpcwait"); c.inert = false; } const u = document.getElementById("lpUseCard"); if (u) u.hidden = true; const fb = document.getElementById("lpGo"); if (fb) fb.hidden = false; };
+    if (wallet) { const fb = document.getElementById("lpGo"); if (fb) fb.hidden = true; cardBox().inert = true; }
     if (wallet) {
       const express = elements.create("expressCheckout", {
         buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
@@ -568,31 +612,38 @@ window.addEventListener("load", function () {
       });
       const wname = via === "apple" ? "Apple Pay" : "Google Pay";
       let answered = false;
-      const noWallet = (msg) => { if (answered) return; answered = true; const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showCard(); toast(msg); };
+      const noWallet = (msg) => { if (answered) return; answered = true; const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showCard(); if (msg) toast(msg, "warn"); };
+      const uc = document.getElementById("lpUseCard"); if (uc) uc.onclick = () => answered ? showCard() : noWallet("");   // works while the wallet is still loading
       express.on("ready", (ev) => {
         if (answered) return;
         const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
         if (!any) return noWallet(`${wname} isn't set up on this phone, so pay by card here.`);
         answered = true;
-        document.querySelectorAll("#lpWalletLoad, #lpExpress .lpskw").forEach((x) => x.remove());
+        const wl = document.getElementById("lpWalletLoad"); if (wl) wl.remove();
         const w = document.getElementById("lpExpressIn"); if (w) { w.classList.remove("cwait"); w.classList.add("cin"); }
-        const u = document.getElementById("lpUseCard"); if (u) { u.hidden = false; u.onclick = showCard; }
       });
       express.on("loaderror", () => noWallet(`${wname} didn't load, so pay by card here.`));
       express.on("confirm", () => pay());
       express.mount("#lpExpressIn");
       // Never leave someone waiting with nothing to press.
       const mineIn = document.getElementById("lpExpressIn");
-      setTimeout(() => { if (mineIn && mineIn.isConnected && L.card.live && !L.card.paying) noWallet(`${wname} didn't load, so pay by card here.`); }, 15000);
+      setTimeout(() => { if (!answered && mineIn && mineIn.isConnected && L.card.live && !L.card.paying) noWallet(`${wname} didn't load, so pay by card here.`); }, 15000);
     }
     const card = elements.create("payment", {
       layout: { type: "tabs" },
       wallets: { applePay: "never", googlePay: "never", link: "never" },
       paymentMethodOrder: ["card"],
       business: { name: hostFirst },
+      /* Stripe guesses the country and sometimes says United Kingdom, which then asks for a postcode. */
+      defaultValues: { billingDetails: { address: { country: "AU" } } },
     });
-    card.on("ready", () => { formShown(); go.disabled = false; });
-    card.on("change", () => { er.hidden = true; });
+    /* Stripe says ready early: it draws United Kingdom with a postcode, then about a second later switches to
+       Australia and says so with a second "change". Typing in between leaves it on United Kingdom, so the
+       outline stays until that switch has drawn, 2.5 seconds at the most (Joseph Spanti, 21 Dec 2026). */
+    let readyAt = 0, shownForm = false;
+    const reveal = () => { if (shownForm || !go.isConnected) return; shownForm = true; formShown(); go.disabled = false; const c = cardBox(); c.classList.add("lphold"); const t0 = Date.now(), iv = setInterval(() => { const f = c.querySelector("iframe"); if ((f && f.offsetHeight < 260) || Date.now() - t0 > 4000) { clearInterval(iv); c.classList.remove("lphold"); } }, 150); };
+    card.on("ready", () => { readyAt = Date.now(); setTimeout(reveal, 2500); });
+    card.on("change", () => { er.hidden = true; if (readyAt && Date.now() - readyAt > 150) setTimeout(reveal, 500); });
     card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
     card.mount("#lpCardIn");
 
@@ -624,7 +675,7 @@ window.addEventListener("load", function () {
         if (!ok) await sleep(1500);
       }
       L.card.paying = false; if (x) x.disabled = false;
-      closePay(); await refresh();
+      closePay(); await wait("Updating the game", settle);
       try { replyFx("in"); } catch (e) {}
       toast(ok ? "Paid. You're going. Your receipt is in your email." : "Payment received. Your spot will show as paid shortly.");
     }
@@ -879,9 +930,11 @@ window.addEventListener("load", function () {
       const who = told === 1 ? "1 player" : `${told} players`;
       if (!confirm(again ? (told ? `Share the changes? The ${who} whose court changed will get a notice.` : "Share the changes? Nobody's court changed, so no one gets a notice.") : `Share the courts with the ${who} going? They'll get a notice.`)) return;
       try {
-        const { data: n, error } = await db.rpc("host_share_courts", { p_game: GID, p_draw: draw });
-        if (error) throw error;
-        await refresh();
+        const n = await wait("Sharing the courts", async () => {
+          const { data, error } = await db.rpc("host_share_courts", { p_game: GID, p_draw: draw });
+          if (error) throw error;
+          await settle(); return data;
+        });
         const k = typeof n === "number" ? n : told, kw = k === 1 ? "1 player" : `${k} players`;
         toast(again ? (k ? `Changes shared. ${kw} whose court changed ${k === 1 ? "has" : "have"} been told.` : "Changes shared. Nobody's court changed, so no one was told.") : `Courts shared. ${kw} ${k === 1 ? "has" : "have"} been told.`);
       } catch (e) { toast(word(e), "warn"); }
@@ -909,7 +962,7 @@ window.addEventListener("load", function () {
       if (!confirm(`Remove ${n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`)) return;
       act(() => db.rpc("host_remove_player", { p_booking: x.dataset.lcrm }), `${n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`);
     });
-    sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed."));
+    sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed.", undefined, "Saving", x));
     /* Players get a notice the first time they see newly shared courts. */
     if (!isHostLive && sh) {
       const k = "campaCourtsSeen:" + GID;
@@ -1082,8 +1135,7 @@ window.addEventListener("load", function () {
       : `Have you sent ${money(amt / 100)} to ${b._n.replace(/\.$/, "")} by bank transfer? Tap OK to record it.${row.cancelled ? "" : " Their spot will be given up."}`;
     if (!confirm(msg)) return;
     try {
-      const out = await fn("pay-for-game", { game_id: GID, refund_booking: b.id });
-      await refresh();
+      const out = await wait(card ? "Refunding" : "Saving", async () => { const o = await fn("pay-for-game", { game_id: GID, refund_booking: b.id }); await settle(); return o; });
       toast(out.already ? "Already refunded." : card ? `${money(amt / 100)} refunded to their card.` : "Refund recorded.");
     } catch (e) { toast(word(e), "warn"); }
   }
@@ -1154,9 +1206,12 @@ window.addEventListener("load", function () {
   async function cancelGame() {
     if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as Campa credit, and can ask for a refund instead. This can't be undone.`)) return;
     try {
-      const { data: n, error } = await db.rpc("host_cancel_game", { p_game: GID });
-      if (error) throw error;
-      await refresh(); toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
+      const n = await wait("Cancelling the game", async () => {
+        const { data, error } = await db.rpc("host_cancel_game", { p_game: GID });
+        if (error) throw error;
+        await settle(); return data;
+      });
+      toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
     } catch (e) { toast(word(e), "warn"); }
   }
   async function setPayid() {
@@ -1231,7 +1286,7 @@ window.addEventListener("load", function () {
   /* Stripe's forms take a few seconds to open (Joseph, 17 Dec 2026: a blank screen, then a
      lone spinner). A grey outline of the form shows straight away, and the real form fades
      in once it has drawn, so the screen is never empty. */
-  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<p class="cskeltx" role="status"><span class="cspin" aria-hidden="true"></span>${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form\u2026" : "Loading\u2026"}</p><div class="cskel" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
+  const CONNECT_SKEL = (tag) => tag === "notification-banner" ? "" : `<div class="cskel"><span class="sr-only" role="status">${tag === "account-onboarding" ? "Loading Stripe\u2019s secure form" : "Loading"}</span>${[0, 1, 2, 3].map((i) => `<i class="sk cl"></i><i class="sk cf${i === 3 ? " half" : ""}"></i>`).join("")}<i class="sk cb"></i></div>`;
   function mountConnect(boxId, tag, setup) {
     const box = document.getElementById(boxId); if (!box) return;
     if (!C.stripePublishableKey) { box.innerHTML = '<p class="hint">Card payments aren\u2019t switched on yet.</p>'; return; }
@@ -1243,7 +1298,7 @@ window.addEventListener("load", function () {
       if (tag === "notification-banner") { b2.replaceChildren(el); return; }
       const hold = document.createElement("div"); hold.className = "cwait"; hold.appendChild(el); b2.appendChild(hold);
       let shown = false;
-      const show = () => { if (shown) return; shown = true; try { ro.disconnect(); } catch (e) {} const b3 = document.getElementById(boxId); if (!b3) return; b3.querySelectorAll(".cskel,.cskeltx").forEach((x) => x.remove()); hold.classList.remove("cwait"); hold.classList.add("cin"); };
+      const show = () => { if (shown) return; shown = true; try { ro.disconnect(); } catch (e) {} const b3 = document.getElementById(boxId); if (!b3) return; b3.querySelectorAll(".cskel").forEach((x) => x.remove()); hold.classList.remove("cwait"); hold.classList.add("cin"); };
       // Drawn = the form has grown past a loading strip.
       const ro = new ResizeObserver(() => { if (el.getBoundingClientRect().height > 180) setTimeout(show, 150); });
       ro.observe(el);
@@ -1255,7 +1310,7 @@ window.addEventListener("load", function () {
   /* Hosts (Joseph, 14 Dec 2026): co-hosts can manage players and payments, e.g. while the
      host is away, and any host can switch who players pay ("Paid to"). */
   async function hostAct(call, msg) {
-    try { const { error } = await call(); if (error) throw error; await sync(); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
+    try { await wait("Saving", async () => { const { error } = await call(); if (error) throw error; await sync(); }); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
     catch (e) { toast(word(e), "warn"); }
   }
   /* Edit game (Joseph, 17 Dec 2026): hosts change the name, day and time, spots, price and
@@ -1264,7 +1319,7 @@ window.addEventListener("load", function () {
      because the map and courts are built around it. */
   const bne = (iso) => { const d = new Date(new Date(iso).getTime() + 10 * 36e5); return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) }; };
   VIEWS.editgame = function () {
-    if (!row) return { title: "Edit game", html: '<p class="lhempty">Loading…</p>' };
+    if (!row) return { title: "Edit game", html: skFields("Loading the game", 4) };
     const inNow = list.filter((b) => b.status === "in").length;
     const anyPaid = list.some((b) => b.paid);
     const w = bne(row.starts_at), today = bne(new Date().toISOString()).date;
@@ -1339,7 +1394,7 @@ window.addEventListener("load", function () {
     return {
       title: "Hosts",
       html: `<p class="gplead">Hosts can manage this game's players and payments, for example while you're away. Players pay the host marked <b>Paid to</b>.</p>
-        <div class="lhcard" style="margin-top:0">${rows || '<p class="lhempty">Loading hosts…</p>'}</div>
+        <div class="lhcard" style="margin-top:0">${rows || skRows("Loading hosts", 2)}</div>
         <h2 class="sec" style="margin-top:20px">Add a co-host</h2>
         <label class="field"><span>Search by name</span><input id="hsQ" type="search" autocomplete="off" placeholder="e.g. Nicole" maxlength="40"></label>
         <div id="hsRes"></div>
@@ -1362,11 +1417,14 @@ window.addEventListener("load", function () {
         q.oninput = () => {
           clearTimeout(tm);
           const v = q.value.trim();
-          if (v.length < 2) { res.innerHTML = ""; return; }
+          if (v.length < 2) { seq++; res.innerHTML = ""; return; }
           tm = setTimeout(async () => {
             const my = ++seq;
-            const { data } = await db.rpc("find_people", { p_query: v });
+            res.innerHTML = skRows("Searching", 2);
+            let data = null, bad = null;
+            try { const q2 = await db.rpc("find_people", { p_query: v }); data = q2.data; bad = q2.error; } catch (e) { bad = e; }
             if (my !== seq) return;
+            if (bad) { res.innerHTML = `<p class="hint">${esc(word(bad))}</p>`; return; }
             const ppl = (data || []).filter((x) => !hostsList.some((h) => h.user_id === x.user_id));
             res.innerHTML = ppl.length
               ? `<div class="lhcard">${ppl.map((x) => `<button type="button" class="lhset" data-add="${x.user_id}" data-n="${esc(`${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim())}"><span class="lhav">${esc((x.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.first_name)} ${esc(x.last_initial ? x.last_initial + "." : "")}</b><span>Add as co-host</span></div><span class="lhplus" aria-hidden="true">+</span></button>`).join("")}</div>`
@@ -1423,7 +1481,7 @@ window.addEventListener("load", function () {
     return {
       title: T[c],
       html: `${c === "onboarding" ? '<div class="lpcheck" role="note"><b>Check your name and date of birth</b><span>We\u2019ve filled these in from your Campa profile. They must match your photo ID exactly, so use your legal name, not a nickname. Tap Edit to change them.</span></div>' : ""}
-        <div id="gpConnect" class="gpconnect"><p class="hint" style="text-align:left">Loading\u2026</p></div>`,
+        <div id="gpConnect" class="gpconnect"></div>`,
       after() {
         mountConnect("gpConnect", TAG[c], (el) => {
           if (c !== "onboarding") return;
@@ -1575,8 +1633,9 @@ window.addEventListener("load", function () {
     try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { liveReady(); liveSettled(); }
     loadMessages().then(loadAlerts).catch(() => {});
     if (L.pending === "1") {
-      toast("Payment received. Confirming your spot…");
-      for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
+      await wait("Confirming your spot", async () => {
+        for (let i = 0; i < 10; i++) { await refresh(); const m = list.find((b) => b.user_id === who.id); if (m && m.paid) break; await new Promise((r) => setTimeout(r, 2000)); }
+      });
       const m = list.find((b) => b.user_id === who.id);
       toast(m && m.paid ? "Paid. You're going. Stripe has emailed your receipt." : "Payment received. Your spot will show as paid shortly.");
     } else if (L.pending === "0") {
