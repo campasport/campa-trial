@@ -371,6 +371,7 @@ window.addEventListener("load", function () {
     const org = hostFirst;
     const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
+    if (row.accepts_card) loadStripe().catch(() => {});   // start early, so the card form is quicker (21 Dec 2026)
     const methods = [];
     /* Ways to pay (Joseph, 17 Dec 2026): Apple Pay or Google Pay first when the phone has it,
        then card, then PayID. Card, Apple Pay and Google Pay add the service fee on top
@@ -523,6 +524,9 @@ window.addEventListener("load", function () {
     if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) releaseCard();
   }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
 
+  /* While Stripe's card boxes load: a spinner, a few words and a grey outline the same size as the
+     real form, so the sheet is never blank and doesn't jump (Joseph Spanti, 21 Dec 2026). */
+  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><p class="cskeltx" role="status"><span class="cspin" aria-hidden="true"></span>Loading the secure card form\u2026</p><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i></div>`;
   async function cardStep(g, out, via) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
@@ -531,10 +535,9 @@ window.addEventListener("load", function () {
     L.card = { live: true, paying: false, done: false };
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
       <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
-      <div id="lpExpress" class="lpexpress"></div>
-      <div class="lpor" id="lpOr" hidden><span>or pay by card</span></div>
+      ${wallet ? `<div id="lpExpress" class="lpexpress"><p class="cskeltx" id="lpWalletLoad" role="status"><span class="cspin" aria-hidden="true"></span>Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}\u2026</p><i class="sk lpskw" aria-hidden="true"></i><div id="lpExpressIn" class="cwait"></div></div>` : ""}
       ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard" hidden>Pay by card instead</button>` : ""}
-      <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}"><p class="hint" style="text-align:left">Loading the card form…</p></div>
+      <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}">${CARD_SKEL}<div id="lpCardIn" class="cwait"></div></div>
       <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo" disabled>Pay ${money(amt / 100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
     const go = document.getElementById("lpGo"), er = document.getElementById("lpErr"), x = document.getElementById("payClose");
@@ -545,41 +548,53 @@ window.addEventListener("load", function () {
       await releaseCard();
       openLivePay(g);
     };
-    try { await loadStripe(); } catch (e) { showErr(WORDS.offline); return; }
+    const formShown = () => { const k = document.getElementById("lpSkel"), c = document.getElementById("lpCardIn"); if (k) k.remove(); if (c) { c.classList.remove("cwait"); c.classList.add("cin"); } };
+    try { await loadStripe(); } catch (e) { const k = document.getElementById("lpSkel"); if (k) k.remove(); const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showErr(WORDS.offline); return; }
     // Model B hosts: the payment is on Campa's own Stripe account, so no stripeAccount.
     const stripe = window.Stripe(C.stripePublishableKey, out.account ? { stripeAccount: out.account, locale: "en-AU" } : { locale: "en-AU" });
     const elements = stripe.elements({ clientSecret: out.client_secret, appearance: STRIPE_LOOK, fonts: STRIPE_FONTS, loader: "never" });
-    const express = elements.create("expressCheckout", {
-      buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
-      buttonType: { applePay: "plain", googlePay: "plain" },
-      layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
-      paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
-    });
     /* Chose Apple Pay or Google Pay: its button is the main thing, card stays one tap away.
        Chose Card: just the card boxes. If the wallet isn't set up on this phone, the card
        boxes show instead. */
     const cardBox = () => document.getElementById("lpCard");
     const showCard = () => { const c = cardBox(); if (c) c.classList.remove("lpcwait"); const u = document.getElementById("lpUseCard"); if (u) u.hidden = true; const fb = document.getElementById("lpGo"); if (fb) fb.hidden = false; };
     if (wallet) { const fb = document.getElementById("lpGo"); if (fb) fb.hidden = true; }
-    express.on("ready", (ev) => {
-      const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
-      document.getElementById("lpExpress").hidden = !any || via === "card";
-      document.getElementById("lpOr").hidden = !any || wallet || via === "card";
-      if (wallet && !any) { showCard(); toast(`${via === "apple" ? "Apple Pay" : "Google Pay"} isn't set up on this phone, so pay by card here.`); }
-      else if (wallet) { const u = document.getElementById("lpUseCard"); if (u) { u.hidden = false; u.onclick = showCard; } }
-    });
-    express.on("confirm", () => pay());
-    express.mount("#lpExpress");
+    if (wallet) {
+      const express = elements.create("expressCheckout", {
+        buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
+        buttonType: { applePay: "plain", googlePay: "plain" },
+        layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
+        paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
+      });
+      const wname = via === "apple" ? "Apple Pay" : "Google Pay";
+      let answered = false;
+      const noWallet = (msg) => { if (answered) return; answered = true; const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showCard(); toast(msg); };
+      express.on("ready", (ev) => {
+        if (answered) return;
+        const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
+        if (!any) return noWallet(`${wname} isn't set up on this phone, so pay by card here.`);
+        answered = true;
+        document.querySelectorAll("#lpWalletLoad, #lpExpress .lpskw").forEach((x) => x.remove());
+        const w = document.getElementById("lpExpressIn"); if (w) { w.classList.remove("cwait"); w.classList.add("cin"); }
+        const u = document.getElementById("lpUseCard"); if (u) { u.hidden = false; u.onclick = showCard; }
+      });
+      express.on("loaderror", () => noWallet(`${wname} didn't load, so pay by card here.`));
+      express.on("confirm", () => pay());
+      express.mount("#lpExpressIn");
+      // Never leave someone waiting with nothing to press.
+      const mineIn = document.getElementById("lpExpressIn");
+      setTimeout(() => { if (mineIn && mineIn.isConnected && L.card.live && !L.card.paying) noWallet(`${wname} didn't load, so pay by card here.`); }, 15000);
+    }
     const card = elements.create("payment", {
       layout: { type: "tabs" },
       wallets: { applePay: "never", googlePay: "never", link: "never" },
       paymentMethodOrder: ["card"],
       business: { name: hostFirst },
     });
-    card.on("ready", () => { go.disabled = false; });
+    card.on("ready", () => { formShown(); go.disabled = false; });
     card.on("change", () => { er.hidden = true; });
-    card.on("loaderror", () => showErr("Couldn't load the card form. Check your connection and try again."));
-    card.mount("#lpCard");
+    card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
+    card.mount("#lpCardIn");
 
     async function pay() {
       if (L.card.paying || L.card.done) return;

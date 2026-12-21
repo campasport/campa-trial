@@ -1039,7 +1039,10 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lpor{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--text-tertiary);font-size:var(--text-sm)}
 .lpor::before,.lpor::after{content:"";flex:1;height:1px;background:var(--border-secondary)}
 .lpor[hidden]{display:none}
-.lpcard{min-height:160px;margin:0 0 12px}
+.lpcard{min-height:160px;margin:0 0 12px;position:relative}
+.lpexpress{position:relative}.lpskw{height:48px;border-radius:24px}
+/* Grey outline of Stripe's card boxes while they load, same size as the real ones (Joseph Spanti, 21 Dec 2026). */
+.lpskel{display:flex;flex-direction:column}.lpskel .cskeltx{margin:0;height:24px}.lpskel .l{height:12px;width:34%;margin:6px 0}.lpskel .f{height:44px;border-radius:12px;margin:0 0 16px}.lpskel .f:last-child{margin:0}.lpskel .two{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.lpskel .two .l{width:70%}
 .lpsafe{display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--text-tertiary);text-align:left}
 .lpsafe svg{flex:none;width:16px;height:16px;margin-top:1px}
 #liveHost .row .main span,#liveNote .row .main span{white-space:normal;overflow:visible;text-overflow:clip}
@@ -5028,7 +5031,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612171214"></script>
-<script src="campa-live.js?v=202612220016"></script>
+<script src="campa-live.js?v=202612220100"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',

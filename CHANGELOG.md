@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the card form is never a blank space. While it loads you see a spinner, "Loading the secure card form" and a grey outline of the boxes. Apple Pay and Google Pay do the same, and go to the card form if they don't load. It also starts loading sooner, and the empty gap above the card number is gone.
+
 ## trial-b81 · 21 Dec 2026
 
 - TRIAL: card payments work again. Every card was refused with "Can't reach Campa" because a step Stripe needs was missing. Declined cards now say so.
