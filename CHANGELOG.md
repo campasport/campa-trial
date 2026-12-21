@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b91 · 22 Dec 2026
+
+- TRIAL: someone set up as a host by their email sees the host steps in their first walkthrough, opened on their own game.
+- TRIAL: the walkthrough now scrolls to the courts when it explains them, and never points at a test game that players can't see.
+- TRIAL: the organisers questionnaire says to sign up with the email Joseph was given, asks them to add their PayID, and asks for co-hosts' emails. It's 31 questions now.
+
 ## trial-b90 · 22 Dec 2026
 
 - TRIAL: the opening screen is shorter when you come back, about 3 seconds instead of 6. The first visit stays at 6, and it still waits longer if things are loading.

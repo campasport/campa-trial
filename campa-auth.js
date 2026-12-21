@@ -252,6 +252,8 @@ async function obAuthSave() {
       dob, gender: ob.gender || null, terms: TERMS_VER,
     });
     applyProfile(p); ob._saved = true; ob._busy = false;
+    // Set up as a host by email? They are one now, so ask again while the last screen shows (22 Dec 2026).
+    try { ob._hosting = window.CampaLive && CampaLive.recheck ? CampaLive.recheck() : null; } catch (x) {}
     ob.step = Math.min(ob.step + 1, obSteps().length - 1); obRender();
   } catch (k) {
     obBusy(false);

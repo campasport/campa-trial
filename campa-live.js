@@ -403,6 +403,8 @@ window.addEventListener("load", function () {
      background reload of all games was running: the change saved, but the screen was not redrawn,
      so Paid stayed Paid (Joseph Spanti, 17 Dec 2026). Now each action waits for that reload to finish,
      then reloads and redraws this game. */
+  // Signing up can make someone a host (22 Dec 2026), so sign-up asks for every game again.
+  L.recheck = async () => { try { await waitForSync(); await syncAll(); await loadAlerts(); } catch (x) {} };
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
   const settle = async () => { oldTo = loadNo; await refresh(true); };

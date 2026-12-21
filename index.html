@@ -5035,8 +5035,8 @@ window.SPLASH_PHOTO='img/splash.webp';
 
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="campa-auth.js?v=202612220200"></script>
-<script src="campa-live.js?v=202612220400"></script>
+<script src="campa-auth.js?v=202612220600"></script>
+<script src="campa-live.js?v=202612220600"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -13101,7 +13101,11 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
     else if(v==='hosting')push({type:'hosting'});
     /* "Start using Campa" hands straight over to the tour, so the first thing they
        learn is the route around the app rather than being left on an unfamiliar home. */
-    else if(v==='tour'&&typeof tourStart==='function')setTimeout(tourStart,500);}
+    else if(v==='tour'&&typeof tourStart==='function'){
+      /* Someone set up as a host by their email is one from their first minute, so wait (4 seconds at most)
+         to hear which games they host before choosing their walkthrough steps (22 Dec 2026). */
+      const wait=ms=>new Promise(r=>setTimeout(r,ms));
+      Promise.all([wait(500),Promise.race([ob._hosting||Promise.resolve(),wait(4000)])]).then(tourStart,tourStart);}}
 });
 document.getElementById('onb').addEventListener('input',e=>{if(e.target.id!=='obAreaQ')return;const q=e.target.value.trim().toLowerCase(),l=document.getElementById('obAreaList');
   const m=q.length<2?[]:OB_PLACES.filter(p=>p.toLowerCase().includes(q)&&!ob.areas.includes(p.replace(/ \d{4}$/,''))).slice(0,6);
@@ -13362,9 +13366,10 @@ function tourKey(){const g=games.find(x=>!x.preview&&!x.cancelled&&!x.one&&!isPa
 /* Shows a real game card as it looks once you are playing, beside nothing else changing: the card itself is hidden, not edited,
    and comes back as soon as the step is left (Joseph Spanti, 20 Dec 2026). */
 let tourEg=null,tourEgCard=null,tourEgObs=null;
+/* Test games are for hosts and hidden from players, so the walkthrough never points at one (22 Dec 2026). */
 function tourGreenOn(){
-  const box=document.getElementById('h-games');if(!box||box.querySelector('.ecard.mine:not(.pend)'))return;
-  const ok=x=>x&&!x.preview&&!x.cancelled&&!x.one&&!isPast(x);
+  const box=document.getElementById('h-games');if(!box||box.querySelector('.ecard.mine:not(.pend):not(.is-test)'))return;
+  const ok=x=>x&&!x.preview&&!x.test&&!x.cancelled&&!x.one&&!isPast(x);
   const cards=[...box.querySelectorAll('.ecard[data-open]')].filter(c=>ok(games.find(g=>String(g.id)===c.dataset.open)));
   const card=cards[0];if(!card)return;
   const g=games.find(x=>String(x.id)===card.dataset.open),t=document.createElement('template');
@@ -13414,7 +13419,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
-  {sel:'#h-games .ecard.mine:not(.pend)', t:'Your games turn green', html:()=>tourKey(),
+  {sel:'#h-games .ecard.mine:not(.pend):not(.is-test)', t:'Your games turn green', html:()=>tourKey(),
    b:'Any game you are playing or hosting has a green card and a label, so you can tell it apart from the rest.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
@@ -13484,14 +13489,15 @@ const TOUR_STEPS=[
   {host:true, sel:'#gameMenuBtn', t:'Run the game from the three dots',
    b:'Open your game, then tap the three dots to share it, edit it, message players, tick off who has paid, add a co-host or change who players pay, and take attendance.',
    cta:'Next',
-   before(){stack=[];goTab('home');const g=games.find(x=>isHost(x)&&!x.cancelled)||games[0];if(g)openGame(g.id);}},
+   before(){stack=[];goTab('home');const g=tourHostGame()||games.find(x=>isHost(x)&&!x.cancelled)||games[0];if(g)openGame(g.id);}},
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
      lists every player for them. Shown on the live app only, where the Courts section exists. */
   {host:true, liveOnly:true, sel:'#liveCourts', t:'Share courts and See more',
    b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
-   before(){stack=[];goTab('home');openGame(TRIAL_GAME);setTimeout(()=>{const el=document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},60);}},
-  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard';}, t:"You're all set",
+   before(){stack=[];goTab('home');openGame((tourHostGame()||{id:TRIAL_GAME}).id);/* Opening a game goes back to its top a moment later, so scroll again after that (22 Dec 2026). */
+     const n=tourAt;[60,350,750].forEach(ms=>setTimeout(()=>{const el=tourAt===n&&document.getElementById('liveCourts');if(el)el.scrollIntoView({block:'center'});},ms));}},
+  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, t:"You're all set",
    b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}}
@@ -13501,7 +13507,9 @@ const TOUR_STEPS=[
    so the list is filtered by who is looking rather than fixed at write time. */
 /* Live trial (15 Dec 2026): the signed-in host of the live game counts as an organiser, and
    steps for features the live app doesn't have yet (posting new games) are left out. */
-const tourOrganises=()=>window.__campaIsHost===true||groups.some(g=>g.member&&g.role==='Organiser');
+/* The host steps open a game they really host, the next one first (22 Dec 2026). */
+const tourHostGame=()=>games.filter(x=>x.liveHost&&!x.cancelled&&!isPast(x)).sort((a,b)=>hoursUntil(a)-hoursUntil(b))[0];
+const tourOrganises=()=>window.__campaIsHost===true||games.some(x=>x.liveHost)||groups.some(g=>g.member&&g.role==='Organiser');
 const TOUR=()=>TOUR_STEPS.filter(st=>(!st.host||tourOrganises())&&!(st.demoOnly&&window.__campaLiveOn)&&!(st.liveOnly&&!window.__campaLiveOn));
 let tourAt=-1, tourTapTarget=null;
 /* Some targets exist twice in the page, once in a pane that is not showing. Take the
