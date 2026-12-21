@@ -10852,7 +10852,7 @@ function renderCalendar(){
     const pr=s.p.getBoundingClientRect(),cr=c.getBoundingClientRect();
     n.style.left=(pr.left-s.dx-cr.left+d*(s.w+s.gap))+'px';n.style.top=(pr.top-cr.top)+'px';
     if(!ag){const l=document.createElement('span');l.className='calghostlbl';l.textContent=c.getAttribute('aria-label')||'';
-      l.style.cssText=`top:${c.offsetTop}px;height:${Math.min(c.offsetHeight,s.p.offsetHeight)}px;width:${s.gap}px;${d>0?'right':'left'}:100%`;n.appendChild(l);}
+      l.style.cssText=`top:${c.offsetTop}px;height:${Math.min(c.offsetHeight,s.p.offsetHeight)}px;width:${s.gap-32}px;${d>0?'right':'left'}:100%`;n.appendChild(l);}
     s.ghost=n;s.side=d;};
   const paint=X=>{const t=`translateX(${X}px)`;s.p.style.transform=t;if(s.ghost)s.ghost.style.transform=t;};
   const move=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;
