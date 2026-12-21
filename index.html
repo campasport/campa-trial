@@ -5046,7 +5046,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612221500"></script>
+<script src="campa-live.js?v=202612221800"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -6745,7 +6745,7 @@ const TRIAL_GAME=8;
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
-    g.rules=['Your spot is held once you have paid','Drop out 24 hours or more before and you get Campa credit or a refund','No refunds with less than 24 hours notice','If weather cancels the night, you get a refund or credit','Courts are balanced by level as best we can'];});
+    g.rules=['Your spot is held once you have paid','Drop out 24 hours or more before and you get Campa credit or a refund','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If weather cancels the night, you get a refund or credit','Courts are balanced by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap In on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
     ['in','wait','maybe','noreply','out'].forEach(k=>{if(Array.isArray(g[k]))g[k]=g[k].filter(n=>n!=='You');});
@@ -11714,6 +11714,24 @@ function dropConfirm(g,go){
   document.getElementById('cfNo').onclick=closePay;
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
 }
+/* Dropping out late from a game you've paid for (Joseph Spanti, 21 Dec 2026, TRIAL): same warning as dropConfirm, with
+   the database's answer. o.terms: can_come_back (the game is full and someone is waiting), full, cents, policy, fee (paid by card), all_credit. */
+function lateDropSheet(o){
+  const T=o.terms,amt=money(T.cents/100),back=T.can_come_back,left=(new Date(o.starts).getTime()-Date.now())/36e5,h=Math.floor(left),host=esc(o.host);
+  const when=left<=0?'The game has started':h<1?'The game starts in less than an hour':`The game starts in ${h} hour${h===1?'':'s'}`;
+  const pol=T.all_credit?'credit':T.policy,ask=back&&pol==='choice',fee=T.fee?' The service fee isn\u2019t refunded.':'';
+  const how=pol==='refund'?`${host} will be asked to refund you.`:pol==='credit'?'It comes back as Campa credit.':'';
+  payOpener=document.activeElement;
+  document.getElementById('payTitle').textContent=back?`You may lose your ${amt}`:`You\u2019ll lose your ${amt}`;
+  document.getElementById('payBody').innerHTML=`<div class="dropwarn ${back?'fill':'none'}"><b>${when}</b><span>${back?`You get your ${amt} back only if someone from the waitlist takes your spot and pays. ${how}${fee}`.replace(/ {2,}/g,' ')
+      :left<=0?`It\u2019s too late for anyone to take your spot, so the ${amt} you paid doesn\u2019t come back.`:`It\u2019s inside ${o.cut} hours and ${T.full?'nobody is on the waitlist':'the game isn\u2019t full'}, so the ${amt} you paid doesn\u2019t come back.`}</span></div>`
+    +(ask?`<div class="field" id="ldWay" role="radiogroup" aria-label="If your spot is taken"><span>If your spot is taken</span><div class="paymethods">${[['credit','Campa credit','Added straight away for your next game'],['refund','A refund',`${host} will be asked to send it`]].map(([k,l,t],i)=>`<button type="button" role="radio" data-ldw="${k}" aria-checked="${!i}"><span class="pmt"><b>${l}</b><small>${t}</small></span></button>`).join('')}</div></div>`:'')
+    +`<button class="btn btn-danger-solid btn-block" id="ldOk">${back?'Drop out anyway':'Drop out without a refund'}</button><button class="btn btn-secondary btn-block" id="ldNo">Keep my spot</button>`;
+  let way=pol==='refund'?'refund':'credit';
+  document.querySelectorAll('[data-ldw]').forEach(b=>b.onclick=()=>{way=b.dataset.ldw;document.querySelectorAll('[data-ldw]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));});
+  document.getElementById('ldOk').onclick=()=>{closePay();o.go(way);};document.getElementById('ldNo').onclick=closePay;
+  document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
+}
 function confirmBox(title,body,okLabel,onOk,danger){
   payOpener=document.activeElement;
   document.getElementById('payTitle').textContent=title;
@@ -13545,7 +13563,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {t:'If you can\u2019t make it',
-   b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid usually comes back as Campa credit for your next game. Inside 24 hours there\u2019s no credit or refund.',
+   b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid usually comes back as Campa credit for your next game. Inside 24 hours, you get it back only if the game was full and someone from the waitlist takes your spot.',
    cta:'Next',
    before(){stack=[];goTab('home');}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',

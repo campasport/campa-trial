@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b100 · 22 Dec 2026
+
+- TRIAL: dropping out of a full game with less than 24 hours to go now gives the game price back if someone from the waitlist takes the spot and pays. The drop-out screen says so before you confirm, and an alert tells you when it happens.
+- TRIAL: someone owed a refund who joins and pays again before it's sent now gets that first payment as Campa credit.
+
 ## trial-b99 · 22 Dec 2026
 
 - TRIAL: Getting there is taller, so Apple Maps, Google Maps, Waze and Copy address all show without scrolling. On short phones the map gets slightly shorter to make room.

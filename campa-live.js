@@ -379,6 +379,32 @@ window.addEventListener("load", function () {
       const cut0 = (row && row.credit_cutoff_hours) || 24;
       const early = row && Date.now() < new Date(row.starts_at).getTime() - cut0 * 36e5;
       const askWay = row && row.dropout_policy === "choice" && mine && mine.paid && early;
+      /* Late from a full game: the money comes back only if someone from the waitlist takes the spot and pays
+         (Joseph Spanti, 21 Dec 2026). The database decides, and its answer is what the screen says. */
+      const paidLate = row && mine && mine.paid && mine.status === "in" && row.price_cents > 0 && !early;
+      const goLate = async (want) => {
+        try {
+          const r = await wait("Dropping out", async () => {
+            const { data, error } = await db.rpc("cancel_booking", { p_game: GID, p_want: want });
+            if (error) throw error;
+            await settle(); return data;
+          });
+          toast(r && r.way === "waiting" ? `You've dropped out. If someone from the waitlist takes your spot, ${r.as === "refund" ? `${hostFirst} will be asked to refund you` : `your ${money(r.cents / 100)} comes back as Campa credit`}.`
+            : r && r.cents > 0 ? `You've dropped out. ${money(r.cents / 100)} is back as Campa credit for your next game.`
+            : "You've dropped out. There's no credit or refund.", "warn");
+        } catch (e) { toast(word(e), "warn"); }
+      };
+      if (paidLate) {
+        try {
+          const terms = await wait("One moment", async () => {
+            const { data, error } = await db.rpc("my_dropout_terms", { p_game: GID });
+            if (error && error.code === "PGRST202") return null; // not in the database yet: ask the plain way
+            if (error) throw error; return data;
+          });
+          if (g.id !== APP_ID) return;
+          if (terms && terms.paid && terms.late) return lateDropSheet({ terms, host: hostFirst, starts: row.starts_at, cut: cut0, go: goLate });
+        } catch (e) { return toast(word(e), "warn"); }
+      }
       const go = async (want) => {
         if (askWay && !want) return chooseWay();
         try {
@@ -1859,7 +1885,7 @@ window.addEventListener("load", function () {
   const AL = {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
-    courts: "Courts are out", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
+    courts: "Courts are out", spot_filled: "Your spot was taken", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
