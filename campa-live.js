@@ -1189,7 +1189,7 @@ window.addEventListener("load", function () {
       sec.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
       act(() => db.rpc("host_set_dropout_policy", { p_game: GID, p_policy: k }), names[k]);
     });
-    sec.querySelectorAll('[data-lhost="payid"],[data-lhost="payid2"]').forEach((x) => x.onclick = setPayid);
+    sec.querySelectorAll('[data-lhost="payid"],[data-lhost="payid2"]').forEach((x) => x.onclick = () => setPayid());
     sec.querySelectorAll('[data-lhost="card"],[data-lhost="card2"]').forEach((x) => x.onclick = () => push({ type: "getpaid" }));
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     sec.querySelectorAll("[data-lundo]").forEach((x) => x.onclick = () => { const b = list.find((y) => y.id === x.dataset.lundo);
@@ -1298,12 +1298,20 @@ window.addEventListener("load", function () {
       toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
     } catch (e) { toast(word(e), "warn"); }
   }
-  async function setPayid() {
-    const v = prompt("Your PayID (mobile number, email or ABN) as your bank shows it", (hostAcct && hostAcct.payid) || "");
-    if (v == null) return;
-    const val = v.trim(); if (!val) return;
-    payid = null;
-    await act(() => db.rpc("host_set_payid", { p_payid: val }), "PayID saved. Players paying by bank transfer will see it.");
+  function setPayid(after) {
+    payidSheet({ now: (hostAcct && hostAcct.payid) || "", save: async (val, el) => {
+      try {
+        await wait("Saving", async () => {
+          await waitForSync();
+          const { error } = await db.rpc("host_set_payid", { p_payid: val });
+          if (error) throw error;
+          payid = null; hostAcct = { ...(hostAcct || {}), payid: val };
+        }, el);
+      } catch (e) { return word(e); }
+      toast("PayID saved. Players paying by bank transfer will see it.");
+      settle().catch(() => {});
+      if (typeof after === "function") after();
+    } });
   }
   /* ------------------------------------------------------------- Get paid, inside Campa
      (Joseph Spanti, 14 Dec 2026.) Settings > Get paid is the host's home for card payments.
@@ -1595,7 +1603,7 @@ window.addEventListener("load", function () {
       after() {
         const su = document.getElementById("gpSetup"); if (su) su.onclick = () => push({ type: "stripe", c: "onboarding" });
         document.querySelectorAll("[data-gps]").forEach((x) => x.onclick = () => push({ type: "stripe", c: x.dataset.gps }));
-        document.getElementById("gpPayid").onclick = async () => { await setPayid(); if (stack.length && stack[stack.length - 1].type === "getpaid") route(); };
+        document.getElementById("gpPayid").onclick = () => setPayid(() => { if (stack.length && stack[stack.length - 1].type === "getpaid") route(); });
         if (st !== "none") mountConnect("gpBanner", "notification-banner", (el) => {
           try { el.setOnNotificationsChange(({ total }) => { const b2 = document.getElementById("gpBanner"); if (b2) b2.classList.toggle("on", total > 0); }); } catch (e) {}
         });

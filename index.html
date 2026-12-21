@@ -5040,7 +5040,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612221000"></script>
+<script src="campa-live.js?v=202612222300"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -11745,6 +11745,22 @@ function creditSheet(o){
   document.getElementById('crNo').onclick=closePay;
   go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $500.');amt.focus();return;}
     say('');const no=await o.give(c,document.getElementById('crMsg').value.trim(),go);
+    if(!go.isConnected)return;if(no)say(no);else closePay();};
+}
+/* Add or edit your PayID in Campa's own pop-up (Joseph Spanti, 22 Dec 2026). The browser's question box doesn't show in some
+   in-app browsers. o.save(payid,button) returns wording to show if it didn't work, or nothing once it has. */
+function payidSheet(o){
+  const was=document.activeElement;
+  confirmBox('','','Save',()=>{});payOpener=was;
+  document.getElementById('payTitle').textContent=o.now?'Edit your PayID':'Add your PayID';
+  document.getElementById('payBody').innerHTML=`<label class="field"><span>Your PayID</span><input id="pdVal" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" value="${esc(o.now||'')}" aria-describedby="pdHint pdErr"><small class="fhint" id="pdHint">The mobile number, email or ABN your bank shows. Players pay this, so check it carefully.</small><span class="ferr" id="pdErr" role="alert" hidden></span></label><button class="btn btn-primary btn-block" id="pdGo">Save</button><button class="btn btn-secondary btn-block" id="pdNo">Cancel</button>`;
+  const inp=document.getElementById('pdVal'),go=document.getElementById('pdGo'),err=document.getElementById('pdErr');
+  const say=t=>{err.textContent=t||'';err.hidden=!t;inp.setAttribute('aria-invalid',String(!!t));};
+  const good=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||(/^\+?[\d\s()-]+$/.test(v)&&v.replace(/\D/g,'').length>=9);
+  inp.oninput=()=>say('');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}};
+  document.getElementById('pdNo').onclick=closePay;
+  go.onclick=async()=>{const v=inp.value.trim();if(!good(v)){say('Use a mobile number, email or ABN.');inp.focus();return;}
+    say('');const no=await o.save(v,go);
     if(!go.isConnected)return;if(no)say(no);else closePay();};
 }
 function closePay(){document.getElementById('payBg').classList.add('hidden');
