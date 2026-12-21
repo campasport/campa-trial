@@ -30,7 +30,8 @@
     { s: "Stories", id: "best_worst", q: "Tell me about your worst and your best organising nights.", h: "What went wrong, and what made the good one work?" },
     { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", link: "https://app.campasport.com.au" },
     { s: "Trying Campa", id: "missing", q: "Is anything missing from the app that would help you or your players?" },
-    { s: "Trying Campa", id: "try_host", q: "As a host, mark someone paid, build the courts and share them.", h: "What felt slow or confusing?" },
+    { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Open your Sunday test game. Mark someone paid, build the courts and share them.", h: "It's full of sample players, so nothing you do there is real. What felt easy, and what felt slow or confusing?", link: "https://app.campasport.com.au/?game=3001" },
+    { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Open your Wednesday test game. Mark someone paid, build the courts and share them.", h: "It's full of sample players, so nothing you do there is real. What felt easy, and what felt slow or confusing?", link: "https://app.campasport.com.au/?game=3002" },
     { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
     { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $15. Is that right?", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
@@ -154,7 +155,7 @@
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
-      ${q.link ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">Open the app in a new tab</a></p>` : ""}
+      ${q.link ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">${/game=/.test(q.link) ? "Open your test game" : "Open the app in a new tab"}</a></p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
       <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>

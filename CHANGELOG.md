@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b46 · 21 Dec 2026
+
+- Test games for hosts: a full Sunday and Wednesday game marked TEST GAME, with sample players, a waitlist and payments to confirm. They show first on Home for hosts only, never for players, and stay out of the calendar. Nothing done in them is saved.
+- Organisers questionnaire: the host question now opens James's Sunday or Cameron's Wednesday test game.
+
 ## trial-b45 · 21 Dec 2026
 
 - Organisers questionnaire: try the app is now open (what did you like and not like), and a new question asks what's missing.

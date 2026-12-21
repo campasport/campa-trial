@@ -1602,6 +1602,9 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
    the card sits just above the bottom menu, so the layout shows above it and the tab stays in view. */
 .tourring.lite{box-shadow:0 0 0 9999px rgba(8,26,22,.12)}
 .tourcard.at-tabs{top:auto;bottom:calc(var(--tour-tabs,72px) + 12px)}
+.ecard.is-test .banner::before{content:"TEST GAME";position:absolute;z-index:3;top:12px;right:12px;padding:4px 8px;border-radius:6px;background:#F59E0B;color:#2A1800;font:800 11px/14px var(--body);letter-spacing:.08em}
+.testbar{display:flex;flex-direction:column;gap:2px;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#FEF3C7;color:#5A3A00;font-size:14px;line-height:20px}
+.testbar b{letter-spacing:.08em;font-size:12px}
 .tour-eg-note .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 .tourring.pulse{border-color:var(--green-300)}
 .tourring.pulse::after{content:'';position:absolute;inset:-3px;border:3px solid var(--green-300);border-radius:inherit;animation:tourPulse 1.4s ease-out infinite;pointer-events:none}
@@ -6277,7 +6280,9 @@ function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includ
    preview night stays on show for everyone, to show how the whole group could run on Campa. Nothing is
    deleted: take an id out of LATER to show it again. */
 const LATER=new Set([9,2006]);
-const isLater=g=>LATER.has(g.id)&&!isYours(g)&&!g.liveHost;
+const isLater=g=>(LATER.has(g.id)&&!isYours(g)&&!g.liveHost)||(g.test&&!testOk());
+/* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
+const testOk=()=>/[?&]demo\b/.test(location.search)||window.__campaIsHost===true||games.some(x=>x.liveHost);
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
@@ -6469,7 +6474,7 @@ document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest
   wrap.querySelectorAll('.pkrow .cat').forEach(b=>{const m=!t||b.textContent.toLowerCase().includes(t);b.classList.toggle('hidden',!m);if(m)n++;});
   const row=wrap.querySelector('.pkrow');if(row)row.scrollLeft=0;const no=wrap.querySelector('.pknone');if(no)no.classList.toggle('hidden',n>0);});
 function obHide(k){return typeof ob!=='undefined'&&ob.sq&&!label(k).toLowerCase().includes(ob.sq.trim().toLowerCase())?' hidden':'';}
-function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
+function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button class="ecard${g.preview?' is-preview':''}${g.test?' is-test':''}${g.mine==='in'||g.mine==='offered'||isHost(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}" data-open="${g.id}">
       <div class="banner b-default">
         ${ico(g.sport)}${picCar(g)}
         ${(()=>{const live=!g.cancelled&&!isSched(g),
@@ -6517,7 +6522,7 @@ function renderList(){renderPrev();
   /* Two headings, Live games then Preview games, and every live game stays in the first one, yours marked
      Playing or Hosting where it sits (Joseph, 20 Dec 2026). Yours only drop out when the filter says Other games. */
   const list=games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
-    .sort((a,b)=>(a.preview?1:0)-(b.preview?1:0)||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
+    .sort((a,b)=>(b.test?1:0)-(a.test?1:0)||(a.preview?1:0)-(b.preview?1:0)||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
   /* The tab already says Discover, so the heading only earns its line once a
      filter narrows the list and the reader needs telling what they are seeing. */
   {const lt=document.getElementById('listTitle');
@@ -6533,7 +6538,7 @@ function renderList(){renderPrev();
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Edit area</button>`);return;}
-  setHTML(el,list.length?list.map(g=>{let h='';const w=g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
+  setHTML(el,list.length?list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
        ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
@@ -6584,6 +6589,13 @@ const TRIAL_GAME=8;
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
+    /* Test games for hosts (Joseph Spanti, 21 Dec 2026): a full Sunday and Wednesday with sample players, so James and
+       Cameron can try marking paid, building courts and sharing. Nothing is saved and no money moves. Shown to hosts
+       only, first on Home, never to players. The sample names are not real people. */
+    {...T,id:3001,week:3,test:true,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
+      hosts:[{n:'You',st:'yes'}],desc:"TEST GAME. Sample players only, nothing here is real. Try marking people paid, building the courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
+    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,
+      hosts:[{n:'You',st:'yes'}],desc:"TEST GAME. Sample players only, nothing here is real. Try marking people paid, building the courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-gca-group',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
@@ -6623,7 +6635,7 @@ const TRIAL_GAME=8;
   );
   games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
-  [[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
+  [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-gca-trio';g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
@@ -6632,7 +6644,7 @@ const TRIAL_GAME=8;
   games.forEach(g=>{
     ['in','wait','maybe','noreply','out'].forEach(k=>{if(Array.isArray(g[k]))g[k]=g[k].filter(n=>n!=='You');});
     g.mine=null; delete g.attended; delete g.saved;
-    if(Array.isArray(g.hosts))g.hosts=g.hosts.filter(h=>h.n!=='You');
+    if(Array.isArray(g.hosts)&&!g.test)g.hosts=g.hosts.filter(h=>h.n!=='You');   /* a test game keeps you as its host */
     const p=PAY[g.id];
     if(p){['paid','pending'].forEach(k=>{if(Array.isArray(p[k]))p[k]=p[k].filter(n=>n!=='You');});}
   });
@@ -7651,7 +7663,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   const org=(groups.find(x=>x.name===g.group)||{}).organiser;const ranked=rankPeople(g.in,[org,g.lead].filter(Boolean));
   const top=ranked.slice(0,PEOPLE_MAX).map(n=>person(n,'in',n===org)).join('');
   const bcls='b-'+(g.sport in {tennis:1,padel:1,pickleball:1,basketball:1}?g.sport:'default');
-  document.getElementById('detail').innerHTML=`
+  document.getElementById('detail').innerHTML=`${g.test?'<div class="testbar" role="note"><b>TEST GAME</b><span>Sample players, nothing here is real. Try marking people paid, building the courts and sharing them.</span></div>':''}
     ${g.one?(()=>{/* 1 on 1: the person, not a sport photo, as in MAIN. No star rating: TRIAL has no ratings. */
       const o=g.poster||'You',H=HOSTS[o];
       return `<div class="o1top"><div class="o1head${H?' tappable':''}"${H?` data-view="host" data-host="${esc(o)}"`:''}><span class="avatar o1ph">${ini(o)}${face(o)}</span><span class="o1tx"><span class="o1nm">${o==='You'?'You':esc(o)}</span>${H&&H.area?`<span class="o1mt">${esc(H.area)}</span>`:''}${H?`<button type="button" class="o1lk" data-view="host" data-host="${esc(o)}">See profile</button>`:''}</span></div><span class="o1wx">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`;})()
@@ -10564,7 +10576,7 @@ function cfPaint(){const $=id=>document.getElementById(id);if(!$('cfSports'))ret
   const cb=$('cfiltBadge');if(cb){cb.classList.toggle('hidden',!k);cb.textContent=k||'';}
   const fb=$('cfiltBtn');if(fb)fb.setAttribute('aria-label',`Filter calendar${k?', '+k+' on':''}`);}
 function calGames(){
-  return games.filter(g=>!isLater(g)&&(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
+  return games.filter(g=>!g.test&&!isLater(g)&&(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
 }
 // Sample games repeat weekly, so the month view shows a realistic schedule.
 /* Calendar dot: one per day that has games, whatever the number. Green if you're going or hosting that day, grey otherwise. */
