@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b53 · 21 Dec 2026
+
+- Organisers questionnaire: tells people new to Campa that they sign up first, then their test game opens.
+
 ## trial-b52 · 21 Dec 2026
 
 - Organisers questionnaire: explains Live, Test and Preview games, and that the Test games are where hosts can practise and get comfortable with Campa, with a short list of things to try. It also says to sign in first, and that only the next Sunday and Wednesday show for now.
