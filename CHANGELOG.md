@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b45 · 21 Dec 2026
+
+- Organisers questionnaire: try the app is now open (what did you like and not like), and a new question asks what's missing.
+
 ## trial-b47 · 21 Dec 2026
 
 - Calendar: swiping now works like a carousel. As you drag, the next or previous week or month slides in beside the current one with a small gap, and on letting go it settles into place. A short swipe springs both back. Quick swipes one after another each count.
