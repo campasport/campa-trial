@@ -211,6 +211,7 @@ window.addEventListener("load", function () {
     p.paid = going.filter((b) => b.paid).map((b) => b._n);
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
+    p.takesCard = !!g.accepts_card; p.takesPayid = !!g.accepts_payid;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
     myCredit = typeof d.c === "number" ? d.c : 0; window.LIVE_CREDIT = myCredit;
     const hp = d.hp;

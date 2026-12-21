@@ -5036,7 +5036,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220200"></script>
-<script src="campa-live.js?v=202612220300"></script>
+<script src="campa-live.js?v=202612220400"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5945,12 +5945,17 @@ function reclaimSpot(g){const r=g.refundIfFilled||[];if(!r.includes('You'))retur
   const p=payOf(g);p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how=g.fillHow||'card';g.fillHow=null;return true;}
 const money=n=>'$'+(Math.round(n*100)/100).toFixed(Number.isInteger(n)?0:2);
 function share(g){const p=payOf(g);return p.mode==='split'?p.amt/Math.max(g.cap,1):p.amt||0;}
+/* The price line names how you really paid (Joseph Spanti, 22 Dec 2026, TRIAL). Before you join it names what the
+   game takes. campa-live.js sets how, takesCard and takesPayid. */
+function payWay(g){const p=payOf(g),how=g.mine==='in'?p.how:null;
+  if(how==='card')return 'card';if(how==='credit')return 'Campa credit';if(how==='payid')return 'bank transfer';
+  return p.takesCard?(p.takesPayid?'card or bank transfer':'card'):'bank transfer';}
 function priceText(g,long){const p=payOf(g);
   if(p.mode==='free')return long?'<b>Free</b>':'Free';
   /* Once the organiser has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
   /* Host wording (Joseph Spanti, 18 Dec 2026): a host reading their own game sees it from their side. */
   if(p.mode==='venue'&&long&&isHost(g))return `<b>${money(p.amt)}</b> per player, paid to you. Bank transfers hold a spot until you confirm them in Payments.`;
-  if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} by bank transfer.${(p.paid||[]).includes('You')?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
+  if(p.mode==='venue')return long?`<b>${money(p.amt)}</b>, paid to ${esc(payToLabel(g))} ${payWay(g)==='Campa credit'?'with':'by'} ${payWay(g)}.${(p.paid||[]).includes('You')||payWay(g)!=='bank transfer'?'':' Your spot is held until they confirm it.'}`:`${money(p.amt)}${isHost(g)?'':' to '+esc(payToLabel(g,true))}`;
   if(p.mode==='split')return long?`<b>${money(dueOf(g))}</b> per player, ${money(p.amt)} court hire split ${g.cap} ways, paid when you join`:`${money(dueOf(g))} split`;
   return long?`<b>${money(p.amt)}</b> per player, paid when you join`:money(p.amt);}
 const iPaid=g=>(payOf(g).paid||[]).includes('You');
@@ -7534,7 +7539,7 @@ function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
   return p.mode==='venue'?d.replace(/^Paid /,m+' '):m+' · '+d.replace(/\.? ?Paid when you join$/,'').replace(/^Includes all fees\. /,'Includes all fees. ');}
 function priceParts(g){const p=payOf(g);
   if(p.mode==='free')return ['Free','Nothing to pay'];
-  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · bank transfer`];
+  if(p.mode==='venue')return [`${money(p.amt)} per player`,`Paid to ${esc(payToLabel(g))} · ${payWay(g)}`];
   if(p.mode==='split')return [`${money(dueOf(g))} per player`,`${money(p.amt)} court hire split ${g.cap} ways. Includes all fees${p.bank?'. Pay in the app or by bank transfer':''}`];
   return [`${money(p.amt)} per player`,`Includes all fees. ${p.bank?'Pay in the app or by bank transfer':'Paid when you join'}`];}
 
@@ -11521,7 +11526,7 @@ function openPay(g,mode){
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
       <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode==='venue'?'Only once the organiser confirms your transfer.':'Only once your payment has gone through.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
+      <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode!=='venue'||['card','Campa credit'].includes(payWay(g))?'Only once your payment has gone through.':payWay(g)==='bank transfer'?'Only once the organiser confirms your transfer.':'Straight away if you pay by card. With a bank transfer, once the organiser confirms it.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
       <div><span>Cancelled game</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
