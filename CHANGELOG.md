@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b46 · 21 Dec 2026
+
+- 1 on 1 games: the weather tag sits top right, level with the player's photo, the same corner as on group games' photos. It used to sit on the date line. Tapping it still opens the forecast.
+
 ## trial-b45 · 21 Dec 2026
 
 - Calendar: the week strip and the month grid follow your finger when you swipe. Let go past about a quarter of the way, or flick, and it moves to the next or previous week or month. A short swipe springs back.
