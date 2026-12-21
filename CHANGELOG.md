@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b85 · 21 Dec 2026
+
+- TRIAL: the card form no longer asks for a country or postcode, only the card number, expiry and code. It shows sooner, and fits small phones without scrolling.
+
 ## trial-b84 · 21 Dec 2026
 
 - TRIAL: the top of the group, organiser and venue pages now matches the game page: the same narrow name, the same plain line under it.

@@ -582,7 +582,7 @@ window.addEventListener("load", function () {
   }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
 
   /* While Stripe's card boxes load: a grey outline the same size as the real form, so the sheet is never blank and doesn't jump (Joseph Spanti, 21 Dec 2026). */
-  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><span class="sr-only" role="status">Loading the secure card form</span><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i></div>`;
+  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><span class="sr-only" role="status">Loading the secure card form</span><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div></div>`;
   async function cardStep(g, out, via) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
@@ -646,19 +646,13 @@ window.addEventListener("load", function () {
       paymentMethodOrder: ["card"],
       business: { name: hostFirst },
       /* Stripe guesses the country and sometimes says United Kingdom, which then asks for a postcode. */
-      defaultValues: { billingDetails: { address: { country: "AU" } } },
+      /* No Country box (Joseph Spanti, 21 Dec 2026): Stripe guessed it from the internet connection, and a wrong guess
+         asked for a postcode. Stripe reads where a card is from by its number. pay() sends Australia instead. */
+      fields: { billingDetails: { address: { country: "never", postalCode: "never" } } },
     });
-    /* Stripe says ready early: it draws United Kingdom with a postcode, then about a second later switches to
-       Australia and says so with a second "change". Typing in between leaves it on United Kingdom, so the
-       outline stays until that switch has drawn, 2.5 seconds at the most (Joseph Spanti, 21 Dec 2026). */
-    let readyAt = 0, shownForm = false;
-    const reveal = () => { if (shownForm || !go.isConnected) return; shownForm = true; formShown(); go.disabled = false; const c = cardBox(); c.classList.add("lphold"); const t0 = Date.now(), iv = setInterval(() => { const f = c.querySelector("iframe"); if ((f && f.offsetHeight < 260) || Date.now() - t0 > 4000) { clearInterval(iv); c.classList.remove("lphold"); } }, 150); };
-    card.on("ready", () => {
-      readyAt = Date.now(); setTimeout(reveal, 2500);
-      /* A short form has no postcode box, so it's already on Australia and can show. */
-      let ok = 0; const iv = setInterval(() => { const f = document.querySelector("#lpCardIn iframe"), h = f ? f.offsetHeight : 0; ok = h > 200 && h < 290 ? ok + 1 : 0; if (ok > 4) reveal(); if (shownForm || !go.isConnected) clearInterval(iv); }, 100);
-    });
-    card.on("change", () => { er.hidden = true; if (readyAt && Date.now() - readyAt > 150) setTimeout(reveal, 500); });
+    /* Stripe says ready just before its boxes fade in, so the outline stays a moment longer. */
+    card.on("ready", () => setTimeout(() => { if (go.isConnected) { formShown(); go.disabled = false; } }, 550));
+    card.on("change", () => { er.hidden = true; });
     card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
     card.mount("#lpCardIn");
 
@@ -673,7 +667,8 @@ window.addEventListener("load", function () {
         const sub = await elements.submit();
         res = sub && sub.error ? { error: sub.error } : await stripe.confirmPayment({
           elements, clientSecret: out.client_secret, redirect: "if_required",
-          confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1` },
+          confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1`,
+            payment_method_data: { billing_details: { address: { country: "AU", postal_code: "" } } } },
         });
       } catch (e) { console.error("Card payment:", e && e.message); res = { error: { message: word(e) } }; }
       if (res.error) {
