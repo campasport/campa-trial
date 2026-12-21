@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b75 · 21 Dec 2026
+
+- TRIAL: no arrow on rows with a photo in Messages, Alerts and lists of groups, so there is more room for the words. It stays in Settings, and points down on rows that fold open.
+- TRIAL: the unread dot sits in the same spot in Alerts and Messages, and titles stop short of it.
+
 ## trial-b74 · 21 Dec 2026
 
 - TRIAL: Community has four tabs: Groups, People, Messages and Invites. People lists the real people in the games you host or play in, with search and a three-dot menu on everyone (Message, View game).

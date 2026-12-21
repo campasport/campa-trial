@@ -2084,7 +2084,6 @@ nav.tabs button[data-tab="notifications"] .badge{background:var(--apricot-500);c
 .swipe.open .swipe-acts{visibility:visible;transition:none}
 #tab-notifications .nacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #tab-notifications .nrow{cursor:pointer}
-#tab-notifications .row .nchev{flex:0 0 auto;color:var(--text-quaternary);margin-left:2px;align-self:center}
 #tab-notifications .row .ntime{align-self:center;margin-top:0}
 #tab-notifications .row .unreaddot{align-self:center;position:relative}
 .unreaddot::after{content:"";position:absolute;inset:0;border-radius:50%;
@@ -4105,8 +4104,8 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
    a card each (Joseph, 9 Dec 2026). The list keeps its own fill and radius; the rows sit
    on it transparently. */
 #tab-notifications .list .row{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
-  grid-template-areas:"ic main chev" "ic tm chev";
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"ic main" "ic tm";
   align-items:start;gap:0 12px;padding:14px 0;position:relative;
   background:none;border-radius:0;margin:0;width:100%;text-align:left}
 #tab-notifications .list .row>.sicon,
@@ -4121,11 +4120,11 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 
 /* One fill for every tier (Joseph, 9 Dec 2026). The urgent ones are still told apart by
    the red icon tile, the red title and the red status dot. */
-/* The dot keeps the top right corner and the chevron sits centred on the right edge, so
-   neither has to give way to the other. */
 /* The corner carries whether you have opened it yet. It pulses slowly so a new alert
    catches the eye on a list you are scrolling past (Joseph, 9 Dec 2026). */
-#tab-notifications .list .row>.unreaddot{display:block;position:absolute;top:14px;right:14px;margin:0;
+/* The title stops short of the dot, now there's no arrow holding that space (21 Dec 2026). */
+#tab-notifications .list .row:has(>.unreaddot)>.main b:first-of-type{padding-right:24px}
+#tab-notifications .list .row>.unreaddot{display:block;position:absolute;top:14px;right:3px;margin:0;
   animation:ndotpulse 2.4s ease-in-out infinite}
 @keyframes ndotpulse{
   0%,100%{box-shadow:0 0 0 3px var(--dot-halo,var(--apricot-100))}
@@ -4166,11 +4165,6 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 #tab-notifications .list .nurgent .sicon,#tab-notifications .list .nurgent .nbadge,
 #tab-notifications .list .row.nurgent .sicon,#tab-notifications .list .row.nurgent .nbadge{
   background:var(--alert);color:#fff}
-#tab-notifications .list .row>.nrole+.nchev,
-#tab-notifications .list .row:has(.nrole)>.nchev{align-self:center}
-#tab-notifications .list .row>.nchev{grid-area:chev;align-self:center;display:block;
-  color:var(--text-quaternary);margin:0}
-#tab-notifications .list .row:not(:has(.nchev)){grid-template-areas:"ic main gap" "ic tm gap"}
 /* The last-visible-row rule also catches a plain row whose next sibling is a .swipe: it
    looks for a following .row, finds a wrapper, and decides the row is last. */
 #tab-notifications .list .row:has(~ .swipe){border-bottom:1px solid var(--border-secondary)}
@@ -4659,16 +4653,16 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 @media (max-height:700px){.cmpop .cmhint{display:none}}
 @media (prefers-reduced-motion:reduce){.c3cam,.c3bb{transition:none}.c3dots button.on.run i::after{animation:none;transform:none}.cmrrow{scroll-behavior:auto}}
 /* Community › Messages (Joseph Spanti, 21 Dec 2026, BOTH): the same row as Alerts, so photo, name, up to two lines
-   of the message, then how long ago at the bottom. Unread dot top right, chevron centred. */
-#g-msg .list .msgrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic main chev" "ic tm chev";
+   of the message, then how long ago at the bottom. Unread dot top right. No arrow on rows with a photo: Messages, Alerts and groups
+   (Joseph Spanti, 21 Dec 2026, BOTH). It stays in Settings, and points down on rows that fold open. */
+#g-msg .list .msgrow{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ic main" "ic tm";
   align-items:start;gap:0 12px;padding:14px 0;position:relative;background:none;border-radius:0;margin:0;width:100%;text-align:left}
 #g-msg .msgrow>.avatar,#g-msg .msgrow>.gthumb{grid-area:ic;align-self:start;width:46px;height:46px}
 #g-msg .msgrow>.main{grid-area:main;min-width:0;display:block}
 #g-msg .msgrow>.main b,#g-msg .msgrow>.main span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;margin:0}
-#g-msg .msgrow.isnew>.main b{padding-right:14px}
+#g-msg .msgrow.isnew>.main b{padding-right:24px}
 #g-msg .msgrow.isnew>.main span{color:var(--text-primary);font-weight:600}
 #g-msg .msgrow>.ntime{grid-area:tm;justify-self:start;align-self:end;white-space:nowrap;margin:8px 0 0;font-weight:500;font-size:var(--text-xs);color:var(--text-tertiary)}
-#g-msg .msgrow>.nchev{grid-area:chev;align-self:center;color:var(--text-quaternary)}
 #g-msg .msgrow>.unreaddot{position:absolute;top:14px;right:3px;margin:0;width:10px;height:10px;background:var(--apricot-500);--dotc:var(--apricot-500);box-shadow:0 0 0 3px var(--apricot-100)}
 #g-msg .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 /* The message pop-up */
@@ -6309,7 +6303,7 @@ function initSwipeList(list){if(!list)return;
     if(b.classList.contains('sa-del')){if(row.dataset.nkey){NSEEN[row.dataset.nkey]=2;nSeenSave();}if(row.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(row.dataset.nid,true);w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
       if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',(sp?sp.textContent.split(' · ')[0]:'')+' · deletes in 30 days',tid));}
       w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
-    const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{const t=row.querySelector('.nchev');t?t.insertAdjacentHTML('beforebegin','<span class="unreaddot" aria-label="Unread"></span>'):row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
+    const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tab-notifications .swipe'))closeAll(null);});
 }
@@ -6831,10 +6825,10 @@ const ucountHTML=u=>u?`<span class="ucount" aria-label="${u} unread message${u>1
 const RUN_BADGE='<span class="runbadge" role="img" aria-label="You organise this group"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>';
 const gThumbRun=g=>`<div class="gthumb${runsGroup(g)?' isrun':''}">${pic(g)}${runsGroup(g)?RUN_BADGE:''}</div>`;
 const gNoGames=g=>/^No /.test(gUpcoming(g));
-const commOtherRow=g=>`<button class="row notin" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gNoGames(g)?'Not joined':'Not joined · '+gUpcoming(g)}</span></div><svg class="i sm rowchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`;
+const commOtherRow=g=>`<button class="row notin" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gNoGames(g)?'Not joined':'Not joined · '+gUpcoming(g)}</span></div></button>`;
 /* Trial: a player is put in the group when they sign up, so the row has to show it.
    The app already says "Not joined" on groups you are outside; this is the other half. */
-const myGroupRow=g=>`<button class="row" data-group="${esc(g.name)}"${runsGroup(g)?' data-run="1"':''}>${gThumbRun(g)}<div class="main"><b>${esc(g.name)}</b><span class="rsub"><span class="rlab">${gSportLabel(g)}</span>${g.member?'<b class="rjoined">\u00b7 Joined</b>':''}</span><span class="rnext">${gUpcoming(g)}</span></div>${ucountHTML(unreadOf(g))}<svg class="i sm rowchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`;
+const myGroupRow=g=>`<button class="row" data-group="${esc(g.name)}"${runsGroup(g)?' data-run="1"':''}>${gThumbRun(g)}<div class="main"><b>${esc(g.name)}</b><span class="rsub"><span class="rlab">${gSportLabel(g)}</span>${g.member?'<b class="rjoined">\u00b7 Joined</b>':''}</span><span class="rnext">${gUpcoming(g)}</span></div>${ucountHTML(unreadOf(g))}</button>`;
 /* Your groups, with each community as one row that opens to show its groups. A community
    sits where its first group would sort. While a search or filter is on, communities with
    a match open by themselves so the match is never hidden. */
@@ -7019,7 +7013,7 @@ function openCreateMenu(){
 function renderGroups(){
   const mine=groups.filter(g=>g.member&&gPass(g)).sort(GSORTS[gSortBy]),disc=groups.filter(g=>!g.member&&gPass(g)).sort(GSORTS[gSortBy]);
   document.getElementById('groupList').innerHTML=!groups.some(g=>g.member)?emptyState(EI.users,'No groups yet','Groups you join will show up here.','<button class="btn btn-secondary btn-md" data-pane-go="g-disc">Discover groups</button>'):mine.length?myGroupsHTML(mine):gEmpty();
-  document.getElementById('groupDisc').innerHTML=disc.length?disc.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gUpcoming(g)}</span></div><svg class="i chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`).join(''):gEmpty();
+  document.getElementById('groupDisc').innerHTML=disc.length?disc.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gUpcoming(g)}</span></div></button>`).join(''):gEmpty();
   renderCommExtras();
   const have=['all',...SPORTS.filter(x=>x!=='all'&&groups.some(g=>gSports(g).includes(x)))];
   const _gs=document.getElementById('gSports');if(_gs)_gs.innerHTML=have.map(x=>`<button class="cat" data-gs="${x}" aria-pressed="${x===gSport}"><span class="ci">${ico(x,'i sm')}</span>${x==='all'?'All groups':label(x)}</button>`).join('');
@@ -10176,7 +10170,7 @@ const VIEWS={
   community(v){const c=COMMUNITIES.find(x=>x.id===v.id);if(!c)return {title:'Community',html:'<div class="estate" role="status"><p><b>This community isn\'t available</b></p><p class="hint" style="margin:8px 0 16px">It may have been removed.</p><button class="btn btn-secondary btn-block" type="button" onclick="pop()">Go back</button></div>'};
     const gs=commGroups(c),sports=[...new Set(gs.flatMap(x=>gSports(x).map(label)))].join(', '),mineN=gs.filter(g=>g.member).length;
     const own=c.owner==='You';
-    const row=g=>(own?'<div class="cgrow">':'')+`<button class="row" data-group="${esc(g.name)}">${gThumbRun(g)}<div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}${g.privacy==='Private'?' · Private':''}</span><span class="rnext">${gUpcoming(g)}</span></div>${g.member&&!own?'<span class="tag in">Member</span>':''}<svg class="i sm rowchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`+(own?`<button type="button" class="btn btn-ghost btn-sm takeout" data-takeout="${esc(g.name)}" aria-label="Take ${esc(g.name)} out of ${esc(c.name)}">Take out</button></div>`:'');
+    const row=g=>(own?'<div class="cgrow">':'')+`<button class="row" data-group="${esc(g.name)}">${gThumbRun(g)}<div class="main"><b>${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}${g.privacy==='Private'?' · Private':''}</span><span class="rnext">${gUpcoming(g)}</span></div>${g.member&&!own?'<span class="tag in">Member</span>':''}</button>`+(own?`<button type="button" class="btn btn-ghost btn-sm takeout" data-takeout="${esc(g.name)}" aria-label="Take ${esc(g.name)} out of ${esc(c.name)}">Take out</button></div>`:'');
     return {title:'Community',html:`
       <div class="commhero">${commStack(c)}</div>
       <h1 class="gtitle">${esc(c.name)}</h1>
@@ -10238,7 +10232,7 @@ const VIEWS={
       <h2 class="sec">Upcoming games</h2>
       ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This organiser has nothing scheduled. Follow them to hear when they post.')}
       <h2 class="sec">${gr.length?`Groups ${esc(n)} runs`:`Groups ${esc(n)} hosts in`}</h2>
-      <div class="list">${(gr.length?gr:hin).map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div>${chevron()}</button>`).join('')}</div>
+      <div class="list">${(gr.length?gr:hin).map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div></button>`).join('')}</div>
       <div style="height:16px"></div>`};},
   getpaid(v){const st=v.step||'choose',gp=wallet.gp;v.m=v.m||(gp.defApp?'app':'bank');
     const bar=`<div class="gpsteps" aria-hidden="true"><i class="on"></i><i class="${st!=='choose'?'on':''}"></i><i></i></div>`;
@@ -10617,10 +10611,9 @@ function personMenu(title,acts,opener){shareOpener=opener;document.getElementByI
 /* Community › Messages (Joseph Spanti, 21 Dec 2026, BOTH): every chat in one list, newest first. Alerts doesn't repeat them. */
 const commTab=p=>{const b=document.querySelector(`#tab-groups .ttabs [data-pane="${p}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click();};
 const msgAgo=ts=>{const m=Math.max(0,Math.round((CHAT_NOW().getTime()-ts)/6e4));return longAgo(m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d');};
-const MSG_CHEV='<svg class="i sm nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 function msgRow(k){const c=chats[k],m=c.msgs[c.msgs.length-1],gm=k.startsWith('game-')?games.find(x=>'game-'+x.id===k):null,gg=gm||isDM(k)?null:groups.find(x=>'grp-'+x.name===k),o=gm||gg;
   const says=(gg?'Group chat \u00b7 ':gm?'Game chat \u00b7 ':'')+(m.who==='You'?'You: ':isDM(k)?'':esc(m.who)+': ')+(m.deleted?'Message deleted':esc(m.text));
-  return `<button type="button" class="row msgrow${c.unread?' isnew':''}" data-msgchat="${esc(k)}">${o?`<div class="gthumb">${pic(o)}</div>`:`<div class="avatar">${ini(c.title)}${face(c.title)}</div>`}<div class="main"><b>${esc(c.title)}</b><span>${says}</span></div><span class="ntime">${msgAgo(m.ts)}</span>${c.unread?`<span class="unreaddot" role="img" aria-label="${c.unread} unread"></span>`:''}${MSG_CHEV}</button>`;}
+  return `<button type="button" class="row msgrow${c.unread?' isnew':''}" data-msgchat="${esc(k)}">${o?`<div class="gthumb">${pic(o)}</div>`:`<div class="avatar">${ini(c.title)}${face(c.title)}</div>`}<div class="main"><b>${esc(c.title)}</b><span>${says}</span></div><span class="ntime">${msgAgo(m.ts)}</span>${c.unread?`<span class="unreaddot" role="img" aria-label="${c.unread} unread"></span>`:''}</button>`;}
 function renderMsgs(){const el=document.getElementById('msgList');if(!el)return;
   const ks=msgKeys().filter(k=>chats[k].msgs.length);ks.forEach(k=>stampChat(chats[k]));
   const last=k=>chats[k].msgs[chats[k].msgs.length-1].ts;ks.sort((a,b)=>last(b)-last(a));
@@ -13214,7 +13207,7 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
     <h2 class="sec lbl">This week</h2>
     ${hs.length?`<div class="list" style="padding:0 16px">${hs.map(g=>{const pct=Math.round(g.in.length/g.cap*100),low=g.in.length<Math.ceil(g.cap/2);return `<button class="hgame" data-open="${g.id}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><div class="hbar${low?' low':''}"><i style="width:${pct}%"></i></div></div><span class="hcount">${g.in.length}/${g.cap}</span></button>`;}).join('')}</div>`:emptyState(EI.cal,'No games this week','Post one and your group gets a single notification.',`<button class="btn btn-primary btn-md" data-view="create-game">Post a game</button>`)}
     <h2 class="sec lbl">Your groups</h2>
-    <div class="list">${grps.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · next ${g.next}</span></div>${chevron()}</button>`).join('')}</div>
+    <div class="list">${grps.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b>${esc(g.name)}</b><span>${mem(g.members)} · next ${g.next}</span></div></button>`).join('')}</div>
     <div style="height:80px"></div>`,
     after(){document.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const k=b.dataset.hq,g1=grps[0];
       if(k==='new')push({type:'create-game'});else if(k==='group')push({type:'create-group'});
@@ -13667,13 +13660,6 @@ function decorateNotes(){document.querySelectorAll('#tab-notifications > .list .
   const si=r.querySelector(':scope > .sicon');if(si){const oid=(r.dataset.open||(r.querySelector('[data-open]')||{}).dataset?.open);const g=oid&&games.find(x=>x.id==oid);const grp=!g&&r.dataset.group&&groups.find(x=>x.name===r.dataset.group);const obj=g||grp;
     if(obj){si.outerHTML=`<div class="nthumb"><div class="gthumb">${pic(obj)}</div><span class="nbadge">${si.innerHTML}</span></div>`;}}
   const en=r.querySelector(':scope > .end');if(en&&!r.querySelector('.ntime')){const t=document.createElement('span');t.className='ntime';t.textContent=en.textContent;en.replaceWith(t);}
-  /* A chevron only on cards that open something. One carrying Accept and Decline is
-     answered where it sits, so an arrow would promise a page that is not there
-     (Joseph, 9 Dec 2026). */
-  const ch=r.querySelector('.nchev');
-  if(r.querySelector('.nacts')){if(ch)ch.remove();}
-  else if(!ch){r.insertAdjacentHTML('beforeend','<svg class="i sm nchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>');}
-  else if(ch!==r.lastElementChild){r.appendChild(ch);}
   const ln=r.querySelector('.nlink');if(ln&&r.querySelector('.nacts [data-ctreply],.nacts [data-cohost],.nacts [data-joinreq]'))ln.setAttribute('aria-haspopup','dialog');
   /* Where it came from used to be its own line above the title, which made every card
      four stacked things before you reached the point. It now joins the end of the sub
