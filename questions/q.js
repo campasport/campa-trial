@@ -32,11 +32,9 @@
     { s: "Trying Campa", id: "missing", q: "Is anything missing from the app that would help you or your players?" },
     { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Your Sunday test game is where you can practise and get comfortable with Campa. How did it go?", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "What felt easy, and what felt slow or confusing?", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", link: "https://app.campasport.com.au/?game=3001" },
     { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Your Wednesday test game is where you can practise and get comfortable with Campa. How did it go?", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "What felt easy, and what felt slow or confusing?", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", link: "https://app.campasport.com.au/?game=3002" },
-    { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"] },
+    { s: "Trying Campa", id: "features", q: "Campa also has these. Which would you use?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"], more: "Any extras that would help?" },
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this? What would make your group switch fully to Campa, and what would stop you?" },
-    { s: "Sunday set-up", id: "sun_details", only: "james", q: "The Sunday trial: 10 and 17 January, 5pm at GCA Tennis, 92 spots, $15. Is that right?", h: "Only the next one shows in the app for now.", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?" },
-    { s: "Wednesday set-up", id: "wed_details", only: "cameron", q: "The Wednesday trial: 6 and 13 January, 5:30 to 7pm at Miami Tennis Courts (arrive 5:15pm), 24 spots, $15. Is that right?", h: "Only the next one shows in the app for now.", t: "choice", o: ["Yes, that's right", "Something's different"], more: "What should change?" },
     { s: "Wednesday set-up", id: "wed_cohosts", only: "cameron", q: "Who else should be a co-host for Wednesday, able to mark payments and share courts?" },
     { s: "Your night's settings", id: "dropout_policy", q: "When someone drops out early enough, what should they get?", t: "choice", o: ["Credit for a future night", "A refund from me", "Their choice"], h: "You can set this differently for each night." },
     { s: "Your night's settings", id: "late_payid", q: "Someone drops out with less than 24 hours to go, and a player from the waitlist takes their spot and pays. How should a player who paid you by PayID get their money back?", t: "choice", o: ["As Campa credit for my nights, done automatically", "I send it back to their bank myself", "Not sure, let's talk"], h: "The first player gets the game price back. Card players lose only the service fee." },
@@ -282,7 +280,7 @@
     if (step.k === "who") {
       document.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => {
         const changed = st.who && st.who !== b.dataset.who; st.who = b.dataset.who;
-        if (changed) ["sun_details", "sun_cohosts", "wed_details", "wed_cohosts"].forEach((k) => delete st.a[k]);
+        if (changed) ["sun_cohosts", "wed_cohosts"].forEach((k) => delete st.a[k]);
         save(); render(); setTimeout(nextStep, 260);
       });
       $("#next").onclick = nextStep;

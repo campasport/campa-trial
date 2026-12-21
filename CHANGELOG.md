@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b58 · 21 Dec 2026
+
+- Organisers questionnaire: "Which would you use?" has a box for any extras that would help. The dates and price question is gone for Sunday and Wednesday, so 31 questions each.
+
 ## trial-b57 · 21 Dec 2026
 
 - Organisers questionnaire: ways to pay are now put in order, most important first, by dragging or tapping an arrow. Campa credit is added.
