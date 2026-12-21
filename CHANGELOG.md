@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b61 · 21 Dec 2026
+
+- Organiser questionnaire: the credit answer on late drop-outs now says the player receives Campa credit for the game.
+
 ## trial-b60 · 21 Dec 2026
 
 - Courts open for the host by themselves once enough players are in, sorted by level. Only the host sees them until they tap Share courts, and there is no Build button any more.
