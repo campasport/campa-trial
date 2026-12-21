@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b55 · 21 Dec 2026
+
+- Organisers questionnaire: the waitlist question says a game is full, not a night.
+
 ## trial-b54 · 21 Dec 2026
 
 - Organisers questionnaire: the waitlist question sets the scene first (a full night, people on the waiting list, then a spot opens up).
