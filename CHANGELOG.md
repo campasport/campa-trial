@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b62 · 21 Dec 2026
+
+- Organiser questionnaire: what players ask most, and anything we didn't ask, are now one question.
+
 ## trial-b61 · 21 Dec 2026
 
 - Organiser questionnaire: the credit answer on late drop-outs now says the player receives Campa credit for the game.

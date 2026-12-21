@@ -42,8 +42,7 @@
     { s: "Your ideas", id: "one_thing", q: "If Campa could only do one thing perfectly, what should it be?", h: "Any other features you'd love, even if they sound small or a bit wild?" },
     { s: "Your ideas", id: "more_sports", q: "Would you use Campa for other sports, events or coaching sessions?", t: "choice", o: ["Yes", "Maybe", "No, just tennis"], more: "Why or why not?" },
     { s: "Your ideas", id: "loved_apps", q: "Are there any apps, websites or brands whose design or features you love?", h: "What do you like about them?", photo: "Screenshots welcome. Add them here, or text them to Joseph." },
-    { s: "Your ideas", id: "missed", q: "Is there anything I didn't ask that I should have?" },
-    { s: "Anything else", id: "players_say", q: "What do players ask or say most?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
+    { s: "Anything else", id: "players_say", q: "What do players ask or say most, and is there anything I didn't ask that I should have?", h: "The questions you get every week (“Is it on?”, “Is there a spot?”, “Did you get my money?”), and what they love or complain about." },
     { s: "Anything else", id: "comments", q: "Any other comments, feedback or questions?", h: "Write as much as you like." },
   ];
   const PLAYER = [
