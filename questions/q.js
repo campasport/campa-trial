@@ -22,11 +22,11 @@
     { s: "Getting players in", id: "social", q: "Which of these would your players use?", t: "multi", o: ["Sharing a game to bring friends along", "A profile with games played", "Milestones and achievements", "Seeing who else is going before they book", "Photos and results after the night", "All of the above", "None, keep it simple"], more: "Anything else they'd love?" },
     { s: "Money", id: "paid_check", q: "Walk me through how you check who has paid and chase those who haven't.", h: "Including which app you open." },
     { s: "Money", id: "dropouts", q: "What happens now when someone drops out?", h: "How often do you end up sorting it out yourself?" },
-    { s: "Money", id: "payments", q: "Which ways should your players be able to pay?", t: "multi", o: ["Card", "Apple Pay", "Google Pay", "PayID (bank transfer)", "All of the above"], h: "In Campa each way adds the same small service fee on top of your price, so you always get your full price, paid to you every Monday.", more: "Anything else about paying?" },
+    { s: "Money", id: "pay_order", q: "Which ways to pay matter most to your players? Put them in order, most important first.", t: "rank", o: ["Card", "Apple Pay", "Google Pay", "PayID (bank transfer)", "Campa credit"], sub: { "Campa credit": "From an earlier drop-out" }, h: "Card, Apple Pay, Google Pay and PayID all add the same small service fee on top of your price, so you always get your full price, paid to you every Monday.", more: "Any you don't need? Anything else?" },
     { s: "On the night", id: "draw", q: "How do you work out who plays who, how many rounds there are, and who sits out when numbers are odd?", h: "What makes a good draw for you: even levels, mixing people up, keeping friends together?", photo: "A photo of last week's draw helps. Add it here, or text it to Joseph." },
     { s: "On the night", id: "on_the_spot", q: "Late arrivals, no-shows and bad weather: what do you do on the spot?", h: "And how do you let everyone know?" },
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", h: "Have you had any feedback from players either way?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Have players said they want more competition, or that they like it relaxed and casual?" },
-    { s: "Messages and alerts", id: "reminders", q: "Do the regular group messages help remind people to book?", h: "Which reminders and alerts would help players, and which would annoy them?" },
+    { s: "Messages and alerts", id: "phone_alerts", q: "Which alerts should go to your players' phones?", h: "The rest would still show in Campa, under Alerts.", t: "multi", o: ["The game is cancelled or moved", "A spot opens and they're on the waitlist", "Delays on the day", "Their court or partner changes", "A reminder before the game", "A reminder to pay", "New games they can book", "New messages in the game chat", "All of the above"], ask: "Do your regular group messages help remind people to book? Which alerts would annoy them?", more: "Type your answer here…" },
     { s: "Stories", id: "best_worst", q: "Tell me about your worst and your best organising nights.", h: "What went wrong, and what made the good one work?" },
     { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", h: "Home shows three kinds of games:", kinds: ["live", "test", "preview"], sign: "New to Campa? You'll sign up first, with a code sent to your email.", link: "https://app.campasport.com.au" },
     { s: "Trying Campa", id: "missing", q: "Is anything missing from the app that would help you or your players?" },
@@ -99,6 +99,8 @@
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
     skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>',
     done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
@@ -152,11 +154,15 @@
         const on = multi ? sel.includes(o) : sel === o;
         return `<button type="button" class="opt" ${multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`} data-o="${esc(o)}"><span class="key">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span>${I.tick}</button>`;
       }).join("")}</div>${multi ? '<p class="multi-note">Pick as many as you like.</p>' : ""}
+      ${q.ask ? `<p class="lead ask" id="ask">${esc(q.ask)}</p>` : ""}
+      ${q.more ? `<textarea class="field" id="more" rows="1"${q.ask ? ' aria-labelledby="ask"' : ""} placeholder="${esc(q.more)}">${esc(v.t || "")}</textarea>` : ""}`;
+    } else if (q.t === "rank") {
+      input = `<ol class="opts ranks" id="ranks" aria-label="${esc(q.q)}">${rankRows(q)}</ol><p class="multi-note">Drag to move, or tap an arrow to move one up.</p><p class="vh" id="rankSay" role="status"></p>
       ${q.more ? `<textarea class="field" id="more" rows="1" placeholder="${esc(q.more)}">${esc(v.t || "")}</textarea>` : ""}`;
     } else {
       input = `<textarea class="field" id="txt" rows="1" placeholder="Type your answer here…">${esc(v.t || "")}</textarea>`;
     }
-    const last = qi === list.length - 1, isText = !(q.t === "choice" || q.t === "multi");
+    const last = qi === list.length - 1, isText = !q.t;
     return `<div class="qwrap"><div class="qbody">
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
@@ -170,6 +176,56 @@
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
       <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>
       </div></div>`;
+  }
+  /* Put in order (Joseph Spanti, 21 Dec 2026): drag a row, tap its arrow, or use the up and down keys on the arrow.
+     The order is saved when it changes, or on OK if they're happy with it as it is. Skip saves nothing. */
+  const rankOf = (q) => { const c = ((st.a[q.id] || {}).c || []).filter((o) => q.o.includes(o)); return c.concat(q.o.filter((o) => !c.includes(o))); };
+  function rankRows(q) {
+    return rankOf(q).map((o, i) => `<li class="opt rank" data-r="${esc(o)}"><span class="key">${i + 1}</span><span class="rtx">${esc(o)}${q.sub && q.sub[o] ? `<span class="sub">${esc(q.sub[o])}</span>` : ""}</span><button type="button" class="rup" aria-label="Move ${esc(o)} up"${i ? "" : " disabled"}>${I.up}</button><span class="grip" aria-hidden="true">${I.grip}</span></li>`).join("");
+  }
+  function wireRank(q) {
+    const box = $("#ranks"); if (!box) return;
+    const rows = () => [...box.children];
+    const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    /* Put the rows in the new order and slide each one from where it was. */
+    const place = (order, from, focus) => {
+      const old = {}; rows().forEach((r) => { old[r.dataset.r] = from && from[r.dataset.r] != null ? from[r.dataset.r] : r.getBoundingClientRect().top; });
+      setAns(q.id, { c: order }); box.innerHTML = rankRows(q); refreshSkip(q); hook();
+      rows().forEach((r) => { const d = old[r.dataset.r] - r.getBoundingClientRect().top; if (d && !calm && r.animate) r.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+      if (focus) { const r = rows().find((x) => x.dataset.r === focus), b = r && $(".rup", r); if (b) (b.disabled ? $(".rup", rows()[1]) : b).focus({ preventScroll: true }); $("#rankSay").textContent = `${focus} is now number ${order.indexOf(focus) + 1}`; }
+    };
+    const shift = (o, by) => { const a = rankOf(q), i = a.indexOf(o), n = i + by; if (n < 0 || n >= a.length) return; a.splice(i, 1); a.splice(n, 0, o); place(a, null, o); };
+    function hook() {
+      rows().forEach((row) => {
+        const b = $(".rup", row), o = row.dataset.r;
+        b.onclick = () => shift(o, -1);
+        b.onkeydown = (e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); shift(o, e.key === "ArrowUp" ? -1 : 1); } };
+        row.onpointerdown = (e) => {
+          if (e.button || e.target.closest(".rup")) return;
+          if (e.pointerType !== "mouse" && !e.target.closest(".grip")) return;   /* on a phone the handle drags, so the page still scrolls */
+          e.preventDefault();
+          const all = rows(), i = all.indexOf(row), tops = all.map((r) => r.offsetTop), hs = all.map((r) => r.offsetHeight), y0 = e.clientY, step = hs[i] + 10;
+          const min = tops[0] - tops[i], max = tops[all.length - 1] + hs[all.length - 1] - tops[i] - hs[i];
+          let to = i, dy = 0;
+          row.classList.add("drag"); box.classList.add("moving"); try { row.setPointerCapture(e.pointerId); } catch (x) {}
+          row.onpointermove = (m) => {
+            dy = Math.max(min, Math.min(max, m.clientY - y0)); row.style.transform = `translateY(${dy}px)`;
+            const top = tops[i] + dy, bot = top + hs[i]; to = i;
+            all.forEach((r, k) => { if (k === i) return; const mid = tops[k] + hs[k] / 2; let t = 0;
+              if (k < i && top < mid) { t = step; to = Math.min(to, k); } else if (k > i && bot > mid) { t = -step; to = Math.max(to, k); }
+              r.style.transform = t ? `translateY(${t}px)` : ""; });
+          };
+          const end = (ev) => {
+            row.onpointermove = row.onpointerup = row.onpointercancel = null; box.classList.remove("moving");
+            const from = {}; all.forEach((r) => { from[r.dataset.r] = r.getBoundingClientRect().top; });
+            const a = rankOf(q); if (ev.type === "pointerup" && to !== i) { a.splice(i, 1); a.splice(to, 0, o); place(a, from); $("#rankSay").textContent = `${o} is now number ${to + 1}`; }
+            else { row.classList.remove("drag"); all.forEach((r) => { r.style.transform = ""; }); }
+          };
+          row.onpointerup = row.onpointercancel = end;
+        };
+      });
+    }
+    hook();
   }
   /* Photo upload (Joseph Spanti, 21 Dec 2026): pictures go straight to Campa's private storage, which can only be added to,
      never read back through the app. Up to 3 per question, 10 MB each. */
@@ -243,7 +299,8 @@
         else { setAns(q.id, { c: o }); document.querySelectorAll("[data-o]").forEach((x) => x.setAttribute("aria-checked", x === b)); b.classList.remove("blink"); void b.offsetWidth; b.classList.add("blink"); if (!q.more) setTimeout(nextStep, 420); }
         refreshSkip(q);
       });
-      $("#next").onclick = nextStep;
+      if (q.t === "rank") wireRank(q);
+      $("#next").onclick = () => { if (q.t === "rank") setAns(q.id, { c: rankOf(q) }); nextStep(); };
       const sk = $("#skip"); if (sk) sk.onclick = nextStep;
     }
     if (step.k === "review") {
@@ -257,6 +314,7 @@
   /* Keyboard: Enter moves on (Cmd or Ctrl + Enter inside a text box), letters pick an option. */
   document.addEventListener("keydown", (e) => {
     const S = steps(), step = S[st.step];
+    if (e.key === "Enter" && e.target.closest && e.target.closest(".rup")) return;   /* Enter on an arrow moves that row */
     if (e.key === "Enter" && (e.target.tagName !== "TEXTAREA" || e.metaKey || e.ctrlKey)) { const b = $("#next") || $("#go") || $("#send"); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
     if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey || !step || (step.k !== "q" && step.k !== "who")) return;
     const k = e.key.toUpperCase(); if (k.length !== 1 || k < "A" || k > "Z") return;

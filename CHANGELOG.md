@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b57 · 21 Dec 2026
+
+- Organisers questionnaire: ways to pay are now put in order, most important first, by dragging or tapping an arrow. Campa credit is added.
+- Organisers questionnaire: the group messages question now asks which alerts should go to players' phones, with tick boxes, and still asks about group messages.
+
 ## trial-b56 · 21 Dec 2026
 
 - Profile photos: Nicole's and James's are the full photos now, not zoomed in on their faces.
