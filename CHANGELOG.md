@@ -8,6 +8,15 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - TRIAL: Block now works and is saved with your account. You can't message each other, their messages are hidden, and Settings, Privacy and blocking lists who you've blocked.
 - TRIAL: Report and Block are in the three-dot menu in Community, People, and when you hold down a message.
 
+## trial-b100 · 22 Dec 2026
+
+- TRIAL: dropping out of a full game with less than 24 hours to go now gives the game price back if someone from the waitlist takes the spot and pays. The drop-out screen says so before you confirm, and an alert tells you when it happens.
+- TRIAL: someone owed a refund who joins and pays again before it's sent now gets that first payment as Campa credit.
+
+## trial-b99 · 22 Dec 2026
+
+- TRIAL: Getting there is taller, so Apple Maps, Google Maps, Waze and Copy address all show without scrolling. On short phones the map gets slightly shorter to make room.
+
 ## trial-b98 · 22 Dec 2026
 
 - TRIAL: adding or editing your PayID now uses Campa's own pop-up, and says so if it doesn't look like a mobile number, email or ABN. The browser's question box it used before doesn't show in some browsers.
