@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b135 · 22 Dec 2026
+
+- TRIAL: the questionnaire's last page is headed "Answers summarised" instead of "Nearly done".
+- TRIAL: once someone has reached the summary, every question shows a Back to answers summary button at the top, so after fixing one answer they go straight back without clicking through the rest.
+
 ## trial-b134 · 22 Dec 2026
 
 - TRIAL: the organiser questionnaire's unpaid spot question now says what it means: a player says they've paid by PayID but the money hasn't arrived, so how long do they keep their spot. It also says card, Apple Pay and Google Pay players pay when they book.

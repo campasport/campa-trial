@@ -176,3 +176,8 @@ textarea.field{min-height:52px;overflow:hidden}
 .upbtn svg{width:18px;height:18px}
 .uperr{margin:8px 0 0;font-size:14px;color:#FFB4A8}
 .uperr:empty{display:none}
+/* Back to answers summary (22 Dec 2026): shows at the top of every question once the summary has been seen. */
+.tosum{display:flex;justify-content:center;margin:0 0 24px}
+.btn-sum{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--mint);background:none;color:var(--mint);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn-sum:hover{background:rgba(168,239,216,.08)}
+.btn-sum svg{width:18px;height:18px}

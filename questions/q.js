@@ -116,6 +116,10 @@
     else if (step.k === "q") html = qHTML(step.q, qi, qList);
     else if (step.k === "review") html = reviewHTML(qList);
     else html = doneHTML();
+    /* Back to the summary (Joseph Spanti, 22 Dec 2026): once someone has seen the summary, every question
+       shows a button at the top that takes them straight back, so they don't have to click through. */
+    if (step.k === "review" && !st.seenReview) { st.seenReview = true; save(); }
+    if (step.k === "q" && st.seenReview) html = `<div class="tosum"><button type="button" class="btn-sum" id="toSum">${I.list}Back to answers summary</button></div>` + html;
     stage.innerHTML = `<section class="screen${dir < 0 ? " back-anim" : ""}" aria-live="polite">${html}</section>`;
     wire(step);
   }
@@ -256,7 +260,7 @@
     const secs = [];
     list.forEach((q) => { let s = secs.find((x) => x.s === q.s); if (!s) secs.push((s = { s: q.s, qs: [] })); s.qs.push(q); });
     const total = list.filter(answered).length;
-    return `<div class="sec">Nearly done</div><h2>Ready to send?</h2>
+    return `<div class="sec">Answers summarised</div><h2>Ready to send?</h2>
       <p class="lead">You've answered ${total} of ${list.length}. Tap a section to go back and add more, or send them now.</p>
       <div class="review">${secs.map((s) => { const n = s.qs.filter(answered).length; return `<button type="button" data-jump="${esc(s.qs[0].id)}"><b>${esc(s.s)}</b><span class="n${n === s.qs.length ? " full" : ""}">${n} of ${s.qs.length}</span></button>`; }).join("")}</div>
       <div id="err"></div>
@@ -300,6 +304,7 @@
       $("#next").onclick = () => { if (q.t === "rank") setAns(q.id, { c: rankOf(q) }); nextStep(); };
       const sk = $("#skip"); if (sk) sk.onclick = nextStep;
     }
+    const ts = $("#toSum"); if (ts) ts.onclick = () => { if (step.k === "q" && step.q.t === "rank") setAns(step.q.id, { c: rankOf(step.q) }); go(steps().findIndex((x) => x.k === "review"), 1); };
     if (step.k === "review") {
       document.querySelectorAll("[data-jump]").forEach((b) => b.onclick = () => { const S = steps(); go(S.findIndex((x) => x.k === "q" && x.q.id === b.dataset.jump), -1); });
       $("#send").onclick = send;
