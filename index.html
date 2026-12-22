@@ -1634,7 +1634,9 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourring.lite{box-shadow:0 0 0 9999px rgba(8,26,22,.12)}
 .tourcard.at-tabs{top:auto;bottom:calc(var(--tour-tabs,72px) + 12px)}
 /* TEST ONLY across the photo, like PREVIEW ONLY (Joseph Spanti, 21 Dec 2026) */
-.ecard.is-test .banner::after{content:"TEST ONLY";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.04em;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.ecard.is-test .banner::after,.mcard.is-test .mph::after{content:"TEST ONLY";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.04em;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+/* The map card's square photo gets it too, smaller to fit 96px (Joseph, 22 Dec 2026). */
+.mcard.is-test .mph::after{font-size:15px;letter-spacing:.03em}
 .detail-head:has(>.testbar){flex-wrap:wrap}
 .testbar{display:flex;align-items:center;gap:12px;flex:0 0 calc(100% + 32px);box-sizing:border-box;margin:0 -16px -12px;padding:8px 16px;background:#FEF3C7;color:#5A3A00;text-align:left}
 .testbar .i{flex:none;width:20px;height:20px;stroke:currentColor}
@@ -9318,7 +9320,7 @@ function route(){setTimeout(fixHeads,0);
 }
 /* No right arrows on rows or links (Joseph Spanti, 21 Dec 2026, BOTH). A down arrow means the row folds open in place. */
 function foldChev(){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';}
-function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
+function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard${g.test?' is-test':''}" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
   <span class="mgo">${avStack(g.in.slice(0,3))}<span class="mgot">${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
