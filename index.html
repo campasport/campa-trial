@@ -6640,7 +6640,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
       <h3>${esc(g.title)}</h3>
       <div class="when">${longDate(g)} · ${g.time}</div>
       <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'FREE':money(dueOf(g))}</span></div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
@@ -8033,7 +8033,7 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
   const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
-  const amt=paid?money(dueOf(g)):'FREE';
+  const amt=paid?money(dueOf(g)):'Free';
   const btn=(v,label,cls='btn-primary')=>`<button class="btn ${cls} btn-md" data-v="${v}">${label}</button>`;
   const link=(v,label)=>`<button class="link" data-v="${v}">${label}</button>`;
   let info,act,sub='',confirmed=false,pending=false;

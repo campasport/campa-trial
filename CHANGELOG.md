@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b122 · 22 Dec 2026
+
+- TRIAL: free games say "Free" on cards and in the game page's bottom bar, not "FREE", matching the title case on buttons.
+
 ## trial-b121 · 22 Dec 2026
 
 - TRIAL: on the opening screen the tagline and Loading wait for their font, so they no longer appear in the phone's own font and then switch to a slightly bigger one.
