@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the line under the place line on game cards is gone. Spacing is now 16 from the photo to the title, 12 to the date, 8 to the place and 16 to the going line and the bottom of the card.
+
 ## trial-b109 · 22 Dec 2026
 
 - TRIAL: in Join and pay, a spinning wheel with words now shows while the card form, Apple Pay, Google Pay or the PayID load ("Loading the secure card form"), instead of only a grey outline.
