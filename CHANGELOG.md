@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b151 · 22 Dec 2026
+
+- TRIAL: removed two unused Tuesday photo files. Nothing on screen changes.
+
 ## trial-b150 · 22 Dec 2026
 
 - TRIAL: Tuesday Night Match Play's preview photo is Joseph's pick, a player hitting a forehand at dusk, instead of the Christmas party high five.
