@@ -7558,6 +7558,8 @@ function openCourtMap(g,ri=0){
   let rs=myRounds(g);
   if(!rs&&(isHost(g)||(window.__campaIsHost&&(g.id===TRIAL_GAME||(window.__campaLiveApps||[]).includes(g.id))))&&teamPlan&&teamPlan.gid===g.id)rs=teamPlan.rounds.map((courts,i)=>({ri:i,t:roundTime(g,i),court:null,partner:[],opp:[],courts:courts.length,host:true}));
   if(!rs)return;shareOpener=document.activeElement;
+  /* ri comes in as a round. With several matches in a round the list has one entry per match, so start on its first match. */
+  {const k=rs.findIndex(x=>x.ri===ri);ri=k<0?0:k;}
   const look=VENUE_LOOK[venueOf(g).name]||{};
   const v=look.layout?look:(VENUES.find(x=>x.area===g.venue)||{});const N=Math.max(v.courts||4,...rs.map(r=>r.courts));
   document.getElementById('shareTitle').textContent='Court map';document.getElementById('sharePop').classList.add('cmpop');
@@ -8933,7 +8935,18 @@ function planTeams(g){
       order=prev.slice();
       const sp=order.length%per;
       if(sp)order=order.slice(-sp).concat(order.slice(0,-sp));
-      if(order.length>=per*2){for(let c=r%2?0:per;c+per*2-1<order.length;c+=per*2){[order[c+1],order[c+per+1]]=[order[c+per+1],order[c+1]];[order[c+2],order[c+per]]=[order[c+per],order[c+2]];}}
+      /* Neighbouring courts swap players. A court left without a partner court (an odd number of courts, or the
+         first court when later rounds pair the other way) swaps with the court next to it, so every court
+         changes (22 Dec 2026). */
+      if(order.length>=per*2){const n=Math.floor(order.length/per),done=new Set(),sw=(a,b)=>{
+          /* One player from each of last round's pairs moves, so no two partners share a court again, which matters
+             most when the next round swaps partners on the court. If last round's courts don't line up, move by place. */
+          const mv=c=>c&&c.A&&c.B&&c.A.length===2&&c.B.length===2?[c.A[1],c.B[1]]:null,ma=mv((out[r-1]||[])[a]),mb=mv((out[r-1]||[])[b]);
+          const ia=ma&&ma.map(n=>order.indexOf(n)),ib=mb&&mb.map(n=>order.indexOf(n)),inC=(i,k)=>i>=k*per&&i<k*per+per;
+          if(ia&&ib&&ia.every(i=>inC(i,a))&&ib.every(i=>inC(i,b))){[0,1].forEach(j=>{[order[ia[j]],order[ib[j]]]=[order[ib[j]],order[ia[j]]];});return;}
+          const x=a*per,y=b*per;[order[x+1],order[y+1]]=[order[y+1],order[x+1]];[order[x+2],order[y]]=[order[y],order[x+2]];};
+        for(let a=r%2?0:1;a+1<n;a+=2){sw(a,a+1);done.add(a);done.add(a+1);}
+        for(let a=0;a<n;a++)if(!done.has(a))sw(a,a>0?a-1:a+1);}
     }
     for(let c=0;c+per-1<order.length;c+=per){
       const grp=order.slice(c,c+per), A=[], B=[];
