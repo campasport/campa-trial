@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b130 · 22 Dec 2026
+
+- TRIAL: the organiser questionnaire says it takes about 20 minutes, not 15.
+
 ## trial-b129 · 22 Dec 2026
 
 - TRIAL: the questionnaire's fee question now starts from today (PayID, no fee) and asks how a card fee should work, with the same answers as before. The question is shorter, so it fits one phone screen.

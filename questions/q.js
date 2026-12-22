@@ -133,7 +133,7 @@
       <p class="lead">${org
         ? "Campa is the app you'll be trialling in January. Your answers decide what gets built first, so it saves you real time on game weeks."
         : "Campa is a new app for booking and running social tennis nights. A few quick questions about how you play now."}</p>
-      <div class="facts"><span>${I.clock}About ${org ? "15" : "5"} minutes</span><span>${I.list}${n} questions</span><span>${I.skip}Skip any</span></div>
+      <div class="facts"><span>${I.clock}About ${org ? "20" : "5"} minutes</span><span>${I.list}${n} questions</span><span>${I.skip}Skip any</span></div>
       ${started ? `<div class="resume"><span><b>Welcome back.</b> Your answers are saved on this phone, so you can pick up where you left off.</span></div>` : ""}
       <p class="hint">Short answers are fine, and real examples beat general ones. If typing is a pain, text Joseph a voice note instead.</p>
       <div class="actions"><button class="btn btn-primary btn-big" id="go">${started ? "Continue" : "Start"}</button><span class="kbd">press <b>Enter ↵</b></span></div>`;
