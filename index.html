@@ -91,7 +91,13 @@
 .lhpill.bad{background:#FEE4E2;color:#912018}
 .lhnr{order:6;flex-basis:100%;margin:6px 0 0 52px;font-size:var(--text-xs);line-height:18px;color:#912018}
 .lhpol{cursor:default;align-items:flex-start;flex-wrap:wrap}
-.egrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.egrow .field{min-width:0}.field>span.egmoney{position:relative;display:block;font-size:inherit;font-weight:400;margin:0;color:inherit}.egmoney i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--text-muted)}.field .egmoney input{padding-left:28px}.egmoney input:disabled{opacity:.55}
+.egrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.egrow .field{min-width:0}
+/* iPhone draws date and time boxes at their own width, which pushed Start time off the screen and let the whole
+   Edit game page slide sideways (Joseph, 22 Dec 2026). Plain boxes that fit their half, text on the left like the rest. */
+.egrow input[type=date],.egrow input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+.egrow input[type=date]::-webkit-date-and-time-value,.egrow input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:calc(var(--field-h) - 2px)}
+.egrow input[type=date],.egrow input[type=time]{line-height:calc(var(--field-h) - 2px)}
+.field>span.egmoney{position:relative;display:block;font-size:inherit;font-weight:400;margin:0;color:inherit}.egmoney i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--text-muted)}.field .egmoney input{padding-left:28px}.egmoney input:disabled{opacity:.55}
 .pmamt{margin-left:auto;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}.pmic.wal{background:#fff;color:#000;border:1px solid var(--border-primary)}.lpsum{margin:12px 0 0;padding:12px 14px;border-radius:var(--radius-xl);background:var(--bg-secondary,#F6F7F7);font-size:var(--text-sm)}.lpsum>div{display:flex;justify-content:space-between;padding:3px 0}.lpsum .tot{border-top:1px solid var(--border-primary);margin-top:6px;padding-top:8px;font-weight:700}.lpsum p{margin:8px 0 0;color:var(--text-secondary);font-size:13px}.lpcwait{position:absolute!important;left:0;right:0;height:1px;min-height:0!important;overflow:hidden;opacity:0;pointer-events:none}.lpcardlink[hidden]{display:none!important}#lpGo[hidden]{display:none!important}.lpcardlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:8px}
 .lhopts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lhopt{min-height:36px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border-primary);background:var(--bg-primary);font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-secondary);cursor:pointer}

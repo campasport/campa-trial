@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b143 · 22 Dec 2026
+
+- TRIAL: Edit game on a live game: on iPhone the Day and Start time boxes fit side by side again, so the page no longer slides sideways.
+
 ## trial-b142 · 22 Dec 2026
 
 - TRIAL: the first onboarding screens show the globe beside CAMPA, with lines as heavy as the stacked logo, and the questionnaire header's globe lines match it.
