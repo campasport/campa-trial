@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b112 · 22 Dec 2026
+
 - TRIAL: the organiser questionnaire asks who should pay the service fee: added on top when players pay, included in the price players see, or taken from the host's share.
 
 ## trial-b111 · 22 Dec 2026
