@@ -3,6 +3,8 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- Join and pay: the drop-out line now matches the game's own setting (credit, refund, or the player's choice), and says the service fee isn't refunded where that applies.
+- Errors: "Can't reach Campa" is gone. With no internet it says "No internet connection"; when Campa's server fails it says "Something went wrong on Campa's side".
 
 ## trial-b162 · 23 Dec 2026
 - Get game alerts: the strip under the top bar is now grey, with the green Turn on.
