@@ -4495,17 +4495,17 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 .rinfo b.bprice{font-family:var(--body);font-size:20px;line-height:23px;font-variation-settings:normal;letter-spacing:0}
 /* Card price at the bottom right: Inter bold 16, one step above the 13 and 14 lines and under the 20 title. */
 .ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--body);font-size:16px;line-height:24px;font-weight:700;font-variation-settings:normal;letter-spacing:0;color:var(--text-strong)}
-/* Card spacing: 16, 12, 8, 12, 16, no line (Joseph, 22 Dec 2026, both apps). Gaps are the space you see. Each line of text is measured as a full letter box,
+/* Card spacing: 16, 10, 8, 10, 16, no line (Joseph, 22 Dec 2026, both apps). Gaps are the space you see. Each line of text is measured as a full letter box,
    from the top of its tallest letters (d, l, W) to the bottom of its hanging letters (g, p, y), using the font's own sizes, so every card is spaced the same whatever its words.
-   Photo to title 16, title to date 12, date to place 8 (they read as one block of details), place to the going row 12, going row to the card's bottom 16.
+   Photo to title 16, title to date 10, date to place 8 (they read as one block of details), place to the going row 10, going row to the card's bottom 16.
    The margins below are those gaps less each line's built-in leading, measured in the browser. "0 going" and the price share one baseline. */
-.ecard h3{margin-top:10.6px;margin-bottom:6.73px}
+.ecard h3{margin-top:10.6px;margin-bottom:4.73px}
 .ecard .lvl{margin-top:1.2px}
-.ecard .going{margin-top:3.65px;align-items:baseline}
+.ecard .going{margin-top:1.65px;align-items:baseline}
 .ecard .going .stack{align-self:center}
 .ecard{padding-bottom:13.45px}
-/* With faces in the going row, the 24px faces are its top and bottom edge, so the 12 and 16 are measured to them. */
-.ecard:has(.going .stack span) .going{margin-top:10px}
+/* With faces in the going row, the 24px faces are its top and bottom edge, so the 10 and 16 are measured to them. */
+.ecard:has(.going .stack span) .going{margin-top:8px}
 .ecard:has(.going .stack span){padding-bottom:16px}
 /* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
 .mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}

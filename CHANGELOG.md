@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: game cards a little tighter: 16 from the photo to the title, 10 to the date, 8 to the place, 10 to the going line and 16 to the bottom.
+
 ## trial-b116 · 22 Dec 2026
 
 - TRIAL: paying with Google Pay or Apple Pay no longer times out (CALLBACK_TIMED_OUT). The wallet shared a Stripe group with the empty card form, so confirming checked that form, failed, and never answered Google. The wallet now has its own group, and every outcome answers the wallet.
