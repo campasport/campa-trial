@@ -215,6 +215,18 @@ window.addEventListener("load", function () {
     if (g.description) ag.desc = g.description;
     /* How the night runs, once a host has set it in Edit game or Duplicate game (22 Dec 2026). */
     if (g.details && typeof nightOk === "function" && nightOk(g.details.night)) ag.night = g.details.night;
+    /* Finishes, level, vibe and cover, once a host has changed them in Edit game (23 Dec 2026). */
+    if (g.details && typeof g.details === "object") {
+      const det = g.details;
+      if (det.dur >= 15 && det.dur <= 720) ag.dur = Math.round(det.dur);
+      if (typeof det.level === "string" && det.level && safe(det.level).slice(0, 60) !== ag.level) { ag.level = safe(det.level).slice(0, 60); delete ag.lvl; }
+      if (/^[a-z]{2,20}$/.test(det.vibe || "")) ag.vibe = det.vibe;
+      if (Array.isArray(det.photos)) {
+        const ps = det.photos.filter((x) => x && /^img\/ev\/[a-z0-9_-]{1,60}\.webp$/.test(x.src || "")).slice(0, 5)
+          .map((x) => +x.w > 0 ? { src: x.src, w: +x.w, px: +x.px || 0, py: +x.py || 0 } : { src: x.src });
+        ag.photos = ps.length ? ps : null; ag.photo = null; ag.img = null;
+      }
+    }
     /* The date and time come from the server, so a moved or repeated game shows its real day.
        The app's calendar counts days from this week's Monday (real date, 17 Dec 2026). */
     if (g.starts_at) {
@@ -1623,8 +1635,22 @@ window.addEventListener("load", function () {
      because the map and courts are built around it. */
   const bne = (iso) => { const d = new Date(new Date(iso).getTime() + 10 * 36e5); return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) }; };
   const egAg = () => games.find((x) => x.id === APP_ID);
-  VIEWS.editgame = function () {
+  /* Edit game opens the same page as New game and Duplicate game (Joseph Spanti, 23 Dec 2026, option A), filled in from
+     the game, with the group and venue fixed. The older short form below is only used if that page can't be drawn. */
+  VIEWS.editgame = function (v) {
     if (!row) return { title: "Edit game", html: skFields("Loading the game", 4) };
+    const ag0 = egAg();
+    if (v && ag0 && typeof VIEWS["create-game"] === "function") {
+      if (!v._a) {
+        const inNow = list.filter((b) => b.status === "in").length, anyPaid = list.some((b) => b.paid);
+        const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
+        v._a = { type: "create-game", groupname: ag0.group, dKnow: knowOf(ag0),
+          edit: Object.assign({}, ag0, { id: undefined, hosts: undefined }),
+          liveEdit: { words: WORDS, hosts: names.join(", "), repeats: false, inNow, minCap: Math.max(2, inNow), priceLocked: anyPaid, cents: row.price_cents, pay: payOf(ag0),
+            save: (f) => saveEdit(f, inNow, anyPaid) } };
+      }
+      return VIEWS["create-game"](v._a);
+    }
     const inNow = list.filter((b) => b.status === "in").length;
     const anyPaid = list.some((b) => b.paid);
     const w = bne(row.starts_at), today = bne(new Date().toISOString()).date;
@@ -1694,6 +1720,36 @@ window.addEventListener("load", function () {
       },
     };
   };
+  /* Saving Edit game: the main fields, then How the night runs, then Finishes, level, vibe and cover. If the last
+     step isn't in the database yet, everything else still saves and the host is told. */
+  function saveEdit(f, inNow, anyPaid) {
+    const ag = egAg() || {};
+    const moved = new Date(f.startsAt).getTime() !== new Date(row.starts_at).getTime();
+    const args = { p_game: GID, p_title: f.title, p_starts_at: f.startsAt, p_venue: null, p_capacity: f.cap,
+      p_price_cents: anyPaid ? null : f.cents, p_dropout_policy: null, p_description: f.desc };
+    const night = f.night && JSON.stringify(f.night) !== JSON.stringify(ag.night || null) ? f.night : null;
+    const det = {};
+    if (f.dur >= 15 && f.dur <= 720 && f.dur !== (ag.dur || 90)) det.dur = f.dur;
+    if (f.level && f.level !== ag.level) det.level = String(f.level).slice(0, 60);
+    if (/^[a-z]{2,20}$/.test(f.vibe || "") && f.vibe !== (typeof vibeOf === "function" ? vibeOf(ag) : ag.vibe)) det.vibe = f.vibe;
+    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    const go = async () => {
+      const done = busy("Saving"); let later = false;
+      try {
+        const { error } = await db.rpc("host_edit_game", args); if (error) throw error;
+        if (night) { const r2 = await db.rpc("host_set_night", { p_game: GID, p_night: night }); if (r2.error) throw r2.error; ag.night = night; }
+        if (Object.keys(det).length) {
+          const r3 = await db.rpc("host_set_details", { p_game: GID, p_details: det });
+          if (r3.error) { if (r3.error.code === "PGRST202" || /host_set_details/.test(r3.error.message || "")) later = true; else throw r3.error; }
+        }
+        await sync();
+        toast(later ? "Saved. Finishes, level and cover will save soon: try again later." : moved ? "Saved. Everyone booked in has been told the new time." : "Saved.", later ? "warn" : undefined);
+        if (stack.length && stack[stack.length - 1].type === "editgame") { stack.pop(); route(); }
+      } catch (e) { toast(word(e), "warn"); } finally { done(); }
+    };
+    if (moved && inNow) confirmBox("Change the time?", `The ${inNow} ${inNow === 1 ? "player" : "players"} booked in will get an alert with the new day and time.`, "Save and tell them", go);
+    else go();
+  }
   /* Manage game, from the three dots on a live game (Joseph Spanti, 22 Dec 2026, TRIAL): only for its hosts, and only
      what really saves. Polls, guests, reminders, attendance and photos stay out until they do. */
   L.hostMenu = (g) => {
