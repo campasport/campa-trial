@@ -7866,7 +7866,9 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Test games: one strip joined to the bottom of the top bar, so it stays in sight all the way down
      (Joseph Spanti, 21 Dec 2026), like MAIN's venue offer strip. */
   {const hd=document.querySelector('#screen-game .detail-head');hd.querySelectorAll('.testbar').forEach(x=>x.remove());
-   if(g.test)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Test only</b><small>Sample players. Nothing here is real or saved.</small></span></div>');}
+   if(g.test)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Test only</b><small>Sample players. Nothing here is real or saved.</small></span></div>');
+   /* Preview games: the same strip, so it's clear all the way down that this night can't be joined (Joseph Spanti, 22 Dec 2026). */
+   else if(g.preview)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span><b>Preview only</b><small>Shows how this night could run on Campa. It can\'t be joined yet.</small></span></div>');}
   const pct=Math.min(100,g.in.length/g.cap*100);
   const org=(groups.find(x=>x.name===g.group)||{}).organiser;const ranked=rankPeople(g.in,[org,g.lead].filter(Boolean));
   const top=ranked.slice(0,PEOPLE_MAX).map(n=>person(n,'in',n===org)).join('');

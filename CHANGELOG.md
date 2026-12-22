@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b149 · 22 Dec 2026
+
+- TRIAL: preview games show a Preview only strip under the top bar, like the test games' Test only strip, so it stays in sight all the way down.
+
 ## trial-b148 · 22 Dec 2026
 
 - TRIAL: the Friday Social Night, Helensvale and Tuesday Night Match Play preview games show photos from the group's Christmas party (Lo.Captures, 18 Dec 2026) instead of stock photos. The Helensvale one was of courts overseas.
