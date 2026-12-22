@@ -1277,7 +1277,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 @keyframes toastIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 /* Pop-ups sit at the bottom, just above the menu or bar there. No handle: they fade in rising 8px,
    swipe down or sideways or a tap closes them, and they go by themselves (Joseph, 22 Dec 2026, option A). */
-:root .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}/* At the top, floating over the header, so Chat, Map and Message never move for it (Joseph Spanti, 23 Dec 2026, option B; was at the bottom) */
+:root .toast{top:calc(var(--tbar,env(safe-area-inset-top,0px)) + 8px);bottom:auto}/* 8px below whatever top bar is showing, never over it (Joseph Spanti, 23 Dec 2026, option A). toastTop() measures it. *//* At the top, floating over the header, so Chat, Map and Message never move for it (Joseph Spanti, 23 Dec 2026, option B; was at the bottom) */
 @media (prefers-reduced-motion:reduce){:root .toast.show{animation:none}}
 /* Every warn toast in the app is a leaving event: dropped out, left the waitlist,
    released a spot, pass not returned. None of them is a waiting state, so they belong
@@ -6151,6 +6151,18 @@ const EIX={
   file:'<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>'};
 const EI={search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',cal:'<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',users:'<svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'};
 /* toast(message, kind): kind 'warn' is the red version with a cross, for leaving steps such as dropping out. */
+/* Where the top bar ends on the screen showing now, so a pop-up sits 8px under it (and under a pinned strip such as
+   Get game alerts), not over it (Joseph Spanti, 23 Dec 2026, option A). */
+function toastTop(t){try{const ph=t.offsetParent||t.parentElement,box=ph.getBoundingClientRect(),x=box.left+box.width/2;let bar=null;
+  const sb=ph.querySelector(':scope>.status'),y=(sb&&sb.getClientRects().length?sb.getBoundingClientRect().bottom:box.top)+2;/* below the 9:41 bar on a computer */
+  for(const el of document.elementsFromPoint(x,y)){if(el===t||t.contains(el))continue;
+    for(let e=el;e&&e!==document.body;e=e.parentElement){const ps=getComputedStyle(e).position,h=e.getBoundingClientRect().height;
+      if((ps==='sticky'||ps==='fixed')&&h>30&&h<240){bar=e;break;}}
+    if(bar)break;}
+  if(!bar){t.style.removeProperty('--tbar');return;}
+  let b=bar.getBoundingClientRect().bottom;const nx=bar.nextElementSibling;
+  if(nx&&nx.matches('.alertbar')&&nx.getClientRects().length){const r=nx.getBoundingClientRect();if(r.top<=b+1)b=Math.max(b,r.bottom);}
+  t.style.setProperty('--tbar',Math.max(0,Math.round(b-box.top))+'px');}catch(_){}}
 function toast(m,kind){const t=document.getElementById('toast');t.classList.toggle('warn',kind==='warn');t.innerHTML='<span class="ticon"><svg class="i sm" viewBox="0 0 24 24">'+(kind==='warn'?'<path d="M18 6 6 18M6 6l12 12"/>':'<path d="M20 6 9 17l-5-5"/>')+'</svg></span><span class="tmsg"></span><button type="button" class="tx" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';t.querySelector('.tmsg').textContent=m;
   /* The X closes it from the keyboard too; a tap is handled with the swipe, which slides it away (Joseph Spanti, 23 Dec 2026). */
   t.querySelector('.tx').onclick=e=>{if(!e.detail){clearTimeout(t._h);t.classList.remove('show');}};t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
@@ -14410,7 +14422,8 @@ function holdHome(){
   document.head.appendChild(st);
   const reset=()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.classList.remove('dragging');};
   /* On a computer the app shows a phone status bar (9:41); the pop-up sits just under it. */
-  const place=()=>{const p=t.offsetParent||t.parentElement,s=p&&p.querySelector(':scope>.status');
+  const place=()=>{toastTop(t);if(t.style.getPropertyValue('--tbar')){t.style.top='';return;}/* under the top bar, 23 Dec 2026 */
+    const p=t.offsetParent||t.parentElement,s=p&&p.querySelector(':scope>.status');
     if(s&&s.getClientRects().length){t.style.top=Math.round(s.getBoundingClientRect().bottom-p.getBoundingClientRect().top+8)+'px';}else t.style.top='';};
   const base=toast;
   toast=function(m,kind){reset();const r=base(m,kind);place();return r;};

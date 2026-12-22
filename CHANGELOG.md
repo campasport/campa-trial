@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b165 · 23 Dec 2026
+- Pop-ups at the top now sit 8px below the top bar instead of over it, so the back button and title stay clear.
+
 ## trial-b164 · 23 Dec 2026
 - Cancelled games: a soft red strip under the top bar says it's cancelled, why, and what happens to your money, and stays while you scroll. It replaces the box in the page.
 
