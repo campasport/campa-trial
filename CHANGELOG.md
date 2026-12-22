@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b125 · 22 Dec 2026
+
+- TRIAL: the Campa globe is refreshed everywhere: lines about a sixth thicker and the curved inner lines a little shorter, on the opening screen (globe a quarter smaller there), the questionnaire and the app icons.
+
 ## trial-b124 · 22 Dec 2026
 
 - TRIAL: pop-ups no longer have a line on top. They fade in rising a little, and swipe or tap still closes them. Undo in a pop-up is now a white button with a green outline.
