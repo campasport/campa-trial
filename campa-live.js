@@ -541,8 +541,11 @@ window.addEventListener("load", function () {
     const ua = navigator.userAgent || "";
     let apple = false; try { apple = !!(window.ApplePaySession && ApplePaySession.canMakePayments && ApplePaySession.canMakePayments()); } catch (e) {}
     const google = !apple && /Android/i.test(ua);
-    if (row.accepts_card && apple) methods.push(["apple", "Apple Pay", "Pay with Face ID or Touch ID. You're in straight away."]);
-    if (row.accepts_card && google) methods.push(["google", "Google Pay", "Pay with your phone. You're in straight away."]);
+    /* One-tap Apple Pay and Google Pay (option B, Joseph Spanti, 23 Dec 2026): the wallet's own button sits at the
+       top of Join and pay, ready to tap, and opens the phone's sheet straight away. The spot is held and the payment
+       set up after Face ID, so there's no second screen. Card and PayID sit under "or pay another way". */
+    const wal = row.accepts_card && price > 0 ? (apple ? "apple" : google ? "google" : null) : null;
+    const walName = wal === "apple" ? "Apple Pay" : "Google Pay";
     if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
     /* Campa credit is a switch, as Uber Eats does it, on to start with (Joseph Spanti, 22 Dec 2026).
@@ -550,13 +553,14 @@ window.addEventListener("load", function () {
        and picking one turns the switch off, so the credit is kept. When it covers part, the
        rest is paid below. */
     const fullCr = price > 0 && myCredit >= price;
-    let pm = fullCr ? null : methods[0] ? methods[0][0] : null;
+    let pm = fullCr || wal ? null : methods[0] ? methods[0][0] : null;
     let useCredit = myCredit > 0;
+    const Q = { el: null, amt: 0, base: 0 };   // the wallet button's amount, kept in step with the credit switch
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
     const isCardish = (k) => k === "card" || k === "apple" || k === "google";
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)} a spot</span></div></div>
       ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my Campa credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
-      <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p><div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
+      <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal ? `<div id="lpWal" class="lpwal"><div class="lpexpress"><div id="lpQuickLoad">${payLoad(`Loading ${walName}`, 1)}</div><div id="lpQuickIn" class="cwait"></div></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>` : ""}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
       <div class="lpsum" id="lpSum" hidden></div>
       <div id="lpPayid" class="hidden"></div></div>`;
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as Campa credit.</p>`;
@@ -580,6 +584,17 @@ window.addEventListener("load", function () {
       const er = document.getElementById("lpErr"); if (er) er.hidden = true;
       const box = document.getElementById("lpPayid");
       box.classList.toggle("hidden", covered || pm !== "payid");
+      if (wal) {
+        /* With the credit covering the game, the wallet pays the full price and the credit is kept. */
+        const wb = covered ? price : r, wf = svcFee(wb), wAmt = wb + wf;
+        const note = document.getElementById("lpWalNote");
+        if (note) note.textContent = covered
+          ? `${money(wAmt / 100)} in total (${money(wb / 100)} plus a ${money(wf / 100)} service fee). Your credit stays for later.`
+          : `${money(wAmt / 100)} in total (${money(wb / 100)} plus a ${money(wf / 100)} service fee). You're in straight away.`;
+        const or = document.getElementById("lpWalOr"); if (or) or.hidden = covered;
+        if (Q.el && Q.amt !== wAmt) { try { Q.el.update({ amount: wAmt }); } catch (e) {} }
+        Q.amt = wAmt; Q.base = wb;
+      }
       const fee = svcFee(r), total = r + fee;
       /* With the credit covering the game, the other ways show the full price they'd cost. */
       const base = covered ? price : r;
@@ -587,7 +602,7 @@ window.addEventListener("load", function () {
       const sum = document.getElementById("lpSum");
       sum.hidden = covered || !isCardish(pm);
       if (!sum.hidden) sum.innerHTML = `<div><span>Game</span><b>${money(price / 100)}</b></div>${useCredit && r < price ? `<div><span>Paid with Campa credit</span><b>${money((price - r) / 100)}</b></div>` : ""}<div><span>Service fee</span><b>${money(fee / 100)}</b></div><div class="tot"><span>Total</span><b>${money(total / 100)}</b></div><p>Paying by PayID instead has no service fee.</p>`;
-      go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
+      go.textContent = covered ? "Join with credit" : !pm ? "Choose a way to pay" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
         if (payid === null) { box.innerHTML = payLoad("Getting the PayID", 1); const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
@@ -636,7 +651,111 @@ window.addEventListener("load", function () {
         toast(`You're in. ${org} will tick you off when your transfer lands.`);
       } catch (e) { go.disabled = false; await draw(); const er = document.getElementById("lpErr"); if (er) { er.textContent = word(e); er.hidden = false; } }
     };
+    /* The wallet button at the top. If this phone can't use it, it goes and Card is picked instead. */
+    const quickOff = () => {
+      const w = document.getElementById("lpWal"); if (w) w.hidden = true;
+      if (!pm && !fullCr) { pm = methods[0] ? methods[0][0] : null; draw(); }
+    };
+    async function quickWallet() {
+      const mine = document.getElementById("lpQuickIn");
+      try { await loadStripe(); } catch (e) { quickOff(); return; }
+      if (!mine || !mine.isConnected) return;
+      // Model B: the payment is on Campa's own Stripe account, so no stripeAccount.
+      const stripe = window.Stripe(C.stripePublishableKey, { locale: "en-AU" });
+      const els = stripe.elements({ mode: "payment", amount: Q.amt, currency: "aud", paymentMethodTypes: ["card"], appearance: STRIPE_LOOK, loader: "never" });
+      Q.el = els;
+      const express = els.create("expressCheckout", {
+        buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
+        buttonType: { applePay: "plain", googlePay: "plain" },
+        paymentMethods: { applePay: wal === "apple" ? "always" : "never", googlePay: wal === "google" ? "always" : "never", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
+      });
+      let answered = false;
+      const answer = (pmx) => {
+        if (answered || pmx === undefined) return;
+        answered = true;
+        const v = pmx && pmx[wal === "apple" ? "applePay" : "googlePay"];
+        if (!(v === true || !!(v && v.available))) { quickOff(); return; }
+        const l = document.getElementById("lpQuickLoad"); if (l) l.remove();
+        mine.classList.remove("cwait"); mine.classList.add("cin");
+        /* Stripe can say a wallet is ready and then never draw its button. */
+        setTimeout(() => { if (mine.isConnected && mine.getBoundingClientRect().height < 30 && !(L.card && L.card.paying)) quickOff(); }, 5000);
+      };
+      express.on("availablepaymentmethodschange", (ev) => answer(ev ? ev.paymentMethods : undefined));
+      express.on("ready", (ev) => answer(ev ? ev.availablePaymentMethods : undefined));
+      express.on("loaderror", () => { answered = true; quickOff(); });
+      /* The phone's sheet shows the game and the service fee, adding up to what's charged. */
+      express.on("click", (ev) => {
+        if (L.card && (L.card.paying || L.card.live)) return;
+        const partial = rest() > 0 && useCredit && rest() < price;
+        ev.resolve({ lineItems: [{ name: partial ? `${g.title} (after your credit)` : g.title, amount: Q.base }, { name: "Service fee", amount: Q.amt - Q.base }] });
+      });
+      /* After Face ID: hold the spot and set up the payment, then take it. Every way out answers the wallet. */
+      express.on("confirm", async (ev) => {
+        const failW = () => { try { ev.paymentFailed({ reason: "fail" }); } catch (e) {} };
+        if (L.card && (L.card.paying || L.card.live)) { failW(); return; }
+        const covered = rest() === 0, want = Q.amt;
+        const x = document.getElementById("payClose"), er = document.getElementById("lpErr");
+        const showErr = (m) => { if (er) { er.textContent = m; er.hidden = false; } };
+        L.card = { live: true, paying: true, done: false };
+        go.disabled = true; if (x) x.disabled = true;
+        const unlock = () => { L.card.paying = false; if (x) x.disabled = false; };
+        let out;
+        try {
+          const sub = await els.submit(); if (sub && sub.error) throw sub.error;
+          out = await fn("pay-for-game", { game_id: GID, use_credit: covered ? false : useCredit, mode: "in_app" });
+        } catch (e) {
+          failW(); unlock(); L.card.live = false;
+          if (String((e && (e.code || e.message)) || "").includes("game_full")) {
+            closePay(); await wait("Updating the game", settle);
+            toast("The last spot went while you were paying, so you weren't charged. Join the waitlist to get the next one.", "warn");
+            return;
+          }
+          await draw(); showErr(word(e)); return;
+        }
+        if (out.already_in) {
+          failW(); unlock(); L.card.live = false;
+          closePay(); await wait("Updating the game", settle);
+          toast(out.paid_with_credit ? "You're in, paid with credit." : "You're already in.");
+          return;
+        }
+        if (!out.client_secret || out.account || out.amount !== want) {
+          failW(); unlock();
+          /* A host still on their own Stripe account: their payment can't be taken here, so the wallet comes on the next screen. */
+          if (out.client_secret && out.account) { await cardStep(g, out, wal); return; }
+          await wait("Letting go of your spot", releaseCard); await draw();
+          showErr(out.amount && out.amount !== want ? `The total is now ${money(out.amount / 100)}. Check it and try again.` : WORDS.generic);
+          return;
+        }
+        let res;
+        try {
+          res = await stripe.confirmPayment({ elements: els, clientSecret: out.client_secret, redirect: "if_required",
+            confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1` } });
+        } catch (e) { console.error("Wallet payment:", e && e.message); res = { error: { message: word(e) } }; }
+        if (res.error) {
+          failW(); unlock();
+          await wait("Letting go of your spot", releaseCard); await draw();
+          showErr(res.error.message || WORDS.generic);
+          return;
+        }
+        L.card.done = true; L.card.live = false;
+        go.textContent = "Confirming your spot…";
+        let ok = false;
+        for (let i = 0; i < 6 && !ok; i++) {
+          try { ok = !!(await fn("pay-for-game", { game_id: GID, verify: true })).paid; } catch (e) {}
+          if (!ok) await sleep(1500);
+        }
+        unlock();
+        closePay(); await wait("Updating the game", settle);
+        try { replyFx("in"); } catch (e) {}
+        toast(ok ? "Paid. You're going. Your receipt is in your email." : "Payment received. Your spot will show as paid shortly.");
+      });
+      express.mount("#lpQuickIn");
+      /* Slow connections: a note at 10 seconds, and Card instead at 30. */
+      setTimeout(() => { const l = document.getElementById("lpQuickLoad"); if (!answered && l) { const t = l.querySelector(".lpload span:last-child"); if (t) t.textContent = `Still loading ${walName}. A slow connection can take a little longer.`; } }, 10000);
+      setTimeout(() => { if (!answered && mine.isConnected) { answered = true; quickOff(); } }, 30000);
+    }
     draw();
+    if (wal) quickWallet();
     document.getElementById("payBg").classList.remove("hidden");
     const pop = document.getElementById("payPop"); pop.classList.remove("hidden"); pop.focus({ preventScroll: true });
   }
