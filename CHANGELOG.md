@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: game card spacing is evened out: 16 from the photo to the title, 8 between the title, date and place, 16 to the going line and 16 to the bottom of the card. The price and "0 going" now sit on the same line. Cards are a little shorter.
+
 ## trial-b105 · 22 Dec 2026
 
 - TRIAL: the price on game cards and in the bar at the bottom of a game page is back in Inter (bold 16 on the card, bold 20 in the bar), so every price in the app uses the same font. It stays at the bottom right of the card.

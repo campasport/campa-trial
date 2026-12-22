@@ -4491,6 +4491,17 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 .rinfo b.bprice{font-family:var(--body);font-size:20px;line-height:23px;font-variation-settings:normal;letter-spacing:0}
 /* Card price at the bottom right: Inter bold 16, one step above the 13 and 14 lines and under the 20 title. */
 .ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--body);font-size:16px;line-height:24px;font-weight:700;font-variation-settings:normal;letter-spacing:0;color:var(--text-strong)}
+/* Card spacing, option A "16 outside, 8 inside" (Joseph, 22 Dec 2026). Gaps are the space you see, with text trimmed to its capitals and baseline:
+   photo to title 16, title to date 8, date to place 8, place to the going row 16, going row to the card's bottom 16 (the same as the 16 side margin).
+   The margins below are those gaps less each line's built-in leading, measured in the browser. "0 going" and the price share one baseline. */
+.ecard h3{margin-top:10.6px;margin-bottom:-.8px}
+.ecard .lvl{margin-top:-1.8px}
+.ecard .going{margin-top:4.6px;align-items:baseline}
+.ecard .going .stack{align-self:center}
+.ecard{padding-bottom:10px}
+/* With faces in the going row, the 24px faces are its top and bottom edge, so the 16 is measured to them. */
+.ecard:has(.going .stack span) .going{margin-top:11px}
+.ecard:has(.going .stack span){padding-bottom:16px}
 /* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
 .mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}
 @media (prefers-reduced-motion:reduce){.mapwrap .gmap{transition:none}}
