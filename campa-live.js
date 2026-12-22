@@ -96,6 +96,7 @@ window.addEventListener("load", function () {
     too_many_copies: "That's a lot of new games in one day. Try again tomorrow.",
     no_way_to_pay: "The game you're copying has no way to pay set up, so the copy has to be free.",
     bad_details: "Something in the form couldn't be saved. Check the venue and cover, then try again.",
+    bad_night: "How the night runs couldn't be saved. Check each row, then try again.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -209,6 +210,8 @@ window.addEventListener("load", function () {
     ag.cancelled = !!g.cancelled;
     if (g.title) ag.title = g.title;
     if (g.description) ag.desc = g.description;
+    /* How the night runs, once a host has set it in Edit game or Duplicate game (22 Dec 2026). */
+    if (g.details && typeof nightOk === "function" && nightOk(g.details.night)) ag.night = g.details.night;
     /* The date and time come from the server, so a moved or repeated game shows its real day.
        The app's calendar counts days from this week's Monday (real date, 17 Dec 2026). */
     if (g.starts_at) {
@@ -313,6 +316,7 @@ window.addEventListener("load", function () {
     if (det.level && say(det.level, 60) !== from.level) { g.level = say(det.level, 60); delete g.lvl; }
     if (/^[a-z]{2,20}$/.test(det.vibe || "")) g.vibe = det.vibe;
     if (det.dur >= 15 && det.dur <= 720) g.dur = Math.round(det.dur);
+    if (typeof nightOk === "function" && nightOk(det.night)) g.night = det.night;
     if (Array.isArray(det.photos)) {
       const ps = det.photos.filter((x) => x && /^img\/ev\/[a-z0-9_-]{1,60}\.webp$/.test(x.src || "")).slice(0, 5)
         .map((x) => +x.w > 0 ? { src: x.src, w: +x.w, px: +x.px || 0, py: +x.py || 0 } : { src: x.src });
@@ -843,7 +847,7 @@ window.addEventListener("load", function () {
   function buildDraw(shuffle) {
     const ids = going().map((b) => b.user_id), keep = {};
     ids.forEach((id) => { const b = list.find((x) => x.user_id === id); keep[id] = LEVEL[id]; LEVEL[id] = lvNum(b && b.profiles && b.profiles.tennis_level) + (shuffle ? Math.random() * 0.9 : 0); });
-    const pl = planTeams({ id: "draw", sport: "tennis", in: ids });
+    const pl = planTeams({ id: "draw", sport: "tennis", in: ids, night: (agNow() || {}).night });
     ids.forEach((id) => { if (keep[id] === undefined) delete LEVEL[id]; else LEVEL[id] = keep[id]; });
     return { rounds: pl.rounds, bench: pl.bench, built: new Date().toISOString() };
   }
@@ -861,6 +865,8 @@ window.addEventListener("load", function () {
     const ag = agNow(); if (!isHostLive || !loaded || !row || row.cancelled || !ag || hasEnded(ag) || window.__liveCourtEdit === APP_ID) return;
     const ids = going().map((b) => b.user_id), n = ids.length;
     if (!courtDraft) { if (n >= 4) { courtDraft = Object.assign(buildDraw(false), { auto: true, base: null }); saveDraft(); } return; }
+    /* The number of rounds changed in Edit game (How the night runs, 22 Dec 2026): start the courts again by level. */
+    if (typeof nightRounds === "function" && courtDraft.rounds && courtDraft.rounds.length !== nightRounds(ag) && n >= 4) { courtDraft = Object.assign(buildDraw(false), { auto: true, base: null }); saveDraft(); return; }
     if (!n || (n < 4 && !shared())) return;
     const key = [...ids].sort().join("|"), rk = (cs, ri) => [...cs.flatMap((c) => [...(c.A || []), ...(c.B || [])]), ...((courtDraft.bench || [])[ri] || [])].sort().join("|");
     if (courtDraft.rounds.length && courtDraft.rounds.every((cs, ri) => rk(cs, ri) === key)) return;
@@ -941,10 +947,10 @@ window.addEventListener("load", function () {
     let h = `<div class="teams lteams">`;
     if (rounds.length > 1) h += `<div class="rseg" role="tablist" aria-label="Rounds">${rounds.map((_, ri) => `<button type="button" role="tab" data-lround="${ri}" aria-selected="${ri === viewRound}">Round ${ri + 1}<small>${rt(ri)}</small></button>`).join("")}</div>`;
     /* Wednesday's Round 1: three matches with the same partner (Joseph Spanti, 22 Dec 2026). */
-    const pr = typeof pairsRound === "function" && pairsRound(ag, viewRound);
-    if (viewMatch >= R1_MATCHES) viewMatch = 0;
-    if (pr) h += `<div class="rseg mseg" role="tablist" aria-label="Matches in Round 1">${Array.from({ length: R1_MATCHES }, (_, m) => `<button type="button" role="tab" data-lmatch="${m}" aria-selected="${m === viewMatch}">Match ${m + 1}<small>${(() => { try { return matchTime(ag, 0, m); } catch (e) { return ""; } })()}</small></button>`).join("")}</div>`;
-    const cs = pr ? matchCourts(rounds[viewRound] || [], viewMatch) : (rounds[viewRound] || []);
+    const mn = typeof matchesIn === "function" ? matchesIn(ag, viewRound) : 1, pr = mn > 1;
+    if (viewMatch >= mn) viewMatch = 0;
+    if (pr) h += `<div class="rseg mseg" role="tablist" aria-label="Matches in Round ${viewRound + 1}">${Array.from({ length: mn }, (_, m) => `<button type="button" role="tab" data-lmatch="${m}" aria-selected="${m === viewMatch}">Match ${m + 1}<small>${(() => { try { return matchTime(ag, viewRound, m); } catch (e) { return ""; } })()}</small></button>`).join("")}</div>`;
+    const cs = pr ? matchCourts(ag, viewRound, rounds[viewRound] || [], viewMatch) : (rounds[viewRound] || []);
     const myCi = host ? -1 : cs.findIndex((c) => [...(c.A || []), ...(c.B || [])].includes(meId));
     let lead = "", more = "";
     cs.forEach((c, ci) => {
@@ -958,7 +964,7 @@ window.addEventListener("load", function () {
     /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
     if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
     if (!host && myCi < 0 && bn.includes(meId)) h += `<p class="rule">You sit out this round. You're first on next round.</p>`;
-    h += `<p class="rule">${pr ? "Keep your partner for the 3 matches in Round 1. Each match you move court and play a new pair. Round 2 has new partners." : "Partners rotate each round, so nobody plays with the same partner twice."}</p></div>`;
+    h += `<p class="rule">${pr ? esc(nightRule(ag, viewRound)) : "Partners rotate each round, so nobody plays with the same partner twice."}</p></div>`;
     return h;
   }
   /* Edit courts opens MAIN's screen: Ask Campa, drag or tap to swap, Undo, Cancel or Save.
@@ -1476,6 +1482,7 @@ window.addEventListener("load", function () {
      anyone has paid. A new time sends everyone booked in an alert. The place stays as set,
      because the map and courts are built around it. */
   const bne = (iso) => { const d = new Date(new Date(iso).getTime() + 10 * 36e5); return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) }; };
+  const egAg = () => games.find((x) => x.id === APP_ID);
   VIEWS.editgame = function () {
     if (!row) return { title: "Edit game", html: skFields("Loading the game", 4) };
     const inNow = list.filter((b) => b.status === "in").length;
@@ -1498,6 +1505,7 @@ window.addEventListener("load", function () {
         ${kpHTML()}
         <p class="hint" id="egCount"></p>
         ${row.venue ? `<p class="hint">Where it's played: ${esc(row.venue)}</p>` : ""}
+        ${egAg() && typeof nightFormHTML === "function" ? nightFormHTML(egAg().night) : ""}
         <button type="button" class="btn btn-primary" id="egSave" style="width:100%;margin-top:16px">Save changes</button>`,
       after() {
         const $ = (id) => document.getElementById(id), c = $("egCount");
@@ -1506,6 +1514,9 @@ window.addEventListener("load", function () {
         const over = () => kpText(K.read()).length - 300;
         const cnt = () => { const o = over(); c.textContent = o > 0 ? `${o} letter${o === 1 ? "" : "s"} too long. Shorten the summary or a point.` : ""; };
         K = kpWire(knowOf(current), cnt); cnt(); $("kpList").addEventListener("input", cnt);
+        const nb = $("nightBox");
+        if (nb) nightWire(nb, () => { const [h, m] = ($("egTime").value || "18:00").split(":").map(Number); return { time: t12(h * 60 + m), dur: (egAg() || {}).dur || 90 }; });
+        if (nb) $("egTime").addEventListener("change", () => nb.dispatchEvent(new Event("change")));
         $("egSave").onclick = async () => {
           const title = $("egTitle").value.trim(), cap = parseInt($("egCap").value, 10);
           const pr = $("egPrice").value.trim().replace(/^\$/, ""), cents = Math.round(parseFloat(pr) * 100);
@@ -1516,6 +1527,12 @@ window.addEventListener("load", function () {
           if (!anyPaid && !(/^\d{1,3}(\.\d{1,2})?$/.test(pr) && cents <= 20000)) return toast(WORDS.bad_price, "warn");
           if (K.check()) return;
           if (over() > 0) { cnt(); c.scrollIntoView({ block: "center", behavior: "smooth" }); return toast(WORDS.bad_description, "warn"); }
+          /* How the night runs: all of it or none of it. A game that already has a night can't be emptied here. */
+          let night = null;
+          if (nb) { const nr = nightRead(nb), had = !!(egAg() && egAg().night);
+            if (nr.miss) return fieldError(nr.miss, "Choose this to set out how the night runs.");
+            if (!nr.night && had) return fieldError(nb.querySelector('[data-night="r"]'), "Choose how the night runs.");
+            if (nr.night && JSON.stringify(nr.night) !== JSON.stringify((egAg() || {}).night || null)) night = nr.night; }
           const iso = new Date(`${$("egDate").value}T${$("egTime").value}:00+10:00`).toISOString();
           if (new Date(iso).getTime() <= Date.now()) return toast(WORDS.bad_time, "warn");
           const moved = new Date(iso).getTime() !== new Date(row.starts_at).getTime();
@@ -1525,6 +1542,7 @@ window.addEventListener("load", function () {
             const done = busy("Saving");
             try {
               const { error } = await db.rpc("host_edit_game", args); if (error) throw error;
+              if (night) { const r2 = await db.rpc("host_set_night", { p_game: GID, p_night: night }); if (r2.error) throw r2.error; const ag = egAg(); if (ag) ag.night = night; }
               await sync();
               toast(moved ? "Saved. Everyone booked in has been told the new time." : "Saved.");
               if (stack.length && stack[stack.length - 1].type === "editgame") { stack.pop(); route(); }
@@ -1562,6 +1580,7 @@ window.addEventListener("load", function () {
   };
   /* Post game: the database makes the copy, with its hosts and nobody in it, then the app adds it and opens it. */
   async function postCopy(src, hosts, f) {
+    let nightLater = false;
     const det = { place: { name: f.place.name.slice(0, 120), street: f.place.street.slice(0, 120), area: f.place.area.slice(0, 120) }, level: f.level, vibe: f.vibe, dur: f.dur };
     if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
     try {
@@ -1571,6 +1590,8 @@ window.addEventListener("load", function () {
         // It may have been posted just before the connection dropped, so bring it in and say so.
         if (error) { if (/already_copied/.test(error.message || "")) { await waitForSync(); await syncAll(); } throw error; }
         const r = Array.isArray(data) ? data[0] : data;
+        /* How the night runs goes on the new game in a second step. If it fails the game is still posted, and the host can set it in Edit game. */
+        if (f.night) { const r2 = await db.rpc("host_set_night", { p_game: r.id, p_night: f.night }); if (!r2.error) r.details = Object.assign({}, r.details || {}, { night: f.night }); else nightLater = true; }
         const d = (await fetchGame(r.id).catch(() => null)) || { g: r, bk: [], hl: hosts, host: true, payee: r.payee_id || r.host_id };
         await waitForSync();
         addCopy(r); switchTo(r.app_no); applyGame(d);
@@ -1578,7 +1599,7 @@ window.addEventListener("load", function () {
       });
       renderHome(); try { renderPeople(); } catch (x) {}
       stack.pop(); push({ type: "game", id: app });
-      toast("Game posted. Share it to your group.");
+      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : "Game posted. Share it to your group.", nightLater ? "warn" : undefined);
       setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
     } catch (e) { toast(word(e), "warn"); }
   }
