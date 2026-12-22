@@ -71,6 +71,8 @@
 .lhtx,.lhset{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-secondary);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;flex-wrap:wrap;cursor:default}
 .lhset{cursor:pointer;flex-wrap:nowrap}.lhset>.i{width:20px;height:20px;color:var(--text-quaternary);flex:none}
 .lhcard>.lhtx:last-child,.lhcard>.lhset:last-child{border-bottom:0}
+/* The last player showing has no line under it: a hidden "No player matches" note comes after it (23 Dec 2026). */
+.lhplist>.lhrow:not(:has(~ .lhrow:not(.hidden))){border-bottom:0}
 .lhtx .main,.lhset .main{flex:1;min-width:0}
 .lhtx .main b,.lhset .main b{display:block;font-size:var(--text-md);font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhtx .main span,.lhset .main span{display:block;font-size:var(--text-sm);color:var(--text-tertiary)}

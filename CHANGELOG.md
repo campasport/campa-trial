@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b160 · 23 Dec 2026
+
+- Payments: no line under the last player in the list.
+
 ## trial-b159 · 23 Dec 2026
 
 - Join and pay: one-tap Apple Pay and Google Pay. The phone's own button sits at the top and opens its sheet straight away; the spot is held after Face ID. Card and PayID sit under "or pay another way". If the last spot goes while paying, nobody is charged.
