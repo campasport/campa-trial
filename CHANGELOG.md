@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b144 · 22 Dec 2026
+
+- TRIAL: Cameron's profile banner is Joseph's wall court photo, and host profiles no longer show the hidden second-week live game (Wed 13 Jan), the same as Home.
+
 ## trial-b143 · 22 Dec 2026
 
 - TRIAL: Edit game on a live game: on iPhone the Day and Start time boxes fit side by side again, so the page no longer slides sideways.

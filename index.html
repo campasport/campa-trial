@@ -6822,12 +6822,12 @@ const HOSTS={
   'James Deacon':{area:'Gold Coast',role:'Organiser',cover:'img/ev/st-james-group.jpg'},/* the group's night out, Joseph's photo (22 Dec 2026) */
   'Nicole M':{area:'Gold Coast',role:'Host'},
   'Shan':{area:'Gold Coast',role:'Host'},
-  'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-tennis-17.webp'}
+  'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-cameron-court.jpg'}/* Joseph's pick, a wall court (22 Dec 2026) */
 };
 const following=new Set(['Tom','Mia']); /* two already followed, so the Following list has something in it */
 const FOLLOWERS=['Jo','Priya','Lou','Ava','Ella','Noah','Grace','Liam','Ben'];
 function hostGroups(n){return groups.filter(g=>g.organiser===n).concat(invites.filter(v=>v.from===n&&!groups.some(g=>g.name===v.group)).map(v=>({name:v.group,sport:v.sport,members:v.members,privacy:'Private',invite:true})));}
-function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)).sort((a,b)=>a.day-b.day);}
+function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)&&!isLater(g)).sort((a,b)=>a.day-b.day);}/* the second week stays hidden on profiles too, as on Home (Joseph, 22 Dec 2026) */
 function hostSports(n){return [...new Set(hostGroups(n).flatMap(g=>gSports(g)))];}
 /* Venue and organiser pages open on a cover photo: the venue's own court photo, or the
    organiser's main group photo, with their logo or face half over it (Joseph, 6 Dec 2026). */
