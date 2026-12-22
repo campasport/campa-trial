@@ -586,7 +586,7 @@ window.addEventListener("load", function () {
       go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
-        if (payid === null) { box.innerHTML = skFields("Getting the PayID", 1); const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
+        if (payid === null) { box.innerHTML = payLoad("Getting the PayID", 1); const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
         const ref = `${(typeof me !== "undefined" && me.first) || ""} ${(typeof me !== "undefined" && me.last) || ""}`.trim() || "Your name";
         box.innerHTML = payid
           ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(r / 100)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
@@ -690,8 +690,10 @@ window.addEventListener("load", function () {
     if (pop && pop.classList.contains("hidden") && L.card && L.card.live && !L.card.paying) wait("Letting go of your spot", releaseCard);
   }).observe(document.getElementById("payPop"), { attributes: true, attributeFilter: ["class"] });
 
-  /* While Stripe's card boxes load: a grey outline the same size as the real form, so the sheet is never blank and doesn't jump (Joseph Spanti, 21 Dec 2026). */
-  const CARD_SKEL = `<div class="lpskel" id="lpSkel"><span class="sr-only" role="status">Loading the secure card form</span><i class="sk l" aria-hidden="true"></i><i class="sk f" aria-hidden="true"></i><div class="two" aria-hidden="true"><i class="sk l"></i><i class="sk l"></i><i class="sk f"></i><i class="sk f"></i></div></div>`;
+  /* While the payment parts load: a spinning wheel with words saying what's loading, the same size as the
+     real form so nothing jumps. A grey outline alone wasn't clear enough for paying (Joseph Spanti, 22 Dec 2026). */
+  const payLoad = (t, small) => `<div class="lpload${small ? " sm" : ""}" role="status"><span class="lbspin" aria-hidden="true"></span><span>${esc(t)}</span></div>`;
+  const CARD_SKEL = `<div id="lpSkel">${payLoad("Loading the secure card form")}</div>`;
   async function cardStep(g, out, via) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
@@ -700,7 +702,7 @@ window.addEventListener("load", function () {
     L.card = { live: true, paying: false, done: false };
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
       <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
-      ${wallet ? `<div id="lpExpress" class="lpexpress"><div id="lpWalletLoad"><span class="sr-only" role="status">Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}</span><i class="sk lpskw" aria-hidden="true"></i></div><div id="lpExpressIn" class="cwait"></div></div>` : ""}
+      ${wallet ? `<div id="lpExpress" class="lpexpress"><div id="lpWalletLoad">${payLoad(`Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}`, 1)}</div><div id="lpExpressIn" class="cwait"></div></div>` : ""}
       ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard">Pay by card instead</button>` : ""}
       <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}">${CARD_SKEL}<div id="lpCardIn" class="cwait"></div></div>
       <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;

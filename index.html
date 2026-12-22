@@ -1043,6 +1043,10 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lpor[hidden]{display:none}
 .lpcard{min-height:160px;margin:0 0 12px;position:relative}
 .lpexpress{position:relative}.lpskw{height:48px;border-radius:24px}
+/* Payment parts loading: wheel and words, centred, same height as what's coming (Joseph Spanti, 22 Dec 2026). */
+.lpload{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:153px;background:var(--bg-primary);color:var(--text-secondary);font-size:15px;font-weight:500;line-height:1.4;text-align:center}
+.lpload .lbspin{width:28px;height:28px}.lpload.sm{flex-direction:row;gap:10px;min-height:48px}.lpload.sm .lbspin{width:20px;height:20px;border-width:2.5px}
+.lpcard:has(.lpload){overflow:hidden;min-height:153px}
 /* Grey outline of Stripe's card boxes while they load, same size as the real ones (Joseph Spanti, 21 Dec 2026). */
 .lpskel{display:flex;flex-direction:column;position:relative;z-index:1;background:var(--bg-primary)}.lpcard:has(.lpskel){overflow:hidden;min-height:153px}
 /* The real form loads in place behind the outline: browsers don't draw what's off the screen, so it came up blank. */
@@ -5066,7 +5070,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612231000"></script>
+<script src="campa-live.js?v=202612221435"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',

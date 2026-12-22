@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b109 · 22 Dec 2026
+
+- TRIAL: in Join and pay, a spinning wheel with words now shows while the card form, Apple Pay, Google Pay or the PayID load ("Loading the secure card form"), instead of only a grey outline.
+
 ## trial-b108 · 22 Dec 2026
 
 - TRIAL: game cards have a thin line under the place line, separating the game details from who is going and the price. Spacing is now 16 from the photo to the title, 10 to the date, 8 to the place, 10 either side of the line and 16 to the bottom, measured to the full letters so the date and place lines no longer feel cramped.
