@@ -729,27 +729,33 @@ window.addEventListener("load", function () {
       const express = elements.create("expressCheckout", {
         buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
         buttonType: { applePay: "plain", googlePay: "plain" },
-        layout: { maxColumns: 1, maxRows: 2, overflow: "never" },
+        /* No layout setting (22 Dec 2026): this layout (one column, two rows, overflow never) stopped Stripe
+           ever answering, so Apple Pay and Google Pay always said they didn't load. One wallet shows on a phone anyway. */
         paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
       });
       const wname = via === "apple" ? "Apple Pay" : "Google Pay";
       let answered = false;
       const noWallet = (msg) => { if (answered) return; answered = true; const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showCard(); if (msg) toast(msg, "warn"); };
       const uc = document.getElementById("lpUseCard"); if (uc) uc.onclick = () => answered ? showCard() : noWallet("");   // works while the wallet is still loading
-      express.on("ready", (ev) => {
-        if (answered) return;
-        const any = ev && ev.availablePaymentMethods && Object.values(ev.availablePaymentMethods).some(Boolean);
+      /* Stripe says which wallets this phone can use, in either event (newer Stripe uses the second). */
+      const answer = (pm) => {
+        if (answered || pm === undefined) return;
+        const any = pm && Object.values(pm).some((v) => v === true || (v && v.available));
         if (!any) return noWallet(`${wname} isn't set up on this phone, so pay by card here.`);
         answered = true;
         const wl = document.getElementById("lpWalletLoad"); if (wl) wl.remove();
         const w = document.getElementById("lpExpressIn"); if (w) { w.classList.remove("cwait"); w.classList.add("cin"); }
-      });
+      };
+      express.on("availablepaymentmethodschange", (ev) => answer(ev ? ev.paymentMethods : undefined));
+      express.on("ready", (ev) => answer(ev ? ev.availablePaymentMethods : undefined));
       express.on("loaderror", () => noWallet(`${wname} didn't load, so pay by card here.`));
       express.on("confirm", () => pay());
       express.mount("#lpExpressIn");
       // Never leave someone waiting with nothing to press.
       const mineIn = document.getElementById("lpExpressIn");
-      setTimeout(() => { if (!answered && mineIn && mineIn.isConnected && L.card.live && !L.card.paying) noWallet(`${wname} didn't load, so pay by card here.`); }, 15000);
+      /* Slow connections get longer (30 seconds), with a note at 10, and Pay by card instead is there all along. */
+      setTimeout(() => { const wl = document.getElementById("lpWalletLoad"); if (!answered && wl) { const t = wl.querySelector(".lpload span:last-child"); if (t) t.textContent = `Still loading ${wname}. A slow connection can take a little longer.`; } }, 10000);
+      setTimeout(() => { if (!answered && mineIn && mineIn.isConnected && L.card.live && !L.card.paying) noWallet(`${wname} didn't load, so pay by card here.`); }, 30000);
     }
     const card = elements.create("payment", {
       layout: { type: "tabs" },
