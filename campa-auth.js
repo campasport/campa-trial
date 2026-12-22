@@ -26,7 +26,8 @@
     not_authorised: "Sign-in emails aren't switched on yet. Tell the organiser.",
     bad_code: "That code didn't work. Check the latest email, or send a new code.",
     expired: "That code didn't work or has run out. Check the latest email, or send a new code.",
-    offline: "Can't reach Campa. Check your connection and try again.",
+    offline: "No internet connection. Check your connection and try again.",
+    server: "Something went wrong on Campa's side. Please try again.",
     not_signed_in: "You've been signed out. Put your email in again.",
     name_missing: "Add your first and last name.",
     name_chars: "Names can only use letters, spaces, hyphens and apostrophes.",
@@ -56,7 +57,8 @@
     if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
     if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
     if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
-    if (/failed to fetch|network/.test(m)) return "offline";
+    /* Only "no internet" when the phone says it's offline; online, Campa's server failed (Joseph Spanti, 23 Dec 2026). */
+    if (/failed to fetch|network/.test(m)) return navigator.onLine === false ? "offline" : "server";
     if (/token|otp|invalid/.test(c + m)) return "bad_code";
     return "generic";
   }
@@ -64,7 +66,7 @@
     const m = String((e && e.message) || "");
     const k = Object.keys(WORDS).find((w) => m.includes(w));
     if (k) return k;
-    return /failed to fetch|network/i.test(m) ? "offline" : "generic";
+    return /failed to fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic";
   }
 
   const api = {

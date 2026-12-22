@@ -73,7 +73,8 @@ window.addEventListener("load", function () {
     too_many_messages: "That's a lot of messages at once. Try again in a few minutes.",
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
-    offline: "Can't reach Campa. Check your connection and try again.",
+    offline: "No internet connection. Check your connection and try again.",
+    server: "Something went wrong on Campa's side. Please try again.",
     remainder_too_small: "The rest is under 50c. Pay it by PayID instead.",
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $500.",
@@ -102,7 +103,9 @@ window.addEventListener("load", function () {
   const word = (e) => {
     const m = String((e && (e.code || e.message)) || e || "");
     const k = Object.keys(WORDS).find((w) => m.includes(w));
-    return WORDS[k || (/fetch|network/i.test(m) ? "offline" : "generic")];
+    /* A request that never got a readable answer is only "no internet" when the phone says it's offline.
+       Online, it means Campa's server failed (Joseph Spanti, 23 Dec 2026). */
+    return WORDS[k || (/fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic")];
   };
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
@@ -563,12 +566,24 @@ window.addEventListener("load", function () {
       <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal ? `<div id="lpWal" class="lpwal"><div class="lpexpress"><div id="lpQuickLoad">${payLoad(`Loading ${walName}`, 1)}</div><div id="lpQuickIn" class="cwait"></div></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>` : ""}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
       <div class="lpsum" id="lpSum" hidden></div>
       <div id="lpPayid" class="hidden"></div></div>`;
-    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint">Can't make it? Drop out at least ${cut} hours before and what you paid comes back as Campa credit.</p>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint" id="lpDrop"></p>`;
     f.classList.remove("hidden");
     document.getElementById("payPop").classList.add("pop-split");
     const go = document.getElementById("lpGo");
     const draw = async () => {
       const r = rest(), covered = r === 0;
+      /* The drop-out line follows the game's own drop-out setting (Joseph Spanti, 23 Dec 2026). Paid all in
+         credit, it comes back as credit whatever the setting. PayID has no service fee, so nothing to say about it. */
+      const dl = document.getElementById("lpDrop");
+      if (dl) {
+        const pol = row.dropout_policy, onFee = !(useCredit && covered) && pm !== "payid";
+        const head = `Can't make it? Drop out at least ${cut} hours before and `;
+        dl.textContent = (useCredit && covered) || (pol !== "refund" && pol !== "choice")
+          ? head + "what you paid comes back as Campa credit."
+          : pol === "refund"
+            ? head + `${hostFirst} refunds the game price.` + (onFee ? " The service fee isn't refunded." : "")
+            : head + "choose Campa credit or a refund of the game price.";
+      }
       const cr = document.getElementById("lpCredit");
       if (cr) {
         cr.setAttribute("aria-checked", String(useCredit));
