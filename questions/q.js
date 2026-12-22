@@ -86,6 +86,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const I = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     tick: '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
@@ -159,15 +160,15 @@
     return `<div class="qwrap"><div class="qbody">
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
+      ${q.link && !q.card ? `<a class="openlink" href="${q.link}" target="_blank" rel="noopener">Open the app in a new tab ${I.open}</a>` : ""}
       ${q.card ? `<figure class="tcard"><img src="${q.card}" alt="${esc(q.cardAlt || "")}" width="631" height="490"><figcaption>${esc(q.cap || "")}</figcaption></figure>
-      <a class="btn btn-open" href="${q.link}" target="_blank" rel="noopener">${esc(q.linkText || "Open your test game")} ${I.next}</a>
+      <a class="btn btn-open" href="${q.link}" target="_blank" rel="noopener">${esc(q.linkText || "Open your test game")} ${I.open}</a>
       ${q.sign ? `<p class="hint">${esc(q.sign)}</p>` : ""}` : ""}
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
       ${q.kinds ? `<dl class="kinds">${q.kinds.map((k) => `<div${k === "test" ? ' class="on"' : ""}><dt>${esc(KINDS[k][0])}</dt><dd>${esc(KINDS[k][1])}</dd></div>`).join("")}</dl>` : ""}
       ${q.tasks ? `<p class="lead">Things to try:</p><ol class="tasks">${q.tasks.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
       ${q.after ? `<p class="lead${q.card ? " ask" : ""}">${esc(q.after)}</p>` : ""}
       ${q.sign && !q.card ? `<p class="hint">${esc(q.sign)}</p>` : ""}
-      ${q.link && !q.card ? `<p class="hint"><a href="${q.link}" target="_blank" rel="noopener">${/game=/.test(q.link) ? "Open your test game" : "Open the app in a new tab"}</a></p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
       <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>

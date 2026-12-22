@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b133 · 22 Dec 2026
+
+- TRIAL: in the organiser questionnaire, "Open the app in a new tab" sits right under the question's title, a little bigger, with an open icon. The Open your test game button has the same icon.
+- TRIAL: the test game card picture in the questionnaire is half the width of the page, so it no longer fills a wide screen.
+
 ## trial-b132 · 22 Dec 2026
 
 - TRIAL: in the organiser questionnaire's ways to pay, "Campa credit" is now "Past refund/credit".

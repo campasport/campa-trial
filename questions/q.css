@@ -72,9 +72,12 @@ h2{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.005em}
 .tasks{margin:4px 0 0;padding-left:20px;font-size:17px;line-height:26px;color:var(--ink)}
 .tasks li::marker{color:var(--mint);font-weight:700}
 .tcard{margin:20px 0 0}
-.tcard img{display:block;width:100%;height:auto;border-radius:20px}
+.tcard img{display:block;width:50%;min-width:240px;max-width:100%;height:auto;border-radius:16px}
 .tcard figcaption{font-size:15px;line-height:22px;color:var(--soft);margin-top:8px}
 a.btn.btn-open{display:flex;width:100%;margin-top:16px;background:none;border:2px solid var(--mint);color:var(--mint);text-decoration:none}
+a.btn.btn-open svg{width:20px;height:20px}
+.openlink{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:18px;line-height:26px;font-weight:600;color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.openlink svg{flex:none;width:18px;height:18px}
 a.btn.btn-open:hover{background:rgba(168,239,216,.08)}
 .body{margin-top:26px}
 
