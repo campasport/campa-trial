@@ -4862,7 +4862,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   <section class="screen hidden" id="tab-calendar" aria-label="Calendar">
     <div class="pagehead"><h1 class="page">Calendar</h1><div class="hdact"><button class="icon-btn" id="cfiltBtn" aria-label="Filter calendar" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="cfiltBadge"></span></button></div></div>
     <div class="calsticky">
-    <div class="calbar"><h2 id="calTitle">This week</h2>
+    <div class="calbar"><h2 id="calTitle"></h2>
       <div class="viewtog" role="group" aria-label="Calendar layout">
         <button id="vAgenda" aria-pressed="true" aria-label="Week and list"><svg class="i sm" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></button>
         <button id="vMonth" aria-pressed="false" aria-label="Month"><svg class="i sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></button>
@@ -10945,6 +10945,12 @@ function gamesOn(d){
 }
 const CM0=TODAY_D.getMonth()+(TODAY_D.getFullYear()-AY)*12; /* this month, counted from January of this week's year */
 let calWeek=0, calMonth=CM0;
+/* Calendar title (Joseph Spanti, 22 Dec 2026, BOTH): one month and a short year, "November ’26",
+   in both views, the same as MAIN. A week across two months takes the month holding most of its
+   days (its Thursday's). 12 months back and 12 forward; the arrows grey out at each end. */
+const CAL_SPAN_W=52, CAL_SPAN_M=12;
+function calFmt(d){return `${MONTHS[d.getMonth()]} ’${String(d.getFullYear()).slice(2)}`;}
+function calWkTitle(w0){return calFmt(new Date(w0.getFullYear(),w0.getMonth(),w0.getDate()+3));}
 let groupJoinFx=null;
 /* Week view: the week strip stays pinned under "This week", and the day you're looking at in the list is the
    one picked in the strip, as you scroll or when you tap a day (Joseph Spanti, 19 Dec 2026). */
@@ -10982,11 +10988,11 @@ function renderCalendar(){
   cfPaint();
   const grid=document.getElementById('calGrid');
   if(calView==='agenda'){
-    const w0=new Date(AY,AM,AD+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-8?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWeek===0?'This week':calWeek===1?'Next week':calWeek===-1?'Last week':`Week of ${w0.getDate()} ${MON3[w0.getMonth()]}`}<button class="navb" id="calNext" aria-label="Next week"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
+    const w0=new Date(AY,AM,AD+calWeek*7);document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous week" ${calWeek<=-CAL_SPAN_W?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calWkTitle(w0)}<button class="navb" id="calNext" aria-label="Next week" ${calWeek>=CAL_SPAN_W?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
     grid.innerHTML=calPane('agenda',calWeek,calMonth,calSel);
   } else {
     const first=new Date(AY,calMonth,1), start=(first.getDay()+6)%7, days=new Date(AY,calMonth+1,0).getDate(), mName=MONTHS[first.getMonth()]+' '+first.getFullYear();
-    document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous month" ${calMonth>CM0-2?'':'disabled'}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${mName}<button class="navb" id="calNext" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
+    document.getElementById('calTitle').innerHTML=`<button class="navb" id="calPrev" aria-label="Previous month" ${calMonth>CM0-CAL_SPAN_M?'':'disabled'}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>${calFmt(first)}<button class="navb" id="calNext" aria-label="Next month" ${calMonth<CM0+CAL_SPAN_M?'':'disabled'}><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`;
     grid.innerHTML=calPane('month',calWeek,calMonth,calSel);
   }
   calFx(_pk,_nk,_ph);
@@ -11005,8 +11011,8 @@ function renderCalendar(){
   {const sc=document.getElementById('tab-calendar');if(sc&&!sc._spy){sc._spy=1;sc.addEventListener('scroll',()=>requestAnimationFrame(calSpy),{passive:true});}}
   requestAnimationFrame(calSpy);
   const pv=document.getElementById('calPrev'),nx=document.getElementById('calNext');
-  if(pv)pv.onclick=()=>{if(calView==='agenda')calWeek=Math.max(-8,calWeek-1);else calMonth=Math.max(CM0-1,calMonth-1);calSel=null;renderCalendar();};
-  if(nx)nx.onclick=()=>{if(calView==='agenda')calWeek=Math.min(7,calWeek+1);else calMonth=Math.min(CM0+3,calMonth+1);calSel=null;renderCalendar();};
+  if(pv)pv.onclick=()=>{if(calView==='agenda')calWeek=Math.max(-CAL_SPAN_W,calWeek-1);else calMonth=Math.max(CM0-CAL_SPAN_M,calMonth-1);calSel=null;renderCalendar();};
+  if(nx)nx.onclick=()=>{if(calView==='agenda')calWeek=Math.min(CAL_SPAN_W,calWeek+1);else calMonth=Math.min(CM0+CAL_SPAN_M,calMonth+1);calSel=null;renderCalendar();};
 }
 
 /* Calendar motion. Arrows slide the dates the way you are going; opening the month
