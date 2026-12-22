@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b114 · 22 Dec 2026
+
+- TRIAL: on a phone without the wallet, the pay step no longer shows an empty space. Stripe also reports its Link button, which Campa turns off, and the app took that as Apple Pay or Google Pay. It now checks for the wallet by name and goes to the card form.
+
 ## trial-b113 · 22 Dec 2026
 
 - TRIAL: Apple Pay and Google Pay load again. One button layout setting stopped Stripe ever answering, so both always fell back to the card form. If a wallet is slow, the wheel now says it's still loading at 10 seconds and waits up to 30 before offering the card form. Pay by card instead works the whole time.

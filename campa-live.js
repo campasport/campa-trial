@@ -740,7 +740,9 @@ window.addEventListener("load", function () {
       /* Stripe says which wallets this phone can use, in either event (newer Stripe uses the second). */
       const answer = (pm) => {
         if (answered || pm === undefined) return;
-        const any = pm && Object.values(pm).some((v) => v === true || (v && v.available));
+        /* Only this wallet counts: Stripe also reports Link, which Campa turns off. */
+        const v = pm && pm[wname === "Apple Pay" ? "applePay" : "googlePay"];
+        const any = v === true || !!(v && v.available);
         if (!any) return noWallet(`${wname} isn't set up on this phone, so pay by card here.`);
         answered = true;
         const wl = document.getElementById("lpWalletLoad"); if (wl) wl.remove();
