@@ -6233,6 +6233,14 @@ const TIMES=[['upcoming','Upcoming'],['today','Today'],['tomorrow','Tomorrow'],[
 
 /* Shared month calendar (Untitled UI date picker pattern). Dates are day offsets from Mon 9 Nov 2026. */
 const CAL_BASE=new Date(AY,AM,AD),CAL_MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+/* Monthly repeats: the nth weekday of the month (or the last, when the date falls in its last 7 days), as an offset from CAL_BASE. */
+const NTH=['1st','2nd','3rd','4th'];
+function monthlyRule(off){const d=new Date(CAL_BASE);d.setDate(d.getDate()+off);const last=d.getDate()+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return {d,wd:d.getDay(),n:last?-1:Math.ceil(d.getDate()/7)};}
+function monthlyLabel(off){const r=monthlyRule(off);return (r.n<0?'last':NTH[r.n-1])+' '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][r.wd];}
+function monthlyOff(off,k){const r=monthlyRule(off),y=r.d.getFullYear(),m=r.d.getMonth()+k;let t;
+  if(r.n<0){t=new Date(y,m+1,0);while(t.getDay()!==r.wd)t.setDate(t.getDate()-1);}
+  else{t=new Date(y,m,1);while(t.getDay()!==r.wd)t.setDate(t.getDate()+1);t.setDate(t.getDate()+7*(r.n-1));}
+  return Math.round((t-CAL_BASE)/864e5);}
 function monthCal(el,sel,onPick,maxOff=90){
   const sd=new Date(CAL_BASE);sd.setDate(sd.getDate()+sel);let m0=new Date(sd.getFullYear(),sd.getMonth(),1);
   const minM=new Date(CAL_BASE.getFullYear(),CAL_BASE.getMonth(),1),mx=new Date(CAL_BASE);mx.setDate(mx.getDate()+maxOff);const maxM=new Date(mx.getFullYear(),mx.getMonth(),1);
@@ -9633,13 +9641,13 @@ const VIEWS={
           ${live?`<div class="frow fixed">${FI('star')}<span class="fl">Hosts</span><span class="fv">${esc(live.hosts||'You')}</span></div>`:`<button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>`}
         </div>
         ${isEdit||live?'':`<div class="fgroup">
-          ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks']],'none')}</select>`)}
+          ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks'],['m','Every month']],'none')}</select>`)}
           <div id="repeatMore" class="hidden">
-          ${frow('stop','Stop repeating',`<select name="stop">${opts([['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']],'0')}</select>`)}
+          ${frow('stop','Stop repeating',`<select name="stop" id="stopSel">${opts([['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']],'0')}</select>`)}
           ${frow('send','Send invite',`<select name="invite">${opts([['0','When posted'],['1','1 day before'],['2','2 days before'],['3','3 days before'],['7','1 week before']],'3')}</select>`)}
           </div>
         </div>
-        <p class="fnote hidden" id="repeatNote">Each week's invite goes out at 9am on the day you choose. Players can't see or reply to a week until then. You can edit or cancel any single week.</p>`}
+        <p class="fnote hidden" id="repeatNote"><span id="repeatWhen"></span>Each <span id="repeatUnit">week</span>'s invite goes out at 9am on the day you choose. Players can't see or reply to a <span id="repeatUnit3">week</span> until then. You can edit or cancel any single <span id="repeatUnit2">week</span>.</p>`}
         ${live?'':`<div class="fgroup">
           ${frow('min','Needs at least',`<select name="minp">${opts([['0','No minimum'],['2','2 players'],['4','4 players'],['6','6 players'],['8','8 players'],['10','10 players']],v.edit&&v.edit.minp!=null&&!isNaN(v.edit.minp)?String(v.edit.minp):(RACKET[grp0.sport]?'4':'0'))}</select>`)}
         </div>
@@ -9760,11 +9768,15 @@ const VIEWS={
           applySport();};
         const dateVal=document.getElementById('dateVal'),dateRow=document.getElementById('dateRow'),dateCal=document.getElementById('dateCal');
         const setDate=()=>{dateVal.textContent=dateLabel(di);};setDate();
-        monthCal(dateCal,di,o=>{di=o;setDate();},live?TODAY+56:90);
+        monthCal(dateCal,di,o=>{di=o;setDate();if(typeof mUnit==='function')mUnit();},live?TODAY+56:90);
         const toggleExp=(btn,panel,open)=>{open=open??panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);btn.setAttribute('aria-expanded',open);};
         dateRow.onclick=()=>toggleExp(dateRow,dateCal);
         const rs=document.getElementById('repeatSel');
-        if(rs)rs.onchange=()=>{const on=rs.value!=='none';repeat=on;document.getElementById('repeatMore').classList.toggle('hidden',!on);document.getElementById('repeatNote').classList.toggle('hidden',!on);};
+        /* Every month repeats on the same weekday of the month, such as the 2nd Wednesday, or the last one when the date is in a month's last week (Joseph Spanti, 23 Dec 2026). */
+        const mUnit=()=>{const on=rs&&rs.value==='m';const w=document.getElementById('repeatWhen');if(w)w.textContent=on?`Repeats on the ${monthlyLabel(di)} of each month. `:'';
+          ['repeatUnit','repeatUnit2','repeatUnit3'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=on?'month':'week';});
+          const ss=document.getElementById('stopSel');if(ss&&ss.dataset.unit!==(on?'m':'w')){const keep=ss.selectedIndex;ss.dataset.unit=on?'m':'w';ss.innerHTML=opts(on?[['3','After 3 months'],['6','After 6 months'],['12','After 12 months'],['0','Never']]:[['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']]);ss.selectedIndex=keep;}};
+        if(rs)rs.onchange=()=>{const on=rs.value!=='none';repeat=on;document.getElementById('repeatMore').classList.toggle('hidden',!on);document.getElementById('repeatNote').classList.toggle('hidden',!on);mUnit();};
         const costRow=document.getElementById('costRow'),showCost=open=>toggleExp(costRow,document.getElementById('costBox'),open);costRow.onclick=()=>showCost();
         /* Hosts: you plus any organisers or session leads of the group. Each one added is asked to confirm. */
         let hosts=v.edit&&v.edit.hosts?v.edit.hosts.map(h=>Object.assign({},h)):[];
@@ -9893,13 +9905,13 @@ const VIEWS={
           toast('Game updated. Players who replied have been told.');stack.pop();route();return;}
         const g=Object.assign({id:nextId++,in:['You'],maybe:[],wait:[],mine:'in',series:repeat},base);
         PAY[g.id]=cost==='free'?{mode:'free'}:{mode:cost,amt:Math.max(0,+f.get('amt')||0),bank:costBank||undefined,paid:['You'],pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
-        const step=repeat?+f.get('repeat'):0,count=repeat?(+f.get('stop')||12):1,inv=repeat?+f.get('invite'):0;
+        const monthly=repeat&&f.get('repeat')==='m',step=repeat&&!monthly?+f.get('repeat'):0,count=repeat?(+f.get('stop')||12):1,inv=repeat?+f.get('invite'):0;
         if(inv)g.inviteDays=inv;
-        games.push(g); if(repeat){for(let w=1;w<count;w++){const c=Object.assign({},g,{id:nextId++,week:g.week+w*step,in:['You'],maybe:[],wait:[],mine:'in',seriesOf:g.id,hosts:hosts.length?hosts.map(h=>Object.assign({},h)):undefined});PAY[c.id]=Object.assign({},PAY[g.id],{paid:['You'],pending:[]});games.push(c);}}
+        games.push(g); if(repeat){for(let w=1;w<count;w++){const off=monthly?monthlyOff(di,w):null,c=Object.assign({},g,{id:nextId++,week:monthly?Math.floor(off/7):g.week+w*step,day:monthly?off%7:g.day,in:['You'],maybe:[],wait:[],mine:'in',seriesOf:g.id,hosts:hosts.length?hosts.map(h=>Object.assign({},h)):undefined});PAY[c.id]=Object.assign({},PAY[g.id],{paid:['You'],pending:[]});games.push(c);}}
         const pend=hosts.filter(h=>h.st==='pending');if(pend.length)setTimeout(()=>{games.filter(x=>x.id===g.id||x.seriesOf===g.id).forEach(x=>(x.hosts||[]).forEach(h=>{if(pend.some(p=>p.n===h.n))h.st='yes';}));toast(`${pend[0].n} accepted. They can now help run this game.`);if(current&&(current.id===g.id||current.seriesOf===g.id))renderDetail();renderHome();},5000);
         const sched=games.filter(x=>(x.id===g.id||x.seriesOf===g.id)&&isSched(x)).length;
         renderHome(); stack.pop(); push({type:'game',id:g.id});
-        toast(!repeat?'Game posted. Share it to your group.':sched?`Posted. ${count-sched} week${count-sched===1?' is':'s are'} open now; the rest go out ${inv} day${inv>1?'s':''} before each game.`:`Posted for the next ${count} ${step===2?'fortnights':'weeks'}. Share it to your group.`);
+        toast(!repeat?'Game posted. Share it to your group.':sched?`Posted. ${count-sched} ${monthly?'month':'week'}${count-sched===1?' is':'s are'} open now; the rest go out ${inv} day${inv>1?'s':''} before each game.`:`Posted for the next ${count} ${monthly?'months':step===2?'fortnights':'weeks'}. Share it to your group.`);
         setTimeout(()=>openShare({type:'game',id:g.id}),500);};}};
   },
   'create-group'(){

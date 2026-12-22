@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b155 · 23 Dec 2026
+
+- New game: Repeat has Every month, on the same weekday of the month (such as the 2nd Wednesday).
+
 ## trial-b154 · 23 Dec 2026
 
 - Pop-ups at the bottom have a close X at the right end, and Undo is underlined words beside it.
