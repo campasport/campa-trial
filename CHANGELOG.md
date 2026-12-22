@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b118 · 22 Dec 2026
+
+- TRIAL: the green Pay and join button no longer shows under the Apple Pay or Google Pay button. It belongs to the card form and comes back when you choose Pay by card instead.
+
 ## trial-b117 · 22 Dec 2026
 
 - TRIAL: game cards a little tighter: 16 from the photo to the title, 10 to the date, 8 to the place, 10 to the going line and 16 to the bottom.
