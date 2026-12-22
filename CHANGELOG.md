@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b162 · 23 Dec 2026
+- Get game alerts: the strip under the top bar is now grey, with the green Turn on.
+
 ## trial-b161 · 23 Dec 2026
 - Typing a message: the pop-up and chat sheets now sit above the phone's keyboard instead of behind it.
 
