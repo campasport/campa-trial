@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b167 · 23 Dec 2026
+- Edit game on a live game opens the same page as New game, with Finishes, Level, Vibe and Cover. The group and venue stay fixed.
+
 ## trial-b166 · 23 Dec 2026
 - Join and pay: inside the last 24 hours, the drop-out line says you get your money back only if someone from the waitlist takes your spot, instead of "drop out at least 24 hours before".
 
