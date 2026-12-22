@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b103 · 22 Dec 2026
+
+- TRIAL: in Join and pay, Campa credit is a switch, on to start with, and every way to pay always shows. When your credit covers the game you can still pick Apple Pay, card or PayID instead, which turns the switch off and keeps your credit. The price breakdown shows "Paid with Campa credit" with the amount, no minus sign.
+
 ## trial-b102 · 22 Dec 2026
 
 - TRIAL: initials in photo circles are smaller in the small circles (about a third of the circle), so two-letter initials like SA and PR no longer look squashed. Big circles barely change.
