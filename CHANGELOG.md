@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- BOTH: New game, Edit game and Duplicate game have How the night runs: rounds, matches in each round, Partners (Same partner or Swap partners), games per match and scoring. The courts, match times and Things to know follow from it. Every court now changes between rounds, and last round's partners don't share a court again. Wednesday games keep their set-up, and Round 2 now shows its 3 matches on the court.
+
 ## trial-b153 · 23 Dec 2026
 
 - BOTH: New game and Edit game: Things to know is one main text box, then a tick list (Item 1, + Add item). Nothing is moved into the list by itself, and anything left empty doesn't show on the game page.

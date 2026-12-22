@@ -2560,6 +2560,11 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .teams .rseg button[aria-selected="true"] small{color:var(--text-on-brand);opacity:.85}
 /* Wednesday's Round 1 matches sit under the round switch, lighter, so the two switches read as round, then match (22 Dec 2026). */
 .teams .rseg.mseg{background:var(--grey-100);border-color:transparent;margin:-4px 0 12px}
+/* How the night runs, in New game, Edit game and Duplicate game (22 Dec 2026). */
+.nightgrp .frow.nprt{padding-left:44px}
+.nightgrp .frow.hidden,.nightcard.hidden,#nightBox.hidden{display:none}
+.nightcard{display:flex;flex-direction:column;gap:4px;background:var(--green-50);border:1px solid var(--green-300);border-radius:var(--radius-lg,16px);padding:var(--space-4,16px);margin:0 0 var(--space-group,24px);font-size:var(--text-sm);line-height:1.45;color:var(--text-primary)}
+.nightcard b{font-size:var(--text-md)}.nightcard small{color:var(--text-secondary);margin-top:4px}
 .teams .rseg.mseg button[aria-selected="true"]{background:var(--bg-primary);color:var(--text-primary);box-shadow:0 0 0 1px var(--border-secondary)}
 .teams .rseg.mseg button[aria-selected="true"] small{color:var(--text-tertiary);opacity:1}
 .courtsend{margin:14px 0 4px}
@@ -6156,7 +6161,7 @@ function keyPoints(text){const sum=[],pts=[],tidy=x=>{x=x.replace(/^[-*•·]\s*
   return {sum:sum.join(' '),pts};}
 const KNOW={
   sun:{pts:['All levels welcome','Courts and balls are included in the price']},
-  wed:{sum:'Ask us if you would like help with the rules and scoring.',pts:['Arrive by 5:15pm','Main courts, not the senior courts','5 to 6 matches of 4 games, one serve each','Level: about 7 in 10 serves and returns in play'],skip:/balanced by level/i},
+  wed:{sum:'Ask us if you would like help with the rules and scoring.',pts:['Arrive by 5:15pm','Main courts, not the senior courts','One serve each','Level: about 7 in 10 serves and returns in play'],skip:/balanced by level/i},
   mon:{sum:'We can point you towards coaching, or other nights in the community that suit your level.',pts:['Level: about 6 in 10 serves and returns in play','Know the rules and scoring']},
   tue:{sum:'Each week we send a message in the group asking who is available to play.',pts:['Match play on grass courts','Shan announces the player list by Monday']},
   fri:{sum:'We stay at the club afterwards for dinner and drinks. Bring friends, partners and kids.',pts:['Arrive by 5:50pm','3 matches of 4 games, one with each player on your court','Short deuce: the second deuce is a golden point','Round 1 at 6:00pm, round 2 at 6:50pm','We also play on the Miami Seniors courts next door']},
@@ -6195,7 +6200,8 @@ function kpWire(k0,changed){const L=document.getElementById('kpList'),S=document
   S.value=k0.sum||'';(k0.pts||[]).forEach(p=>A.before(row(p)));fit();
   return {read,fit,check(){return false;}};}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
-  const k=knowOf(g),pts=k.pts.concat(gr.filter(r=>!k.pts.includes(r)&&!(k.skip&&k.skip.test(r))));
+  /* How the night runs adds its own ticks after the host's points (22 Dec 2026). */
+  const k=knowOf(g),pts=k.pts.concat(nightTicks(g),gr.filter(r=>!k.pts.includes(r)&&!(k.skip&&k.skip.test(r))));
   const ds=k.sum?`<div class="dawrap ksum"><p class="dbody dabout clamp" id="dAbout">${esc(k.sum)}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div>`:'';
   if(!pts.length&&!notes.length&&!ds)return '';
   return `${pts.length||ds?`<h2 class="dsec">Things to know</h2>${ds}${pts.length?rulesList(pts):''}`:''}${notes.length?`<details class="grules gtk"${g.notes?' open':''}><summary>Good to know <span style="font-weight:400;color:var(--text-secondary)">${notes.length} note${notes.length===1?'':'s'} for this game</span></summary>${rulesList(notes)}</details>`:''}`;}
@@ -6741,7 +6747,7 @@ const TRIAL_GAME=8;
        only, first on Home, never to players. The sample names are not real people. */
     {...T,id:3001,week:3,test:true,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
-    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
+    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
@@ -6757,10 +6763,10 @@ const TRIAL_GAME=8;
     {...T,id:2002,week:3,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'t-tuesday-hit',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     /* Wednesday 6 Jan (16 Dec 2026): Cameron's night is live now, no longer a preview. */
-    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
+    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     /* Wednesday 13 Jan: the second live Wednesday. */
-    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
+    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
@@ -7358,7 +7364,7 @@ function cdSegs(h){if(h<=0)return '<span class="seg now"><b>On now</b></span>';
   return cdParts(h).map(([n,u],i)=>`<span class="seg"><b>${i?String(n).padStart(2,'0'):n}</b><small>${u}</small></span>`).join('');}
 function cdSpoken(h){if(h<=0)return 'Happening now';return 'Starts in '+cdParts(h).filter(([n])=>n).map(([n,u])=>n+' '+u).join(' ');}
 function addMins(t,m){const x=/^(\d+):(\d+)(am|pm)$/.exec(t);if(!x)return t;let mm=((+x[1]%12)+(x[3]==='pm'?12:0))*60+(+x[2])+m;mm=((mm%1440)+1440)%1440;const h=Math.floor(mm/60),mi=mm%60;return `${h%12||12}:${String(mi).padStart(2,'0')}${h<12?'am':'pm'}`;}
-function nightPlan(g){const roster=[...g.in].sort().join('|');if(teamPlan&&teamPlan.gid===g.id&&teamPlan.roster===roster)return teamPlan;return planTeams(g);}
+function nightPlan(g){const roster=[...g.in].sort().join('|');if(teamPlan&&teamPlan.gid===g.id&&teamPlan.roster===roster&&teamPlan.rounds.length===nightRounds(g))return teamPlan;return planTeams(g);}
 function myRounds(g){
   if(!RACKET[g.sport]||!g.in.includes('You')||g.in.length<(PER_SIDE[g.sport]||4))return null;
   const pl=nightPlan(g),step=Math.round((g.dur||90)/pl.rounds.length);
@@ -7366,10 +7372,10 @@ function myRounds(g){
     for(let ci=0;ci<courts.length;ci++){const c=courts[ci],a=c.A.includes('You'),b=c.B.includes('You');
       if(a||b)return {ri,mi,t,court:ci+1,partner:(a?c.A:c.B).filter(x=>x!=='You'),opp:a?c.B:c.A,courts:courts.length};}
     return {ri,mi,t,court:null,partner:[],opp:[],courts:courts.length};};
-  /* Wednesday's Round 1 is three matches with the same partner (22 Dec 2026), one line each. */
+  /* A round with several matches (How the night runs, 22 Dec 2026) gets one line per match. */
   return pl.rounds.flatMap((courts,ri)=>{const t=addMins(g.time,ri*step);
-    if(!pairsRound(g,ri))return [one(courts,ri,t)];
-    return Array.from({length:R1_MATCHES},(_,m)=>one(matchCourts(courts,m),ri,addMins(t,m*Math.round(step/R1_MATCHES)),m));});
+    const mn=matchesIn(g,ri);if(mn<2)return [one(courts,ri,t)];
+    return Array.from({length:mn},(_,m)=>one(matchCourts(g,ri,courts,m),ri,addMins(t,m*Math.round(step/mn)),m));});
 }
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const GEAR={tennis:'racquet',badminton:'racquet',padel:'padel racket',pickleball:'paddle'};
@@ -7403,7 +7409,7 @@ function nightHTML(g){
   if(rs){
     body=rs.map(r=>r.court?`<div class="nround"><div class="ncourt"><small>${unit}</small><b>${r.court}</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):'')+' · ':''}${r.t}</b>${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}</div></div>`
       :`<div class="nround"><div class="ncourt off"><small>Rest</small><b>–</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):'')+' · ':''}${r.t}</b><span>Sitting out this round. You're first back on court next round.</span></div></div>`).join('')
-      +(rs.length>1?`<p class="nempty">${rs.some(r=>r.mi!=null)?'Same partner for the 3 matches in Round 1, a new pair and court each match. New court-mates in Round 2.':'New court-mates every round.'}</p>`:'')
+      +(rs.length>1?`<p class="nempty">${rs.some(r=>r.mi!=null)?esc([...new Set(rs.filter(r=>r.mi!=null).map(r=>r.ri))].map(ri=>nightRule(g,ri)).join(' ')):'New court-mates every round.'}</p>`:'')
       +`<button type="button" class="btn btn-secondary btn-block nmapbtn" id="nightMap"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Show me on the court map</button>`;
   } else if(RACKET[g.sport]){
     body=`<p class="nempty">Your court and court-mates appear here once ${PER_SIDE[g.sport]||4} players are in.</p>`;
@@ -7535,6 +7541,8 @@ function openCourtMap(g,ri=0){
   let rs=myRounds(g);
   if(!rs&&(isHost(g)||(window.__campaIsHost&&(g.id===TRIAL_GAME||(window.__campaLiveApps||[]).includes(g.id))))&&teamPlan&&teamPlan.gid===g.id)rs=teamPlan.rounds.map((courts,i)=>({ri:i,t:roundTime(g,i),court:null,partner:[],opp:[],courts:courts.length,host:true}));
   if(!rs)return;shareOpener=document.activeElement;
+  /* ri comes in as a round. With several matches in a round the list has one entry per match, so start on its first match. */
+  {const k=rs.findIndex(x=>x.ri===ri);ri=k<0?0:k;}
   const look=VENUE_LOOK[venueOf(g).name]||{};
   const v=look.layout?look:(VENUES.find(x=>x.area===g.venue)||{});const N=Math.max(v.courts||4,...rs.map(r=>r.courts));
   document.getElementById('shareTitle').textContent='Court map';document.getElementById('sharePop').classList.add('cmpop');
@@ -7566,7 +7574,7 @@ function openCourtMap(g,ri=0){
       ${rs.length>1?`<div class="cmrnd${rs.length>2?' more':''}"><div class="cmrrow" id="cmRounds" role="group" aria-label="Round">${rs.map((x,xi)=>{const lb=x.mi!=null?`R${x.ri+1} match ${x.mi+1}`:`Round ${x.ri+1}`;return `<button type="button" data-cmr="${xi}" aria-pressed="${xi===ri}" aria-label="Round ${x.ri+1}${x.mi!=null?', match '+(x.mi+1):''}, ${x.t}">${lb}<small>· ${esc(x.t)}</small></button>`;}).join('')}</div></div>`:''}
       ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):''):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
       ${r.host?`<div class="cmwrap">${svg}<div class="cmlegend"><span><i class="grp"></i>Courts in this game</span><span><i class="meet"></i>Meet point</span></div></div>`:'<div class="c3stage" id="c3Stage"></div>'}
-      ${(()=>{const cs0=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[],cs=r.mi!=null?matchCourts(cs0,r.mi):cs0;if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
+      ${(()=>{const cs0=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[],cs=r.mi!=null?matchCourts(g,r.ri,cs0,r.mi):cs0;if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
         const bn=((teamPlan.bench||[])[r.ri])||[];
         return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
       ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees these courts with their own one highlighted.</p>`:`
@@ -8818,17 +8826,72 @@ let teamPlan=null, teamPick=null, teamRound=0, teamEdit=false, teamUndo=[], team
 const COURT_NAMES={'Southport':['Centre court','Court 2','Court 3','Back court']};
 function courtName(g,ci){const k=g&&g.venue,u=RACKET[g.sport]?'Court':g.sport==='golf'?'Group':'Game';const n=(COURT_NAMES[k]||[])[ci];return n&&n.trim()?n:`${u} ${ci+1}`;}
 function roundTime(g,ri){const n=(teamPlan&&teamPlan.rounds.length)||1;return addMins(g.time,ri*Math.round((g.dur||90)/n));}
-/* Wednesday Round 1, the way Cameron runs it (Joseph Spanti, 22 Dec 2026, TRIAL, Wednesday games only): the pairs
-   Campa picks stay together for 3 matches. Each match the pairs on one side move up a court and the pairs on the
-   other side move down, so everyone plays a new pair on a new court. Only Match 1 is saved: Matches 2 and 3 follow
-   from it, so editing, sharing and the database stay as they are. */
-const R1_MATCHES=3;
-const pairsRound=(g,ri)=>!!(g&&g.pairs3&&ri===0);
-function matchCourts(courts,m){const n=courts.length;if(!m||n<2)return courts;
-  /* With 2 or 4 courts, both sides moving would bring back a pair you've already played, so only one side moves. */
+/* How the night runs (Joseph Spanti, 22 Dec 2026, option A, BOTH). A game can carry night:
+   {r:[{m:3,p:'keep'},{m:3,p:'swap'}], g:'4', s:'short'}: one entry per round with its number of matches and, when a round
+   has 2 or more, how partners work ('keep': same partner, new court and new pair each match, as Wednesday's Round 1;
+   'swap': four stay on one court and swap partners each match), then games per match and scoring. Only each round's
+   first match is saved in the court draw: the later matches follow from it, so editing and sharing work as before.
+   A game with no night keeps the old set-up: 2 rounds for racquet sports, 1 match each. */
+const NIGHT_G=[['4','4 games'],['6','6 games'],['set','1 set'],['t15','Timed, 15 minutes']];
+const NIGHT_S=[['short','Short deuce'],['gp','Golden point at deuce'],['adv','Advantage']];
+const NIGHT_P=[['keep','Same partner'],['swap','Swap partners']];
+const nightName=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
+/* Anything that isn't a whole, sensible night is ignored, so a bad save can never break a game page. */
+function nightOk(n){return !!n&&typeof n==='object'&&Array.isArray(n.r)&&n.r.length>=1&&n.r.length<=4
+  &&n.r.every(x=>x&&Number.isInteger(x.m)&&x.m>=1&&x.m<=4&&(x.m<2||x.p==='keep'||x.p==='swap'))
+  &&NIGHT_G.some(x=>x[0]===n.g)&&NIGHT_S.some(x=>x[0]===n.s);}
+const nightOf=g=>g&&nightOk(g.night)?g.night:null;
+const nightRounds=g=>{const n=nightOf(g);return n?n.r.length:(RACKET[g&&g.sport]?2:1);};
+const nightRound=(g,ri)=>{const n=nightOf(g);return n?n.r[ri]||null:null;};
+const matchesIn=(g,ri)=>{const r=nightRound(g,ri);return r&&r.m>1?r.m:1;};
+/* Same partner: each match the pairs on one side move up a court and the pairs on the other side move down, so everyone
+   plays a new pair on a new court. With 2 or 4 courts both moving would bring back a pair already played, so one side moves. */
+function keepCourts(courts,m){const n=courts.length;if(!m||n<2)return courts;
   const md=x=>((x%n)+n)%n,both=n!==2&&n!==4;
   return courts.map((_,j)=>({A:courts[md(j-m)].A,B:courts[both?md(j+m):j].B}));}
-function matchTime(g,ri,m){const n=(teamPlan&&teamPlan.rounds.length)||2;return addMins(roundTime(g,ri),m*Math.round((g.dur||90)/n/R1_MATCHES));}
+/* Swap on the court: the four on a court play with each of the other three once (ab v cd, ac v bd, ad v bc). */
+function swapCourts(courts,m){if(!m)return courts;
+  return courts.map(c=>{const p=[...(c.A||[]),...(c.B||[])];if(p.length!==4)return c;const [a,b,x,y]=p,k=m%3;
+    return k===1?{A:[a,x],B:[b,y]}:k===2?{A:[a,y],B:[b,x]}:{A:[a,b],B:[x,y]};});}
+function matchCourts(g,ri,courts,m){const r=nightRound(g,ri);if(!r||r.m<2||!m)return courts;return r.p==='swap'?swapCourts(courts,m):keepCourts(courts,m);}
+function matchTime(g,ri,m){const n=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds.length)||nightRounds(g);return addMins(roundTime(g,ri),m*Math.round((g.dur||90)/n/matchesIn(g,ri)));}
+const nightRule=(g,ri)=>{const r=nightRound(g,ri);if(!r||r.m<2)return '';
+  return r.p==='swap'?`Round ${ri+1}: ${r.m} matches on your court, with a new partner each match.`:`Round ${ri+1}: keep your partner for ${r.m} matches, with a new court and a new pair each match.`;};
+/* The ticks Campa adds to Things to know from the night, so the host doesn't have to write them. */
+function nightTicks(g){const n=nightOf(g);if(!n)return [];
+  const t=n.r.map((r,ri)=>`${n.r.length>1?`Round ${ri+1}, ${roundTimeOf(g,ri,n.r.length)}: `:''}${r.m} match${r.m>1?'es':''}${r.m>1?(r.p==='swap'?', a new partner each match on your court':', same partner, new court each match'):''}`);
+  const gm={'4':'4 games a match','6':'6 games a match','set':'1 set a match','t15':'Timed matches, 15 minutes each'}[n.g];
+  const sc={short:'Short deuce: the second deuce is a golden point',gp:'Golden point at deuce',adv:'Normal scoring, with advantage'}[n.s];
+  return t.concat([gm,sc]);}
+const roundTimeOf=(g,ri,n)=>addMins(g.time,ri*Math.round((g.dur||90)/n));
+/* The How the night runs rows in New game, Edit game and Duplicate game (Joseph Spanti, 22 Dec 2026, option A).
+   Rounds, matches, games per match and scoring start on Choose. Partners starts on Same partner. */
+function nightFormHTML(n){n=nightOk(n)?n:null;const o=(L,v)=>`<option value=""${v?'':' selected'}>Choose</option>`+L.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${t}</option>`).join('');
+  const R=n?n.r.length:'';let h=`<div id="nightBox"><p class="flabel flreq">How the night runs</p><div class="fgroup nightgrp">`;
+  h+=frow('repeat','Rounds',`<select data-night="r">${o([1,2,3,4].map(i=>[i,String(i)]),R)}</select>`);
+  for(let i=0;i<4;i++){const r=n&&n.r[i];
+    const tag=(html,c)=>html.replace('class="frow"',`class="frow ${c}" data-ri="${i}"`);
+    h+=tag(frow('grid',`Round ${i+1}`,`<select data-night="m">${o([1,2,3,4].map(k=>[k,`${k} match${k>1?'es':''}`]),r?r.m:'')}</select>`),`nrnd${R&&i<R?'':' hidden'}`)
+      +tag(frow('people','Partners',`<select data-night="p">${NIGHT_P.map(([k,t])=>`<option value="${k}"${(r&&r.p||'keep')===k?' selected':''}>${t}</option>`).join('')}</select>`),`nprt${R&&i<R&&r&&r.m>1?'':' hidden'}`);}
+  h+=frow('timer','Games per match',`<select data-night="g">${o(NIGHT_G,n?n.g:'')}</select>`)+frow('check','Scoring',`<select data-night="s">${o(NIGHT_S,n?n.s:'')}</select>`);
+  return h+`</div><div class="nightcard hidden" id="nightCard" aria-live="polite"></div></div>`;}
+/* Reads the rows. Returns the night, null when every row is on Choose, or the first row still to choose. */
+function nightRead(box){const v=k=>[...box.querySelectorAll(`[data-night="${k}"]`)];const rs=+v('r')[0].value;
+  const touched=v('r').concat(v('g'),v('s')).some(x=>x.value)||v('m').some(x=>x.value);
+  if(!touched)return {night:null};
+  if(!rs)return {miss:v('r')[0]};
+  const r=[];for(let i=0;i<rs;i++){const m=+v('m')[i].value;if(!m)return {miss:v('m')[i]};r.push(m>1?{m,p:v('p')[i].value}:{m});}
+  const g=v('g')[0].value,s=v('s')[0].value;if(!g)return {miss:v('g')[0]};if(!s)return {miss:v('s')[0]};
+  return {night:{r,g,s}};}
+/* Shows the rounds asked for, Partners under any round with 2 or more matches, and the night laid out once it's complete. */
+function nightWire(box,timeOf){const paint=()=>{const v=k=>[...box.querySelectorAll(`[data-night="${k}"]`)],rs=+v('r')[0].value;
+    box.querySelectorAll('.nrnd').forEach((el,i)=>el.classList.toggle('hidden',!(i<rs)));
+    box.querySelectorAll('.nprt').forEach((el,i)=>el.classList.toggle('hidden',!(i<rs&&+v('m')[i].value>1)));
+    const res=nightRead(box),card=box.querySelector('#nightCard');
+    if(!res.night){card.classList.add('hidden');return;}
+    const t=timeOf(),g={time:t.time,dur:t.dur,night:res.night};
+    card.innerHTML=`<b>Your night, laid out</b>${nightTicks(g).map(x=>`<span>${esc(x)}</span>`).join('')}<small>These go in Things to know for you.</small>`;card.classList.remove('hidden');};
+  box.addEventListener('change',paint);paint();return paint;}
 let teamMatch=0;
 const lvlOf=n=>LEVEL[n]??3;
 const sideSum=a=>a.reduce((t,n)=>t+lvlOf(n),0);
@@ -8836,7 +8899,8 @@ const sideSum=a=>a.reduce((t,n)=>t+lvlOf(n),0);
 function planTeams(g){
   const k=g.sport, per=PER_SIDE[k]||4, side=per/2;
   const players=[...g.in].sort((a,b)=>lvlOf(b)-lvlOf(a));
-  const rounds=RACKET[k]?2:1, out=[], benches=[];
+  const rounds=nightRounds(g), out=[], benches=[];
+  let prev=players;
   for(let r=0;r<rounds;r++){
     const courts=[];
     /* Round 2 on racquet sports: when there is more than one court, the two middle
@@ -8848,11 +8912,24 @@ function planTeams(g){
        this the bench is taken off the same end of the same sorted list both rounds,
        so the same people sit out twice while the screen tells them each time that
        they are first on next round. */
+    /* Rounds 3 and 4 (a host can set up to 4) carry on from the round before, pairing courts the other way, so
+       nobody gets the same court-mates back. */
     if(r>0){
-      order=players.slice();
+      order=prev.slice();
       const sp=order.length%per;
       if(sp)order=order.slice(-sp).concat(order.slice(0,-sp));
-      if(order.length>=per*2){for(let c=0;c+per*2-1<order.length;c+=per*2){[order[c+1],order[c+per+1]]=[order[c+per+1],order[c+1]];[order[c+2],order[c+per]]=[order[c+per],order[c+2]];}}
+      /* Neighbouring courts swap players. A court left without a partner court (an odd number of courts, or the
+         first court when later rounds pair the other way) swaps with the court next to it, so every court
+         changes (22 Dec 2026). */
+      if(order.length>=per*2){const n=Math.floor(order.length/per),done=new Set(),sw=(a,b)=>{
+          /* One player from each of last round's pairs moves, so no two partners share a court again, which matters
+             most when the next round swaps partners on the court. If last round's courts don't line up, move by place. */
+          const mv=c=>c&&c.A&&c.B&&c.A.length===2&&c.B.length===2?[c.A[1],c.B[1]]:null,ma=mv((out[r-1]||[])[a]),mb=mv((out[r-1]||[])[b]);
+          const ia=ma&&ma.map(n=>order.indexOf(n)),ib=mb&&mb.map(n=>order.indexOf(n)),inC=(i,k)=>i>=k*per&&i<k*per+per;
+          if(ia&&ib&&ia.every(i=>inC(i,a))&&ib.every(i=>inC(i,b))){[0,1].forEach(j=>{[order[ia[j]],order[ib[j]]]=[order[ib[j]],order[ia[j]]];});return;}
+          const x=a*per,y=b*per;[order[x+1],order[y+1]]=[order[y+1],order[x+1]];[order[x+2],order[y]]=[order[y],order[x+2]];};
+        for(let a=r%2?0:1;a+1<n;a+=2){sw(a,a+1);done.add(a);done.add(a+1);}
+        for(let a=0;a<n;a++)if(!done.has(a))sw(a,a>0?a-1:a+1);}
     }
     for(let c=0;c+per-1<order.length;c+=per){
       const grp=order.slice(c,c+per), A=[], B=[];
@@ -8862,7 +8939,7 @@ function planTeams(g){
       grp.forEach((pl,idx)=>((r===0?Math.floor(idx/2)%2===(idx%2):idx%2===0)?A:B).push(pl));
       courts.push({A,B});
     }
-    out.push(courts);
+    out.push(courts);prev=order;
     /* Whoever did not fill a court. Held as real names, not just a count, so the
        organiser can pick who sits out instead of accepting who the sort dropped. */
     benches.push(order.slice(Math.floor(order.length/per)*per));
@@ -8897,6 +8974,8 @@ function fitPlan(p,ids,per,lv){
   return p;
 }
 function keepPlan(p,g){
+  /* The host changed the number of rounds in Edit game: start the courts again by level (22 Dec 2026). */
+  if(p.rounds&&p.rounds.length!==nightRounds(g)){const f=planTeams(g);Object.keys(p).forEach(k=>delete p[k]);return Object.assign(p,f);}
   const r=rosterOf(g);if(p.roster===r)return p;
   if(!p.edited&&!g.courtsShared&&!g.courtsPushed){const f=planTeams(g);Object.keys(p).forEach(k=>delete p[k]);return Object.assign(p,f);}
   fitPlan(p,g.in,p.per||PER_SIDE[g.sport]||4,lvlOf);p.roster=r;p.spare=g.in.length%(p.per||4);return p;
@@ -8953,15 +9032,15 @@ function teamsHTML(g){
   /* Courts first, one round at a time, with the rounds as a switch on top (Joseph, 6 Dec 2026). */
   if(teamRound>=pl.rounds.length)teamRound=0;
   if(pl.rounds.length>1) html+=`<div class="rseg" role="tablist" aria-label="Rounds">${pl.rounds.map((_,ri)=>`<button type="button" role="tab" data-tround="${ri}" aria-selected="${ri===teamRound}">Round ${ri+1}<small>${roundTime(g,ri)}</small></button>`).join('')}</div>`;
-  const pr=pairsRound(g,teamRound);
-  if(teamMatch>=R1_MATCHES)teamMatch=0;
-  if(pr&&!ed) html+=`<div class="rseg mseg" role="tablist" aria-label="Matches in Round 1">${Array.from({length:R1_MATCHES},(_,m)=>`<button type="button" role="tab" data-tmatch="${m}" aria-selected="${m===teamMatch}">Match ${m+1}<small>${matchTime(g,0,m)}</small></button>`).join('')}</div>`;
-  if(pr&&ed) html+=`<p class="draftnote">You're setting Match 1. Pairs keep their partner for Matches 2 and 3, which move them to a new court and a new pair.</p>`;
+  const mn=matchesIn(g,teamRound),pr=mn>1;
+  if(teamMatch>=mn)teamMatch=0;
+  if(pr&&!ed) html+=`<div class="rseg mseg" role="tablist" aria-label="Matches in Round ${teamRound+1}">${Array.from({length:mn},(_,m)=>`<button type="button" role="tab" data-tmatch="${m}" aria-selected="${m===teamMatch}">Match ${m+1}<small>${matchTime(g,teamRound,m)}</small></button>`).join('')}</div>`;
+  if(pr&&ed) html+=`<p class="draftnote">You're setting Match 1. ${nightRound(g,teamRound).p==='swap'?`The later matches swap partners on each court.`:`Pairs keep their partner for the later matches, which move them to a new court and a new pair.`}</p>`;
   if(ed&&aiMoved.size) html+=`<p class="aimlegend"><span class="aimsw" aria-hidden="true"></span>Moved by Campa</p>`;
   let moreHtml='';
   pl.rounds.forEach((courts0,ri)=>{
     if(ri!==teamRound)return;
-    const courts=pr&&!ed?matchCourts(courts0,teamMatch):courts0;
+    const courts=pr&&!ed?matchCourts(g,ri,courts0,teamMatch):courts0;
     courts.forEach((c,ci)=>{
       const mine=!isHost(g)&&(c.A.includes('You')||c.B.includes('You'));
       const lab=`<div class="courthd"><b>${esc(courtName(g,ci))}</b>${golf?'':`<span>Levels ${sideSum(c.A)} v ${sideSum(c.B)}</span>`}</div>`;
@@ -8990,7 +9069,7 @@ function teamsHTML(g){
       </div>`;
   });
   const un=unevenNote(); if(un) html+=`<p class="rule uneven">${un}</p>`;
-  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':pr?'Keep your partner for the 3 matches in Round 1. Each match you move court and play a new pair. Round 2 has new partners.':RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
+  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':pr?nightRule(g,teamRound):RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
   if(isHost(g)&&!ed){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
     /* Share courts (15 Dec 2026): nothing reaches players until the host shares. */
     html+=`<div class="courtsend${sent&&!chg?' sent':''}">`
@@ -9540,6 +9619,7 @@ const VIEWS={
           ${frow('level','Level',`<select name="level">${opts((live&&!levelOpts().some(o=>o[0]===v.edit.level)?[[v.edit.level,bandText(v.edit)]]:[]).concat(levelOpts(grp0.sport||'tennis')),v.edit?v.edit.level:'All levels')}</select>`)}
           ${frow('vibe','Vibe',`<div class="seg2 vibeseg" role="radiogroup" aria-label="Vibe">${VIBES.map(([k,t,d])=>`<button type="button" role="radio" data-vibe="${k}" aria-checked="${(v.edit?vibeOf(v.edit):'mixed')===k}">${t}</button>`).join('')}</div><input type="hidden" name="vibe" value="${v.edit?vibeOf(v.edit):'mixed'}"><small class="hint vibehint">${vibeDesc(v.edit?vibeOf(v.edit):'mixed')}</small>`)}
         </div>
+        ${nightFormHTML(v.edit&&v.edit.night)}
         <div class="fgroup">
           ${live?`<div class="frow fixed">${FI('star')}<span class="fl">Hosts</span><span class="fv">${esc(live.hosts||'You')}</span></div>`:`<button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>`}
         </div>
@@ -9650,6 +9730,11 @@ const VIEWS={
         /* One place decides what the rest of the form offers, and it is the Sport field.
            Changing the group moves the Sport field to that group's sport, which then
            re-reads everything downstream: cover images, format, spots, level, minimum. */
+        /* How the night runs (22 Dec 2026): racquet sports only, laid out from the Starts and Finishes rows. */
+        const nightBox=document.getElementById('nightBox');
+        const nightPaint=nightWire(nightBox,()=>{const [h,m]=(document.getElementById('gfStart').value||'18:00').split(':').map(Number);return {time:t12(h*60+m),dur:+document.getElementById('gfFinish').value||90};});
+        ['gfStart','gfFinish'].forEach(id=>document.getElementById(id).addEventListener('change',nightPaint));
+        const nightShow=()=>nightBox.classList.toggle('hidden',!RACKET[curSport()]);nightShow();
         const applySport=()=>{const sp=curSport();
           document.getElementById('sportNote').textContent=`${label(sp)} game. Format and level options follow it.`;
           {const fs=document.getElementById('fmtSel');if(fs)fs.innerHTML=opts(fmtOpts(sp));}
@@ -9658,7 +9743,7 @@ const VIEWS={
           document.querySelector('#gameForm [name=cap]').value=RACKET[sp]?4:10;
           const mp=document.querySelector('#gameForm [name=minp]');if(mp)mp.value=RACKET[sp]?'4':'0';
           if(!(cover.photos&&cover.photos.length))drawCover();
-          updTH();};
+          nightShow();updTH();};
         const spSel=document.getElementById('gameSport');
         if(spSel)spSel.onchange=applySport;
         grpSel.onchange=()=>{const g=groups.find(x=>x.name===grpSel.value)||{};
@@ -9750,6 +9835,11 @@ const VIEWS={
         if(!title){fieldError(e.target.elements.title,'Give the game a title, like "Saturday social doubles".');return;}
         /* Points Campa has only just made are shown before anything is posted or saved. */
         if(K.check())return;const know=K.read();
+        /* How the night runs must be chosen before posting. Editing a game that never had it can leave it all on Choose. */
+        let night;{const nb=document.getElementById('nightBox');if(nb&&!nb.classList.contains('hidden')){const nr=nightRead(nb);
+          if(nr.miss){fieldError(nr.miss,'Choose this to set out how the night runs.');return;}
+          if(!nr.night&&!(isEdit&&!v.edit.night)){fieldError(nb.querySelector('[data-night="r"]'),'Choose how the night runs before you post.');return;}
+          night=nr.night||undefined;}}
         if(!isEdit&&grpSel.value==='__new'&&!document.getElementById('ptGroupRow').closest('.hidden')){const nm=clean(document.getElementById('ptNGName').value);
           if(nm.length<2){fieldError(document.getElementById('ptNGName'),'Name the new group.');return;}
           if(groups.some(g=>g.name.toLowerCase()===nm.toLowerCase())){fieldError(document.getElementById('ptNGName'),'You already have a group with that name.');return;}}
@@ -9772,7 +9862,7 @@ const VIEWS={
           let pl=null;try{pl=JSON.parse(f.get('venuePlace')||'null');}catch(_){}
           live.post({title,startsAt:at.toISOString(),cap,cents:Math.round(amt*100),desc:kpText(know),
             place:{name:pl?pl.name:venueOf({venue:f.get('venue')}).name,street:pl?pl.street||'':venueOf({venue:f.get('venue')}).street,area:f.get('venue')},
-            level:f.get('level'),vibe:f.get('vibe'),dur:+f.get('dur'),photos:JSON.stringify(cover.photos)===cover0?null:cover.photos});
+            level:f.get('level'),vibe:f.get('vibe'),dur:+f.get('dur'),photos:JSON.stringify(cover.photos)===cover0?null:cover.photos,night});
           return;}
         {const sb=isEdit?(document.getElementById('gfSave')||e.target.querySelector('[type=submit]')):e.target.querySelector('[type=submit]');
          if(!sb.classList.contains('is-loading')){busy(sb,isEdit?'Saving…':'Posting…',()=>{btnDone(sb,isEdit?'Saved':'Posted',()=>{sb.dataset.go='1';e.target.requestSubmit();},600);},700);return;}
@@ -9784,6 +9874,7 @@ const VIEWS={
           groups.push({name:ptGroup,sport:f.get('sport'),members:1,next:'No games yet',member:true,role:'Organiser',privacy:'Private',about:'New group.',organiser:'You'});}
         const grp=groups.find(x=>x.name===ptGroup)||{};
         const base={sport:(f.get('sport')||grp.sport),photos:cover.use==='photo'&&cover.photos&&cover.photos.length?cover.photos:null,photo:cover.use==='photo'?cover.photo:null,img:cover.use==='photo'?cover.img:null,ill:cover.use==='ill'?cover.ill:null,hosts:hosts.length?hosts:undefined,title,day:di%7,week:Math.floor(di/7),time:t,venue:f.get('venue'),place:(()=>{try{return JSON.parse(f.get('venuePlace')||'null');}catch(_){return null;}})(),level:f.get('level'),vibe:f.get('vibe')||'social',cap:Math.max(2,+f.get('cap')||4),group:grp.name,desc:kpText(know),notes:isEdit&&v.edit.notes&&!Array.isArray(v.edit.notes)?v.edit.notes:[],dur:+f.get('dur'),format:f.get('format'),cutoff:0,minp:+f.get('minp')};
+        if(night)base.night=night;
         if(isEdit){Object.assign(v.edit,base);
           const pp=PAY[v.edit.id]||{mode:'free'},was=pp.mode==='split'?'fixed':pp.mode,wasAmt=pp.mode==='split'?dueOf(v.edit):pp.amt||0,amt=Math.max(0,+f.get('amt')||0);
           if(cost!==was||Math.abs(amt-wasAmt)>0.001)PAY[v.edit.id]=cost==='free'?{mode:'free'}:{mode:cost,amt,bank:costBank||undefined,paid:(pp.paid||[]).filter(x=>x==='You'),pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
