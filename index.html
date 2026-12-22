@@ -1250,11 +1250,9 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .estate .btn{margin-top:16px}
 :root .toast{background:var(--green-50);color:var(--text-primary);border:1px solid var(--green-500);box-shadow:0 12px 16px -4px rgba(16,24,40,.12),0 4px 6px -2px rgba(16,24,40,.05);border-radius:var(--radius-xl);padding:12px 16px;align-items:center;gap:12px;font-weight:600}
 :root .toast.show{display:flex;pointer-events:none;animation:toastIn .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
-/* Pop-ups come up from the bottom, just above the menu or bar there, with a handle to swipe them down (Joseph, 22 Dec 2026). */
-:root .toast{padding-top:18px}
-:root .toast::before{content:"";position:absolute;top:6px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--green-300)}
-:root .toast.warn::before{background:rgba(188,62,43,.35)}
+@keyframes toastIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+/* Pop-ups sit at the bottom, just above the menu or bar there. No handle: they fade in rising 8px,
+   swipe down or sideways or a tap closes them, and they go by themselves (Joseph, 22 Dec 2026, option A). */
 .fpill.toastlift{transition:margin-bottom .2s ease-out}
 @media (prefers-reduced-motion:reduce){:root .toast.show{animation:none}}
 /* Every warn toast in the app is a leaving event: dropped out, left the waitlist,
@@ -3686,7 +3684,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .ptnew{padding:12px 16px 4px;border-bottom:1px solid var(--border-secondary)}
 .ptnew .field{margin:0 0 8px}
 .irowbtn{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.tundo{margin-left:auto;padding:6px 10px;border:0;border-radius:var(--radius-full);background:rgba(255,255,255,.16);color:inherit;font:600 var(--text-sm)/1 var(--body);cursor:pointer;pointer-events:auto;min-height:32px}
+.tundo{margin-left:auto;flex:none;padding:0 12px;min-height:32px;border:1px solid var(--action);border-radius:var(--radius-full);background:var(--bg-primary);color:var(--action);font:600 var(--text-sm)/1 var(--body);cursor:pointer;pointer-events:auto}/* white with a green outline like the small outline buttons; was see-through white, made for the old dark pop-up (22 Dec 2026) */
 #toast:has(.tundo){pointer-events:auto}
 .cgrow{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border-secondary)}.cgrow:last-child{border-bottom:0}
 .cgrow > .row{flex:1;min-width:0;border-bottom:0}

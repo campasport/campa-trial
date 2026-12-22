@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b124 · 22 Dec 2026
+
+- TRIAL: pop-ups no longer have a line on top. They fade in rising a little, and swipe or tap still closes them. Undo in a pop-up is now a white button with a green outline.
+
 ## trial-b123 · 22 Dec 2026
 
 - TRIAL: James Deacon's profile banner is now the group's night-out photo.
