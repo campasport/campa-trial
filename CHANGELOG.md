@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b132 · 22 Dec 2026
+
+- TRIAL: in the organiser questionnaire's ways to pay, "Campa credit" is now "Past refund/credit".
+
 ## trial-b131 · 22 Dec 2026
 
 - TRIAL: the organiser questionnaire is 26 questions, not 32. Five pairs became one question each (set-up and money, last week's steps, one thing and what's missing, other apps and apps you love, players and rain), and the drop-out question is gone because the group chats already show it.
