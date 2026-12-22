@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: Get game alerts is now a full-width bar pinned under the top of the game page, with a soft shadow and an ×, instead of a row whose place moved from game to game. Pop-up messages now come up from the bottom, just above the menu or Playing bar, and swipe down to close. Chat and Map move up out of their way.
+
 ## trial-b119 · 22 Dec 2026
 
 - TRIAL: no ™ on the opening screen logo, because CAMPA is still a pending trade mark.

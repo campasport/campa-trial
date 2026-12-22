@@ -793,8 +793,14 @@ nav.tabs button[aria-current="page"]{color:var(--text-strong);font-weight:700}
 nav.tabs .ico{position:relative}
 .badge{position:absolute;top:-4px;right:-8px;min-width:16px;height:16px;border-radius:var(--radius-md);background:var(--alert);color:var(--text-on-brand);font-size:var(--text-xs);font-weight:700;line-height:16px;text-align:center;padding:0 4px}
 
-.toast{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);background:var(--green-800);color:var(--text-on-brand);padding:12px 16px;border-radius:var(--radius-xl);font-size:var(--text-sm);display:none;z-index:60}
+.toast{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--green-800);color:var(--text-on-brand);padding:12px 16px;border-radius:var(--radius-xl);font-size:var(--text-sm);display:none;z-index:60}
 .toast.show{display:block}
+.alertbar{position:sticky;z-index:6;display:flex;align-items:center;gap:12px;margin:-16px -16px 16px;padding:10px 8px 10px 16px;background:var(--green-50);color:var(--text-primary);box-shadow:0 8px 12px -8px rgba(16,24,40,.16)}
+.alertbar .abico{width:32px;height:32px;border-radius:50%;background:var(--bg-brand-solid);color:var(--text-on-brand);display:flex;align-items:center;justify-content:center;flex:none}
+.alertbar .abico svg{width:18px;height:18px}
+.alertbar .abtx{flex:1;min-width:0;font-weight:700;font-size:var(--text-md,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertbar .cpx{flex:none;background:none;border:0;padding:8px;color:var(--text-secondary);cursor:pointer;border-radius:50%}
+#screen-game .detail-head:has(+ .alertbar){box-shadow:none}
 .urgent-card{background:#FBEDEA;border-radius:var(--radius-3xl);padding:16px 16px;margin-bottom:12px;border:1px solid #F1C9C1}
 .urgent-card b{color:var(--alert)}
 
@@ -1243,7 +1249,12 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .estate .btn{margin-top:16px}
 :root .toast{background:var(--green-50);color:var(--text-primary);border:1px solid var(--green-500);box-shadow:0 12px 16px -4px rgba(16,24,40,.12),0 4px 6px -2px rgba(16,24,40,.05);border-radius:var(--radius-xl);padding:12px 16px;align-items:center;gap:12px;font-weight:600}
 :root .toast.show{display:flex;pointer-events:none;animation:toastIn .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes toastIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+/* Pop-ups come up from the bottom, just above the menu or bar there, with a handle to swipe them down (Joseph, 22 Dec 2026). */
+:root .toast{padding-top:18px}
+:root .toast::before{content:"";position:absolute;top:6px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--green-300)}
+:root .toast.warn::before{background:rgba(188,62,43,.35)}
+.fpill.toastlift{transition:margin-bottom .2s ease-out}
 @media (prefers-reduced-motion:reduce){:root .toast.show{animation:none}}
 /* Every warn toast in the app is a leaving event: dropped out, left the waitlist,
    released a spot, pass not returned. None of them is a waiting state, so they belong
@@ -7796,14 +7807,30 @@ function seatsHTML(g,ranked){
   return `<div class="seats${vs?' duo':''}" role="group" aria-label="${g.in.length} of ${g.cap} spots taken">${all.join('')}</div>
     <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled?'':' · '}${g.cancelled?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2||big?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>
     ${big&&g.in.length?`<button type="button" class="btn btn-secondary btn-block" data-seemore style="margin-top:14px">Show all players</button>`:''}`;}
+/* Get game alerts sits in a full-width bar pinned under the top bar, not inside the page
+   where its place moved from game to game (Joseph, 22 Dec 2026). A soft shadow under it,
+   no line. × still hides it for good, through data-alertx. */
+function syncAlertBar(g){
+  const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
+  let b=document.getElementById('alertBar');
+  const show=!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
+  if(!show){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
+    b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
+  if(b.previousElementSibling!==hd)hd.after(b);
+  /* Pinned just under the top bar. The bar can grow after this runs (TRIAL's Test only note),
+     so its height is watched. */
+  const pin=()=>{const x=document.getElementById('alertBar');if(x)x.style.top=((parseFloat(getComputedStyle(hd).top)||0)+hd.offsetHeight)+'px';};
+  pin();if(!hd._abRO&&window.ResizeObserver){hd._abRO=new ResizeObserver(pin);hd._abRO.observe(hd);}}
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
+  syncAlertBar(g);
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
   /* The header title stays hidden until the big title under the photo scrolls out of view,
      so the name isn't shown twice at the top (Joseph, 7 Dec 2026). */
   {const sc=document.getElementById('screen-game'),ht=sc.querySelector('.detail-head .title');
    const sync=()=>{const t=document.querySelector('#detail .dtitle'),hd=sc.querySelector('.detail-head');if(!t||!hd)return;
-     ht.classList.toggle('titlehid',t.getBoundingClientRect().bottom>hd.getBoundingClientRect().bottom);};
+     ht.classList.toggle('titlehid',t.getBoundingClientRect().bottom>(document.getElementById('alertBar')||hd).getBoundingClientRect().bottom);};
    /* Hidden from the moment the page opens. The sync below ran before #detail was filled,
       so .dtitle did not exist yet, sync bailed out, and the name sat in the bar until you
       scrolled down and back up (Joseph, 8 Dec 2026). */
@@ -7833,7 +7860,6 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
-    ${!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine)?`<div class="commprompt cpgrey alertnudge" role="region" aria-label="Game alerts"><span class="cpico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="cptx"><span class="anlong">Get alerts for your games</span><span class="anshort">Get game alerts</span></span><button type="button" class="btn btn-secondary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`:''}
     ${quickNotes(g)}
     <!-- The essentials first: when, where, how much (Joseph, 7 Dec 2026). The going bar is
          gone; spots left sit in the line under the title and in Who's playing. -->
@@ -14189,16 +14215,42 @@ function holdHome(){
 })();
 </script>
 <script>
-/* Swipe a toast away: up, or to either side (Joseph, 14 Dec 2026). Tapping it closes it too.
-   While a finger is on it the toast stays put; let go short of the line and it springs back. */
+/* Swipe a toast away: down, or to either side (Joseph, 22 Dec 2026; was up). Tapping it closes it too.
+   While a finger is on it the toast stays put; let go short of the line and it springs back.
+   It sits just above whatever bar is at the bottom of the screen (the menu, the Playing bar,
+   a save bar), and a floating button such as Chat or Map moves up out of its way. */
 (function(){
   const t=document.getElementById('toast');if(!t||typeof toast!=='function')return;
   const st=document.createElement('style');
   st.textContent='#toast.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#toast.show.dragging{cursor:grabbing}';
   document.head.appendChild(st);
   const reset=()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.classList.remove('dragging');};
+  const ph=()=>t.offsetParent||t.parentElement;
+  /* The bar at the bottom: a positioned element touching the bottom edge, under half the screen tall. */
+  const barTop=()=>{const p=ph();if(!p)return null;const pr=p.getBoundingClientRect();let top=pr.bottom;
+    [pr.left+pr.width/2,pr.left+40,pr.right-40].forEach(x=>{
+      (document.elementsFromPoint(x,pr.bottom-6)||[]).forEach(el=>{let e=el;
+        while(e&&e!==p&&e!==document.body){if(e===t||t.contains(e))break;const cs=getComputedStyle(e);
+          if(/fixed|absolute|sticky/.test(cs.position)){const r=e.getBoundingClientRect();
+            if(r.height>0&&r.height<pr.height*.45&&r.bottom>=pr.bottom-40&&r.top<top)top=r.top;break;}
+          e=e.parentElement;}});});
+    return {pr,top};};
+  const unlift=()=>document.querySelectorAll('.fpill.toastlift').forEach(f=>{f.style.removeProperty('margin-bottom');});
+  const place=()=>{const b=barTop();if(!b)return;const gap=b.pr.bottom-b.top;
+    t.style.top='auto';t.style.bottom=(gap>1?gap+10:12)+'px';
+    /* Measured from where the toast will rest, not mid-animation, and from where each button
+       would sit without any lift, so a second toast doesn't double the lift. */
+    const top=b.pr.bottom-parseFloat(t.style.bottom)-t.offsetHeight;
+    document.querySelectorAll('.fpill').forEach(f=>{if(!f.getClientRects().length||getComputedStyle(f).visibility==='hidden')return;
+      const fr=f.getBoundingClientRect(),lift=f.classList.contains('toastlift')?(parseFloat(getComputedStyle(f).marginBottom)||0):0;
+      const need=Math.round(fr.bottom+lift-(top-8));
+      if(need>0&&fr.top+lift<top+t.offsetHeight){f.classList.add('toastlift');f.style.setProperty('margin-bottom',need+'px','important');}
+      else f.style.removeProperty('margin-bottom');});};
+  new MutationObserver(()=>{if(!t.classList.contains('show'))unlift();}).observe(t,{attributes:true,attributeFilter:['class']});
   const base=toast;
-  toast=function(m,kind){reset();return base(m,kind);};
+  toast=function(m,kind){reset();const r=base(m,kind);place();return r;};
+  /* Undo makes the toast taller, so measure again once it is added. */
+  if(typeof toastUndo==='function'){const bu=toastUndo;toastUndo=function(m,u){const r=bu(m,u);place();return r;};}
   const close=(x,y)=>{clearTimeout(t._h);t.style.transition='transform .2s ease-out,opacity .2s ease-out';
     t.style.transform=`translate(${x}px,${y}px)`;t.style.opacity='0';
     setTimeout(()=>{t.classList.remove('show');reset();},200);};
@@ -14206,11 +14258,11 @@ function holdHome(){
   t.addEventListener('pointerdown',e=>{if(e.target.closest('.tundo'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;dx=dy=0;
     clearTimeout(t._h);t.style.transition='none';t.classList.add('dragging');try{t.setPointerCapture(e.pointerId);}catch(_){}});
   t.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
-    const y=dy<0?dy:dy*.25; /* resists being pulled down */
-    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,-dy)/120)));});
+    const y=dy>0?dy:dy*.25; /* resists being pushed up */
+    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,dy)/120)));});
   const end=()=>{if(!down)return;down=false;t.classList.remove('dragging');
-    if(!moved){close(0,-80);return;}
-    if(dy<-28)close(dx,-160);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
+    if(!moved){close(0,80);return;}
+    if(dy>28)close(dx,160);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
     else{t.style.transition='transform .2s ease-out,opacity .2s ease-out';t.style.transform='';t.style.opacity='';
       clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}};
   t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
