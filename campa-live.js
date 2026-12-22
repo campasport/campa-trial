@@ -747,6 +747,12 @@ window.addEventListener("load", function () {
         answered = true;
         const wl = document.getElementById("lpWalletLoad"); if (wl) wl.remove();
         const w = document.getElementById("lpExpressIn"); if (w) { w.classList.remove("cwait"); w.classList.add("cin"); }
+        /* Stripe can say a wallet is ready and then never draw its button. If none shows in 5 seconds, go to the card form. */
+        setTimeout(() => {
+          const w2 = document.getElementById("lpExpressIn");
+          if (!w2 || !mineIn || !mineIn.isConnected || !L.card.live || L.card.paying || w2.getBoundingClientRect().height >= 30) return;
+          const x = document.getElementById("lpExpress"); if (x) x.hidden = true; showCard(); toast(`${wname} didn't load, so pay by card here.`, "warn");
+        }, 5000);
       };
       express.on("availablepaymentmethodschange", (ev) => answer(ev ? ev.paymentMethods : undefined));
       express.on("ready", (ev) => answer(ev ? ev.availablePaymentMethods : undefined));
