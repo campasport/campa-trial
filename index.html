@@ -1149,7 +1149,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .takehome{font-size:var(--text-sm);background:var(--bg-brand-soft);border-radius:var(--radius-xl);padding:12px 12px;margin:-4px 0 16px;line-height:1.45}.takehome:empty{display:none}.takehome span{color:var(--text-tertiary);font-size:var(--text-xs)}
 .orgtext{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:var(--lh-sm)}.orgtext>*{line-height:var(--lh-sm)}.orgname{all:unset;cursor:pointer}.orgline.tappable{cursor:pointer}.orgline.tappable:hover{background:var(--bg-tertiary)}.orgname:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}.orggroup{font-size:var(--text-sm)}
 .orgline{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border-secondary);background:var(--bg-secondary);border-radius:var(--radius-xl);padding:8px 12px;margin:4px 0 12px;cursor:pointer;font:inherit;color:inherit;text-align:left}.orgline>span:nth-child(2){flex:1;font-size:var(--text-sm)}
-.invfrom{display:flex!important;align-items:center;gap:4px}
+.invfrom{display:flex!important;align-items:center;gap:4px;margin-top:6px}/* room under the group or game name (Joseph Spanti, 23 Dec 2026) */
+/* A chat for a game or group shows its photo, so its name is in Mona Sans like the game and group cards; people's names stay Inter (Joseph Spanti, 23 Dec 2026). */
 /* Payment pending: soft apricot, built like the green Going badge so the two read as a pair. */
 :root .tag.pend{background:var(--apricot-50);color:var(--apricot-700);border-color:var(--apricot-600)}
 :root .tag.offer{background:var(--green-900);color:var(--text-on-brand)}
@@ -3352,7 +3353,7 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
 /* A group's name is a name, the same as a game's title, and game titles and calendar
    titles are already in the display face. These were the only list names left in Inter. */
 #groupList .row .main b,#groupDisc .row .main b,.gcard .gtxt b,
-#calList .row .main b,.calcard .row .main b,.row .main>b.nmt,.commhead .main>b.nmt,.hgame .main>b.nmt,.invcard b{
+#calList .row .main b,.calcard .row .main b,.row .main>b.nmt,.commhead .main>b.nmt,.hgame .main>b.nmt,.invcard b,#g-msg .msgrow>.gthumb+.main>b{
   font-weight:700;font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);letter-spacing:-.004em}
 /* Avatar initials are Inter everywhere in the app, 14px in a normal avatar and 16px in
    a large one. The 1 on 1 card's avatar was inheriting the display face at 18px, which

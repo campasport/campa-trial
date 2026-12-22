@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b156 · 23 Dec 2026
+
+- Messages: game and group chat names are in Mona Sans, like the game cards.
+- Invites: more room between the name and "invited you".
+
 ## trial-b155 · 23 Dec 2026
 
 - New game: Repeat has Every month, on the same weekday of the month (such as the 2nd Wednesday).
