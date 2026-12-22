@@ -927,7 +927,7 @@ window.addEventListener("load", function () {
   /* Courts the MAIN way (Joseph, 17 Dec 2026): a round switch, each court as a card with the
      two sides and their levels, your own court open and the rest folded away, then who's
      sitting out. Hosts change them on MAIN's Edit courts screen, with Ask Campa. */
-  let viewRound = 0;
+  let viewRound = 0, viewMatch = 0;
   const lvOfId = (id) => { const b = list.find((x) => x.user_id === id); return lvNum(b && b.profiles && b.profiles.tennis_level); };
   function teamsBlock(d, ag, host) {
     const meId = who && who.id, rounds = d.rounds || [];
@@ -940,7 +940,11 @@ window.addEventListener("load", function () {
     const sum = (a) => (a || []).reduce((t, id) => t + lvOfId(id), 0);
     let h = `<div class="teams lteams">`;
     if (rounds.length > 1) h += `<div class="rseg" role="tablist" aria-label="Rounds">${rounds.map((_, ri) => `<button type="button" role="tab" data-lround="${ri}" aria-selected="${ri === viewRound}">Round ${ri + 1}<small>${rt(ri)}</small></button>`).join("")}</div>`;
-    const cs = rounds[viewRound] || [];
+    /* Wednesday's Round 1: three matches with the same partner (Joseph Spanti, 22 Dec 2026). */
+    const pr = typeof pairsRound === "function" && pairsRound(ag, viewRound);
+    if (viewMatch >= R1_MATCHES) viewMatch = 0;
+    if (pr) h += `<div class="rseg mseg" role="tablist" aria-label="Matches in Round 1">${Array.from({ length: R1_MATCHES }, (_, m) => `<button type="button" role="tab" data-lmatch="${m}" aria-selected="${m === viewMatch}">Match ${m + 1}<small>${(() => { try { return matchTime(ag, 0, m); } catch (e) { return ""; } })()}</small></button>`).join("")}</div>`;
+    const cs = pr ? matchCourts(rounds[viewRound] || [], viewMatch) : (rounds[viewRound] || []);
     const myCi = host ? -1 : cs.findIndex((c) => [...(c.A || []), ...(c.B || [])].includes(meId));
     let lead = "", more = "";
     cs.forEach((c, ci) => {
@@ -954,7 +958,7 @@ window.addEventListener("load", function () {
     /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
     if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
     if (!host && myCi < 0 && bn.includes(meId)) h += `<p class="rule">You sit out this round. You're first on next round.</p>`;
-    h += `<p class="rule">Partners rotate each round, so nobody plays with the same partner twice.</p></div>`;
+    h += `<p class="rule">${pr ? "Keep your partner for the 3 matches in Round 1. Each match you move court and play a new pair. Round 2 has new partners." : "Partners rotate each round, so nobody plays with the same partner twice."}</p></div>`;
     return h;
   }
   /* Edit courts opens MAIN's screen: Ask Campa, drag or tap to swap, Undo, Cancel or Save.
@@ -1087,6 +1091,7 @@ window.addEventListener("load", function () {
     };
     if ($("lcEdit")) $("lcEdit").onclick = enterCourtEdit;
     sec.querySelectorAll("[data-lround]").forEach((x) => x.onclick = () => { viewRound = +x.dataset.lround; renderDetail(); });
+    sec.querySelectorAll("[data-lmatch]").forEach((x) => x.onclick = () => { viewMatch = +x.dataset.lmatch; renderDetail(); });
     if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
     sec.querySelectorAll("[data-sw]").forEach((x) => x.onclick = () => {
       const k = x.dataset.sw;

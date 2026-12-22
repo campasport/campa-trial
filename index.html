@@ -2553,6 +2553,10 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .teams .rseg button small{display:block;font-size:var(--text-xs);font-weight:400;color:var(--text-tertiary)}
 .teams .rseg button[aria-selected="true"]{background:var(--bg-brand-solid);color:var(--text-on-brand)}
 .teams .rseg button[aria-selected="true"] small{color:var(--text-on-brand);opacity:.85}
+/* Wednesday's Round 1 matches sit under the round switch, lighter, so the two switches read as round, then match (22 Dec 2026). */
+.teams .rseg.mseg{background:var(--grey-100);border-color:transparent;margin:-4px 0 12px}
+.teams .rseg.mseg button[aria-selected="true"]{background:var(--bg-primary);color:var(--text-primary);box-shadow:0 0 0 1px var(--border-secondary)}
+.teams .rseg.mseg button[aria-selected="true"] small{color:var(--text-tertiary);opacity:1}
 .courtsend{margin:14px 0 4px}
 .courtsend.sent{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .csnote{display:inline-flex;align-items:center;gap:7px;font-size:var(--text-sm);font-weight:600;color:var(--fg-brand)}
@@ -6744,7 +6748,7 @@ const TRIAL_GAME=8;
        only, first on Home, never to players. The sample names are not real people. */
     {...T,id:3001,week:3,test:true,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
-    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,
+    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
@@ -6760,10 +6764,10 @@ const TRIAL_GAME=8;
     {...T,id:2002,week:3,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'g16',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     /* Wednesday 6 Jan (16 Dec 2026): Cameron's night is live now, no longer a preview. */
-    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,
+    {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     /* Wednesday 13 Jan: the second live Wednesday. */
-    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,
+    {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,pairs3:true,
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
       desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
@@ -7365,10 +7369,14 @@ function nightPlan(g){const roster=[...g.in].sort().join('|');if(teamPlan&&teamP
 function myRounds(g){
   if(!RACKET[g.sport]||!g.in.includes('You')||g.in.length<(PER_SIDE[g.sport]||4))return null;
   const pl=nightPlan(g),step=Math.round((g.dur||90)/pl.rounds.length);
-  return pl.rounds.map((courts,ri)=>{const t=addMins(g.time,ri*step);
+  const one=(courts,ri,t,mi)=>{
     for(let ci=0;ci<courts.length;ci++){const c=courts[ci],a=c.A.includes('You'),b=c.B.includes('You');
-      if(a||b)return {ri,t,court:ci+1,partner:(a?c.A:c.B).filter(x=>x!=='You'),opp:a?c.B:c.A,courts:courts.length};}
-    return {ri,t,court:null,partner:[],opp:[],courts:courts.length};});
+      if(a||b)return {ri,mi,t,court:ci+1,partner:(a?c.A:c.B).filter(x=>x!=='You'),opp:a?c.B:c.A,courts:courts.length};}
+    return {ri,mi,t,court:null,partner:[],opp:[],courts:courts.length};};
+  /* Wednesday's Round 1 is three matches with the same partner (22 Dec 2026), one line each. */
+  return pl.rounds.flatMap((courts,ri)=>{const t=addMins(g.time,ri*step);
+    if(!pairsRound(g,ri))return [one(courts,ri,t)];
+    return Array.from({length:R1_MATCHES},(_,m)=>one(matchCourts(courts,m),ri,addMins(t,m*Math.round(step/R1_MATCHES)),m));});
 }
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const GEAR={tennis:'racquet',badminton:'racquet',padel:'padel racket',pickleball:'paddle'};
@@ -7400,9 +7408,9 @@ function nightHTML(g){
   const rs=myRounds(g);const unit=g.sport==='golf'?'Group':g.sport==='bowls'?'Rink':'Court';
   let body='';
   if(rs){
-    body=rs.map(r=>r.court?`<div class="nround"><div class="ncourt"><small>${unit}</small><b>${r.court}</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+' · ':''}${r.t}</b>${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}</div></div>`
-      :`<div class="nround"><div class="ncourt off"><small>Rest</small><b>–</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+' · ':''}${r.t}</b><span>Sitting out this round. You're first back on court next round.</span></div></div>`).join('')
-      +(rs.length>1?'<p class="nempty">New court-mates every round.</p>':'')
+    body=rs.map(r=>r.court?`<div class="nround"><div class="ncourt"><small>${unit}</small><b>${r.court}</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):'')+' · ':''}${r.t}</b>${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}</div></div>`
+      :`<div class="nround"><div class="ncourt off"><small>Rest</small><b>–</b></div><div class="nt"><b>${rs.length>1?'Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):'')+' · ':''}${r.t}</b><span>Sitting out this round. You're first back on court next round.</span></div></div>`).join('')
+      +(rs.length>1?`<p class="nempty">${rs.some(r=>r.mi!=null)?'Same partner for the 3 matches in Round 1, a new pair and court each match. New court-mates in Round 2.':'New court-mates every round.'}</p>`:'')
       +`<button type="button" class="btn btn-secondary btn-block nmapbtn" id="nightMap"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Show me on the court map</button>`;
   } else if(RACKET[g.sport]){
     body=`<p class="nempty">Your court and court-mates appear here once ${PER_SIDE[g.sport]||4} players are in.</p>`;
@@ -7562,10 +7570,10 @@ function openCourtMap(g,ri=0){
     svg+=`<text class="clubt" x="${VW/2}" y="${VH-8}">Entrance and car park</text></svg>`;
     if(LAY)svg=drawLayout(r);
     document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${esc(venueOf(g).name)} · ${longDate(g)}</p>
-      ${rs.length>1?`<div class="cmrnd${rs.length>2?' more':''}"><div class="cmrrow" id="cmRounds" role="group" aria-label="Round">${rs.map(x=>`<button type="button" data-cmr="${x.ri}" aria-pressed="${x.ri===ri}" aria-label="Round ${x.ri+1}, ${x.t}">Round ${x.ri+1}<small>· ${esc(x.t)}</small></button>`).join('')}</div></div>`:''}
-      ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
+      ${rs.length>1?`<div class="cmrnd${rs.length>2?' more':''}"><div class="cmrrow" id="cmRounds" role="group" aria-label="Round">${rs.map((x,xi)=>{const lb=x.mi!=null?`R${x.ri+1} match ${x.mi+1}`:`Round ${x.ri+1}`;return `<button type="button" data-cmr="${xi}" aria-pressed="${xi===ri}" aria-label="Round ${x.ri+1}${x.mi!=null?', match '+(x.mi+1):''}, ${x.t}">${lb}<small>· ${esc(x.t)}</small></button>`;}).join('')}</div></div>`:''}
+      ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):''):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
       ${r.host?`<div class="cmwrap">${svg}<div class="cmlegend"><span><i class="grp"></i>Courts in this game</span><span><i class="meet"></i>Meet point</span></div></div>`:'<div class="c3stage" id="c3Stage"></div>'}
-      ${(()=>{const cs=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[];if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
+      ${(()=>{const cs0=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[],cs=r.mi!=null?matchCourts(cs0,r.mi):cs0;if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
         const bn=((teamPlan.bench||[])[r.ri])||[];
         return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
       ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees these courts with their own one highlighted.</p>`:`
@@ -8815,6 +8823,18 @@ let teamPlan=null, teamPick=null, teamRound=0, teamEdit=false, teamUndo=[], team
 const COURT_NAMES={'Southport':['Centre court','Court 2','Court 3','Back court']};
 function courtName(g,ci){const k=g&&g.venue,u=RACKET[g.sport]?'Court':g.sport==='golf'?'Group':'Game';const n=(COURT_NAMES[k]||[])[ci];return n&&n.trim()?n:`${u} ${ci+1}`;}
 function roundTime(g,ri){const n=(teamPlan&&teamPlan.rounds.length)||1;return addMins(g.time,ri*Math.round((g.dur||90)/n));}
+/* Wednesday Round 1, the way Cameron runs it (Joseph Spanti, 22 Dec 2026, TRIAL, Wednesday games only): the pairs
+   Campa picks stay together for 3 matches. Each match the pairs on one side move up a court and the pairs on the
+   other side move down, so everyone plays a new pair on a new court. Only Match 1 is saved: Matches 2 and 3 follow
+   from it, so editing, sharing and the database stay as they are. */
+const R1_MATCHES=3;
+const pairsRound=(g,ri)=>!!(g&&g.pairs3&&ri===0);
+function matchCourts(courts,m){const n=courts.length;if(!m||n<2)return courts;
+  /* With 2 or 4 courts, both sides moving would bring back a pair you've already played, so only one side moves. */
+  const md=x=>((x%n)+n)%n,both=n!==2&&n!==4;
+  return courts.map((_,j)=>({A:courts[md(j-m)].A,B:courts[both?md(j+m):j].B}));}
+function matchTime(g,ri,m){const n=(teamPlan&&teamPlan.rounds.length)||2;return addMins(roundTime(g,ri),m*Math.round((g.dur||90)/n/R1_MATCHES));}
+let teamMatch=0;
 const lvlOf=n=>LEVEL[n]??3;
 const sideSum=a=>a.reduce((t,n)=>t+lvlOf(n),0);
 
@@ -8938,10 +8958,15 @@ function teamsHTML(g){
   /* Courts first, one round at a time, with the rounds as a switch on top (Joseph, 6 Dec 2026). */
   if(teamRound>=pl.rounds.length)teamRound=0;
   if(pl.rounds.length>1) html+=`<div class="rseg" role="tablist" aria-label="Rounds">${pl.rounds.map((_,ri)=>`<button type="button" role="tab" data-tround="${ri}" aria-selected="${ri===teamRound}">Round ${ri+1}<small>${roundTime(g,ri)}</small></button>`).join('')}</div>`;
+  const pr=pairsRound(g,teamRound);
+  if(teamMatch>=R1_MATCHES)teamMatch=0;
+  if(pr&&!ed) html+=`<div class="rseg mseg" role="tablist" aria-label="Matches in Round 1">${Array.from({length:R1_MATCHES},(_,m)=>`<button type="button" role="tab" data-tmatch="${m}" aria-selected="${m===teamMatch}">Match ${m+1}<small>${matchTime(g,0,m)}</small></button>`).join('')}</div>`;
+  if(pr&&ed) html+=`<p class="draftnote">You're setting Match 1. Pairs keep their partner for Matches 2 and 3, which move them to a new court and a new pair.</p>`;
   if(ed&&aiMoved.size) html+=`<p class="aimlegend"><span class="aimsw" aria-hidden="true"></span>Moved by Campa</p>`;
   let moreHtml='';
-  pl.rounds.forEach((courts,ri)=>{
+  pl.rounds.forEach((courts0,ri)=>{
     if(ri!==teamRound)return;
+    const courts=pr&&!ed?matchCourts(courts0,teamMatch):courts0;
     courts.forEach((c,ci)=>{
       const mine=!isHost(g)&&(c.A.includes('You')||c.B.includes('You'));
       const lab=`<div class="courthd"><b>${esc(courtName(g,ci))}</b>${golf?'':`<span>Levels ${sideSum(c.A)} v ${sideSum(c.B)}</span>`}</div>`;
@@ -8970,7 +8995,7 @@ function teamsHTML(g){
       </div>`;
   });
   const un=unevenNote(); if(un) html+=`<p class="rule uneven">${un}</p>`;
-  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
+  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':pr?'Keep your partner for the 3 matches in Round 1. Each match you move court and play a new pair. Round 2 has new partners.':RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
   if(isHost(g)&&!ed){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
     /* Share courts (15 Dec 2026): nothing reaches players until the host shares. */
     html+=`<div class="courtsend${sent&&!chg?' sent':''}">`
@@ -9014,6 +9039,7 @@ function paintTeams(){
   if(ec)ec.onclick=()=>{teamEdit=false;teamPick=null;push({type:'editcourts'});};
   const st=host.querySelector('#shareTeams');
   if(st)st.onclick=()=>{const c=ensureChat('game-'+g.id);c.msgs.push({who:'You',text:(g.sport==='golf'?'Groups':'Teams')+' for tonight are up in the app.'});toast('Posted to the group chat.');};
+  host.querySelectorAll('[data-tmatch]').forEach(b=>b.onclick=()=>{teamMatch=+b.dataset.tmatch;paintTeams();const nb=host.querySelector(`[data-tmatch="${teamMatch}"]`);if(nb)nb.focus({preventScroll:true});});
   host.querySelectorAll('[data-tround]').forEach(b=>b.onclick=()=>{teamRound=+b.dataset.tround;teamPick=null;paintTeams();const nb=host.querySelector(`[data-tround="${teamRound}"]`);if(nb)nb.focus({preventScroll:true});});
   const cn=host.querySelector('#courtNames');if(cn)cn.onclick=()=>openCourtNames(g);
   const hm=host.querySelector('#hostMap');if(hm)hm.onclick=()=>openCourtMap(g,teamRound);
