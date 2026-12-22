@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b147 · 22 Dec 2026
+
+- TRIAL: on a computer, the photo gallery opens inside the phone frame instead of filling the whole window.
+
 ## trial-b146 · 22 Dec 2026
 
 - TRIAL: Wednesday games only, Round 1 works like Cameron's sheet: you keep your partner for 3 matches and move to a new court and a new pair each match. Your game lists each match, the courts have a Match 1, 2, 3 switch, and the court map shows each match. Round 2 is unchanged.
