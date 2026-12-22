@@ -91,7 +91,13 @@
 .lhpill.bad{background:#FEE4E2;color:#912018}
 .lhnr{order:6;flex-basis:100%;margin:6px 0 0 52px;font-size:var(--text-xs);line-height:18px;color:#912018}
 .lhpol{cursor:default;align-items:flex-start;flex-wrap:wrap}
-.egrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.egrow .field{min-width:0}.field>span.egmoney{position:relative;display:block;font-size:inherit;font-weight:400;margin:0;color:inherit}.egmoney i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--text-muted)}.field .egmoney input{padding-left:28px}.egmoney input:disabled{opacity:.55}
+.egrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.egrow .field{min-width:0}
+/* iPhone draws date and time boxes at their own width, which pushed Start time off the screen and let the whole
+   Edit game page slide sideways (Joseph, 22 Dec 2026). Plain boxes that fit their half, text on the left like the rest. */
+.egrow input[type=date],.egrow input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+.egrow input[type=date]::-webkit-date-and-time-value,.egrow input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:calc(var(--field-h) - 2px)}
+.egrow input[type=date],.egrow input[type=time]{line-height:calc(var(--field-h) - 2px)}
+.field>span.egmoney{position:relative;display:block;font-size:inherit;font-weight:400;margin:0;color:inherit}.egmoney i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--text-muted)}.field .egmoney input{padding-left:28px}.egmoney input:disabled{opacity:.55}
 .pmamt{margin-left:auto;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}.pmic.wal{background:#fff;color:#000;border:1px solid var(--border-primary)}.lpsum{margin:12px 0 0;padding:12px 14px;border-radius:var(--radius-xl);background:var(--bg-secondary,#F6F7F7);font-size:var(--text-sm)}.lpsum>div{display:flex;justify-content:space-between;padding:3px 0}.lpsum .tot{border-top:1px solid var(--border-primary);margin-top:6px;padding-top:8px;font-weight:700}.lpsum p{margin:8px 0 0;color:var(--text-secondary);font-size:13px}.lpcwait{position:absolute!important;left:0;right:0;height:1px;min-height:0!important;overflow:hidden;opacity:0;pointer-events:none}.lpcardlink[hidden]{display:none!important}#lpGo[hidden]{display:none!important}.lpcardlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:8px}
 .lhopts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lhopt{min-height:36px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border-primary);background:var(--bg-primary);font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-secondary);cursor:pointer}
@@ -1628,7 +1634,9 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourring.lite{box-shadow:0 0 0 9999px rgba(8,26,22,.12)}
 .tourcard.at-tabs{top:auto;bottom:calc(var(--tour-tabs,72px) + 12px)}
 /* TEST ONLY across the photo, like PREVIEW ONLY (Joseph Spanti, 21 Dec 2026) */
-.ecard.is-test .banner::after{content:"TEST ONLY";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.04em;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.ecard.is-test .banner::after,.mcard.is-test .mph::after{content:"TEST ONLY";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.04em;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+/* The map card's square photo gets it too, smaller to fit 96px (Joseph, 22 Dec 2026). */
+.mcard.is-test .mph::after{font-size:15px;letter-spacing:.03em}
 .detail-head:has(>.testbar){flex-wrap:wrap}
 .testbar{display:flex;align-items:center;gap:12px;flex:0 0 calc(100% + 32px);box-sizing:border-box;margin:0 -16px -12px;padding:8px 16px;background:#FEF3C7;color:#5A3A00;text-align:left}
 .testbar .i{flex:none;width:20px;height:20px;stroke:currentColor}
@@ -6820,12 +6828,12 @@ const HOSTS={
   'James Deacon':{area:'Gold Coast',role:'Organiser',cover:'img/ev/st-james-group.jpg'},/* the group's night out, Joseph's photo (22 Dec 2026) */
   'Nicole M':{area:'Gold Coast',role:'Host'},
   'Shan':{area:'Gold Coast',role:'Host'},
-  'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-tennis-17.webp'}
+  'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-cameron-court.jpg'}/* Joseph's pick, a wall court (22 Dec 2026) */
 };
 const following=new Set(['Tom','Mia']); /* two already followed, so the Following list has something in it */
 const FOLLOWERS=['Jo','Priya','Lou','Ava','Ella','Noah','Grace','Liam','Ben'];
 function hostGroups(n){return groups.filter(g=>g.organiser===n).concat(invites.filter(v=>v.from===n&&!groups.some(g=>g.name===v.group)).map(v=>({name:v.group,sport:v.sport,members:v.members,privacy:'Private',invite:true})));}
-function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)).sort((a,b)=>a.day-b.day);}
+function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)&&!isLater(g)).sort((a,b)=>a.day-b.day);}/* the second week stays hidden on profiles too, as on Home (Joseph, 22 Dec 2026) */
 function hostSports(n){return [...new Set(hostGroups(n).flatMap(g=>gSports(g)))];}
 /* Venue and organiser pages open on a cover photo: the venue's own court photo, or the
    organiser's main group photo, with their logo or face half over it (Joseph, 6 Dec 2026). */
@@ -9338,7 +9346,7 @@ function route(){setTimeout(fixHeads,0);
 }
 /* No right arrows on rows or links (Joseph Spanti, 21 Dec 2026, BOTH). A down arrow means the row folds open in place. */
 function foldChev(){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';}
-function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
+function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard${g.test?' is-test':''}" data-open="${g.id}"><div class="mtext"><h3>${esc(g.title)}</h3><span class="mwhen">${DAYS[g.day%7]} · ${g.time} · ${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span><span class="mby">${g.one?esc(g.venue)+' area · 1 on 1':esc(g.group||g.venue)+' · '+esc(g.venue)}</span>
   <span class="mgo">${avStack(g.in.slice(0,3))}<span class="mgot">${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${g.cancelled?' · <b style="color:var(--alert)">Off</b>':g.one&&left>0?'':left>0?` · <b>${left} left</b>`:' · Full'}</span></span></div><div class="mph">${ico(g.sport)}${pic(g)}</div></button>`;}
 /* Small game card: your reply (Going, Maybe, Waitlist) takes the right-hand spot; spots and price move to a quiet third line. */
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
