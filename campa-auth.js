@@ -52,8 +52,10 @@
     if (!e) return "generic";
     const c = String(e.code || ""), m = String(e.message || "").toLowerCase();
     if (/invalid_credentials/.test(c) || /invalid login credentials/.test(m)) return "bad_login";
-    if (/weak_password/.test(c) || /password should be/.test(m)) return "weak_password";
+    /* Same password first: Supabase's "New password should be different from the old password" also contains
+       "password should be", so it was read as too short and the Set a new password screen got stuck (23 Dec 2026). */
     if (/same_password/.test(c) || /different from the old/.test(m)) return "same_password";
+    if (/weak_password/.test(c) || /password should be at least|password is known/.test(m)) return "weak_password";
     if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
     if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
     if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
