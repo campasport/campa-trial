@@ -738,8 +738,10 @@ window.addEventListener("load", function () {
         buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
         buttonType: { applePay: "plain", googlePay: "plain" },
         /* No layout setting (22 Dec 2026): this layout (one column, two rows, overflow never) stopped Stripe
-           ever answering, so Apple Pay and Google Pay always said they didn't load. One wallet shows on a phone anyway. */
-        paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
+           ever answering, so Apple Pay and Google Pay always said they didn't load.
+           Only the wallet the player picked (Joseph Spanti, 23 Dec 2026): Stripe also offers Google Pay in Safari
+           on an iPhone, so asking for both showed Google Pay after someone chose Apple Pay. */
+        paymentMethods: { applePay: via === "apple" ? "always" : "never", googlePay: via === "google" ? "always" : "never", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
       });
       const wname = via === "apple" ? "Apple Pay" : "Google Pay";
       let answered = false;

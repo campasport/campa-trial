@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b158 · 23 Dec 2026
+
+- Join and pay: choosing Apple Pay shows only the Apple Pay button (and Google Pay only Google Pay), with Pay by card instead under it.
+
 ## trial-b157 · 23 Dec 2026
 
 - Pop-ups show at the top of the screen, floating over the header, so Chat and Map no longer move. Swipe up, or tap, to close.
