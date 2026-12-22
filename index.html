@@ -4486,10 +4486,11 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
    (the "meta" step), people line 13 / 18 (the "detail" step). Title stays 20. Was 15 / 15 / 14. */
 .ecard .when,.ecard .when .cprice,.ecard .when .rate,.ecard .lvl,.ecard .lvl .vn{font-size:14px;line-height:20px}
 .ecard .going,.ecard .going .sl{font-size:13px;line-height:18px}
-/* Card price at the bottom right, in the game name's narrow Mona Sans, spaced a touch wider so FREE and figures read easily (Joseph, 22 Dec 2026) */
-/* The price in the game page's bottom bar: the same narrow Mona Sans, a size up at 24 because the narrow face reads small (Joseph, 22 Dec 2026) */
-.rinfo b.bprice{font-size:24px;line-height:23px;font-variation-settings:'wdth' 75;letter-spacing:.03em}
-.ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--display);font-size:20px;line-height:24px;font-weight:700;font-variation-settings:'wdth' 75;letter-spacing:.03em;color:var(--text-strong)}
+/* Prices are Inter everywhere, so the game name is the only display type on the card; Mona Sans is kept for big numbers that are the main thing on a screen (Joseph, 22 Dec 2026). */
+/* The price in the game page's bottom bar: Inter bold 20. Line height 23 keeps the bar 48 high in every state. */
+.rinfo b.bprice{font-family:var(--body);font-size:20px;line-height:23px;font-variation-settings:normal;letter-spacing:0}
+/* Card price at the bottom right: Inter bold 16, one step above the 13 and 14 lines and under the 20 title. */
+.ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--body);font-size:16px;line-height:24px;font-weight:700;font-variation-settings:normal;letter-spacing:0;color:var(--text-strong)}
 /* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
 .mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}
 @media (prefers-reduced-motion:reduce){.mapwrap .gmap{transition:none}}

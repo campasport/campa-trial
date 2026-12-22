@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the price on game cards and in the bar at the bottom of a game page is back in Inter (bold 16 on the card, bold 20 in the bar), so every price in the app uses the same font. It stays at the bottom right of the card.
+
 ## trial-b104 · 22 Dec 2026
 
 - TRIAL: the price on game cards moves to the bottom right, in the narrow heading font, and shows once (no longer on the photo or in the date line). Free games say FREE. The price in the bar at the bottom of a game page uses the same font, a size bigger.
