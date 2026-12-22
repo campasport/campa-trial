@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b127 · 22 Dec 2026
+
+- TRIAL: Calendar's title is the month and a short year, such as "December ’26", in both week and month views, instead of "This week" (a week across two months shows the month with most of its days). You can go 12 months back and 12 forward, and the arrows grey out at each end.
+
 ## trial-b126 · 22 Dec 2026
 
 - TRIAL: New game and Edit game: Finishes shows just the time, without the length in brackets.
