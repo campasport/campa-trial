@@ -3,6 +3,7 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- Join and pay: inside the last 24 hours, the drop-out line says you get your money back only if someone from the waitlist takes your spot, instead of "drop out at least 24 hours before".
 
 ## trial-b165 · 23 Dec 2026
 - Pop-ups at the top now sit 8px below the top bar instead of over it, so the back button and title stay clear.

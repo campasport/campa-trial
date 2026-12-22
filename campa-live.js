@@ -578,7 +578,11 @@ window.addEventListener("load", function () {
       if (dl) {
         const pol = row.dropout_policy, onFee = !(useCredit && covered) && pm !== "payid";
         const head = `Can't make it? Drop out at least ${cut} hours before and `;
-        dl.textContent = (useCredit && covered) || (pol !== "refund" && pol !== "choice")
+        /* Already inside the cut-off, "drop out at least 24 hours before" can't be done: say what happens instead (Joseph Spanti, 23 Dec 2026). */
+        const late = Date.now() >= new Date(row.starts_at).getTime() - cut * 36e5;
+        dl.textContent = late
+          ? `It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.` + (onFee ? " The service fee isn't refunded." : "")
+          : (useCredit && covered) || (pol !== "refund" && pol !== "choice")
           ? head + "what you paid comes back as Campa credit."
           : pol === "refund"
             ? head + `${hostFirst} refunds the game price.` + (onFee ? " The service fee isn't refunded." : "")
