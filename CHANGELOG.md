@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the organiser questionnaire asks who should pay the service fee: added on top when players pay, included in the price players see, or taken from the host's share.
+
 ## trial-b111 · 22 Dec 2026
 
 - TRIAL: game cards sit a little tighter: 12 above the going line instead of 16, so the spacing is 16, 12, 8, 12, 16.
