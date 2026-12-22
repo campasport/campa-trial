@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b154 · 23 Dec 2026
+
+- Pop-ups at the bottom have a close X at the right end, and Undo is underlined words beside it.
+- Edit courts is a full-width button under "Only you can see these until you share them."
+
 - BOTH: New game, Edit game and Duplicate game have How the night runs: rounds, matches in each round, Partners (Same partner or Swap partners), games per match and scoring. The courts, match times and Things to know follow from it. Every court now changes between rounds, and last round's partners don't share a court again. Wednesday games keep their set-up, and Round 2 now shows its 3 matches on the court.
 
 ## trial-b153 · 23 Dec 2026
