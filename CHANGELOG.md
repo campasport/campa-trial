@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b139 · 22 Dec 2026
+
+- TRIAL: the questionnaire's Answers summary is plain green text beside Skip, not an outlined button, to keep the row simple.
+
 ## trial-b138 · 22 Dec 2026
 
 - TRIAL: in the questionnaire, Open your test game is an underlined link with the open icon, the same as Open the app in a new tab, instead of an outlined button.
