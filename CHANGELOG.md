@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b110 · 22 Dec 2026
+
 - TRIAL: the line under the place line on game cards is gone. Spacing is now 16 from the photo to the title, 12 to the date, 8 to the place and 16 to the going line and the bottom of the card.
 
 ## trial-b109 · 22 Dec 2026
