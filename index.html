@@ -812,6 +812,13 @@ nav.tabs .ico{position:relative}
 .alertbar .abtx{flex:1;min-width:0;font-weight:700;font-size:var(--text-md,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alertbar .cpx{flex:none;background:none;border:0;padding:8px;color:var(--text-secondary);cursor:pointer;border-radius:50%}
 #screen-game .detail-head:has(+ .alertbar){box-shadow:none}
+/* Cancelled: a soft red strip joined to the bottom of the top bar, like Test only, so it stays in
+   sight all the way down. It replaces the Cancelled box in the page (Joseph Spanti, 23 Dec 2026, option A). */
+.detail-head:has(>.cxbar){flex-wrap:wrap}
+.cxbar{display:flex;align-items:center;gap:12px;flex:0 0 calc(100% + 32px);box-sizing:border-box;margin:0 -16px -12px;padding:8px 16px;background:var(--red-50);color:var(--red-900);text-align:left}
+.cxbar .i{flex:none;width:20px;height:20px;stroke:currentColor}
+.cxbar b{display:block;font:600 14px/20px var(--body);color:var(--red-700)}.cxbar small{display:block;font:400 13px/18px var(--body)}
+.detail-head>.cxbar:not(:last-child){margin-bottom:0}.detail-head>.cxbar+div{margin-top:-12px}
 .urgent-card{background:#FBEDEA;border-radius:var(--radius-3xl);padding:16px 16px;margin-bottom:12px;border:1px solid #F1C9C1}
 .urgent-card b{color:var(--alert)}
 
@@ -7865,9 +7872,14 @@ function syncAlertBar(g){
      so its height is watched. */
   const pin=()=>{const x=document.getElementById('alertBar');if(x)x.style.top=((parseFloat(getComputedStyle(hd).top)||0)+hd.offsetHeight)+'px';};
   pin();if(!hd._abRO&&window.ResizeObserver){hd._abRO=new ResizeObserver(pin);hd._abRO.observe(hd);}}
+/* Cancelled strip under the top bar (Joseph Spanti, 23 Dec 2026). The reason, then what happens
+   to your money. */
+function syncCancelBar(g){const hd=document.querySelector('#screen-game .detail-head');if(!hd)return;hd.querySelectorAll('.cxbar').forEach(x=>x.remove());
+  if(!g.cancelled)return;const paid=g.mine==='in'&&!iPending(g)&&payOf(g).mode!=='free';
+  hd.insertAdjacentHTML('beforeend',`<div class="cxbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><span><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><small>${paid?'You got Campa credit, or ask for a refund.':payOf(g).mode==='free'?'Everyone who replied has been told.':'Everyone who paid got Campa credit.'}</small></span></div>`);}
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
-  syncAlertBar(g);
+  syncAlertBar(g);syncCancelBar(g);
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
   /* The header title stays hidden until the big title under the photo scrolls out of view,
      so the name isn't shown twice at the top (Joseph, 7 Dec 2026). */
@@ -7902,7 +7914,7 @@ function renderDetail(){setTimeout(fixHeads,0);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
       return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
-    ${g.cancelled?`<div class="urgent-card" style="margin:8px 0 12px"><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><br><span style="font-size:var(--text-sm)">Everyone who replied has been told${payOf(g).mode==='fixed'?' and card payments refunded':''}.</span></div>`:''}
+    
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
     ${quickNotes(g)}

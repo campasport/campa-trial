@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b164 · 23 Dec 2026
+- Cancelled games: a soft red strip under the top bar says it's cancelled, why, and what happens to your money, and stays while you scroll. It replaces the box in the page.
+
 ## trial-b163 · 23 Dec 2026
 - Join and pay: the drop-out line now matches the game's own setting (credit, refund, or the player's choice), and says the service fee isn't refunded where that applies.
 - Errors: "Can't reach Campa" is gone. With no internet it says "No internet connection"; when Campa's server fails it says "Something went wrong on Campa's side".
