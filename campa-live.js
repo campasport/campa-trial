@@ -1368,7 +1368,7 @@ window.addEventListener("load", function () {
     const jobs = [];
     refunds.forEach((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
       jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
-        `<button type="button" class="btn btn-primary btn-sm" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
+        `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
     const checking = going.filter((b) => !b.paid && b.pay_method === "payid");
     if (checking.length) { const ns = checking.map(nm1), who2 = ns.length > 2 ? `${ns.slice(0, 2).join(", ")} and ${ns.length - 2} more` : ns.join(" and ");
       jobs.push({ short: `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, html: hmJob(HM_I.bank, `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, `${esc(who2)} paid by PayID. Confirm once it's in your account.`,
@@ -1378,10 +1378,10 @@ window.addEventListener("load", function () {
     const needRows = [
       ...refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
         return hmNeedRow("$", `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card" : "They asked. Send it, then mark it",
-          `<button type="button" class="btn btn-primary btn-sm" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`); }),
+          `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`); }),
       ...checking.map((b) => hmNeedRow("$", `${esc(nm1(b))} paid ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)}`,
         b.not_received_at ? `PayID · not received, spot released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)}` : "PayID · check it arrived",
-        `<button type="button" class="btn btn-primary btn-sm" data-lmark="${b.id}" data-to="true">Confirm</button>`)),
+        `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>`)),
     ];
     const payTo = payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst;
     const ways = [row.accepts_payid && "PayID", row.accepts_card && "card"].filter(Boolean).join(" and ") || "No way to pay chosen yet";
@@ -1412,8 +1412,7 @@ window.addEventListener("load", function () {
     const SHEETS = {
       todo: () => ["To do", jobs.length ? `<p class="hmlead">${refunds.length + checking.length === 1 ? "One thing needs" : (refunds.length + checking.length) + " things need"} you for ${esc(row.title || "this game")}.</p><div class="hmbox">${jobs.map((j) => j.html).join("")}</div>`
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
-      players: () => ["Players", `${hmTotals([[going.length, "In"], [paidList.length, "Paid"], [toCheck, "To check"], [waitN, "Waiting"]])}
-        ${going.length ? hmChips(going.length, toCheck, paidList.length) : ""}
+      players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting"]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
         ${rows.length ? `<div class="hmbox hmlist">${rows.map((b) => {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
@@ -1421,19 +1420,17 @@ window.addEventListener("load", function () {
           const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
           const word2 = b.paid ? ' · <em class="ok">Paid</em>' : b.pay_method === "payid" ? (b.not_received_at ? ' · <em class="bad">Not received</em>' : "") : ' · <em class="chk">Paying</em>';
           return hmPlayer({ st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
-            btn: st === "check" ? `<button type="button" class="btn btn-primary btn-sm" data-lmark="${b.id}" data-to="true">Confirm</button>` : "", keb: b.user_id !== who.id,
+            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : "", keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
         }).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
       credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
-        : '<p class="hmnone">Nobody has credit to use. To give someone credit, open them in Players.</p>'],
+        : hmCreditEmpty()],
       pay: () => ["Payments", `<div class="hmbox">
         <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${esc(payTo)}</b><span>Hosts and Paid to</span></div>${edBtn()}</button>
         <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${edBtn(cardSub === "Not set up" ? "Set up" : "Edit")}</button>
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
         </div><p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays.</p>`],
-      drop: () => ["When someone drops out", `<p class="hmlead">For anyone who drops out at least ${row.credit_cutoff_hours || 24} hours before. Later than that, they only get the game price back if someone from the waitlist takes the spot.</p>
-        <div class="hmbox"><div class="lhset lhpol" role="group" aria-label="When someone drops out early enough"><span class="lhic sm">${I.refund}</span><div class="main"><b>They get</b><span>${row.dropout_policy ? polName : "Not chosen yet. Until you choose, they get credit."}</span>
-        <div class="lhopts">${[["credit", "Credit"], ["refund", "Refund"], ["choice", "Their choice"]].map(([k, l]) => `<button type="button" class="lhopt" data-lpol="${k}" aria-pressed="${row.dropout_policy === k}">${l}</button>`).join("")}</div></div></div></div>`],
+      drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
     };
     const openHost = (k, f) => { const s = SHEETS[k]; if (!s) return; const [t, h] = s(); hmSheet(k, t, h, bind);
       if (f) { const c = document.querySelector(`#shareBody [data-hmf="${f}"]`); if (c) c.click(); } };
@@ -1505,6 +1502,7 @@ window.addEventListener("load", function () {
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
     const amt = row.price_cents - (b.credit_used_cents || 0);
     const acts = [
+      b.pay_method === "payid" && !b.paid && b.status === "in" ? ["paid", "Mark as paid", "The transfer has arrived", ico('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>')] : null,
       dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
       b.user_id !== who.id ? ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')] : null,
       b.paid && !b.refunded_at && b.pay_method !== "credit" ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
@@ -1517,6 +1515,7 @@ window.addEventListener("load", function () {
     document.getElementById("shareBody").innerHTML = `${payLine(money(row.price_cents / 100), how, st)}<div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
       if (a === "msg") { dmGame[b.user_id] = GID; openMsgPop("dm-" + b.user_id, b._n); }
+      else if (a === "paid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: true }), "Marked paid.");
       else if (a === "give") giveCreditTo(b.user_id, b._n);
       else if (a === "refund") doRefund(b);
       else if (a === "unpaid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: false }), "Unticked.");
@@ -1789,20 +1788,18 @@ window.addEventListener("load", function () {
   L.hostMenu = (g) => {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
-    return [["share", "Share game"], on && ["edit", "Edit game"], ["msg", "Message players"], ["pay", "Manage game"], ["players", "Player list"],
-      ["hosts", "Hosts and Paid to"], copiesOn && ["dup", "Duplicate game"], on && ["cancel", "Cancel game", true]].filter(Boolean);
+    /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
+    return HM_MENU({ cancelled: !on }, { dup: copiesOn });
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
     if (k === "edit") push({ type: "editgame" });
     else if (k === "hosts") push({ type: "hosts" });
     else if (k === "cancel") cancelGame();
-    else if (k === "msg") { const gr = groups.find((x) => x.name === g.group); openSheet("game-" + g.id, gr && gr.member ? gr.name : null); }
+    else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
-    else if (k === "pay") {
-      const el = document.querySelector("#liveHost .lhtitle"); if (!el) return;
-      el.style.scrollMarginTop = "72px"; el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    } else if (k === "dup") {
+    else if (k === "pay" && L.hostOpen) L.hostOpen("pay");
+    else if (k === "dup") {
       const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
       push({ type: "create-game", dupOf: g.id, groupname: g.group, dKnow: knowOf(g),
         edit: Object.assign({}, g, { id: undefined, in: [], maybe: [], wait: [], hosts: undefined }),
