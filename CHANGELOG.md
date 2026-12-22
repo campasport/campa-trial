@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: Tuesday Night Match Play's preview photo is Joseph's pick, a player hitting a forehand at dusk, instead of the Christmas party high five.
+
 ## trial-b149 · 22 Dec 2026
 
 - TRIAL: preview games show a Preview only strip under the top bar, like the test games' Test only strip, so it stays in sight all the way down.
