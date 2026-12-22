@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b123 · 22 Dec 2026
+
+- TRIAL: James Deacon's profile banner is now the group's night-out photo.
+
 ## trial-b122 · 22 Dec 2026
 
 - TRIAL: free games say "Free" on cards and in the game page's bottom bar, not "FREE", matching the title case on buttons.
