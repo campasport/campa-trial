@@ -719,6 +719,7 @@ window.addEventListener("load", function () {
     // Model B hosts: the payment is on Campa's own Stripe account, so no stripeAccount.
     const stripe = window.Stripe(C.stripePublishableKey, out.account ? { stripeAccount: out.account, locale: "en-AU" } : { locale: "en-AU" });
     const elements = stripe.elements({ clientSecret: out.client_secret, appearance: STRIPE_LOOK, fonts: STRIPE_FONTS, loader: "never" });
+    let wElements = null;
     /* Chose Apple Pay or Google Pay: its button is the main thing, card stays one tap away.
        Chose Card: just the card boxes. If the wallet isn't set up on this phone, the card
        boxes show instead. */
@@ -726,7 +727,10 @@ window.addEventListener("load", function () {
     const showCard = () => { const c = cardBox(); if (c) { c.classList.remove("lpcwait"); c.inert = false; } const u = document.getElementById("lpUseCard"); if (u) u.hidden = true; const fb = document.getElementById("lpGo"); if (fb) fb.hidden = false; };
     if (wallet) { const fb = document.getElementById("lpGo"); if (fb) fb.hidden = true; cardBox().inert = true; }
     if (wallet) {
-      const express = elements.create("expressCheckout", {
+      /* The wallet has its own Stripe group (22 Dec 2026): sharing one with the empty card form made Stripe check
+         that form when Google Pay or Apple Pay was confirmed, fail, and leave Google waiting (CALLBACK_TIMED_OUT). */
+      wElements = stripe.elements({ clientSecret: out.client_secret, appearance: STRIPE_LOOK, loader: "never" });
+      const express = wElements.create("expressCheckout", {
         buttonHeight: 48, buttonTheme: { applePay: "black", googlePay: "black" },
         buttonType: { applePay: "plain", googlePay: "plain" },
         /* No layout setting (22 Dec 2026): this layout (one column, two rows, overflow never) stopped Stripe
@@ -757,7 +761,7 @@ window.addEventListener("load", function () {
       express.on("availablepaymentmethodschange", (ev) => answer(ev ? ev.paymentMethods : undefined));
       express.on("ready", (ev) => answer(ev ? ev.availablePaymentMethods : undefined));
       express.on("loaderror", () => noWallet(`${wname} didn't load, so pay by card here.`));
-      express.on("confirm", () => pay());
+      express.on("confirm", (ev) => pay(ev));
       express.mount("#lpExpressIn");
       // Never leave someone waiting with nothing to press.
       const mineIn = document.getElementById("lpExpressIn");
@@ -781,22 +785,29 @@ window.addEventListener("load", function () {
     card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
     card.mount("#lpCardIn");
 
-    async function pay() {
-      if (L.card.paying || L.card.done) return;
+    /* ev is the wallet's confirm event: Google Pay and Apple Pay wait for an answer, so every way out answers it. */
+    async function pay(ev) {
+      const w = !!(ev && typeof ev.paymentFailed === "function");
+      const fail = () => { if (w) { try { ev.paymentFailed({ reason: "fail" }); } catch (e) {} } };
+      if (L.card.paying || L.card.done) { fail(); return; }
+      const els = w && wElements ? wElements : elements;
       L.card.paying = true; er.hidden = true;
       go.disabled = true; go.textContent = "Paying…"; if (x) x.disabled = true;
       const back = document.getElementById("lpBack"); if (back) back.disabled = true;
       let res;
       try {
         /* Stripe needs the form submitted first, or it refuses every payment (Joseph Spanti, 21 Dec 2026). */
-        const sub = await elements.submit();
+        const sub = await els.submit();
+        const ret = `${location.origin}${location.pathname}?game=${GID}&paid=1`;
         res = sub && sub.error ? { error: sub.error } : await stripe.confirmPayment({
-          elements, clientSecret: out.client_secret, redirect: "if_required",
-          confirmParams: { return_url: `${location.origin}${location.pathname}?game=${GID}&paid=1`,
+          elements: els, clientSecret: out.client_secret, redirect: "if_required",
+          /* The wallet sends its own billing details; the card form has no Country box, so Australia goes with it. */
+          confirmParams: w ? { return_url: ret } : { return_url: ret,
             payment_method_data: { billing_details: { address: { country: "AU", postal_code: "" } } } },
         });
       } catch (e) { console.error("Card payment:", e && e.message); res = { error: { message: word(e) } }; }
       if (res.error) {
+        fail();
         L.card.paying = false; if (x) x.disabled = false; if (back) back.disabled = false;
         go.disabled = false; go.textContent = `Pay ${money(amt / 100)} and join`;
         showErr(res.error.type === "validation_error" ? "Check the card details above." : (res.error.message || WORDS.generic));
@@ -814,7 +825,7 @@ window.addEventListener("load", function () {
       try { replyFx("in"); } catch (e) {}
       toast(ok ? "Paid. You're going. Your receipt is in your email." : "Payment received. Your spot will show as paid shortly.");
     }
-    go.onclick = pay;
+    go.onclick = () => pay();
   }
 
 

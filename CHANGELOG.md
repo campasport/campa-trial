@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b116 · 22 Dec 2026
+
+- TRIAL: paying with Google Pay or Apple Pay no longer times out (CALLBACK_TIMED_OUT). The wallet shared a Stripe group with the empty card form, so confirming checked that form, failed, and never answered Google. The wallet now has its own group, and every outcome answers the wallet.
+
 ## trial-b115 · 22 Dec 2026
 
 - TRIAL: if Stripe says Apple Pay or Google Pay is ready but its button never appears, the pay step goes to the card form after 5 seconds instead of leaving an empty space.
