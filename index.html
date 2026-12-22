@@ -2274,13 +2274,8 @@ h2.sec + .hint{margin-top:0!important}
 .ftitle textarea:only-child{min-height:88px}
 /* Summary and key points on New game and Edit game (Joseph Spanti, 21 Dec 2026) */
 .kpsum{min-height:0!important;resize:none!important;overflow:hidden}
-.hint.kphow{margin:-8px 0 20px}
-.kphead{margin-bottom:8px}
-.kpnote{display:flex;align-items:flex-start;gap:12px;background:var(--bg-brand-soft);border-radius:12px;padding:12px 4px 12px 16px;margin:0 0 12px;font-size:var(--text-sm);line-height:20px;color:var(--text-brand)}
-.kpnote.hidden{display:none}
-.kpnote span{flex:1}
-.kpnote button{flex:none;min-width:56px;min-height:44px;margin:-12px 0;border:0;background:none;font:inherit;font-weight:700;color:var(--text-brand);cursor:pointer}
-.kpempty{margin:0;padding:20px 16px;text-align:center;font-size:var(--text-sm);line-height:20px;color:var(--text-tertiary);border-bottom:1px solid var(--border-secondary)}
+.hint.kphow{margin:-12px 0 20px}
+.field.kpmain{margin-bottom:12px}
 .kplist{border:1px solid var(--border-secondary);border-radius:var(--radius-2xl,20px);background:var(--bg-secondary);overflow:hidden;margin:0 0 20px}
 .kprow{display:flex;align-items:flex-start;gap:12px;padding:0 4px 0 16px;border-bottom:1px solid var(--border-secondary)}
 .kprow>svg{flex:0 0 auto;width:16px;height:16px;margin-top:17px;color:var(--green-500)}
@@ -6175,42 +6170,30 @@ function kpText(k){const t=x=>String(x||'').replace(/•/g,' ').replace(/\s+/g,'
 function knowOf(g){const k=KNOW[KNOW_OF[g.id]],skip=k&&k.skip,t=String(g.desc||''),d=t.indexOf('•'),same=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,'');
   if(d>=0)return {sum:t.slice(0,d).trim(),pts:t.slice(d).split('•').map(x=>x.trim()).filter(Boolean),skip};
   return k&&same(t)===same(g.desc0)?{sum:k.sum||'',pts:k.pts,skip}:{...keyPoints(t),skip};}
-/* The summary box and the key points under it, shared by New game and Edit game (Joseph Spanti, 21 Dec 2026, MAIN
-   and TRIAL). The host writes in the box. When they leave it, the sentences that suit a tick move down into the
-   list and the rest stays as the summary. Points already in the list are never replaced, and Undo puts it all back.
-   It waits a moment after the box is left, so the form never jumps out from under a tap. */
-function kpHTML(){return `<label class="field"><span>Summary <em>Optional</em></span><textarea class="kpsum" id="kpSum" maxlength="1500" aria-describedby="kpHow" placeholder="Pace, level, what to bring, when to arrive"></textarea></label>
-        <p class="hint kphow" id="kpHow">Write it in your own words. When you finish, Campa moves the main points into a list below for you to check.</p>
-        <div class="field kphead"><span id="kpLbl">Key points</span></div><div class="kpnote hidden" id="kpNote" role="status"></div>
-        <div class="kplist" id="kpList" role="group" aria-labelledby="kpLbl"><p class="kpempty">Your key points will show here</p><button type="button" class="kpadd">+ Add a point</button></div>`;}
-function kpWire(k0,changed){const L=document.getElementById('kpList'),S=document.getElementById('kpSum'),N=document.getElementById('kpNote'),E=L.querySelector('.kpempty'),A=L.querySelector('.kpadd');
-  let done=String(k0.sum||'').trim(),off=false,back=null,timer=0;
+/* Things to know on New game and Edit game (Joseph Spanti, 23 Dec 2026, MAIN and TRIAL, replaces Campa sorting the
+   summary into points): one main text box, then a tick list that starts with one empty item, then Add item. The host
+   writes both; nothing moves by itself. Anything left empty doesn't show on the game page. */
+function kpHTML(){return `<label class="field kpmain"><span id="kpLbl">Things to know <em>Optional</em></span><textarea class="kpsum" id="kpSum" maxlength="1500" placeholder="Main text: who it suits, pace, anything else"></textarea></label>
+        <div class="kplist" id="kpList" role="group" aria-label="Things to know, tick list"><button type="button" class="kpadd">+ Add item</button></div>
+        <p class="hint kphow">Anything left empty doesn\u2019t show on the game page.</p>`;}
+function kpWire(k0,changed){const L=document.getElementById('kpList'),S=document.getElementById('kpSum'),A=L.querySelector('.kpadd');
   const grow=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+(t.offsetHeight-t.clientHeight)+'px';};
   const row=x=>{const d=document.createElement('div');d.className='kprow';
-    d.innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><textarea rows="1" maxlength="140" aria-label="Key point" placeholder="Type a short point">${esc(x)}</textarea><button type="button" aria-label="Remove this point"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;return d;};
+    d.innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><textarea rows="1" maxlength="140" aria-label="Item"></textarea><button type="button" aria-label="Remove this item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;
+    d.querySelector('textarea').value=x||'';return d;};
   const cells=()=>[...L.querySelectorAll('.kprow textarea')];
-  const fit=()=>{E.classList.toggle('hidden',cells().length>0);S.rows=cells().length||S.value?2:4;[S,...cells()].forEach(grow);};
+  /* Always at least one row to type in, numbered Item 1, Item 2 and so on. */
+  const fit=()=>{if(!cells().length)A.before(row(''));cells().forEach((t,i)=>{t.placeholder=i?`Item ${i+1}`:'Item 1, like Arrive by 6pm';t.setAttribute('aria-label',`Item ${i+1}`);});S.rows=S.value?2:3;[S,...cells()].forEach(grow);};
   const tell=()=>{fit();if(changed)changed();};
-  const draw=(sum,pts)=>{S.value=sum;L.querySelectorAll('.kprow').forEach(r=>r.remove());pts.forEach(p=>A.before(row(p)));fit();};
-  const note=(txt,btn,act)=>{N.innerHTML=`<span>${txt}</span><button type="button">${btn}</button>`;N.classList.remove('hidden');N.querySelector('button').onclick=act;};
   const read=()=>({sum:clean(S.value).replace(/\s+/g,' '),pts:cells().map(t=>clean(t.value.replace(/\s+/g,' '))).filter(Boolean)});
   const add=after=>{const r=row('');after?after.after(r):A.before(r);fit();r.querySelector('textarea').focus();};
-  const undo=()=>{draw(back.sum,back.pts);off=true;note('Your words are back as you wrote them.','Redo',()=>{off=false;done='';sort();});tell();};
-  /* True when it moved something, so Post and Save can stop and let the host check it first. */
-  const sort=()=>{clearTimeout(timer);const txt=clean(S.value);if(off||!txt||txt===done)return false;
-    const k=keyPoints(txt);if(!k.pts.length){done=txt;return false;}
-    const had=read().pts,low=had.map(p=>p.toLowerCase()),more=k.pts.filter(p=>!low.includes(p.toLowerCase()));
-    back={sum:S.value,pts:cells().map(t=>t.value)};S.value=done=k.sum;
-    const gap=cells().find(t=>!t.value.trim()),at=gap?gap.parentElement:A;more.forEach(p=>at.before(row(p)));
-    note(!had.length?'Campa made these from what you wrote. Tap one to change it, or x to remove it.':more.length?`Campa added ${more.length===1?'a point':more.length+' points'} from what you wrote. Tap one to change it, or x to remove it.`:'That is already in your key points.','Undo',undo);
-    tell();return true;};
   S.addEventListener('input',()=>grow(S));
-  S.addEventListener('blur',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(document.body.contains(S)&&document.activeElement!==S)sort();},300);});
   L.addEventListener('input',e=>grow(e.target));
-  L.onclick=e=>{if(e.target.closest('.kpadd')){add();return;}const b=e.target.closest('.kprow button');if(b){b.parentElement.remove();tell();}};
+  L.onclick=e=>{if(e.target.closest('.kpadd')){add();return;}const b=e.target.closest('.kprow button');if(b){const r=b.parentElement;
+    if(cells().length===1){r.querySelector('textarea').value='';}else r.remove();tell();}};
   L.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('textarea')){e.preventDefault();add(e.target.closest('.kprow'));}};
-  draw(k0.sum||'',k0.pts||[]);
-  return {read,fit,check(){if(!sort())return false;try{document.getElementById('kpLbl').scrollIntoView({block:'start',behavior:'smooth'});}catch(_){}return true;}};}
+  S.value=k0.sum||'';(k0.pts||[]).forEach(p=>A.before(row(p)));fit();
+  return {read,fit,check(){return false;}};}
 function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
   const k=knowOf(g),pts=k.pts.concat(gr.filter(r=>!k.pts.includes(r)&&!(k.skip&&k.skip.test(r))));
   const ds=k.sum?`<div class="dawrap ksum"><p class="dbody dabout clamp" id="dAbout">${esc(k.sum)}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div>`:'';
@@ -9581,7 +9564,7 @@ const VIEWS={
         /* A copy starts one week after the game it came from, on the same weekday, and never in the past (22 Dec 2026). */
         if(v.dupOf!=null)do di+=7;while(di<=TODAY);
         /* A live game's summary and points are kept together in 300 letters. */
-        const kpOver=()=>{const o=live?kpText(K.read()).length-300:0;document.getElementById('kpCount').textContent=o>0?`${o} letter${o===1?'':'s'} too long. Shorten the summary or a point.`:'';return o>0;};
+        const kpOver=()=>{const o=live?kpText(K.read()).length-300:0;document.getElementById('kpCount').textContent=o>0?`${o} letter${o===1?'':'s'} too long. Shorten the main text or an item.`:'';return o>0;};
         const K=kpWire(k0,()=>{kpOver();document.getElementById('gameForm').dispatchEvent(new Event('input'));});
         if(live){const gf=document.getElementById('gameForm');gf.addEventListener('input',kpOver);gf.querySelector('[data-venuepick]').dataset.real='1';kpOver();}
         /* What was typed is still there after a look at another screen, such as No court yet. */
