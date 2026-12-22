@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the Friday Social Night, Helensvale and Tuesday Night Match Play preview games show photos from the group's Christmas party (Lo.Captures, 18 Dec 2026) instead of stock photos. The Helensvale one was of courts overseas.
+
 ## trial-b146 · 22 Dec 2026
 
 - TRIAL: Wednesday games only, Round 1 works like Cameron's sheet: you keep your partner for 3 matches and move to a new court and a new pair each match. Your game lists each match, the courts have a Match 1, 2, 3 switch, and the court map shows each match. Round 2 is unchanged.
