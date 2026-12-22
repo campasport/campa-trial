@@ -1259,10 +1259,10 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .estate .btn{margin-top:16px}
 :root .toast{background:var(--green-50);color:var(--text-primary);border:1px solid var(--green-500);box-shadow:0 12px 16px -4px rgba(16,24,40,.12),0 4px 6px -2px rgba(16,24,40,.05);border-radius:var(--radius-xl);padding:12px 16px;align-items:center;gap:12px;font-weight:600}
 :root .toast.show{display:flex;pointer-events:none;animation:toastIn .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes toastIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 /* Pop-ups sit at the bottom, just above the menu or bar there. No handle: they fade in rising 8px,
    swipe down or sideways or a tap closes them, and they go by themselves (Joseph, 22 Dec 2026, option A). */
-.fpill.toastlift{transition:margin-bottom .2s ease-out}
+:root .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}/* At the top, floating over the header, so Chat, Map and Message never move for it (Joseph Spanti, 23 Dec 2026, option B; was at the bottom) */
 @media (prefers-reduced-motion:reduce){:root .toast.show{animation:none}}
 /* Every warn toast in the app is a leaving event: dropped out, left the waitlist,
    released a spot, pass not returned. None of them is a waiting state, so they belong
@@ -14369,42 +14369,21 @@ function holdHome(){
 })();
 </script>
 <script>
-/* Swipe a toast away: down, or to either side (Joseph, 22 Dec 2026; was up). Tapping it closes it too.
-   While a finger is on it the toast stays put; let go short of the line and it springs back.
-   It sits just above whatever bar is at the bottom of the screen (the menu, the Playing bar,
-   a save bar), and a floating button such as Chat or Map moves up out of its way. */
+/* Pop-ups float at the top, 8px below the status bar, over the header, for the few seconds they show
+   (Joseph Spanti, 23 Dec 2026, option B; they were at the bottom and pushed Chat and Map up). Nothing
+   else moves for them. Swipe up or to either side, or tap, to close. While a finger is on one it stays
+   put; let go short of the line and it springs back. */
 (function(){
   const t=document.getElementById('toast');if(!t||typeof toast!=='function')return;
   const st=document.createElement('style');
   st.textContent='#toast.show{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#toast.show.dragging{cursor:grabbing}';
   document.head.appendChild(st);
   const reset=()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.classList.remove('dragging');};
-  const ph=()=>t.offsetParent||t.parentElement;
-  /* The bar at the bottom: a positioned element touching the bottom edge, under half the screen tall. */
-  const barTop=()=>{const p=ph();if(!p)return null;const pr=p.getBoundingClientRect();let top=pr.bottom;
-    [pr.left+pr.width/2,pr.left+40,pr.right-40].forEach(x=>{
-      (document.elementsFromPoint(x,pr.bottom-6)||[]).forEach(el=>{let e=el;
-        while(e&&e!==p&&e!==document.body){if(e===t||t.contains(e))break;const cs=getComputedStyle(e);
-          if(/fixed|absolute|sticky/.test(cs.position)){const r=e.getBoundingClientRect();
-            if(r.height>0&&r.height<pr.height*.45&&r.bottom>=pr.bottom-40&&r.top<top)top=r.top;break;}
-          e=e.parentElement;}});});
-    return {pr,top};};
-  const unlift=()=>document.querySelectorAll('.fpill.toastlift').forEach(f=>{f.style.removeProperty('margin-bottom');});
-  const place=()=>{const b=barTop();if(!b)return;const gap=b.pr.bottom-b.top;
-    t.style.top='auto';t.style.bottom=(gap>1?gap+10:12)+'px';
-    /* Measured from where the toast will rest, not mid-animation, and from where each button
-       would sit without any lift, so a second toast doesn't double the lift. */
-    const top=b.pr.bottom-parseFloat(t.style.bottom)-t.offsetHeight;
-    document.querySelectorAll('.fpill').forEach(f=>{if(!f.getClientRects().length||getComputedStyle(f).visibility==='hidden')return;
-      const fr=f.getBoundingClientRect(),lift=f.classList.contains('toastlift')?(parseFloat(getComputedStyle(f).marginBottom)||0):0;
-      const need=Math.round(fr.bottom+lift-(top-8));
-      if(need>0&&fr.top+lift<top+t.offsetHeight){f.classList.add('toastlift');f.style.setProperty('margin-bottom',need+'px','important');}
-      else f.style.removeProperty('margin-bottom');});};
-  new MutationObserver(()=>{if(!t.classList.contains('show'))unlift();}).observe(t,{attributes:true,attributeFilter:['class']});
+  /* On a computer the app shows a phone status bar (9:41); the pop-up sits just under it. */
+  const place=()=>{const p=t.offsetParent||t.parentElement,s=p&&p.querySelector(':scope>.status');
+    if(s&&s.getClientRects().length){t.style.top=Math.round(s.getBoundingClientRect().bottom-p.getBoundingClientRect().top+8)+'px';}else t.style.top='';};
   const base=toast;
   toast=function(m,kind){reset();const r=base(m,kind);place();return r;};
-  /* Undo makes the toast taller, so measure again once it is added. */
-  if(typeof toastUndo==='function'){const bu=toastUndo;toastUndo=function(m,u){const r=bu(m,u);place();return r;};}
   const close=(x,y)=>{clearTimeout(t._h);t.style.transition='transform .2s ease-out,opacity .2s ease-out';
     t.style.transform=`translate(${x}px,${y}px)`;t.style.opacity='0';
     setTimeout(()=>{t.classList.remove('show');reset();},200);};
@@ -14412,11 +14391,11 @@ function holdHome(){
   t.addEventListener('pointerdown',e=>{if(e.target.closest('.tundo'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;dx=dy=0;
     clearTimeout(t._h);t.style.transition='none';t.classList.add('dragging');try{t.setPointerCapture(e.pointerId);}catch(_){}});
   t.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
-    const y=dy>0?dy:dy*.25; /* resists being pushed up */
-    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,dy)/120)));});
+    const y=dy<0?dy:dy*.25; /* resists being pulled down */
+    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,-dy)/80)));});
   const end=()=>{if(!down)return;down=false;t.classList.remove('dragging');
-    if(!moved){close(0,80);return;}
-    if(dy>28)close(dx,160);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
+    if(!moved){close(0,-60);return;}
+    if(dy<-20)close(dx,-120);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
     else{t.style.transition='transform .2s ease-out,opacity .2s ease-out';t.style.transform='';t.style.opacity='';
       clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}};
   t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);

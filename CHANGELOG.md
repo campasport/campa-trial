@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b157 · 23 Dec 2026
+
+- Pop-ups show at the top of the screen, floating over the header, so Chat and Map no longer move. Swipe up, or tap, to close.
+
 ## trial-b156 · 23 Dec 2026
 
 - Messages: game and group chat names are in Mona Sans, like the game cards.
