@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b128 · 22 Dec 2026
+
+- TRIAL: preview nights show for one week only (Mon 4 to Fri 8 Jan), not repeated in the second week.
+
 ## trial-b127 · 22 Dec 2026
 
 - TRIAL: Calendar's title is the month and a short year, such as "December ’26", in both week and month views, instead of "This week" (a week across two months shows the month with most of its days). You can go 12 months back and 12 forward, and the arrows grey out at each end.
