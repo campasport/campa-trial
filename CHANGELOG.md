@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b134 · 22 Dec 2026
+
+- TRIAL: the organiser questionnaire's unpaid spot question now says what it means: a player says they've paid by PayID but the money hasn't arrived, so how long do they keep their spot. It also says card, Apple Pay and Google Pay players pay when they book.
+
 ## trial-b133 · 22 Dec 2026
 
 - TRIAL: in the organiser questionnaire, "Open the app in a new tab" sits right under the question's title, a little bigger, with an open icon. The Open your test game button has the same icon.
