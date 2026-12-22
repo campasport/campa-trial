@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b137 · 22 Dec 2026
+
+- TRIAL: the questionnaires no longer show "press Enter" or "press Cmd/Ctrl + Enter" next to the buttons, because it looked complicated. The keys still work.
+
 ## trial-b136 · 22 Dec 2026
 
 - TRIAL: the questionnaire's summary button moved from the top of each question into the OK row: "Answers summary" after press Enter on computers, "Summary" at the right-hand end on phones.

@@ -134,13 +134,13 @@
       <div class="facts"><span>${I.clock}About ${org ? "20" : "5"} minutes</span><span>${I.list}${n} questions</span><span>${I.skip}Skip any</span></div>
       ${started ? `<div class="resume"><span><b>Welcome back.</b> Your answers are saved on this phone, so you can pick up where you left off.</span></div>` : ""}
       <p class="hint">Short answers are fine, and real examples beat general ones. If typing is a pain, text Joseph a voice note instead.</p>
-      <div class="actions"><button class="btn btn-primary btn-big" id="go">${started ? "Continue" : "Start"}</button><span class="kbd">press <b>Enter ↵</b></span></div>`;
+      <div class="actions"><button class="btn btn-primary btn-big" id="go">${started ? "Continue" : "Start"}</button></div>`;
   }
   function whoHTML() {
     return `<div class="sec">First up</div><h2>Who's filling this in?</h2>
       <p class="hint">You'll only see the set-up questions for your night.</p>
       <div class="body opts" role="radiogroup" aria-label="Who's filling this in">${WHO.map((w, i) => `<button type="button" class="opt" role="radio" data-who="${w.v}" aria-checked="${st.who === w.v}"><span class="key">${"AB"[i]}</span><span>${esc(w.l)}<span class="sub">${esc(w.sub)}</span></span>${I.tick}</button>`).join("")}</div>
-      <div class="actions"><button class="btn btn-primary" id="next" ${st.who ? "" : "disabled"}>OK ${I.ok}</button><span class="kbd">press <b>Enter ↵</b></span></div>`;
+      <div class="actions"><button class="btn btn-primary" id="next" ${st.who ? "" : "disabled"}>OK ${I.ok}</button></div>`;
   }
   function qHTML(q, qi, list) {
     const v = st.a[q.id] || {}, secQs = list.filter((x) => x.s === q.s), si = secQs.indexOf(q);
@@ -159,7 +159,7 @@
     } else {
       input = `<textarea class="field" id="txt" rows="1" placeholder="Type your answer here…">${esc(v.t || "")}</textarea>`;
     }
-    const last = qi === list.length - 1, isText = !q.t;
+    const last = qi === list.length - 1;
     return `<div class="qwrap"><div class="qbody">
       <div class="sec">${esc(q.s)}${secQs.length > 1 ? ` · ${si + 1} of ${secQs.length}` : ""}</div>
       <h2 id="qh">${esc(q.q)}</h2>
@@ -174,7 +174,7 @@
       ${q.sign && !q.card ? `<p class="hint">${esc(q.sign)}</p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
-      <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span>${st.seenReview ? `<button type="button" class="btn-sum" id="toSum">${I.list}<span class="sum-w">Answers summary</span><span class="sum-n">Summary</span></button>` : ""}</div>
+      <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}${st.seenReview ? `<button type="button" class="btn-sum" id="toSum">${I.list}<span class="sum-w">Answers summary</span><span class="sum-n">Summary</span></button>` : ""}</div>
       </div></div>`;
   }
   /* Put in order (Joseph Spanti, 21 Dec 2026): drag a row, tap its arrow, or use the up and down keys on the arrow.
