@@ -8,6 +8,26 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - TRIAL: Block now works and is saved with your account. You can't message each other, their messages are hidden, and Settings, Privacy and blocking lists who you've blocked.
 - TRIAL: Report and Block are in the three-dot menu in Community, People, and when you hold down a message.
 
+## trial-b106 · 22 Dec 2026
+
+- TRIAL: game card spacing is evened out: 16 from the photo to the title, 8 between the title, date and place, 16 to the going line and 16 to the bottom of the card. The price and "0 going" now sit on the same line. Cards are a little shorter.
+
+## trial-b105 · 22 Dec 2026
+
+- TRIAL: the price on game cards and in the bar at the bottom of a game page is back in Inter (bold 16 on the card, bold 20 in the bar), so every price in the app uses the same font. It stays at the bottom right of the card.
+
+## trial-b104 · 22 Dec 2026
+
+- TRIAL: the price on game cards moves to the bottom right, in the narrow heading font, and shows once (no longer on the photo or in the date line). Free games say FREE. The price in the bar at the bottom of a game page uses the same font, a size bigger.
+
+## trial-b103 · 22 Dec 2026
+
+- TRIAL: in Join and pay, Campa credit is a switch, on to start with, and every way to pay always shows. When your credit covers the game you can still pick Apple Pay, card or PayID instead, which turns the switch off and keeps your credit. The price breakdown shows "Paid with Campa credit" with the amount, no minus sign.
+
+## trial-b102 · 22 Dec 2026
+
+- TRIAL: initials in photo circles are smaller in the small circles (about a third of the circle), so two-letter initials like SA and PR no longer look squashed. Big circles barely change.
+
 ## trial-b101 · 22 Dec 2026
 
 - TRIAL: hosts no longer get "players haven't paid" alerts from the built-in Test games. Test games still show on Home for hosts.

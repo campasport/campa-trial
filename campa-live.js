@@ -541,7 +541,12 @@ window.addEventListener("load", function () {
     if (row.accepts_card && google) methods.push(["google", "Google Pay", "Pay with your phone. You're in straight away."]);
     if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
-    let pm = methods[0] ? methods[0][0] : null;
+    /* Campa credit is a switch, as Uber Eats does it, on to start with (Joseph Spanti, 22 Dec 2026).
+       Every way to pay stays in view. When credit covers the whole game nothing below is picked,
+       and picking one turns the switch off, so the credit is kept. When it covers part, the
+       rest is paid below. */
+    const fullCr = price > 0 && myCredit >= price;
+    let pm = fullCr ? null : methods[0] ? methods[0][0] : null;
     let useCredit = myCredit > 0;
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
     const isCardish = (k) => k === "card" || k === "apple" || k === "google";
@@ -563,18 +568,21 @@ window.addEventListener("load", function () {
           ? (covered ? `${money(Math.min(myCredit, price) / 100)} of your ${money(myCredit / 100)} covers this game` : `${money(myCredit / 100)} off, ${money(r / 100)} left to pay`)
           : `You have ${money(myCredit / 100)}. Turn on to use it.`;
       }
-      document.getElementById("lpMethods").hidden = covered;
+      document.getElementById("lpMethods").hidden = price === 0;
       const rh = document.getElementById("lpRestHead");
-      rh.hidden = !(useCredit && !covered); rh.textContent = `Pay the other ${money(r / 100)} with`;
+      rh.hidden = !useCredit || price === 0;
+      rh.textContent = covered ? "Or pay another way and keep your credit" : `Pay the other ${money(r / 100)} with`;
       b.querySelectorAll("[data-lpm]").forEach((y) => y.setAttribute("aria-checked", y.dataset.lpm === pm));
       const er = document.getElementById("lpErr"); if (er) er.hidden = true;
       const box = document.getElementById("lpPayid");
       box.classList.toggle("hidden", covered || pm !== "payid");
       const fee = svcFee(r), total = r + fee;
-      b.querySelectorAll("[data-lamt]").forEach((y) => { y.textContent = money((isCardish(y.dataset.lamt) ? r + svcFee(r) : r) / 100); });
+      /* With the credit covering the game, the other ways show the full price they'd cost. */
+      const base = covered ? price : r;
+      b.querySelectorAll("[data-lamt]").forEach((y) => { y.textContent = money((isCardish(y.dataset.lamt) ? base + svcFee(base) : base) / 100); });
       const sum = document.getElementById("lpSum");
       sum.hidden = covered || !isCardish(pm);
-      if (!sum.hidden) sum.innerHTML = `<div><span>${useCredit && myCredit > 0 ? "Left to pay" : "Game"}</span><b>${money(r / 100)}</b></div><div><span>Service fee</span><b>${money(fee / 100)}</b></div><div class="tot"><span>Total</span><b>${money(total / 100)}</b></div><p>Paying by PayID instead has no service fee.</p>`;
+      if (!sum.hidden) sum.innerHTML = `<div><span>Game</span><b>${money(price / 100)}</b></div>${useCredit && r < price ? `<div><span>Paid with Campa credit</span><b>${money((price - r) / 100)}</b></div>` : ""}<div><span>Service fee</span><b>${money(fee / 100)}</b></div><div class="tot"><span>Total</span><b>${money(total / 100)}</b></div><p>Paying by PayID instead has no service fee.</p>`;
       go.textContent = covered ? "Join with credit" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
@@ -589,8 +597,8 @@ window.addEventListener("load", function () {
       }
     };
     /* Choosing PayID brings its details, reference included, into view (21 Dec 2026). */
-    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = async () => { pm = x.dataset.lpm; await draw(); if (pm === "payid") { const bx = document.getElementById("lpPayid"); if (bx && !bx.classList.contains("hidden")) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
-    const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; draw(); };
+    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = async () => { pm = x.dataset.lpm; if (fullCr) useCredit = false; await draw(); if (pm === "payid") { const bx = document.getElementById("lpPayid"); if (bx && !bx.classList.contains("hidden")) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
+    const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; if (fullCr) pm = useCredit ? null : methods[0] ? methods[0][0] : null; draw(); };
     go.onclick = async () => {
       go.disabled = true;
       const covered = rest() === 0;

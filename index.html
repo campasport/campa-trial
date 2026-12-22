@@ -284,8 +284,9 @@ svg.i.sp,svg.i.sm.sp,svg.i.xs.sp{stroke-width:1.65}
 
 /* top bar */
 .topbar{display:flex;align-items:center;gap:12px;padding:8px 0 12px}
-.avatar{width:38px;height:38px;border-radius:50%;background:var(--bg-brand-secondary);color:var(--text-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--text-sm);flex:0 0 auto}
-.avatar.sm{width:30px;height:30px;font-size:var(--text-xs)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--bg-brand-secondary);color:var(--text-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 auto}
+/* Initials: letters about a third of the circle (22 Dec 2026, option A) */
+.avatar.sm{width:30px;height:30px;font-size:10px}
 /* Area picker motion */
 .loc{transition:transform .12s ease,box-shadow .2s ease,border-color .2s ease}
 .loc:active{transform:scale(.97)}
@@ -460,7 +461,7 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 .ecard .by{font-size:var(--text-sm);color:var(--text-tertiary);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .going{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--text-sm);font-weight:600}
 .stack{display:flex}
-.stack span{width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--bg-brand-secondary);color:var(--text-primary);font-size:var(--text-xs);font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.stack span{width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--bg-brand-secondary);color:var(--text-primary);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:-8px}
 .stack span:first-child{margin-left:0}
 /* Floating pill: the one floating action on a screen, bottom centre (Map on Discover, Chat elsewhere) */
 .fpill{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;height:48px;padding:0 20px;background:var(--action);color:var(--text-on-brand);border:0;border-radius:var(--radius-full);font:inherit;font-weight:700;font-size:var(--text-md);display:flex;align-items:center;gap:8px;cursor:pointer;z-index:6;box-shadow:0 6px 18px rgba(2,30,24,.3);/* No transition on bottom: the pill is written synchronously from the bar's own animated height, so any easing of its own would fight that curve and lag behind it. */}
@@ -986,15 +987,15 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .orgtxt span{display:block;font-size:var(--text-xs);color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .orgtxt .orgmeta{display:flex;align-items:center;gap:4px;color:var(--text-secondary);margin-top:2px}
 .i.xs{width:14px;height:14px}
-.avatar.lg{width:54px;height:54px;font-size:var(--text-md)}
-.avatar.xxl{width:84px;height:84px;font-size:var(--display-xs)}
+.avatar.lg{width:54px;height:54px;font-size:17px}
+.avatar.xxl{width:84px;height:84px;font-size:26px}
 .hosthead{display:flex;gap:16px;align-items:center;margin-top:4px}
 .hcover{position:relative;height:180px;overflow:hidden;background:var(--bg-brand-secondary);display:flex;align-items:center;justify-content:center;color:var(--fg-brand)}
 .hcover img,.hcover .pframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hcover > svg{width:56px;height:56px;opacity:.6}
 .hmerow{position:relative;display:flex;justify-content:flex-end;align-items:flex-start;min-height:40px;margin-top:-4px}
 .hme{position:absolute;left:0;top:-52px}
-.hme .avatar{width:72px;height:72px;font-size:var(--text-xl);box-shadow:0 0 0 3px var(--bg-primary)}
+.hme .avatar{width:72px;height:72px;font-size:22px;box-shadow:0 0 0 3px var(--bg-primary)}
 .hme.isvenue .avatar{border-radius:var(--radius-xl)}
 .hsum > .gtitle{margin:4px 0 6px}
 .hosthead span{display:block;font-size:var(--text-sm);color:var(--text-tertiary)}
@@ -2115,7 +2116,7 @@ nav.tabs button[data-tab="notifications"] .badge{background:var(--apricot-500);c
 .nbadge.nat{font-size:13px;font-weight:700;line-height:1}
 /* The badge is just the icon: urgency is the title's job, and saying it here too put a
    second red mark 40px from the first (Joseph, 9 Dec 2026). */
-.npop-face{display:flex;justify-content:center;margin:0 0 12px}.npop-face .avatar{width:72px;height:72px;font-size:var(--text-2xl)}
+.npop-face{display:flex;justify-content:center;margin:0 0 12px}.npop-face .avatar{width:72px;height:72px;font-size:22px}
 #tab-notifications .row:not(:has(.unreaddot)) .ntime{margin-right:calc(10px + var(--nrow-gap,12px))}
 #screen-game .meta-row{position:relative;border-radius:var(--radius-xl);transition:background .6s,box-shadow .6s}
 #screen-game .meta-row.changed{background:var(--apricot-50);box-shadow:0 0 0 8px var(--apricot-50),inset 0 0 0 0 transparent;animation:chgPulse 1.2s ease 2}
@@ -3202,7 +3203,7 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
   color:var(--text-primary);text-align:left;box-shadow:0 1px 3px rgba(2,30,25,.16);cursor:default;touch-action:auto;user-select:none;-webkit-user-select:none}
 .plr:has(.grip){padding:0 8px 0 6px;gap:8px}
 .plr .pn,.hmp .hmnm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plr .avatar,.hmp .hmav.avatar{width:32px;height:32px;font-size:11px;flex:none;pointer-events:none}
+.plr .avatar,.hmp .hmav.avatar{width:32px;height:32px;font-size:10px;flex:none;pointer-events:none}
 .plr i,.hmp .hmlv{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--text-tertiary);background:none;padding:0}
 #editTeams .plr{cursor:grab;touch-action:pan-y;box-shadow:0 2px 6px rgba(2,30,25,.2)}
 .plr .grip{width:9px;height:14px;fill:#7d8f8a;margin-left:-2px}
@@ -3220,7 +3221,7 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 .benchrow.zover{background:var(--green-50);box-shadow:0 0 0 2px var(--action)}
 .draftnote{margin:0 0 12px;font-size:var(--text-sm);color:var(--text-secondary)}
 .courtswait{margin:12px 0 0}
-@media (max-width:374px){.plr,.hmp{gap:6px;padding-right:8px;font-size:13px}.plr:has(.grip){gap:6px;padding-right:6px}.plr .avatar,.hmp .hmav.avatar{width:28px;height:28px;font-size:10px}.courtgrid{column-gap:16px;padding:14px 8px}}
+@media (max-width:374px){.plr,.hmp{gap:6px;padding-right:8px;font-size:13px}.plr:has(.grip){gap:6px;padding-right:6px}.plr .avatar,.hmp .hmav.avatar{width:28px;height:28px;font-size:9px}.courtgrid{column-gap:16px;padding:14px 8px}}
 .teams .court{background:none;border-radius:0;padding:0}
 .teams{overflow:visible}
 /* Several hosts read along one line: "Hosted by James Deacon and you" (Joseph Spanti, 21 Dec 2026). */
@@ -3729,7 +3730,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
    Not a member: no photo, and the title moves up. */
 .gme{position:relative;height:0;z-index:3}
 .gmein{position:absolute;left:0;top:-48px;width:64px;height:64px}
-.gme .avatar{width:64px;height:64px;font-size:var(--text-lg);box-shadow:0 0 0 3px var(--bg-primary)}
+.gme .avatar{width:64px;height:64px;font-size:20px;box-shadow:0 0 0 3px var(--bg-primary)}
 .gmebadge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--action);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg-primary)}
 .gmebadge svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gsum.hasme > .gtitle{margin-top:44px!important}
@@ -3739,7 +3740,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .gline{margin:0;font-size:var(--text-sm);color:var(--text-tertiary);line-height:var(--lh-sm)}
 .gline b{color:inherit;font-weight:400}
 .gorg{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--text-sm);color:var(--text-secondary);line-height:1.45}
-.gorg .avatar.xs{width:24px;height:24px;font-size:10px;flex:0 0 auto;margin:0;vertical-align:0}
+.gorg .avatar.xs{width:24px;height:24px;font-size:9px;flex:0 0 auto;margin:0;vertical-align:0}
 .gorg .link{font-size:inherit;font-weight:600}
 .gsum > .gtitle,h1.gtitle{font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);letter-spacing:-.005em;font-size:var(--text-title);line-height:1.2;margin:20px 0 12px;color:var(--text-primary)}
 #detail .drule{height:1px;background:var(--border-secondary);margin:24px 0}
@@ -4485,6 +4486,22 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
    (the "meta" step), people line 13 / 18 (the "detail" step). Title stays 20. Was 15 / 15 / 14. */
 .ecard .when,.ecard .when .cprice,.ecard .when .rate,.ecard .lvl,.ecard .lvl .vn{font-size:14px;line-height:20px}
 .ecard .going,.ecard .going .sl{font-size:13px;line-height:18px}
+/* Prices are Inter everywhere, so the game name is the only display type on the card; Mona Sans is kept for big numbers that are the main thing on a screen (Joseph, 22 Dec 2026). */
+/* The price in the game page's bottom bar: Inter bold 20. Line height 23 keeps the bar 48 high in every state. */
+.rinfo b.bprice{font-family:var(--body);font-size:20px;line-height:23px;font-variation-settings:normal;letter-spacing:0}
+/* Card price at the bottom right: Inter bold 16, one step above the 13 and 14 lines and under the 20 title. */
+.ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--body);font-size:16px;line-height:24px;font-weight:700;font-variation-settings:normal;letter-spacing:0;color:var(--text-strong)}
+/* Card spacing, option A "16 outside, 8 inside" (Joseph, 22 Dec 2026). Gaps are the space you see, with text trimmed to its capitals and baseline:
+   photo to title 16, title to date 8, date to place 8, place to the going row 16, going row to the card's bottom 16 (the same as the 16 side margin).
+   The margins below are those gaps less each line's built-in leading, measured in the browser. "0 going" and the price share one baseline. */
+.ecard h3{margin-top:10.6px;margin-bottom:-.8px}
+.ecard .lvl{margin-top:-1.8px}
+.ecard .going{margin-top:4.6px;align-items:baseline}
+.ecard .going .stack{align-self:center}
+.ecard{padding-bottom:10px}
+/* With faces in the going row, the 24px faces are its top and bottom edge, so the 16 is measured to them. */
+.ecard:has(.going .stack span) .going{margin-top:11px}
+.ecard:has(.going .stack span){padding-bottom:16px}
 /* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
 .mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}
 @media (prefers-reduced-motion:reduce){.mapwrap .gmap{transition:none}}
@@ -4506,7 +4523,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .seats.duo .seat{width:56px}
 #detail .seat{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 #detail span.seat{cursor:default}
-#detail .seat .avatar{width:48px;height:48px;font-size:var(--text-sm)}
+#detail .seat .avatar{width:48px;height:48px;font-size:15px}
 #detail .seat b{font:500 var(--text-xs)/16px var(--body);color:var(--text-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #detail .seat.open b{color:var(--text-brand-secondary,var(--bg-brand-solid))}
 #detail .seat .sring{width:48px;height:48px;border-radius:50%;border:1.8px dashed var(--bg-brand-solid);display:flex;align-items:center;justify-content:center;color:var(--bg-brand-solid);font:300 24px/1 var(--body);box-sizing:border-box}
@@ -4537,7 +4554,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 /* Organiser under the title, like Airbnb (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): first thing under the
    summary line, text the same size as the info rows (15px name line, 14px group link), 40px photo. */
 #detail .orgline{margin:16px 0 0;gap:12px}
-#detail .orgline > .avatar.sm,#detail .orgline .avstack .avatar{width:40px;height:40px;font-size:var(--text-sm)}
+#detail .orgline > .avatar.sm,#detail .orgline .avstack .avatar{width:40px;height:40px;font-size:13px}
 #detail .orgline .orgtext{font-size:15px;line-height:20px}
 #detail .orgline .orgtext>*{line-height:20px}
 #detail .orgline .orggroup{font-size:14px}
@@ -4632,7 +4649,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .c3park{position:absolute;width:300px;height:86px;border:1px solid #cfd8d5;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 33px,#d7dfdc 33px 34px)}
 .c3pin{position:absolute;width:0;height:0;transform-style:preserve-3d;transition:opacity .4s}
 .c3bb{position:absolute;left:-22px;bottom:0;width:44px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;transition:transform 1.8s cubic-bezier(.45,.05,.25,1)}
-.c3av.avatar{width:32px;height:32px;font-size:11px;border:2.5px solid #fff;box-shadow:0 4px 10px rgba(2,30,25,.25)}
+.c3av.avatar{width:32px;height:32px;font-size:10px;border:2.5px solid #fff;box-shadow:0 4px 10px rgba(2,30,25,.25)}
 .c3av.you{background:var(--green-700);color:#fff}
 .c3nm{margin-top:3px;background:#fff;border-radius:999px;padding:0 6px;font-size:10px;font-weight:600;color:var(--green-700);box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
 .c3stem{width:2px;height:12px;background:rgba(25,69,61,.35)}
@@ -4663,10 +4680,10 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .c3cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;margin:0;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);font:600 12px/18px var(--body);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.08);z-index:2;pointer-events:none}
 .c3ground:not(.far):not(.edit) .c3pl .c3bb{flex-direction:row;width:160px;left:-80px;justify-content:center;align-items:center;transform-origin:50% 100%}
 .c3ground:not(.far):not(.edit) .c3pl{transform:translateZ(6px)}
-.c3ground:not(.far):not(.edit) .c3pl .c3av{width:28px;height:28px;font-size:10px;position:relative;z-index:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.c3ground:not(.far):not(.edit) .c3pl .c3av{width:28px;height:28px;font-size:9px;position:relative;z-index:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .c3ground:not(.far):not(.edit) .c3pl .c3nm{margin:0 0 0 -14px;padding:0 10px 0 18px;height:28px;line-height:28px;font-size:12px;font-weight:600;color:var(--text-primary)}
 .c3ground:not(.far):not(.edit) .c3pl .c3stem,.c3ground:not(.far):not(.edit) .c3pl .c3sh{display:none}
-.c3ground:not(.far):not(.edit) .c3pl .c3av{width:32px;height:32px;font-size:11px;box-shadow:none}
+.c3ground:not(.far):not(.edit) .c3pl .c3av{width:32px;height:32px;font-size:10px;box-shadow:none}
 .c3ground:not(.far):not(.edit) .c3pl .c3nm{margin:0 0 0 -36px;padding:0 14px 0 44px;height:40px;line-height:40px;font-size:13px;box-shadow:0 1px 4px rgba(2,30,25,.16)}
 .c3ground.far .c3meet .c3nm{opacity:0}.c3av img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 @media (max-height:700px){.cmpop .cmhint{display:none}}
@@ -4675,7 +4692,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
    of the message, then how long ago at the top right with the unread dot centred under it. */
 #g-msg .list .msgrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;grid-template-areas:"ic main tm" "ic main dt";
   align-items:start;gap:0 8px;padding:14px 0;position:relative;background:none;border-radius:0;margin:0;width:100%;text-align:left}
-#g-msg .msgrow>.avatar,#g-msg .msgrow>.gthumb{grid-area:ic;align-self:start;margin-right:4px;width:46px;height:46px}
+#g-msg .msgrow>.avatar,#g-msg .msgrow>.gthumb{grid-area:ic;align-self:start;margin-right:4px;width:46px;height:46px}#g-msg .msgrow>.avatar{font-size:15px}
 #g-msg .msgrow>.main{grid-area:main;min-width:0;display:block}
 #g-msg .msgrow>.main b,#g-msg .msgrow>.main span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;margin:0}
 #g-msg .msgrow.isnew>.main span{color:var(--text-primary);font-weight:600}
@@ -5046,7 +5063,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612220600"></script>
-<script src="campa-live.js?v=202612230900"></script>
+<script src="campa-live.js?v=202612231000"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -6592,18 +6609,18 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
              state, so Hosting and Playing are told apart by the word alone. */
           mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
           st=mark?'':(g.one&&!myTag(g)&&!hostsIt(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
-          /* The photo tag carries the price alone (card version B): who it's paid to is on the game page. */
-          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${payOf(g).mode==='venue'?money(payOf(g).amt):priceText(g)}</span>`;
+          /* No price on the photo: it sits once, at the bottom right of the card (Joseph, 22 Dec 2026). */
+          pr='';
           /* One tag only, top-left (Joseph, 6 Dec 2026): your part in the game first (Hosting,
-             Playing), then a status (Full, Cancelled, waitlist), otherwise the price. The price
-             is always on the date line too. The save ribbon owns the top-right corner. */
+             Playing), then a status (Full, Cancelled, waitlist), otherwise nothing. The price
+             is at the bottom right of the card. The save ribbon owns the top-right corner. */
           const st1=st&&st!==HOSTING_TAG?st.replace(HOSTING_TAG,''):st;
           return (mark?`<span class="price mark">${TICK}${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
       </div>
       <h3>${esc(g.title)}</h3>
-      <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
+      <div class="when">${longDate(g)} · ${g.time}</div>
       <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'FREE':money(dueOf(g))}</span></div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
@@ -7981,11 +7998,11 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
   const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
-  const amt=paid?money(dueOf(g)):'Free';
+  const amt=paid?money(dueOf(g)):'FREE';
   const btn=(v,label,cls='btn-primary')=>`<button class="btn ${cls} btn-md" data-v="${v}">${label}</button>`;
   const link=(v,label)=>`<button class="link" data-v="${v}">${label}</button>`;
   let info,act,sub='',confirmed=false,pending=false;
-  const price=`<b>${amt}</b><span>${g.in.length} of ${g.cap} in</span>`;
+  const price=`<b class="bprice">${amt}</b><span>${g.in.length} of ${g.cap} in</span>`;
   /* A game that has happened: just the outcome, muted, no buttons (Joseph, 5 Dec 2026). */
   /* Trial preview games borrow the finished-game bar: muted, no buttons. */
   const past=(isPast(g)&&!g.cancelled)||!!g.preview;
@@ -8034,7 +8051,7 @@ function drawRsvp(g){
     info=`<div class="rrow"><span class="tag closedtag">${DI.lock}Replies closed</span><span>Message the host if you can still play</span></div>`;
     act=btn('msghost','Message','btn-outline');
   } else if(left<=0){
-    info=`<b>${amt}</b><span>Full · ${g.wait.length} waiting</span>`;
+    info=`<b class="bprice">${amt}</b><span>Full · ${g.wait.length} waiting</span>`;
     act=btn('in','Join waitlist');
     sub='';
   } else {
