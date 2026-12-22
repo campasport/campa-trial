@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b105 · 22 Dec 2026
+
 - TRIAL: the price on game cards and in the bar at the bottom of a game page is back in Inter (bold 16 on the card, bold 20 in the bar), so every price in the app uses the same font. It stays at the bottom right of the card.
 
 ## trial-b104 · 22 Dec 2026
