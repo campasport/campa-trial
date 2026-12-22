@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: initials in photo circles are smaller in the small circles (about a third of the circle), so two-letter initials like SA and PR no longer look squashed. Big circles barely change.
+
 ## trial-b101 · 22 Dec 2026
 
 - TRIAL: hosts no longer get "players haven't paid" alerts from the built-in Test games. Test games still show on Home for hosts.
