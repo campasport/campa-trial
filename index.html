@@ -907,6 +907,10 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
   padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));
   box-shadow:0 -6px 30px rgba(2,30,24,.18)}
 #shareBg{z-index:10}
+/* The phone's keyboard covers the bottom of the screen without making the page shorter, so a
+   pop-up or chat sheet that's being typed in sits above it while it's open (Joseph Spanti, 23 Dec 2026). */
+.phone.kbup :is(.share-pop,.sheet):not(.hidden){bottom:var(--kb,0px);max-height:calc(100% - var(--kb,0px) - 12px)}
+.phone.kbup .share-pop:not(.hidden){padding-bottom:16px}
 #sportPickBg{z-index:12}
 #sportPickPop{z-index:13}
 /* ---- Overlay headers: one pattern for every popup ----
@@ -10906,6 +10910,16 @@ function renderMsgs(){const el=document.getElementById('msgList');if(!el)return;
 /* Message someone from a small pop-up: send, and it closes. Past messages are under Community, Messages (Joseph Spanti, 21 Dec 2026, BOTH). */
 async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?await window.__campaDmSend(key,t,title):false;
   const c=ensureChat(key);c.title=title;c.dm=true;stampChat(c);c._stamped=1;c.msgs.push({who:'You',text:t});updateMsgBadge();return true;}
+/* Keyboard: measure how much of the app it covers and lift the open pop-up or chat sheet by
+   that much. Only while a text box inside one has focus (Joseph Spanti, 23 Dec 2026, BOTH). */
+(function(){const vv=window.visualViewport;if(!vv)return;let raf=0;
+  const fit=()=>{raf=0;const ph=document.querySelector('.phone');if(!ph)return;const a=document.activeElement;
+    const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet');
+    const kb=typing?Math.max(0,Math.round(ph.getBoundingClientRect().bottom-(vv.offsetTop+vv.height))):0;
+    ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);};
+  const q=()=>{if(!raf)raf=requestAnimationFrame(fit);};
+  vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
+  document.addEventListener('focusin',()=>{q();setTimeout(q,350);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
 function openMsgPop(key,title){shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Message '+title;
   document.getElementById('shareBody').innerHTML=`<p class="mpnote">Just the two of you</p><textarea class="mptext" id="mpText" maxlength="1000" aria-label="Message to ${esc(title)}" placeholder="Write a message"></textarea><button type="button" class="btn btn-primary btn-block" id="mpSend" disabled>Send</button>`;

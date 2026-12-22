@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b161 · 23 Dec 2026
+- Typing a message: the pop-up and chat sheets now sit above the phone's keyboard instead of behind it.
+
 ## trial-b160 · 23 Dec 2026
 
 - Payments: no line under the last player in the list.
