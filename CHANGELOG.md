@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the price on game cards moves to the bottom right, in the narrow heading font, and shows once (no longer on the photo or in the date line). Free games say FREE. The price in the bar at the bottom of a game page uses the same font, a size bigger.
+
 ## trial-b103 · 22 Dec 2026
 
 - TRIAL: in Join and pay, Campa credit is a switch, on to start with, and every way to pay always shows. When your credit covers the game you can still pick Apple Pay, card or PayID instead, which turns the switch off and keeps your credit. The price breakdown shows "Paid with Campa credit" with the amount, no minus sign.

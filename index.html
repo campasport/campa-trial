@@ -4486,6 +4486,10 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
    (the "meta" step), people line 13 / 18 (the "detail" step). Title stays 20. Was 15 / 15 / 14. */
 .ecard .when,.ecard .when .cprice,.ecard .when .rate,.ecard .lvl,.ecard .lvl .vn{font-size:14px;line-height:20px}
 .ecard .going,.ecard .going .sl{font-size:13px;line-height:18px}
+/* Card price at the bottom right, in the game name's narrow Mona Sans, spaced a touch wider so FREE and figures read easily (Joseph, 22 Dec 2026) */
+/* The price in the game page's bottom bar: the same narrow Mona Sans, a size up at 24 because the narrow face reads small (Joseph, 22 Dec 2026) */
+.rinfo b.bprice{font-size:24px;line-height:23px;font-variation-settings:'wdth' 75;letter-spacing:.03em}
+.ecard .going .gprice{margin-left:auto;flex:none;padding-left:8px;font-family:var(--display);font-size:20px;line-height:24px;font-weight:700;font-variation-settings:'wdth' 75;letter-spacing:.03em;color:var(--text-strong)}
 /* Google's Home map fades in over the picture map once drawn (18 Dec 2026) */
 .mapwrap .gmap{opacity:0;transition:opacity .35s ease}.mapwrap .gmap.gin{opacity:1}
 @media (prefers-reduced-motion:reduce){.mapwrap .gmap{transition:none}}
@@ -6593,18 +6597,18 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
              state, so Hosting and Playing are told apart by the word alone. */
           mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
           st=mark?'':(g.one&&!myTag(g)&&!hostsIt(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
-          /* The photo tag carries the price alone (card version B): who it's paid to is on the game page. */
-          pr=`<span class="price${payOf(g).mode==='free'?' free':''}">${payOf(g).mode==='venue'?money(payOf(g).amt):priceText(g)}</span>`;
+          /* No price on the photo: it sits once, at the bottom right of the card (Joseph, 22 Dec 2026). */
+          pr='';
           /* One tag only, top-left (Joseph, 6 Dec 2026): your part in the game first (Hosting,
-             Playing), then a status (Full, Cancelled, waitlist), otherwise the price. The price
-             is always on the date line too. The save ribbon owns the top-right corner. */
+             Playing), then a status (Full, Cancelled, waitlist), otherwise nothing. The price
+             is at the bottom right of the card. The save ribbon owns the top-right corner. */
           const st1=st&&st!==HOSTING_TAG?st.replace(HOSTING_TAG,''):st;
           return (mark?`<span class="price mark">${TICK}${mark}</span>`:st1?`<span class="on tl">${st1}</span>`:pr)+saveBtn(g);})()}
       </div>
       <h3>${esc(g.title)}</h3>
-      <div class="when">${longDate(g)} · ${g.time} · <span class="cprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
+      <div class="when">${longDate(g)} · ${g.time}</div>
       <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}</div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'FREE':money(dueOf(g))}</span></div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
@@ -7973,11 +7977,11 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
   const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
-  const amt=paid?money(dueOf(g)):'Free';
+  const amt=paid?money(dueOf(g)):'FREE';
   const btn=(v,label,cls='btn-primary')=>`<button class="btn ${cls} btn-md" data-v="${v}">${label}</button>`;
   const link=(v,label)=>`<button class="link" data-v="${v}">${label}</button>`;
   let info,act,sub='',confirmed=false,pending=false;
-  const price=`<b>${amt}</b><span>${g.in.length} of ${g.cap} in</span>`;
+  const price=`<b class="bprice">${amt}</b><span>${g.in.length} of ${g.cap} in</span>`;
   /* A game that has happened: just the outcome, muted, no buttons (Joseph, 5 Dec 2026). */
   /* Trial preview games borrow the finished-game bar: muted, no buttons. */
   const past=(isPast(g)&&!g.cancelled)||!!g.preview;
@@ -8026,7 +8030,7 @@ function drawRsvp(g){
     info=`<div class="rrow"><span class="tag closedtag">${DI.lock}Replies closed</span><span>Message the host if you can still play</span></div>`;
     act=btn('msghost','Message','btn-outline');
   } else if(left<=0){
-    info=`<b>${amt}</b><span>Full · ${g.wait.length} waiting</span>`;
+    info=`<b class="bprice">${amt}</b><span>Full · ${g.wait.length} waiting</span>`;
     act=btn('in','Join waitlist');
     sub='';
   } else {
