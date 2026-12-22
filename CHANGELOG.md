@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b140 · 22 Dec 2026
+
+- TRIAL: the questionnaires' start page always says answers are saved on this phone and to open this same link on this phone to finish later. On a return visit it starts with Welcome back.
+
 ## trial-b139 · 22 Dec 2026
 
 - TRIAL: the questionnaire's Answers summary is plain green text beside Skip, not an outlined button, to keep the row simple.
