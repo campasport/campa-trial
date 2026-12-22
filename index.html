@@ -9334,7 +9334,7 @@ const min24=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
 const to24=t=>{const x=/^(\d+):(\d+)\s*(am|pm)$/i.exec(t||'');return x?t24((+x[1]%12+(/pm/i.test(x[3])?12:0))*60+ +x[2]):'18:00';};
 const lenText=m=>{const h=Math.floor(m/60),q=m%60;return !h?`${q} min`:q===30?`${h}.5 hours`:`${h} hour${h===1?'':'s'}${q?` ${q} min`:''}`;};
 function startOpts(sel){const a=[];for(let m=300;m<1440;m+=15)a.push(m);const s=min24(sel);if(!a.includes(s)){a.push(s);a.sort((x,y)=>x-y);}return opts(a.map(m=>[t24(m),t12(m)]),sel);}
-function finishOpts(start,len){const a=[];for(let m=30;m<=360;m+=15)a.push(m);if(!a.includes(+len)){a.push(+len);a.sort((x,y)=>x-y);}const s=min24(start);return opts(a.map(m=>[m,`${t12(s+m)} (${lenText(m)})`]),len);}
+function finishOpts(start,len){const a=[];for(let m=30;m<=360;m+=15)a.push(m);if(!a.includes(+len)){a.push(+len);a.sort((x,y)=>x-y);}const s=min24(start);return opts(a.map(m=>[m,t12(s+m)]),len);}/* just the time, no length in brackets (Joseph, 22 Dec 2026) */
 document.addEventListener('change',e=>{if(e.target.id!=='gfStart')return;const f=document.getElementById('gfFinish');if(f)f.innerHTML=finishOpts(e.target.value,+f.value);});
 function opts(arr,sel){return arr.map(([v,l])=>`<option value="${esc(v)}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');}
 
