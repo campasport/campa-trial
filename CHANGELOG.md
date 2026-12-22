@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b142 · 22 Dec 2026
+
+- TRIAL: the first onboarding screens show the globe beside CAMPA, with lines as heavy as the stacked logo, and the questionnaire header's globe lines match it.
+
 ## trial-b141 · 22 Dec 2026
 
 - TRIAL: in the questionnaire's test game question, Open your test game and the sign-in note sit right under the title, above the card picture, the same order as the app question.
