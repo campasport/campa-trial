@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b138 · 22 Dec 2026
+
+- TRIAL: in the questionnaire, Open your test game is an underlined link with the open icon, the same as Open the app in a new tab, instead of an outlined button.
+
 ## trial-b137 · 22 Dec 2026
 
 - TRIAL: the questionnaires no longer show "press Enter" or "press Cmd/Ctrl + Enter" next to the buttons, because it looked complicated. The keys still work.

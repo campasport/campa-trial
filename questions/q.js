@@ -165,7 +165,7 @@
       <h2 id="qh">${esc(q.q)}</h2>
       ${q.link && !q.card ? `<a class="openlink" href="${q.link}" target="_blank" rel="noopener">Open the app in a new tab ${I.open}</a>` : ""}
       ${q.card ? `<figure class="tcard"><img src="${q.card}" alt="${esc(q.cardAlt || "")}" width="631" height="490"><figcaption>${esc(q.cap || "")}</figcaption></figure>
-      <a class="btn btn-open" href="${q.link}" target="_blank" rel="noopener">${esc(q.linkText || "Open your test game")} ${I.open}</a>
+      <a class="openlink" href="${q.link}" target="_blank" rel="noopener">${esc(q.linkText || "Open your test game")} ${I.open}</a>
       ${q.sign ? `<p class="hint">${esc(q.sign)}</p>` : ""}` : ""}
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
       ${q.kinds ? `<dl class="kinds">${q.kinds.map((k) => `<div${k === "test" ? ' class="on"' : ""}><dt>${esc(KINDS[k][0])}</dt><dd>${esc(KINDS[k][1])}</dd></div>`).join("")}</dl>` : ""}
