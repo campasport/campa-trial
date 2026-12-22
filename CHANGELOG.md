@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b152 · 23 Dec 2026
+
+- BOTH: Community tabs are now People, Messages, Groups, Invites, and Community opens on People.
+
 ## trial-b151 · 22 Dec 2026
 
 - TRIAL: removed two unused Tuesday photo files. Nothing on screen changes.

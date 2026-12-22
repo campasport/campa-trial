@@ -4858,15 +4858,15 @@ window.SPLASH_PHOTO='img/splash.webp';
   <section class="screen hidden" id="tab-groups" aria-label="Community">
     <div class="pagehead"><h1 class="page">Community</h1>
       <div class="hdact">
-      <button class="icon-btn gfilt" id="gfiltBtn" aria-label="Filter groups" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="gfiltBadge"></span></button>
+      <button class="icon-btn gfilt hidden" id="gfiltBtn" aria-label="Filter groups" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="gfiltBadge"></span></button>
       <button class="icon-btn" aria-label="Create a group" id="newGroup"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
       </div>
     </div>
     <!-- Groups, People, Messages, Invites (Joseph Spanti, 21 Dec 2026). No sport filter: one sport, one group. -->
-    <div class="homesticky"><div class="ttabs" role="tablist" aria-label="Community sections"><button role="tab" data-pane="g-mine" aria-selected="true" aria-controls="g-mine">Groups</button><button role="tab" data-pane="g-hosts" aria-selected="false" aria-controls="g-hosts">People</button><button role="tab" data-pane="g-msg" aria-selected="false" aria-controls="g-msg">Messages <span class="tdot hidden">0</span></button><button role="tab" data-pane="g-inv" aria-selected="false" aria-controls="g-inv">Invites <span class="tdot hidden">0</span></button></div></div>
-    <div class="tpane hidden" id="g-hosts" role="tabpanel"><h2 class="sr-only">People</h2><div class="search withfilt psearch hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="cpq" type="search" placeholder="Search people" aria-label="Search people" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="pplList"></div></div>
+    <div class="homesticky"><!-- Community opens on People, then Messages, Groups, Invites (Joseph Spanti, 22 Dec 2026) --><div class="ttabs" role="tablist" aria-label="Community sections"><button role="tab" data-pane="g-hosts" aria-selected="true" aria-controls="g-hosts">People</button><button role="tab" data-pane="g-msg" aria-selected="false" aria-controls="g-msg">Messages <span class="tdot hidden">0</span></button><button role="tab" data-pane="g-mine" aria-selected="false" aria-controls="g-mine">Groups</button><button role="tab" data-pane="g-inv" aria-selected="false" aria-controls="g-inv">Invites <span class="tdot hidden">0</span></button></div></div>
+    <div class="tpane" id="g-hosts" role="tabpanel"><h2 class="sr-only">People</h2><div class="search withfilt psearch hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="cpq" type="search" placeholder="Search people" aria-label="Search people" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="pplList"></div></div>
     <div class="tpane hidden" id="g-msg" role="tabpanel"><h2 class="sr-only">Messages</h2><div class="search withfilt psearch hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="mq" type="search" placeholder="Search messages" aria-label="Search messages" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="msgList"></div></div>
-    <div class="tpane" id="g-mine" role="tabpanel"><div class="search withfilt psearch hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="gq" type="search" placeholder="Search groups" aria-label="Search groups" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="commPrompt"></div><div class="list" id="groupList"></div></div>
+    <div class="tpane hidden" id="g-mine" role="tabpanel"><div class="search withfilt psearch hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="gq" type="search" placeholder="Search groups" aria-label="Search groups" autocomplete="off"><button type="button" class="sclear" tabindex="-1" aria-label="Clear search"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="commPrompt"></div><div class="list" id="groupList"></div></div>
     <div class="tpane hidden" id="g-disc" role="tabpanel">
     <div id="commDisc"></div>
     <p class="hint" style="margin:8px 0 4px">Public groups near you</p>
@@ -11305,6 +11305,7 @@ function goTab(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   requestAnimationFrame(()=>placeTabPill(true));
   if(t==='calendar') renderCalendar();
+  if(t==='groups'&&!document.getElementById('g-hosts').classList.contains('hidden')) renderPeople();
   document.getElementById('tab-'+t).scrollTop=0;
   if(t!=='settings')skeleton('tab-'+t);
   document.querySelectorAll('#tab-home .homesticky,#tab-home>.pagehead').forEach(x=>x.classList.remove('tucked'));
@@ -13653,10 +13654,10 @@ const TOUR_STEPS=[
    b:'News from your groups: new games, offers, a spot opening up, or a change to the time or court. You choose what you get in Settings.',
    cta:'Next',
    before(){stack=[];goTab('notifications');tourEgNotesOn();}},
-  {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: your group and its games',
-   b:()=>'Groups has '+tourGroup()+', with its members, all its games and the group chat. People lists everyone in your games. Invites shows groups you have been asked to join.',
+  {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: the people you play with',
+   b:()=>'People lists everyone in your games. Messages holds your chats. Groups has '+tourGroup()+', with its members, all its games and the group chat. Invites shows groups you have been asked to join.',
    cta:'Next',
-   before(){stack=[];goTab('groups');commTab('g-mine');}},
+   before(){stack=[];goTab('groups');commTab('g-hosts');}},
   {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, t:'Messages keeps your chats together',
    b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
