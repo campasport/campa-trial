@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b111 · 22 Dec 2026
+
 - TRIAL: game cards sit a little tighter: 12 above the going line instead of 16, so the spacing is 16, 12, 8, 12, 16.
 
 ## trial-b110 · 22 Dec 2026
