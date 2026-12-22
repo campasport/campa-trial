@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the Friday Social Night, Helensvale and Tuesday Night Match Play preview games show photos from the group's Christmas party (Lo.Captures, 18 Dec 2026) instead of stock photos. The Helensvale one was of courts overseas.
+
 ## trial-b147 · 22 Dec 2026
 
 - TRIAL: on a computer, the photo gallery opens inside the phone frame instead of filling the whole window.
