@@ -117,9 +117,8 @@
     else if (step.k === "review") html = reviewHTML(qList);
     else html = doneHTML();
     /* Back to the summary (Joseph Spanti, 22 Dec 2026): once someone has seen the summary, every question
-       shows a button at the top that takes them straight back, so they don't have to click through. */
+       shows an Answers summary button after OK, Skip and press Enter, so they don't have to click through. */
     if (step.k === "review" && !st.seenReview) { st.seenReview = true; save(); }
-    if (step.k === "q" && st.seenReview) html = `<div class="tosum"><button type="button" class="btn-sum" id="toSum">${I.list}Back to answers summary</button></div>` + html;
     stage.innerHTML = `<section class="screen${dir < 0 ? " back-anim" : ""}" aria-live="polite">${html}</section>`;
     wire(step);
   }
@@ -175,7 +174,7 @@
       ${q.sign && !q.card ? `<p class="hint">${esc(q.sign)}</p>` : ""}
       ${q.photo ? `<p class="hint">${I.cam}<span>${esc(q.photo)}</span></p>` : ""}
       <div class="body">${input}${q.photo ? upHTML(q) : ""}</div>
-      <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span></div>
+      <div class="actions"><button class="btn btn-primary" id="next">${last ? "Review" : "OK"} ${last ? I.next : I.ok}</button>${answered(q) ? "" : '<button class="btn btn-ghost" id="skip">Skip</button>'}<span class="kbd">${isText ? "press <b>Cmd/Ctrl + Enter ↵</b>" : "press <b>Enter ↵</b>"}</span>${st.seenReview ? `<button type="button" class="btn-sum" id="toSum">${I.list}<span class="sum-w">Answers summary</span><span class="sum-n">Summary</span></button>` : ""}</div>
       </div></div>`;
   }
   /* Put in order (Joseph Spanti, 21 Dec 2026): drag a row, tap its arrow, or use the up and down keys on the arrow.
