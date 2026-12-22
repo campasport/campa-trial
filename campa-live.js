@@ -67,7 +67,7 @@ window.addEventListener("load", function () {
     not_your_message: "You can only delete your own messages.",
     cant_deliver: "That message couldn't be sent.",
     you_blocked_them: "You've blocked this person. Unblock them in Settings, Privacy and blocking, to message them.",
-    cant_block: "Couldn't change that. Try again.",
+    cant_block: "Couldn't change that. Try again.", cant_follow: "Couldn't follow them. Try again.",
     bad_report: "Couldn't send that report. Try again.",
     too_many_reports: "That's a lot of reports in one day. Try again tomorrow, or call 000 in an emergency.",
     too_many_messages: "That's a lot of messages at once. Try again in a few minutes.",
@@ -113,6 +113,7 @@ window.addEventListener("load", function () {
   let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
+  const inAll = {}; // everyone booked into each live game and its weekday, for the nights people play (23 Dec 2026)
   const inGame = {}, bookedAt = {}; let liveGroup = null; // who is in each live game, when you joined, and the group, for the chats (21 Dec 2026)
   let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
 
@@ -261,6 +262,9 @@ window.addEventListener("load", function () {
         list.forEach((b) => { if (b.status === "in" || b.status === "waitlist" || holding(b)) rows[b.user_id] = b._n; });
         delete rows[who.id];
       }
+      if (g.starts_at && !g.cancelled) inAll[g.id] = { day: new Date(new Date(g.starts_at).toLocaleString("en-US", { timeZone: "Australia/Brisbane" })).getDay(),
+        ids: list.filter((b) => b.status === "in" || holding(b)).map((b) => b.user_id) };
+      else delete inAll[g.id];
       peopleIn[g.id] = Object.keys(rows).map((id) => ({ id, name: rows[id], game: ag.title, host: hosts.has(id), can: !!d.host || hosts.has(id) }));
     }
     /* Game and group chats: who can be mentioned with @. Everyone sees who is in a game, so this doesn't depend on being in it. */
@@ -1968,6 +1972,22 @@ window.addEventListener("load", function () {
      messages. They're read every 20 seconds, or every 5 while one of these chats is open. */
   let dmReady = false, dmBusy = false, dmOwner = null;
   const dmGame = {}, dmIdOf = (k) => k.slice(3);
+  /* Community › People: Following, then Your groups, then Recommended (Joseph Spanti, 23 Dec 2026, option A).
+     Everyone who signs up is in the group, so Your groups is everyone. Recommended picks out people at your level
+     you haven't played with yet. Each person shows once: Following first, then Recommended, then Your groups. */
+  let everyone = null, follows = new Set(), followsOn = false, pplBusy = false;
+  async function loadPeople() {
+    if (pplBusy || !who) return; pplBusy = true;
+    try {
+      const me = who.id;
+      const [p, f] = await Promise.all([db.from("profiles").select("id,first_name,last_name,tennis_level").limit(2000), db.from("follows").select("followee_id").limit(600)]);
+      if (!who || who.id !== me) return;
+      if (!p.error && Array.isArray(p.data)) everyone = p.data;
+      followsOn = !f.error; if (!f.error) follows = new Set((f.data || []).map((r) => r.followee_id));
+      try { renderPeople(); } catch (x) {}
+    } catch (e) {} finally { pplBusy = false; }
+  }
+  const NIGHTS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   window.__campaPeople = () => {
     const by = {};
     LIVE.forEach((e) => (peopleIn[e.gid] || []).forEach((p) => {
@@ -1976,7 +1996,27 @@ window.addEventListener("load", function () {
       if (p.host) x.host = true;
       if (p.can && !x.can) { x.can = true; x.gid = e.gid; }
     }));
+    Object.values(by).forEach((x) => { x.shared = true; });
+    const meRow = everyone && who && everyone.find((p) => p.id === who.id), myLevel = meRow && meRow.tennis_level;
+    (everyone || []).forEach((p) => {
+      if (!who || p.id === who.id) return;
+      const x = by[p.id] = by[p.id] || { id: p.id, name: dmName(p), games: [], host: false, can: false, gid: null, shared: false };
+      x.level = safe(p.tennis_level).slice(0, 30) || null;
+    });
+    Object.values(by).forEach((x) => {
+      const days = [...new Set(Object.values(inAll).filter((g) => g.ids.includes(x.id)).map((g) => g.day))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+      x.nights = days.map((d) => NIGHTS[d]);
+      x.follow = follows.has(x.id); x.canFollow = followsOn;
+      x.sec = x.follow ? "f" : myLevel && x.level === myLevel && !x.shared ? "r" : "g";
+    });
     return Object.values(by);
+  };
+  window.__campaFollow = async (id, on, name) => {
+    try { const { error } = await db.rpc("set_follow", { p_user: id, p_on: !!on }); if (error) throw error; }
+    catch (e) { toast(word(e), "warn"); return false; }
+    if (on) follows.add(id); else follows.delete(id);
+    toast(on ? `You're following ${name}.` : `You've unfollowed ${name}.`);
+    return true;
   };
   window.__campaDmGame = (id, gid) => { dmGame[id] = gid; };
   window.__campaDmReady = () => dmReady;
@@ -2260,6 +2300,7 @@ window.addEventListener("load", function () {
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
     try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { L.late = openLate; try { openLate(); } catch (x) {} liveReady(); liveSettled(); }
     loadBlocks().then(() => Promise.all([loadMessages(), loadChats()])).then(loadAlerts).catch(() => {});
+    loadPeople();
     /* Back from paying for a copied game: wait for that game, not the one the app starts on. */
     if (L.pending != null && L.back !== undefined) {
       if (L.back === null && current && isLiveApp(current.id)) { if (current.id !== APP_ID) switchTo(current.id); await refresh(true); }
@@ -2285,7 +2326,7 @@ window.addEventListener("load", function () {
     }
     setInterval(() => { if (!document.hidden) { refresh(); loadBlocks().then(() => Promise.all([loadMessages(), loadChats()])).then(loadAlerts).catch(() => {}); } }, 20000);
     setInterval(() => { if (document.hidden) return; if (dmOpenKey()) loadMessages(); if (openChat()) loadChats(); }, 5000);
-    setInterval(() => { if (!document.hidden) syncAll(); }, 90000);
+    setInterval(() => { if (!document.hidden) { syncAll(); loadPeople(); } }, 90000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   };
   const tick = setInterval(startLive, 800);

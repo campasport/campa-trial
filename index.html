@@ -4762,7 +4762,9 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .mptext:focus-visible{outline:none;border-color:var(--green-500);box-shadow:0 0 0 2px var(--green-500)}
 #mpSend{margin-top:12px;width:100%}
 /* People rows: the person, then their three dots */
-.pplrow{cursor:default}.pplmain{flex:1;min-width:0;display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}button.pplmain{cursor:pointer}
+.pplrow{cursor:default}
+.pplrow .pplfol{flex:none;margin-left:8px}
+.pplsec:first-child{margin-top:0}.pplmain{flex:1;min-width:0;display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}button.pplmain{cursor:pointer}
 .pplmain:focus-visible{outline:2px solid var(--green-500);outline-offset:4px;border-radius:var(--radius-sm)}
 .pplmain .main span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 </style>
@@ -10900,20 +10902,34 @@ function peopleList(){if(window.__campaPeople)return window.__campaPeople();if(l
     new Set([...hs,...(g.in||[])]).forEach(n=>{if(n==='You'||n===me.name)return;const x=by[n]=by[n]||{id:n,name:n,games:[],host:false,can:false};if(!x.games.some(y=>y.title===g.title))x.games.push({title:g.title,id:g.id});if(hs.has(n))x.host=true;if(hs.has(n)||isHost(g))x.can=true;});});
   return Object.values(by);}
 const pplChat=x=>{const c=chats['dm-'+x.id];return !!(c&&c.msgs.length);};
+/* Following, Your groups, Recommended (Joseph Spanti, 23 Dec 2026, option A). The live app says which section each person is in;
+   on sample data, following is kept on this phone only and everyone else is in Your groups. */
+const pplFol=new Set();
+const pplPrep=x=>{if(x.sec)return x;x.follow=pplFol.has(x.id);x.canFollow=true;x.sec=x.follow?'f':'g';return x;};
+const pplSub=x=>{const n=x.nights&&x.nights.length?'Plays '+x.nights.join(' and '):'';
+  if(x.host&&x.games.length)return 'Hosts '+x.games.map(g=>g.title).join(', ');
+  if(x.sec==='r')return [x.level,n].filter(Boolean).join(' \u00b7 ');
+  if(x.games.length)return x.games.map(g=>g.title).join(', ');
+  return n||x.level||'';};
+async function pplFollow(x,on){const nm=x.name.replace(/\.$/,'');if(window.__campaFollow){if(!await window.__campaFollow(x.id,on,nm)){renderPeople();return;}}
+  else{on?pplFol.add(x.id):pplFol.delete(x.id);toast(on?`You're following ${nm}.`:`You've unfollowed ${nm}.`);}
+  renderPeople();}
 function renderPeople(){const el=document.getElementById('pplList');if(!el)return;
-  const q=document.getElementById('cpq').value.trim().toLowerCase(),all=peopleList().sort((a,b)=>a.name.localeCompare(b.name)),list=all.filter(x=>!q||(x.name+' '+x.games.map(g=>g.title).join(' ')).toLowerCase().includes(q));
-  const row=x=>{const no=isBlocked(x.id),ok=!no&&(x.can||pplChat(x)),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${x.host?'Host \u00b7 ':''}${esc(x.games.map(g=>g.title).join(', '))}</span></div></${t}><button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
+  const q=document.getElementById('cpq').value.trim().toLowerCase(),all=peopleList().map(pplPrep).sort((a,b)=>a.name.localeCompare(b.name)),list=all.filter(x=>!q||(x.name+' '+x.games.map(g=>g.title).join(' ')).toLowerCase().includes(q));
+  const row=x=>{const no=isBlocked(x.id),ok=!no&&(x.can||pplChat(x)),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${esc(pplSub(x))}</span></div></${t}>${!no&&x.canFollow&&!x.follow?`<button type="button" class="btn btn-secondary btn-sm pplfol" data-pfol="${esc(x.id)}" aria-label="Follow ${esc(x.name)}">Follow</button>`:''}<button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
   listSearch('cpq',all.length);
-  const h=!all.length?emptyState(EI.users,'No people yet','When you join a game, the people in it show up here.'):!list.length?`<p class="hint notice" role="status">No one matches \u201c${esc(q)}\u201d.</p>`:`<div class="list">${list.map(row).join('')}</div>${all.some(x=>!x.can&&!pplChat(x))?'<p class="hint">You can message the hosts of your games, and anyone who has messaged you.</p>':''}`;
+  const h=!all.length?emptyState(EI.users,'No people yet','When you join a game, the people in it show up here.'):!list.length?`<p class="hint notice" role="status">No one matches \u201c${esc(q)}\u201d.</p>`:[['f','Following'],['g','Your groups'],['r','Recommended']].map(([k,t])=>{const xs=list.filter(x=>x.sec===k);return xs.length?`<h2 class="sec pplsec">${t}</h2><div class="list">${xs.map(row).join('')}</div>`:'';}).join('')+`${all.some(x=>!x.can&&!pplChat(x))?'<p class="hint">You can message the hosts of your games, and anyone who has messaged you.</p>':''}`;
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
 document.getElementById('cpq').addEventListener('input',renderPeople);
 function pplMessage(x){if(x.gid&&window.__campaDmGame)window.__campaDmGame(x.id,x.gid);
   pplChat(x)?openDM('dm-'+x.id,x.name):openMsgPop('dm-'+x.id,x.name);}
-document.getElementById('pplList').addEventListener('click',e=>{const k=e.target.closest('[data-pkeb]'),b=k||e.target.closest('[data-pperson]');if(!b)return;
-  const x=peopleList().find(y=>String(y.id)===(k?k.dataset.pkeb:b.dataset.pperson));if(!x)return;
+document.getElementById('pplList').addEventListener('click',e=>{const fb=e.target.closest('[data-pfol]');if(fb){const x=peopleList().map(pplPrep).find(y=>String(y.id)===fb.dataset.pfol);if(x){fb.disabled=true;pplFollow(x,true);}return;}
+  const k=e.target.closest('[data-pkeb]'),b=k||e.target.closest('[data-pperson]');if(!b)return;
+  const x=peopleList().map(pplPrep).find(y=>String(y.id)===(k?k.dataset.pkeb:b.dataset.pperson));if(!x)return;
   if(!k){pplMessage(x);return;}
   const no=isBlocked(x.id),who=` data-ctname="${esc(x.name)}"`;
   personMenu(x.name,[...(!no&&(x.can||pplChat(x))?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
+    ...(x.canFollow&&!no?[{t:x.follow?'Unfollow':'Follow',s:x.follow?'Move them back out of Following':'Show them at the top, under Following',ic:PM_I(x.follow?'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'),go:()=>pplFollow(x,!x.follow)}]:[]),
     ...x.games.map(g=>({t:'View game',s:esc(g.title),ic:PM_I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),go:()=>openGame(g.id)})),
     {t:'Report',s:'Tell Campa about a problem',ic:PM_I('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'),attr:` data-ctreport="${esc(x.id)}"${who}`},
     {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}],k);});
