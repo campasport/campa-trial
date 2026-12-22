@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b168 · 23 Dec 2026
+
 - TRIAL: Set a new password no longer gets stuck on "Use at least 8 characters" when the password is the one you already have. It now carries on.
 
 ## trial-b167 · 23 Dec 2026
