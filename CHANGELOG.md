@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b141 · 22 Dec 2026
+
+- TRIAL: in the questionnaire's test game question, Open your test game and the sign-in note sit right under the title, above the card picture, the same order as the app question.
+
 ## trial-b140 · 22 Dec 2026
 
 - TRIAL: the questionnaires' start page always says answers are saved on this phone and to open this same link on this phone to finish later. On a return visit it starts with Welcome back.
