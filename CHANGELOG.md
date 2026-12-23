@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b197 · 24 Dec 2026
+
+- BOTH: fields with an icon or a clear button inside only show the focus line and glow on the outer box, never on the text inside.
+
 ## trial-b196 · 24 Dec 2026
 
 - Organiser questions: the bank account box no longer asks for an email. Joseph asks for it in the WhatsApp message instead.
