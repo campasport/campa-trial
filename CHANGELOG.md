@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b191 · 24 Dec 2026
+
+- Card, Apple Pay and Google Pay now take real payments (Stripe live).
+
 ## trial-b190 · 24 Dec 2026
 
 - BOTH: the game summary line keeps one swipeable line but goes back to space, dot, space between the parts instead of grey lines.

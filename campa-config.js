@@ -28,5 +28,5 @@ window.CAMPA_CONFIG = {
   ],
   // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
   // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
-  stripePublishableKey: "pk_test_51UlKTtAtOj0YFjsHmxwHpXzTgTbcQ7TWQJ6fy3WQ0DOiwWT1pF54FPzwkas8Rg9XcK6u6REM2PF0MvkKbSABlTSn00HzwzDkSr",
+  stripePublishableKey: "pk_live_51UlKTtAtOj0YFjsH1culvZAMfhoIuutKGABP19X2hWDbH38nv5hymfdmHQn2SeJZoMppmPOtjj4PMZA4hdCDUCdB00ZbnOMRZ5",
 };
