@@ -9059,8 +9059,9 @@ function roundTime(g,ri){const n=(teamPlan&&teamPlan.rounds.length)||1;return ad
    'swap': four stay on one court and swap partners each match), then games per match and scoring. Only each round's
    first match is saved in the court draw: the later matches follow from it, so editing and sharing work as before.
    A game with no night keeps the old set-up: 2 rounds for racquet sports, 1 match each. */
-const NIGHT_G=[['4','4 games'],['6','6 games'],['set','1 set'],['t15','Timed, 15 minutes']];
-const NIGHT_S=[['short','Short deuce'],['gp','Golden point at deuce'],['adv','Advantage']];
+/* Short labels so the choice fits at 360px in Safari; Things to know keeps the full wording (23 Dec 2026). */
+const NIGHT_G=[['4','4 games'],['6','6 games'],['set','1 set'],['t15','15 minutes']];
+const NIGHT_S=[['short','Short deuce'],['gp','Golden point'],['adv','Advantage']];
 const NIGHT_P=[['keep','Same partner'],['swap','Swap partners']];
 const nightName=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
 /* Anything that isn't a whole, sensible night is ignored, so a bad save can never break a game page. */
