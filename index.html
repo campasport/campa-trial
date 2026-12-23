@@ -4816,6 +4816,11 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .c3box{position:absolute;transform-style:preserve-3d}
 .c3box i{position:absolute;left:0;top:0;display:block;border:1px solid #c4cfcb;background:#f3f5f4}.c3box i.s{background:#e4e9e7}.c3box i.s2{background:#d9dfdc}
 .c3box b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;color:#7c8784}
+/* Clubhouse lies on the roof but is stretched back by the camera tilt (1 / cos of the tilt), so it reads upright and never looks squashed, with or without full 3D. Hidden on the zoomed-out venue view, shown once the map zooms in (Joseph Spanti, 24 Dec 2026). */
+.c3clubt{display:block;font-family:var(--body);font-variation-settings:normal;font-stretch:normal;font-size:11px;font-weight:600;color:#7c8784;white-space:nowrap;line-height:1.2;transform-origin:50% 50%;transition:transform 1.8s cubic-bezier(.45,.05,.25,1)}
+.c3ground.entry .c3clubt{transform:scaleY(1.624)}
+.c3ground:not(.entry):not(.top):not(.edit) .c3clubt{transform:scaleY(1.179)}
+@media (prefers-reduced-motion:reduce){.c3clubt{transition:none}}
 .c3park{position:absolute;width:300px;height:86px;border:1px solid #cfd8d5;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 33px,#d7dfdc 33px 34px)}
 .c3pin{position:absolute;width:0;height:0;transform-style:preserve-3d;transition:opacity .4s}
 .c3bb{position:absolute;left:-22px;bottom:0;width:44px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;transition:transform 1.8s cubic-bezier(.45,.05,.25,1)}
@@ -7703,7 +7708,7 @@ function c3Html(g,r,plan,N){
   Object.entries(Gm.pos).forEach(([c,p])=>{c=+c;const st=c===me?'me':r.host&&c<=r.courts?'grp':'';
     h+=`<div class="c3court ${st}" data-c3c="${c}" style="left:${p.x}px;top:${p.y}px">${C3SVG(st)}<div class="c3num">${c}</div></div>`;});
   const cl=Gm.club,cd=108,chh=30;
-  h+=`<div class="c3box" style="left:${cl.x}px;top:${cl.y+24}px;width:${cl.w}px;height:${cd}px"><i style="width:${cl.w}px;height:${cd}px;transform:translateZ(${chh}px)"></i><i class="s" style="top:${cd}px;width:${cl.w}px;height:${chh}px;transform-origin:0 0;transform:rotateX(90deg)"></i><i class="s2" style="left:${cl.w}px;width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><i class="s2" style="width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><b style="transform:translateZ(${chh+1}px)">Clubhouse</b></div>`;
+  h+=`<div class="c3box" style="left:${cl.x}px;top:${cl.y+24}px;width:${cl.w}px;height:${cd}px"><i style="width:${cl.w}px;height:${cd}px;transform:translateZ(${chh}px)"></i><i class="s" style="top:${cd}px;width:${cl.w}px;height:${chh}px;transform-origin:0 0;transform:rotateX(90deg)"></i><i class="s2" style="left:${cl.w}px;width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><i class="s2" style="width:${chh}px;height:${cd}px;transform-origin:0 0;transform:rotateY(-90deg)"></i><b style="transform:translateZ(${chh+1}px)"><span class="c3clubt">Clubhouse</span></b></div>`;
   const cpx=Math.max(20,Math.min(Gm.W-320,cl.x+cl.w/2-150)),cpy=Gm.lastY+70;
   h+=`<div class="c3park" style="left:${cpx}px;top:${cpy}px"></div>`;/* no Car park text: it squashes in the tilted entry view (Joseph Spanti, 18 Dec 2026) */
   const ccx=cl.x+cl.w/2;
