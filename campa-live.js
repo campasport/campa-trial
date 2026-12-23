@@ -1194,7 +1194,7 @@ window.addEventListener("load", function () {
         h += `<div class="cbrow">`
           + cb("lcEdit", "", '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>', "Edit courts")
           + cb("lcMap", "", '<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>', "Court map")
-          + (!sh || chg ? cb("lcShare", " pri", '<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>', chg && sh ? "Share changes" : "Share courts") : "")
+          + (!sh || chg ? cb("lcShare", " pri", '<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>', chg && sh ? "Share changes" : "Share courts") : cb("lcShared", " pri done", '<path d="M20 6 9 17l-5-5"/>', "Shared"))
           + `</div>`;
         if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild" style="margin-top:12px">Rebuild by level</button>`;
       }
@@ -1231,6 +1231,7 @@ window.addEventListener("load", function () {
     if (anchor) anchor.after(sec); else d0.appendChild(sec);
     courtsUnderManage();
     const $ = (id) => document.getElementById(id);
+    if ($("lcShared")) $("lcShared").onclick = () => { try { haptic("tap"); } catch (e) {} toast("Already shared. Change the courts with Edit courts to share again."); };
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
     if ($("lcRebuild")) $("lcRebuild").onclick = () => { const was = JSON.stringify(courtDraft); courtDraft = Object.assign(buildDraw(false), { base: row.courts_shared_at || null, auto: !shared() }); saveDraft(); renderDetail();
       const gid = GID; toastUndo("Courts rebuilt by level.", () => { if (GID !== gid) return; courtDraft = JSON.parse(was); saveDraft(); renderDetail(); }); };

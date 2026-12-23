@@ -2702,6 +2702,7 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .cbb i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--green-100,#D7F0E6);color:var(--text-brand);transition:transform .12s ease}
 .cbb:active i{transform:scale(.94)}
 .cbb.pri i{background:var(--bg-brand-solid);color:#fff}
+.cbb.done i{background:var(--green-800,#0f3d33);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}.cbb.done{cursor:default}
 .cbb svg{width:24px;height:24px}
 .cbb:focus-visible{outline:none}.cbb:focus-visible i{outline:2px solid var(--action,#287D6B);outline-offset:3px}
 .cm .cy{font:700 10px/1 var(--body);fill:var(--bg-primary);text-anchor:middle;letter-spacing:.06em}
@@ -8094,7 +8095,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${isHost(g)?`<div id="otPanel"></div>`:''}
     ${isHost(g)&&payOf(g).mode!=='free'?hostPayments(g):''}
     ${g.test&&isHost(g)&&!(g.one||NO_TEAMS[g.sport])?`<div class="drule"></div><h2 class="dsec">${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'}</h2>`:''}
-    ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?(g.in.length<courtsPer(g)&&!g.cancelled&&!hasEnded(g)?`<p class="hint notice courtswait">${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} show here once ${courtsPer(g)} players are in, already sorted by level.</p>`:''):g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>sent by the host</span></summary><div id="teams"></div></details>`:''}
+    ${g.one||NO_TEAMS[g.sport]?'':isHost(g)?(g.in.length<courtsPer(g)&&!g.cancelled&&!hasEnded(g)?`<p class="hint notice courtswait">${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} show here once ${courtsPer(g)} players are in, already sorted by level.</p>`:''):g.courtsPushed?`<details class="grules teamsdd" id="teamsDD" open><summary>${RACKET[g.sport]?"Courts":"Teams"} by level <span>shared by the host</span></summary><div id="teams"></div></details>`:''}
     ${isHost(g)?'<div id="teams"></div>':''}
     ${goodToKnow(g)?`<div class="drule"></div>${goodToKnow(g)}`:''}
     <div class="drule"></div>
@@ -9406,8 +9407,10 @@ function courtRow(g,k,noun){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=
   return `<div class="cbrow">`
     +(RACKET[k]?b('hostMap','','<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>','Court map'):'')
     +b('shareTeams','','<path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/>','Post to chat','Post '+noun+' to the game chat')
-    +(!sent||chg?b('pushCourts',' pri','<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',chg&&sent?'Share changes':'Share '+nn):'')
+    +(!sent||chg?b('pushCourts',' pri','<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',chg&&sent?'Share changes':'Share '+nn):b('courtsDone',' pri done','<path d="M20 6 9 17l-5-5"/>','Shared',nn[0].toUpperCase()+nn.slice(1)+' shared with everyone playing'))
     +`</div>`;}
+/* Once shared, Share stays in place as a pressed button with a tick (Joseph, 24 Dec 2026), instead of disappearing. */
+document.addEventListener('click',e=>{if(e.target.closest('#courtsDone')){haptic('tap');toast('Already shared. Change the courts with Edit courts to share again.');}});
 document.addEventListener('click',e=>{if(!e.target.closest('#pushCourts'))return;
   const gg=current;if(!gg)return;shareCourts(gg);paintTeams();});
 /* Airbnb's pattern: tap the header, every photo in one scroll, nothing else on screen. */
