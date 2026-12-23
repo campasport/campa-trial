@@ -4,12 +4,15 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b202 · 24 Dec 2026
+
+- TRIAL: the walkthrough's pay screen picks Bank transfer, which has no service fee, so it shows the game price as the total. The Choose how to pay step says bank transfer has no fee.
+- TRIAL: the walkthrough's map step says the Map button shows the games as pins, instead of asking you to tap it.
+- TRIAL: the two trial-b201 changelog headings are now one.
+
 ## trial-b201 · 24 Dec 2026
 
 - TRIAL: walkthrough wording. Community says People fills up once you join a game. Settings says Location, not area. The host step about posting a game now says Campa sets up the first game and hosts use Duplicate game after that. The three dots step points to Manage game for who has paid, instead of ticking off payments.
-
-## trial-b201 · 24 Dec 2026
-
 - BOTH: Playtomic is gone everywhere: Linked ratings is UTR only.
 
 ## trial-b200 · 24 Dec 2026

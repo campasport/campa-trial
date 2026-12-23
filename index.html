@@ -14085,9 +14085,15 @@ let tourPaid=false;
 /* Shows every way to pay for the example only, then the game's own settings go straight back. */
 function tourPayOpen(g){const was=PAY[g.id];try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};tourPaySheet(g);}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
   /* Same fee and drop-out wording as the real pay pop-up. */
-  const amt=payOf(g).amt||0,fee=Math.round(amt*6.65+30)/100,l=document.getElementById('payLines'),go=document.getElementById('payGo'),h=document.querySelector('#payFoot .hint');
-  if(l)l.innerHTML=`<div><span>Game</span><b>${money(amt)}</b></div><div><span>Service fee</span><b>${money(fee)}</b></div><div class="tot"><span>Total</span><b>${money(amt+fee)}</b></div>`;
-  if(go)go.textContent=`Pay ${money(amt+fee)} and join`;
+  /* The walkthrough picks Bank transfer, which has no service fee while it goes straight to the host's PayID,
+     so a first look at paying doesn't worry anyone about fees (Joseph Spanti, 24 Dec 2026). Once PayTo replaces it,
+     every way to pay has the same fee and this goes back to showing it. */
+  const amt=payOf(g).amt||0,l=document.getElementById('payLines'),go=document.getElementById('payGo'),h=document.querySelector('#payFoot .hint');
+  const pms=document.querySelectorAll('#payBody [data-pm]'),bank=document.querySelector('#payBody [data-pm="payid"]');
+  if(bank)pms.forEach(y=>y.setAttribute('aria-checked',y===bank));
+  if(l)l.innerHTML=bank?`<div><span>Game</span><b>${money(amt)}</b></div><div><span>Paying with</span><b>Bank transfer</b></div><div class="tot"><span>Total</span><b>${money(amt)}</b></div>`
+    :`<div><span>Game</span><b>${money(amt)}</b></div><div><span>Service fee</span><b>${money(Math.round(amt*6.65+30)/100)}</b></div><div class="tot"><span>Total</span><b>${money(amt+Math.round(amt*6.65+30)/100)}</b></div>`;
+  if(go)go.textContent=bank?`I've sent ${money(amt)}`:`Pay ${money(amt+Math.round(amt*6.65+30)/100)} and join`;
   if(h)h.textContent="Can't make it? Drop out at least 24 hours before and what you paid comes back as Campa credit.";}
 function tourPayShut(){if(!tourPaid)return;tourPaid=false;document.getElementById('payPop').inert=false;closePay();}
 /* Three small game cards, tags where they sit on the real card: open, playing, hosting (Joseph Spanti, 20 Dec 2026). */
@@ -14157,7 +14163,7 @@ const TOUR_STEPS=[
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
   /* Tapping Map or Next both open the map (Joseph Spanti, 21 Dec 2026). */
   {sel:'#mapBtn', t:'Or find games on the map',
-   b:'Tap Map to see the same games as pins, so you can pick one near home or work.',
+   b:'The Map button shows the same games as pins, so you can pick one near home or work.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   {t:'Every pin is a game', show:true,
@@ -14189,11 +14195,11 @@ const TOUR_STEPS=[
    before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
   /* The whole pay sheet first, with what you pay outlined, then how to pay (Joseph Spanti, 21 Dec 2026). */
   {get sel(){const m=document.getElementById('payLines');return m&&m.offsetParent?'#payLines':undefined;}, lite:true, t:'See what you pay',
-   b:'The pay screen shows the game, the service fee and the total before you pay anything.',
+   b:'The pay screen shows the game, any service fee and the total before you pay anything.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, t:'Choose how to pay',
-   b:'Pick card, Apple Pay, Google Pay or PayID, whichever the game takes. You see the total before you pay.',
+   b:'Pick card, Apple Pay, Google Pay or PayID, whichever the game takes. Bank transfer to the host\u2019s PayID has no service fee. You see the total before you pay.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {t:'If you can\u2019t make it',
