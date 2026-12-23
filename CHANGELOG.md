@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b201 · 24 Dec 2026
+
+- BOTH: Playtomic is gone everywhere: Linked ratings is UTR only.
+
 ## trial-b200 · 24 Dec 2026
 
 - TRIAL: in the walkthrough, the Home tab and Pay & play highlights start at the bottom bar's top line instead of sitting above it.
