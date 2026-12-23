@@ -1051,6 +1051,8 @@ window.addEventListener("load", function () {
   const drawNow = () => isHostLive ? hostDraft() : (shared() ? row.court_draw : null);
   const changedSinceShare = () => shared() && !!courtDraft && !sameDraw(courtDraft, row.court_draw);
   let courtEditing = false, swapPick = null, seeRound = 0;
+  /* The two players just swapped stay light green until the next tap (Joseph Spanti, 23 Dec 2026). */
+  let swapLit = new Set();
   /* The app's own court map reads teamPlan; give it the draw in on-screen names. */
   function applyDraw(ag) {
     /* Never swap the courts out from under someone: the live game being edited, or a test game that's open. */
@@ -1066,7 +1068,7 @@ window.addEventListener("load", function () {
     const cs = (d.rounds[ri] || []), meId = who && who.id;
     /* Edit courts (MAIN 7.29): tap one player, then another in the same round, to swap them,
        including with someone sitting out. */
-    const pl = (id, ci, sd, k) => edit ? `<button type="button" class="lcpl${swapPick === `${ri}|${ci}|${sd}|${k}` ? " sel" : ""}" data-sw="${ri}|${ci}|${sd}|${k}">${esc(nmOf(id))}</button>` : esc(nmOf(id));
+    const pl = (id, ci, sd, k) => edit ? `<button type="button" class="lcpl${swapPick === `${ri}|${ci}|${sd}|${k}` ? " sel" : ""}${swapLit.has(`${ri}|${ci}|${sd}|${k}`) ? " lit" : ""}" data-sw="${ri}|${ci}|${sd}|${k}">${esc(nmOf(id))}</button>` : esc(nmOf(id));
     const side = (a, ci, sd) => (a || []).length ? (a || []).map((id, k) => pl(id, ci, sd, k)).join(edit ? "" : " & ") : "–";
     const bn = (d.bench || [])[ri] || [];
     return cs.map((c, ci) => {
@@ -1263,11 +1265,12 @@ window.addEventListener("load", function () {
     if ($("lcEdit")) $("lcEdit").onclick = enterCourtEdit;
     sec.querySelectorAll("[data-lround]").forEach((x) => x.onclick = () => { viewRound = +x.dataset.lround; renderDetail(); });
     sec.querySelectorAll("[data-lmatch]").forEach((x) => x.onclick = () => { viewMatch = +x.dataset.lmatch; renderDetail(); });
-    if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
+    if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; swapLit = new Set(); renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
     sec.querySelectorAll("[data-sw]").forEach((x) => x.onclick = () => {
       const k = x.dataset.sw;
-      if (!swapPick) { swapPick = k; renderDetail(); return; }
+      if (!swapPick) { swapPick = k; swapLit = new Set(); renderDetail(); return; }
       if (swapPick === k) { swapPick = null; renderDetail(); return; }
+      if (swapPick.split("|")[0] === k.split("|")[0]) swapLit = new Set([swapPick, k]);
       swapPlayers(swapPick, k); swapPick = null; renderDetail();
     });
     sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });

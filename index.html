@@ -242,7 +242,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 #liveCourts .lchint{margin:8px 0 0;font-size:14px;color:var(--text-secondary,#434643)}
 #liveCourts .lcrow.edit .lcnames{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #liveCourts .lcpl{border:1px solid var(--border-primary,#C5C7C7);background:#fff;border-radius:999px;padding:6px 10px;font:500 14px/1.2 var(--body,Inter,sans-serif);color:var(--text-primary,#0E322B);cursor:pointer;min-height:32px}
-#liveCourts .lcpl.sel{background:var(--fg-brand-secondary,#287D6B);border-color:transparent;color:#fff}
+#liveCourts .lcpl.sel,#liveCourts .lcpl.lit{background:var(--bg-brand-secondary,#C0F7EA);border-color:var(--green-500,#287D6B);color:var(--fg-brand,#19453D)} /* picked and just swapped: light green (Joseph Spanti, 23 Dec 2026) */
 #liveCourts .lcmore summary{align-items:flex-start}#liveCourts .lcsum{display:flex;flex-direction:column;gap:2px}#liveCourts .lcsum b{font-size:16px}#liveCourts .lcsum small{font-weight:400;font-size:13px;color:var(--text-tertiary,#5D605D);margin:0}
 #liveCourts .lcmore summary::after{margin-left:auto;flex:none}
 #liveCourts .lcseg{display:flex;gap:4px;margin:0 14px 4px;padding:3px;border-radius:12px;background:var(--bg-tertiary,#DFE1E2)}
@@ -3357,6 +3357,8 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 #editTeams .plr{cursor:grab;touch-action:pan-y;box-shadow:0 2px 6px rgba(2,30,25,.2)}
 .plr .grip{width:9px;height:14px;fill:#7d8f8a;margin-left:-2px}
 .plr.picked{background:#fff;color:var(--text-primary);box-shadow:0 0 0 2.5px var(--green-500)}.plr.picked i{color:var(--text-tertiary)}
+/* Picked and just-moved players are light green, like a player making room during a drag (Joseph Spanti, 23 Dec 2026). */
+.plr.picked,.plr.lit{background:var(--bg-brand-secondary);color:var(--fg-brand);box-shadow:0 2px 6px rgba(2,30,25,.2)}.plr.picked i,.plr.lit i{color:var(--fg-brand)}
 .plr.aimoved{background:#fff;box-shadow:0 0 0 2px #f0a35e}
 .plr.dragging{box-shadow:0 8px 20px rgba(2,30,24,.25)}
 .newtag{position:absolute;top:-8px;right:8px;background:var(--green-700);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 8px;border-radius:99px;box-shadow:0 0 0 2px #fff;pointer-events:none}
@@ -7903,7 +7905,7 @@ const SEND_I='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m22
 const UNDO_I='<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 const PEN_I='<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
 const AI_CHIPS=['Match by level','Random mix','No repeat partners','Beginners together','Keep couples together'];
-function leaveCourtEdit(save){if(!teamEdit)return;const changed=teamSnap&&teamSnap!==JSON.stringify(teamPlan);teamEdit=false;
+function leaveCourtEdit(save){if(!teamEdit)return;const changed=teamSnap&&teamSnap!==JSON.stringify(teamPlan);teamEdit=false;teamLit=new Set();
   if(!save&&teamSnap){teamPlan=JSON.parse(teamSnap);if(changed)setTimeout(()=>toast('Changes discarded.'),380);}
   teamSnap=null;teamUndo=[];aiMoved=new Set();aiThread=[];teamPick=null;}
 function drawThread(){const el=document.getElementById('aiThread');if(!el)return;
@@ -9118,6 +9120,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pfother]')
 document.addEventListener('change',e=>{const sel=e.target;if(sel instanceof HTMLSelectElement&&sel.value&&sel.value!=='__custom')sel.dataset.prev=sel.value;});
 document.addEventListener('focusin',e=>{const sel=e.target;if(sel instanceof HTMLSelectElement&&sel.value!=='__custom')sel.dataset.prev=sel.value;});
 let teamPlan=null, teamPick=null, teamRound=0, teamEdit=false, teamUndo=[], teamSnap=null, aiMoved=new Set(), aiThread=[];
+/* Players just moved stay light green until the next move (Joseph Spanti, 23 Dec 2026). Keys are name|round. */
+let teamLit=new Set();
 /* Court names, per venue (Joseph, 6 Dec 2026): hosts can call courts "Centre court" or a pitch
    by its name. Unnamed courts fall back to Court 1, Court 2 and so on. */
 const COURT_NAMES={'Southport':['Centre court','Court 2','Court 3','Back court']};
@@ -9321,7 +9325,7 @@ function teamsHTML(g){
   const k=g.sport, pl=teamPlan, golf=k==='golf';
   const unit=golf?'Group':RACKET[k]?'Court':'Team';
   const ed=isHost(g)&&teamEdit,news=isHost(g)?courtNews(g):new Set(),half=(pl.per||4)/2;
-  const chip=(n,ri,ci,sd)=>{const mv=ed&&aiMoved.has(n+'|'+ri);return `<button type="button" class="plr${ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri?' picked':''}${mv?' aimoved':''}" data-p="${esc(n)}" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}" aria-pressed="${!!(ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri)}" aria-label="${esc(n)}, level ${lvlOf(n)}${mv?', moved by Campa':''}${ed?'. Swap with another player':''}">${courtFace(n)}<span class="pn">${esc(n)}</span><i>${lvlOf(n)}</i>${ed?GRIP:''}${news.has(n)?NEWTAG:''}</button>`;};
+  const chip=(n,ri,ci,sd)=>{const mv=ed&&aiMoved.has(n+'|'+ri);return `<button type="button" class="plr${ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri?' picked':''}${ed&&teamLit.has(n+'|'+ri)?' lit':''}${mv?' aimoved':''}" data-p="${esc(n)}" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}" aria-pressed="${!!(ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri)}" aria-label="${esc(n)}, level ${lvlOf(n)}${mv?', moved by Campa':''}${ed?'. Swap with another player':''}">${courtFace(n)}<span class="pn">${esc(n)}</span><i>${lvlOf(n)}</i>${ed?GRIP:''}${news.has(n)?NEWTAG:''}</button>`;};
   const side=(arr,ri,ci,sd)=>`<div class="side" data-zone="1" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}">${arr.map(n=>chip(n,ri,ci,sd)).join('')}${isHost(g)&&sd!=='BENCH'?'<span class="plrgap">Open spot</span>'.repeat(Math.max(0,half-arr.length)):''}</div>`;
   const noun=golf?'groups':RACKET[k]?'courts':'teams';
   let html=`<div class="teams"><div class="teamtop">${ed?`<b>${pl.edited?'Edited by you':'Balanced by level'}</b><span class="ttacts"><button type="button" class="link" id="teamUndo"${teamUndo.length?'':' disabled'}>${UNDO_I}Undo</button>${pl.edited?'<button type="button" class="link" id="teamReset">Reset</button>':''}</span>`
@@ -9415,15 +9419,15 @@ function paintTeams(){
   /* Looked up inside this block: the game page keeps its own copy in the DOM while the
      edit screen is open, and the two share ids. */
   const rs=host.querySelector('#teamReset');
-  if(rs)rs.onclick=()=>{teamUndo.push(JSON.stringify(teamPlan));teamPlan=planTeams(g);teamPick=null;aiMoved=new Set();paintTeams();};
+  if(rs)rs.onclick=()=>{teamUndo.push(JSON.stringify(teamPlan));teamPlan=planTeams(g);teamPick=null;teamLit=new Set();aiMoved=new Set();paintTeams();};
   const un=host.querySelector('#teamUndo');
-  if(un)un.onclick=()=>{if(!teamUndo.length)return;const rects={};host.querySelectorAll('.plr').forEach(el=>rects[el.dataset.p]=el.getBoundingClientRect());teamPlan=JSON.parse(teamUndo.pop());teamPick=null;aiMoved=new Set();paintTeams();flipChips(Object.keys(rects).map(n=>({n,ri:teamRound,from:rects[n]})));toast('Undone.');};
+  if(un)un.onclick=()=>{if(!teamUndo.length)return;const rects={};host.querySelectorAll('.plr').forEach(el=>rects[el.dataset.p]=el.getBoundingClientRect());teamPlan=JSON.parse(teamUndo.pop());teamPick=null;teamLit=new Set();aiMoved=new Set();paintTeams();flipChips(Object.keys(rects).map(n=>({n,ri:teamRound,from:rects[n]})));toast('Undone.');};
   const ec=host.querySelector('#editCourts');
-  if(ec)ec.onclick=()=>{teamEdit=false;teamPick=null;push({type:'editcourts'});};
+  if(ec)ec.onclick=()=>{teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});};
   const st=host.querySelector('#shareTeams');
   if(st)st.onclick=()=>{const c=ensureChat('game-'+g.id);c.msgs.push({who:'You',text:(g.sport==='golf'?'Groups':'Teams')+' for tonight are up in the app.'});toast('Posted to the group chat.');};
   host.querySelectorAll('[data-tmatch]').forEach(b=>b.onclick=()=>{teamMatch=+b.dataset.tmatch;paintTeams();const nb=host.querySelector(`[data-tmatch="${teamMatch}"]`);if(nb)nb.focus({preventScroll:true});});
-  host.querySelectorAll('[data-tround]').forEach(b=>b.onclick=()=>{teamRound=+b.dataset.tround;teamPick=null;paintTeams();const nb=host.querySelector(`[data-tround="${teamRound}"]`);if(nb)nb.focus({preventScroll:true});});
+  host.querySelectorAll('[data-tround]').forEach(b=>b.onclick=()=>{teamRound=+b.dataset.tround;teamPick=null;teamLit=new Set();paintTeams();const nb=host.querySelector(`[data-tround="${teamRound}"]`);if(nb)nb.focus({preventScroll:true});});
   const cn=host.querySelector('#courtNames');if(cn)cn.onclick=()=>openCourtNames(g);
   const hm=host.querySelector('#hostMap');if(hm)hm.onclick=()=>openCourtMap(g,teamRound);
   const rb=host.querySelector('#reTeams');
@@ -9470,6 +9474,17 @@ function movePlayer(from,to){
   if(teamEdit)teamUndo.push(JSON.stringify(teamPlan));
   src.splice(i,1); dst.push(from.n); teamPlan.edited=true; return true;
 }
+/* Drag a player onto someone: they take that spot and everyone in between moves along one, like
+   reordering a list, instead of the two swapping (Joseph Spanti, 23 Dec 2026). refs are one round's
+   players in reading order. */
+function insertAlong(refs,i,j){
+  if(i<0||j<0||i===j)return false;
+  const slots=refs.map(r=>{const z=zoneOf(r);return [z,z?z.indexOf(r.n):-1];});
+  if(slots.some(([z,k])=>!z||k<0))return false;
+  if(teamEdit)teamUndo.push(JSON.stringify(teamPlan));
+  const names=refs.map(r=>r.n),[m]=names.splice(i,1);names.splice(j,0,m);
+  slots.forEach(([z,k],x)=>{z[k]=names[x];});teamPlan.edited=true;return true;
+}
 /* How many a side holds. Golf and other no-side formats keep the whole group in A. */
 function sideCap(){return (current&&current.sport==='golf')?teamPlan.per:teamPlan.per/2;}
 /* Courts that are short or lopsided after a hand edit. Joseph chose to allow these
@@ -9507,34 +9522,37 @@ function flipChips(list){
 }
 function wireTeamSwap(host){
   const HOLD=160, SLOP=10;
+  const lit=(...r)=>{teamLit=new Set(r.map(x=>x.n+'|'+x.ri));};
   host.querySelectorAll('[data-zone]').forEach(z=>{
     z.onclick=e=>{
       if(e.target.closest('.plr'))return;
       if(!teamPick)return;
       const to={ri:+z.dataset.ri,ci:+z.dataset.ci,sd:z.dataset.sd};
       const a=chipEl(teamPick.n,teamPick.ri), ra=a&&a.getBoundingClientRect(), pick=teamPick;
-      if(movePlayer(pick,to)){teamPick=null;paintTeams();flipChips([{n:pick.n,ri:to.ri,from:ra}]);}
-      else {toast(to.sd==='BENCH'?'They are already sitting out.':'That side is full. Drop them onto a player to swap instead.');}
+      if(movePlayer(pick,to)){teamPick=null;lit({n:pick.n,ri:to.ri});paintTeams();flipChips([{n:pick.n,ri:to.ri,from:ra}]);}
+      else {toast(to.sd==='BENCH'?'They are already sitting out.':'That side is full. Drop them onto a player to move them in.');}
     };
   });
   host.querySelectorAll('.plr').forEach(el=>{
+    /* Tap one player (light green), then another: the two swap and both stay light green. */
     el.onclick=e=>{
       if(el._dragged){el._dragged=false;return;}
       const me=chipRef(el);
-      if(!teamPick){teamPick=me;paintTeams();return;}
+      if(!teamPick){teamPick=me;teamLit=new Set();paintTeams();return;}
       if(teamPick.n===me.n){teamPick=null;paintTeams();return;}
       const a=chipEl(teamPick.n,teamPick.ri), ra=a&&a.getBoundingClientRect(), rb=el.getBoundingClientRect(), pick=teamPick;
-      swapPlayers(pick,me); teamPick=null; paintTeams();
+      if(swapPlayers(pick,me))lit(pick,me); teamPick=null; paintTeams();
       flipChips([{n:pick.n,ri:pick.ri,from:ra},{n:me.n,ri:me.ri,from:rb}]);
     };
     el.onpointerdown=e=>{
       if(e.button)return;
-      const sx=e.clientX, sy=e.clientY, mine=chipRef(el); let live=false, t=null, slots=null, zones=null, home=null, ghost=null, tgt=null, ztgt=null;
-      /* Slots are measured once, before anything moves, so the chip being pushed
-         aside does not slide out from under the finger and flicker back. */
+      const sx=e.clientX, sy=e.clientY, mine=chipRef(el); let live=false, t=null, order=null, rs=null, i0=-1, j=-1, zones=null, home=null, ghost=null, ztgt=null;
+      /* Every slot is measured once, before anything moves, so the players sliding aside never move the targets. */
       const start=()=>{
-        live=true; home=el.getBoundingClientRect();
-        slots=[...host.querySelectorAll('.plr')].filter(x=>x!==el).map(x=>({el:x,r:x.getBoundingClientRect()}));
+        live=true; home=el.getBoundingClientRect(); teamLit=new Set(); host.querySelectorAll('.plr.lit').forEach(x=>x.classList.remove('lit'));
+        order=[...host.querySelectorAll('.plr')].filter(x=>+x.dataset.ri===mine.ri).map(x=>[x,x.getBoundingClientRect()])
+          .sort((u,v)=>Math.abs(u[1].top-v[1].top)>8?u[1].top-v[1].top:u[1].left-v[1].left);
+        rs=order.map(x=>x[1]); order=order.map(x=>x[0]); i0=order.indexOf(el);
         zones=[...host.querySelectorAll('[data-zone]')].map(x=>({el:x,r:x.getBoundingClientRect()}));
         ghost=document.createElement('div'); ghost.className='plr-slot'; ghost.setAttribute('aria-hidden','true');
         Object.assign(ghost.style,{left:home.left+'px',top:home.top+'px',width:home.width+'px',height:home.height+'px'});
@@ -9542,61 +9560,58 @@ function wireTeamSwap(host){
         el.classList.add('dragging');
       };
       t=setTimeout(start,HOLD);
-      const hit=(x,y)=>slots.find(o=>x>=o.r.left&&x<=o.r.right&&y>=o.r.top&&y<=o.r.bottom)||null;
-      /* Players are tested first: dropping onto somebody means swap, and only the
-         empty part of a zone means move. Zones are the fallback, not the priority. */
+      const at=(x,y)=>rs.findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
       const hitZone=(x,y)=>zones.find(o=>x>=o.r.left&&x<=o.r.right&&y>=o.r.top&&y<=o.r.bottom)||null;
-      const release=o=>{if(!o)return;o.el.classList.remove('over','shift');o.el.style.transform='';};
+      const nudge=(o,a,b)=>{o.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';o.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px)`;o.style.zIndex='4';};
+      const rest=o=>{o.style.transform='';o.style.zIndex='';};
+      /* Everyone between the player's old spot and the new one slides one place to make room. */
+      const preview=()=>{
+        order.forEach((o,x)=>{if(x===i0)return;
+          if(j>=0&&i0<j&&x>i0&&x<=j)nudge(o,rs[x],rs[x-1]);else if(j>=0&&j<i0&&x>=j&&x<i0)nudge(o,rs[x],rs[x+1]);else rest(o);});
+        const r=j>=0?rs[j]:home; Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px'});
+      };
       const move=ev=>{
         if(!live){ if(Math.abs(ev.clientX-sx)>SLOP||Math.abs(ev.clientY-sy)>SLOP){clearTimeout(t);cleanup();} return; }
         ev.preventDefault();
         el.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;
-        const f=hit(ev.clientX,ev.clientY);
-        const z=f?null:hitZone(ev.clientX,ev.clientY);
+        const k=at(ev.clientX,ev.clientY), nj=k===i0?-1:k;
+        const z=k>=0?null:hitZone(ev.clientX,ev.clientY);
         if(ztgt&&ztgt!==z){ztgt.el.classList.remove('zover');ztgt=null;}
         if(z&&z!==ztgt){ztgt=z;ztgt.el.classList.add('zover');haptic('tap');}
-        if(f===tgt)return;
-        release(tgt); tgt=f;
-        if(tgt){
-          haptic('tap');
-          tgt.el.classList.add('over','shift');
-          tgt.el.style.transform=`translate(${home.left-tgt.r.left}px,${home.top-tgt.r.top}px)`;
-          ghost.classList.add('filled');
-        } else ghost.classList.remove('filled');
+        if(nj!==j){j=nj;preview();if(j>=0)haptic('tap');}
       };
       const up=ev=>{
         clearTimeout(t);
         if(live){
           /* Swallow only the click that this drag itself produces. */
           el._dragged=true; setTimeout(()=>{el._dragged=false;},60);
-          const f=hit(ev.clientX,ev.clientY);
-          if(f){
-            const other=chipRef(f.el), dropAt=el.getBoundingClientRect();
-            if(swapPlayers(mine,other)){
-              haptic('tap');cleanup(true); teamPick=null; paintTeams();
-              flipChips([{n:mine.n,ri:mine.ri,from:dropAt},{n:other.n,ri:other.ri,from:home}]);
+          const dropAt=el.getBoundingClientRect();
+          if(ev.type!=='pointercancel'&&j>=0){
+            if(insertAlong(order.map(chipRef),i0,j)){
+              haptic('tap');cleanup(true); teamPick=null; lit(mine); paintTeams();
+              flipChips([{n:mine.n,ri:mine.ri,from:dropAt}]);
               return;
             }
-          } else {
+          } else if(ev.type!=='pointercancel'){
             const z=hitZone(ev.clientX,ev.clientY);
             if(z){
               const to={ri:+z.el.dataset.ri,ci:+z.el.dataset.ci,sd:z.el.dataset.sd};
               if(movePlayer(mine,to)){
-                haptic('tap');cleanup(true); teamPick=null; paintTeams();
+                haptic('tap');cleanup(true); teamPick=null; lit({n:mine.n,ri:to.ri}); paintTeams();
                 flipChips([{n:mine.n,ri:to.ri,from:home}]);
                 return;
               }
               if(to.sd!=='BENCH'&&zoneOf(to)&&zoneOf(to).indexOf(mine.n)<0)
-                toast('That side is full. Drop them onto a player to swap instead.');
+                toast('That side is full. Drop them onto a player to move them in.');
             }
           }
         }
         cleanup();
       };
-      function cleanup(swapped){
+      function cleanup(done){
         if(ztgt){ztgt.el.classList.remove('zover');ztgt=null;}
-        if(!swapped&&tgt)release(tgt);
-        if(live&&!swapped&&!RM()){
+        if(order&&!done)order.forEach(o=>{if(o!==el)rest(o);});
+        if(live&&!done&&!RM()){
           /* Dropped nowhere: the chip glides back to its own slot. */
           el.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';
           setTimeout(()=>{el.style.transition='';},260);
@@ -9606,7 +9621,7 @@ function wireTeamSwap(host){
         window.removeEventListener('pointermove',move);
         window.removeEventListener('pointerup',up);
         window.removeEventListener('pointercancel',up);
-        live=false; tgt=null;
+        live=false; j=-1;
       }
       window.addEventListener('pointermove',move,{passive:false});
       window.addEventListener('pointerup',up);
@@ -10860,7 +10875,7 @@ const VIEWS={
       <div id="editTeams"></div>
       <div class="vfoot ecfoot"><button type="button" class="btn btn-secondary" id="ecCancel">Cancel</button><button type="button" class="btn btn-primary" id="ecSave">Save ${noun}</button></div>`,
       after(){ensurePlan(g);
-        if(!teamEdit){teamEdit=true;teamSnap=JSON.stringify(teamPlan);teamUndo=[];aiMoved=new Set();aiThread=[];}
+        if(!teamEdit){teamEdit=true;teamLit=new Set();teamSnap=JSON.stringify(teamPlan);teamUndo=[];aiMoved=new Set();aiThread=[];}
         paintTeams();drawThread();
         document.getElementById('ecAi').onclick=e=>{const x=document.getElementById('ecAiBox').classList.toggle('hidden');e.currentTarget.setAttribute('aria-expanded',String(!x));};
         document.querySelectorAll('[data-aichip]').forEach(b=>b.onclick=()=>aiAsk(b.dataset.aichip));

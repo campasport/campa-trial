@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b184 · 23 Dec 2026
+
+- BOTH: Edit courts: tap a player and they turn light green, tap another and the two swap and both stay light green. Dragging a player onto someone now puts them in that spot and moves everyone in between along one, across each row and then down, instead of swapping the two.
+- TRIAL: in live games' Edit courts, the picked player and the two just swapped are light green.
+
 ## trial-b183 · 23 Dec 2026
 
 - BOTH: design audit fixes Joseph answered on 23 Dec. Host instead of Organiser everywhere players read it; even space either side of the dot in "4 going · 8 spots left"; played games drop Full and the waitlist note; a host not playing a full game sees the Hosting bar, never Join waitlist; "Message all players" in every host menu; "Courts coming soon"; Hosting stats says your stats start after your first game; fee breakdowns show cents ($15.00); test games paid to Cameron and James; Get paid wording; long choices end in …; number boxes typed with no arrows; Social / Mixed / Competitive as a segmented control; distance 5 to 100 km; Your profile without Edit and Preview tabs; "Version 0.2"; sign-up code wording; terms point 2 reworded.
