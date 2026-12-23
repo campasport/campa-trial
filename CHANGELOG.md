@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b207 · 24 Dec 2026
 
+- TRIAL: Shan has a new, sharper profile photo and a banner of a player on a clay court.
+
+## trial-b207 · 24 Dec 2026
+
 - BOTH: small photo boxes (Calendar, lists, map cards, the pay sheet) load a 240px copy of the photo, about 25KB instead of 300KB, so they show straight away on a phone.
 - TRIAL: the walkthrough's drop-out step says what you paid comes back as Campa credit or a refund, whichever the host has set for that game.
 - TRIAL: a highlighted row in the walkthrough has the same space above its top line as below its bottom one.
