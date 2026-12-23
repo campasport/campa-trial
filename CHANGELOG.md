@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b175 · 23 Dec 2026
+- The Manage heading in Manage game uses the usual capital section label.
+- The Repeat every week switch shows on when it is on.
+- A player's pop-up opened from Players has a back button at the top left that returns to the list.
+
 ## trial-b174 · 23 Dec 2026
 
 - BOTH: How the night runs drop-downs say "Golden point" and "15 minutes", so they fit on small phones in Safari. Things to know keeps the full wording.

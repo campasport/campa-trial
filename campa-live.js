@@ -1492,6 +1492,7 @@ window.addEventListener("load", function () {
   /* The three-dot menu for one player (Joseph Spanti, 17 Dec 2026): every action that is about that player. */
   function playerMenu(b) {
     if (!b) return;
+    const back = hmBackHere((k, f) => L.hostOpen && L.hostOpen(k, f));
     const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
     const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
@@ -1507,6 +1508,7 @@ window.addEventListener("load", function () {
       ["remove", "Remove from game", "Their spot goes to the waitlist", ico('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>'), 1],
     ].filter(Boolean);
     document.getElementById("shareTitle").textContent = b._n;
+    shareBackTo(back);
     document.getElementById("shareBody").innerHTML = `${payLine(money(row.price_cents / 100), how, st)}<div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
       if (a === "msg") { dmGame[b.user_id] = GID; openMsgPop("dm-" + b.user_id, b._n); }
