@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b207 · 24 Dec 2026
+
+- BOTH: small photo boxes (Calendar, lists, map cards, the pay sheet) load a 240px copy of the photo, about 25KB instead of 300KB, so they show straight away on a phone.
+- TRIAL: the walkthrough's drop-out step says what you paid comes back as Campa credit or a refund, whichever the host has set for that game.
+- TRIAL: a highlighted row in the walkthrough has the same space above its top line as below its bottom one.
+- TRIAL: the Friday Night Social Tennis preview at Miami is $15, not $12.
+
 ## trial-b206 · 24 Dec 2026
 
 - TRIAL: in Manage game, Players, tap Paid on a PayID payment to mark it as not paid straight away. Rows stay in place, and in their tab, while the pop-up is open, so Confirm or Paid can be undone at once. They sort again when you close it.
