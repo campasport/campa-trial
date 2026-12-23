@@ -4788,7 +4788,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 @media (prefers-reduced-motion:reduce){.fx-join .rinfo .pring .tick.star path{stroke-dashoffset:0;fill-opacity:1;animation:none}}
 /* The venue's logo sits inside the photo, the same as MAIN (20 Dec 2026). */
 .vmark{left:12px;bottom:12px;border:2px solid var(--grey-200);box-shadow:0 1px 4px rgba(2,30,24,.22);font-size:var(--text-sm)}
-/* 3D court view for players, the same as MAIN (20 Dec 2026). Hosts keep the flat map. */
+/* 3D court view for everyone, the same as MAIN. Hosts see it too, with the round's courts in green (Joseph, 24 Dec 2026; was the flat map for hosts). */
 .cmbench{margin:8px 0 0;font-size:var(--text-sm,14px);color:var(--text-secondary);text-align:center}
 .cmrnd{position:relative;margin:0 0 12px}
 .cmrrow{display:flex;background:var(--grey-100,#eef1f0);background:#eef1f0;border-radius:16px;padding:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth}
@@ -7761,17 +7761,17 @@ function openCourtMap(g,ri=0){
     document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${esc(venueOf(g).name)} · ${longDate(g)}</p>
       ${rs.length>1?`<div class="cmrnd${rs.length>2?' more':''}"><div class="cmrrow" id="cmRounds" role="group" aria-label="Round">${rs.map((x,xi)=>{const lb=x.mi!=null?`R${x.ri+1} match ${x.mi+1}`:`Round ${x.ri+1}`;return `<button type="button" data-cmr="${xi}" aria-pressed="${xi===ri}" aria-label="Round ${x.ri+1}${x.mi!=null?', match '+(x.mi+1):''}, ${x.t}">${lb}<small>· ${esc(x.t)}</small></button>`;}).join('')}</div></div>`:''}
       ${r.host?'':`<div class="cmsum"><div class="ncourt${r.court?'':' off'}"><small>${r.court?'Court':'Rest'}</small><b>${r.court||'–'}</b></div><div class="nt"><b>${r.court?esc(courtName(g,r.court-1)):'Sitting out'}${rs.length>1?' · Round '+(r.ri+1)+(r.mi!=null?', match '+(r.mi+1):''):''} · ${r.t}</b>${r.court?`${vsLine(r)?`<span class="cmpart">${esc(vsLine(r))}</span>`:''}`:`<span>Sitting out this round. You're first back on court next round.</span>`}</div></div>`}
-      ${r.host?`<div class="cmwrap">${svg}<div class="cmlegend"><span><i class="grp"></i>Courts in this game</span><span><i class="meet"></i>Meet point</span></div></div>`:'<div class="c3stage" id="c3Stage"></div>'}
+      <div class="c3stage" id="c3Stage"></div>
       ${(()=>{const cs0=(teamPlan&&teamPlan.gid===g.id&&teamPlan.rounds[r.ri])||[],cs=r.mi!=null?matchCourts(g,r.ri,cs0,r.mi):cs0;if(!cs.length)return '';const sd=a=>esc((a||[]).join(' & ')||'–');
         const bn=((teamPlan.bench||[])[r.ri])||[];
         return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
-      ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees these courts with their own one highlighted.</p>`:`
+      ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}, in green. Players see this map with their own court highlighted. To move players, use Edit courts.</p>`:`
       <p class="hint cmhint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the host moves players.</p>`}
       <div class="cmfoot"><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button></div>`;
     document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{ri=+b.dataset.cmr;draw();const nb=document.querySelector(`[data-cmr="${ri}"]`);if(nb)nb.focus();});
     document.getElementById('cmDone').onclick=closeShare;
     {const rr=document.getElementById('cmRounds'),on=rr&&rr.querySelector('[aria-pressed="true"]');if(on&&rr.scrollWidth>rr.clientWidth)rr.scrollLeft=Math.max(0,on.offsetLeft-(rr.clientWidth-on.offsetWidth)/2);}
-    if(!r.host)c3Play(g,r,nightPlan(g),N);};
+    c3Play(g,r,nightPlan(g),N);};
   draw();
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   const sp=document.getElementById('sharePop');if(sp.focus)sp.focus({preventScroll:true});
@@ -9389,7 +9389,7 @@ function teamsHTML(g){
   if(isHost(g)&&!ed){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
     /* Share courts (15 Dec 2026): nothing reaches players until the host shares. */
     html+=`<div class="courtsend${sent&&!chg?' sent':''}">`
-      +(!sent?`<p class="csnote">Players see "${RACKET[k]?'Courts':'Teams'} not set yet" until you share. Sharing locks the draw and tells everyone playing.</p>`
+      +(!sent?`<p class="csnote">Players see "${RACKET[k]?'Courts':'Teams'} coming soon" until you share. Sharing locks the draw and tells everyone playing.</p>`
         :chg?`<p class="csnote warn">The ${nn} have changed since you shared them. Players still see the old draw.</p>`
         :`<span class="csnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Shared with everyone playing</span>`)
       +`</div>`;}
