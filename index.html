@@ -1192,6 +1192,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .detail-head{position:sticky;top:-16px;z-index:7;background:var(--bg-primary);margin:-16px -16px 16px;padding:12px 16px;box-shadow:0 6px 16px -6px rgba(2,30,24,.10),0 1px 0 var(--grey-100)}
 .bankbox{background:var(--bg-secondary);border:1px solid var(--border-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:var(--text-sm)}
 .bankbox div{display:flex;justify-content:space-between}.bankbox span{color:var(--text-tertiary)}
+/* A long value (a PayID, an email) drops under its label when the row is too narrow, instead of running into it (design audit F33, 23 Dec 2026). */
+.bankbox:not(.payidbox)>div,.paylines>div:not(.tot){flex-wrap:wrap;column-gap:16px;row-gap:2px}.bankbox:not(.payidbox)>div>b,.paylines>div>b{min-width:0;overflow-wrap:anywhere}
 
 /* Same card as the Hosting strip. Green fill is reserved for booked, done or paid. */
 .bookcta{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--grey-50);border-radius:var(--radius-3xl);padding:12px 16px;margin:12px 0 0;cursor:pointer;text-align:left;font:inherit;color:inherit}
@@ -1424,6 +1426,8 @@ img.ph{transition:opacity .2s}
 .mapbox.gon{display:none}
 #screen-sub.mapmode .gmap{position:absolute;inset:0;height:100%;border-radius:0}
 .gpins{position:absolute;left:0;top:0}
+/* Pins sit inside Google's map, which sets Roboto on everything in it, so they say Inter themselves (design audit F34, 23 Dec 2026). */
+.gpins,.gpins *{font-family:var(--body)}
 .gpins .mappins{position:absolute;left:0;top:0}
 .gpins .pin{white-space:nowrap;width:max-content}
 #screen-sub.mapmode .mapbox{height:100%;border-radius:0}
@@ -5044,7 +5048,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="pagehead"><h1 class="page">Settings</h1></div>
     <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pfring" id="pfRing" aria-hidden="true"></span><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small></span><span class="pfgo">Finish</span></button>
     <div class="set-group">
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Area<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
+      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Location<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email and phone<small>joe@example.com · 0491 570 110</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
     </div>
     <div class="set-group">
@@ -5990,7 +5994,7 @@ function pfCoverHTML(){const k=Object.keys(me.levels)[0];
   const img=me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="Your cover photo" onerror="this.remove()"><span class="shade"></span>`:(k?photo(k):'');
   return `<div class="coverpick pfcover">${img}</div>
     <p class="hint" style="margin:8px 0 0">${me.cover?'Your own cover. It sits behind your name on your profile.':`Using the ${k?label(k).toLowerCase():'sport'} photo for now. Add your own if you like.`}</p>
-    <div class="cvbtns" style="margin-top:8px"><button type="button" class="plus" data-pfc="photo">${me.cover?'Change photo':'Add photo'}</button><button type="button" class="plus" data-pfc="stock">Add free stock</button></div>
+    <div class="cvbtns" style="margin-top:8px"><button type="button" class="plus" data-pfc="photo">${me.cover?'Edit photo':'Add photo'}</button><button type="button" class="plus" data-pfc="stock">Add free stock</button></div>
     ${me.cover?'<button type="button" class="btn btn-ghost btn-sm" data-pfc="reset" style="margin-top:4px">Use my sport photo instead</button>':''}`;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pfc]');if(!b)return;const k=b.dataset.pfc;
   const redraw=msg=>{const w=document.getElementById('pfCover');if(w)w.innerHTML=pfCoverHTML();const pv=document.getElementById('pf-view');if(pv)pv.innerHTML=profilePreview();if(msg)toast(msg);};
@@ -6869,7 +6873,7 @@ function renderList(){renderPrev();
      is true, that nothing is running nearby yet, and offers the one action that helps. */
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
-    `<button class="btn btn-primary btn-md" data-view="location">Edit area</button>`);return;}
+    `<button class="btn btn-primary btn-md" data-view="location">Edit location</button>`);return;}
   setHTML(el,list.length?list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
@@ -6965,7 +6969,9 @@ const TRIAL_GAME=8;
   );
   games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
-  [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
+  [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
+  /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
+  [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
@@ -10541,7 +10547,7 @@ const VIEWS={
     const POPULAR=['Gold Coast QLD','Brisbane QLD 4000','Sunshine Coast QLD','Sydney NSW 2000','Melbourne VIC 3000'];
     const parse=p=>{const m=p.match(/^(.*) (QLD|NSW|VIC|WA|SA|TAS|ACT|NT)(?: (\d{4}))?$/);return m?{name:m[1],sub:{QLD:'Queensland',NSW:'New South Wales',VIC:'Victoria',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory'}[m[2]]+(m[3]?' '+m[3]:'')}:{name:p,sub:''};};
     const ki=Math.max(0,AREA_KM.indexOf(t.km));
-    return {title:'Your area',html:`<div class="arv">
+    return {title:'Location',html:`<div class="arv">
       <div class="arpick" id="arvPick"><span class="arpin">${PIN}</span><span class="arpt"><b id="arvName">${esc(t.name)}</b><small id="arvSub">${esc(t.sub)}</small></span><button type="button" class="arch" id="arvChange">Edit</button></div>
       <div id="arvSearch" class="hidden">
         <label class="search obsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="arvQ" type="search" placeholder="Search suburb, city or postcode" aria-label="Search suburb, city or postcode" autocomplete="off"></label>
@@ -10574,7 +10580,7 @@ const VIEWS={
           const n=count(),gc=onGcMap(PLACE_LL[t.name]);
           $('arvCount').innerHTML=n?`<b>${n} game${n>1?'s':''}</b> in this area`:gc?`No games within ${t.km} km. Try a bigger distance.`:`No games near ${esc(t.name)} yet. Try a bigger distance or another area.`;
           $('arvCount').classList.toggle('none',!n);
-          $('arvGo').textContent=n?`Show ${n} game${n>1?'s':''}`:'Save area';};
+          $('arvGo').textContent=n?`Show ${n} game${n>1?'s':''}`:'Save location';};
         const pick=(name,sub)=>{t.name=name;t.sub=sub;$('arvName').textContent=name;$('arvSub').textContent=sub;
           $('arvSearch').classList.add('hidden');$('arvPick').classList.remove('hidden');$('arvQ').value='';$('arvList').classList.add('hidden');
           haptic('tap');paintMap();paint();map.classList.remove('arpulse');void map.offsetWidth;map.classList.add('arpulse');$('arvChange').focus({preventScroll:true});};
@@ -10668,7 +10674,7 @@ const VIEWS={
       <h2 class="sec">About you</h2>
       <form id="profForm">
         <label class="field req"><span>Display name</span><input name="name" value="${esc(me.name)}" autocomplete="nickname" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
-        <label class="field"><span>Home area</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
+        <label class="field"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
         <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only used to suggest women's, men's or mixed games. Never shown on your profile.</p>
         <label class="field"><span>Short bio <em class="count" id="bioCount">${me.bio.length}/140</em></span><textarea name="bio" maxlength="140">${esc(me.bio)}</textarea></label>
@@ -11048,9 +11054,9 @@ const VIEWS={
       document.getElementById('egStrip').innerHTML=photos.length?photos.map((p,i)=>
         `<div class="pickthumb${i||photos.length<2?'':' cover'}"><img src="${p.src}" alt=""><i data-egrm="${i}" role="button" tabindex="0" aria-label="Remove photo ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></i></div>`).join(''):'';
       const egA=document.getElementById('egAdd'),egR=document.getElementById('egRepos');
-      egA.textContent=photos.length?'Change photos':'Add photo';
+      egA.textContent=photos.length?'Edit photos':'Add photo';
       egR.textContent=photos.length?'Reposition':'Add free stock';
-      /* Only the "Add" state takes a plus. "Change photos" and "Reposition" are not additions. */
+      /* Only the "Add" state takes a plus. "Edit photos" and "Reposition" are not additions. */
       egA.classList.toggle('plus',!photos.length);egR.classList.toggle('plus',!photos.length);
     };
     return {title:'Edit group',html:`
@@ -12412,8 +12418,8 @@ function openShare(o){
 function openAreaSheet(ev){
   const lb=document.getElementById('locBtn');shareOpener=lb||null;if(lb)lb.classList.add('open');
   const PIN='<svg class="i sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
-  document.getElementById('shareTitle').textContent='Your area';
-  document.getElementById('shareBody').innerHTML=`<div class="arealist" role="radiogroup" aria-label="Your area">${AREAS.map((a,i)=>{const on=a===me.area,live=a==='Gold Coast';
+  document.getElementById('shareTitle').textContent='Location';
+  document.getElementById('shareBody').innerHTML=`<div class="arealist" role="radiogroup" aria-label="Location">${AREAS.map((a,i)=>{const on=a===me.area,live=a==='Gold Coast';
     return `<button type="button" class="arearow${on?' on':''}${live?'':' arsoon'}" role="radio" aria-checked="${on}"${live?'':' aria-disabled="true"'} data-pickarea="${a}" style="--i:${i}"><span class="aricon">${PIN}</span><span class="armain"><b>${a}</b><span>${live?'Pilot area':'Coming soon'}</span></span>${live?`<span class="archeck" aria-hidden="true">${TICK}</span>`:''}</button>`;}).join('')}</div>
     <p class="hint arhint">New areas switch on as they launch, no app update needed.</p>`;
   document.querySelectorAll('[data-pickarea]').forEach(b=>b.onclick=()=>{
@@ -13282,7 +13288,7 @@ function obRender(){
   /* Ask for location as soon as this step opens (Joseph, 7 Dec 2026). If they say no, or the
      phone can't get a fix, the grey map and suburb search are the way in. */
   if(!ob.areas.length&&ob.loc==null&&!ob.locAsked){ob.locAsked=true;setTimeout(obAskLoc,450);}
-  h=`<h1 id="onbTitle">Set your play area</h1><p class="lead">Pick your suburb and how far you will travel. Your exact spot is never shown.</p>
+  h=`<h1 id="onbTitle">Set your location</h1><p class="lead">Pick your suburb and how far you will travel. Your exact spot is never shown.</p>
     ${ob.areas.length?`<div class="arpick"><span class="arpin">${obIcon(OBI.pin)}</span><b>${esc(ob.areas[0])}</b><button type="button" class="arch" data-ob="archange">Edit</button></div>`:`
     <button class="btn btn-secondary btn-block" data-ob="locate" style="margin-bottom:10px">${obIcon(OBI.pin)}Use my location</button>
     <label class="search obsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="obAreaQ" type="search" placeholder="Search suburb, city or postcode" aria-label="Search suburb, city or postcode" autocomplete="off" aria-controls="obAreaList"></label>
