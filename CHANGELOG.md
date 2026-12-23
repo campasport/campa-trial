@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b180 · 23 Dec 2026
+
+- BOTH: a little more space between Collected and the amount in Manage game.
+
 ## trial-b179 · 23 Dec 2026
 
 - BOTH: Manage game's three stats are centred, each with an icon on top, the number, then one line (Spots left, To check, Waitlist). To check's apricot dot sits on its icon.
