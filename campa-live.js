@@ -1355,6 +1355,11 @@ window.addEventListener("load", function () {
        Within each, the order they joined (Joseph Spanti, 19 Dec 2026, TRIAL). */
     const payRank = (b) => b.paid ? 2 : b.pay_method === "payid" ? 0 : 1;
     const rows = going.slice().sort((a, b) => payRank(a) - payRank(b));
+    /* Players keeps each row in place while the pop-up is open, so Confirm and Paid can be undone straight away (Joseph Spanti, 24 Dec 2026). */
+    const stOf = (b) => b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
+    const heldRows = () => { if (typeof hmHold !== "function") return rows;
+      const h = hmHold("l" + GID, rows.map((b) => b.id), Object.fromEntries(rows.map((b) => [b.id, stOf(b)])));
+      return h.sort(rows, (b) => b.id).map((b) => Object.assign(b, { _fst: h.st(b.id) })); };
     const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
     const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
     const sec = document.createElement("section");
@@ -1433,13 +1438,13 @@ window.addEventListener("load", function () {
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
       players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
-        ${rows.length ? `<div class="hmbox hmlist">${rows.map((b) => {
+        ${rows.length ? `<div class="hmbox hmlist">${heldRows().map((b) => {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
           const extra = b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : "";
           const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
           const word2 = !b.paid && b.pay_method === "payid" && b.not_received_at ? '<em class="ptag bad">Not received</em>' : "";
-          return hmPlayer({ st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
-            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? '<em class="ptag">Paid</em>' : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
+          return hmPlayer({ st: b._fst || st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
+            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="ptag ptagbtn" data-lmark="${b.id}" data-to="false" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
         }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
       credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
@@ -1456,7 +1461,7 @@ window.addEventListener("load", function () {
     L.hostOpen = openHost;
     /* Everything here works the same on the page and in a pop-up. */
     function bind(root) {
-      root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked.", null, null, x));
+      root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? (hmSheetOpen("players") ? "Marked paid. Tap Paid to undo." : "Marked paid.") : "Marked as not paid. Tap Confirm to undo.", null, null, x));
       root.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
         const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
         root.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
