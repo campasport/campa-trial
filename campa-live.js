@@ -1389,28 +1389,22 @@ window.addEventListener("load", function () {
     const credTotal = credList.reduce((t, c) => t + (c.balance_cents || 0), 0);
     const credSub = !credList.length ? "Nobody has credit to use" : credList.length === 1 ? `${esc(credList[0].first_name)} ${esc((credList[0].last_name || "").slice(0, 1))}. has ${money(credList[0].balance_cents / 100)} to use` : `${credList.length} players have ${money(credTotal / 100)} to use`;
     const hNames = hostsList.map(hName), hostsLine = hNames.length > 1 ? hNames.slice(0, -1).join(", ") + " and " + hNames[hNames.length - 1] : "Just you";
-    sec.innerHTML = `<div class="drule"></div><h2 class="dsec lhtitle">Manage game <small>Only you see this</small></h2>
-      <div class="lhbal">
-        <span class="lhlab">Collected for this game</span>
-        <b class="lhamt">${money(collected / 100)}</b>
-        <span class="lhmeta">${paidList.length} paid${toCheck ? ` · ${toCheck} to check` : ""} · ${left} spot${left === 1 ? "" : "s"} left</span>
-        <div class="lhbar" role="progressbar" aria-label="Players paid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      </div>
-      ${row.cancelled ? "" : `<button type="button" class="btn btn-secondary hmall" data-lhost="msgall">${HM_I.msg}Message all players</button>`}
-      ${hmNeeds(needRows)}
-      <div class="set-group hmsum after">
-        ${hmRow("players", HM_I.ppl, "Players", going.length ? `${going.length} in${toCheck ? ` · ${toCheck} to check` : ""}${waitN ? ` · ${waitN} waiting` : ""}` : "Nobody has joined yet", { extra: going.length ? hmBar(paidList.length, going.length) : "", right: going.length ? hmFrac(paidList.length, going.length) : "" })}
-        ${hmRow("credit", HM_I.credit, "Campa credit", credSub)}
-        ${hmRow("pay", HM_I.pay, "Payments", `Players pay ${esc(payTo)} · ${ways}`)}
-        ${hmRow("drop", HM_I.drop, "When someone drops out", polName ? `${polName}, up to ${row.credit_cutoff_hours || 24} hours before` : "Not chosen yet. Until you choose, they get credit")}
-        ${row.cancelled ? "" : hmRow("repeat", HM_I.repeat, "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", { attrs: ` data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, right: '<span class="lsw" aria-hidden="true"><i></i></span>' })}
-        ${hmRow("hosts", HM_I.hosts, "Hosts", esc(hostsLine), { attrs: ' data-lhost="hosts"' })}
-      </div>
+    /* Manage game as a Wise-style summary (Joseph Spanti, 23 Dec 2026, W2). Helpers are in index.html. */
+    const owed = going.reduce((t, b) => t + cash(b), 0), jobsN = refunds.length + checking.length;
+    sec.innerHTML = `${hmW2Top({ got: collected / 100, owed: owed / 100, paid: paidList.length, inN: going.length, toCheck, waitN, left, jobs: jobsN, refunds: refunds.length, cancelled: row.cancelled, msgAttr: 'data-lhost="msgall"' })}
+      ${hmW2Row('data-hm="players"', "users", "Players", going.length ? `${going.length} in${waitN ? ` · ${waitN} waiting` : ""}` : "Nobody has joined yet", going.length ? `${paidList.length}<small>of ${going.length} paid</small>` : "")}
+      ${hmW2Row('data-hm="pay"', "bank", "Payments", `Players pay ${esc(payTo)} · ${ways}`, money(collected / 100))}
+      ${hmW2Row('data-hm="drop"', "undo", "Drop-outs", polName ? `${polName}, up to ${row.credit_cutoff_hours || 24} hours before` : "Not chosen yet. Until you choose, they get credit")}
+      ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
+      ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
+      ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
+      ${credList.length ? "" : hmDash('data-hm="credit"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
+      ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
       ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
     d.appendChild(sec);
     /* The pop-ups. Each is drawn fresh from the latest data, so a refresh can redraw one that's open. */
     const SHEETS = {
-      todo: () => ["To do", jobs.length ? `<p class="hmlead">${refunds.length + checking.length === 1 ? "One thing needs" : (refunds.length + checking.length) + " things need"} you for ${esc(row.title || "this game")}.</p><div class="hmbox">${jobs.map((j) => j.html).join("")}</div>`
+      todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
       players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting"]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
@@ -1451,7 +1445,8 @@ window.addEventListener("load", function () {
       root.querySelectorAll("[data-hmgo]").forEach((x) => x.onclick = () => openHost("players", x.dataset.hmgo));
     }
     bind(sec);
-    sec.querySelectorAll(".hmrow[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm));
+    sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm));
+    hmShareBind(sec);
     const ma = sec.querySelector('[data-lhost="msgall"]'); if (ma) ma.onclick = () => hmMessageAll(APP_ID);
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     const rp = sec.querySelector('[data-lhost="repeat"]');
@@ -1798,7 +1793,7 @@ window.addEventListener("load", function () {
     else if (k === "cancel") cancelGame();
     else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
-    else if (k === "pay" && L.hostOpen) L.hostOpen("pay");
+    else if (["pay", "credit", "drop"].includes(k) && L.hostOpen) L.hostOpen(k);
     else if (k === "dup") {
       const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
       push({ type: "create-game", dupOf: g.id, groupname: g.group, dKnow: knowOf(g),
