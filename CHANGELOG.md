@@ -4,7 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-## trial-b207 · 24 Dec 2026
+## trial-b208 · 24 Dec 2026
 
 - TRIAL: Shan has a new, sharper profile photo and a banner of a player on a clay court.
 
