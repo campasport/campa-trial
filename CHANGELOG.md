@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b174 · 23 Dec 2026
+
+- BOTH: How the night runs drop-downs say "Golden point" and "15 minutes", so they fit on small phones in Safari. Things to know keeps the full wording.
+
 ## trial-b173 · 23 Dec 2026
 - Manage game is a short, Wise-style summary: a card with players paid and money collected, round buttons for Message, Give credit and Confirm, a Manage list, and dashed cards for things not set up yet. Confirm opens every payment to check. The game menu lists the same parts.
 
