@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- BOTH: in the courts row, Check in replaces Post to chat. Hosts tick who has arrived, and Rebuild courts with who's here balances the courts by level from them; anyone not here sits out until they're ticked and the courts are rebuilt.
 ## trial-b210 · 24 Dec 2026
 
 - TRIAL: in Manage game, Players, Paid on a confirmed transfer is now a light green button with a tick, the same size as Confirm, so it's clear it can be tapped to undo. Confirm, Paid and the ⋮ menu's Mark as paid or not paid each offer Undo in the message for 5 seconds.

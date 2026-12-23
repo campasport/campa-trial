@@ -3363,6 +3363,13 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 .plr i,.hmp .hmlv{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--text-tertiary);background:none;padding:0}
 #editTeams .plr{cursor:grab;touch-action:pan-y;box-shadow:0 2px 6px rgba(2,30,25,.2)}
 .plr .grip{width:9px;height:14px;fill:#7d8f8a;margin-left:-2px}
+/* Check in pop-up (24 Dec 2026): a count, then one row per player with a Here button that presses in. */
+.cisum{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:15px}.cisum span{font-size:14px;color:var(--text-tertiary)}
+.cilist{max-height:46vh;overflow:auto;margin:0 -4px;padding:0 4px}
+.cirow{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--border-secondary,#EAECEC)}
+.cirow .avatar{width:36px;height:36px;font-size:12px;flex:none}.cirow .pn{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cibtn{min-width:84px;gap:4px}.cibtn svg{width:16px;height:16px}
+.cihint{margin:12px 0 14px}
 .plr.picked{background:#fff;color:var(--text-primary);box-shadow:0 0 0 2.5px var(--green-500)}.plr.picked i{color:var(--text-tertiary)}
 /* Picked and just-moved players are light green, like a player making room during a drag (Joseph Spanti, 23 Dec 2026). */
 .plr.picked,.plr.lit,.plr.grab{background:var(--bg-brand-secondary);color:var(--fg-brand);box-shadow:0 2px 6px rgba(2,30,25,.2)}.plr.picked i,.plr.lit i,.plr.grab i{color:var(--fg-brand)}
@@ -9497,19 +9504,20 @@ function teamsHTML(g){
         :chg?`<p class="csnote warn">The ${nn} have changed since you shared them. Players still see the old draw.</p>`
         :`<span class="csnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Shared with everyone playing</span>`)
       +`</div>`;}
-  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${courtRow(g,k,noun)}${courtKey(pl)!==courtKey(planTeams(g))?`<button type="button" class="btn btn-secondary btn-block" id="reTeams" style="margin-top:8px">Rebuild by level</button>`:''}`:''}</div>`;
+  html+=`${ed&&!golf?`<div class="courtbtns"><button type="button" class="btn btn-secondary btn-sm" id="courtNames">${unit==='Court'?'Court names':'Names'}</button>${RACKET[k]?'<button type="button" class="btn btn-secondary btn-sm" id="hostMap">Court map</button>':''}</div>`:''}${isHost(g)&&!ed?`${courtRow(g,k,noun)}${courtKey(pl)!==courtKey(levelPlan(g))?`<button type="button" class="btn btn-secondary btn-block" id="reTeams" style="margin-top:8px">Rebuild by level</button>`:''}`:''}</div>`;
   return html;
 }
 
 /* The host's courts actions sit in one row of round buttons, like a bank app's card actions:
-   Court map, Post to chat, then Share on the right in the dark circle (Joseph Spanti, 23 Dec 2026, option A).
+   Court map, Check in, then Share on the right in the dark circle (Joseph Spanti, 23 Dec 2026, option A).
+   Check in replaced Post to chat, which only posted one line to the game chat (Joseph Spanti, 24 Dec 2026, option C).
    Share only shows until the draw is shared, and again when it changes. */
 function courtRow(g,k,noun){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
   const ic=p=>`<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
   const b=(id,cls,icon,label,aria)=>`<button type="button" class="cbb${cls}" id="${id}"${aria?` aria-label="${aria}"`:''}>${ic(icon)}<span>${label}</span></button>`;
   return `<div class="cbrow">`
     +(RACKET[k]?b('hostMap','','<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>','Court map'):'')
-    +b('shareTeams','','<path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/>','Post to chat','Post '+noun+' to the game chat')
+    +(()=>{const h=hereOf(g),n=g.in.length;return b('checkIn','','<circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c.8-3.3 3.3-5 6.5-5 1.3 0 2.5.3 3.5.8"/><path d="m15 18 2 2 4-4.5"/>',h.size?`${h.size} of ${n} here`:'Check in',h.size?`Check in, ${h.size} of ${n} here`:'Check in players as they arrive');})()
     +(!sent||chg?b('pushCourts',' pri','<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',chg&&sent?'Share changes':'Share '+nn):b('courtsDone',' pri done','<path d="M20 6 9 17l-5-5"/>','Shared',nn[0].toUpperCase()+nn.slice(1)+' shared with everyone playing'))
     +`</div>`;}
 /* Once shared, Share stays in place as a pressed button with a tick (Joseph, 24 Dec 2026), instead of disappearing. */
@@ -9539,21 +9547,51 @@ function paintTeams(){
   /* Looked up inside this block: the game page keeps its own copy in the DOM while the
      edit screen is open, and the two share ids. */
   const rs=host.querySelector('#teamReset');
-  if(rs)rs.onclick=()=>{teamUndo.push(JSON.stringify(teamPlan));teamPlan=planTeams(g);teamPick=null;teamLit=new Set();aiMoved=new Set();paintTeams();};
+  if(rs)rs.onclick=()=>{teamUndo.push(JSON.stringify(teamPlan));teamPlan=levelPlan(g);teamPick=null;teamLit=new Set();aiMoved=new Set();paintTeams();};
   const un=host.querySelector('#teamUndo');
   if(un)un.onclick=()=>{if(!teamUndo.length)return;const rects={};host.querySelectorAll('.plr').forEach(el=>rects[el.dataset.p]=el.getBoundingClientRect());teamPlan=JSON.parse(teamUndo.pop());teamPick=null;teamLit=new Set();aiMoved=new Set();paintTeams();flipChips(Object.keys(rects).map(n=>({n,ri:teamRound,from:rects[n]})));toast('Undone.');};
   const ec=host.querySelector('#editCourts');
   if(ec)ec.onclick=()=>{teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});};
-  const st=host.querySelector('#shareTeams');
-  if(st)st.onclick=()=>{const c=ensureChat('game-'+g.id);c.msgs.push({who:'You',text:(g.sport==='golf'?'Groups':'Teams')+' for tonight are up in the app.'});toast('Posted to the group chat.');};
+  const ci=host.querySelector('#checkIn');
+  if(ci)ci.onclick=()=>openCheckIn(g);
   host.querySelectorAll('[data-tmatch]').forEach(b=>b.onclick=()=>{teamMatch=+b.dataset.tmatch;paintTeams();const nb=host.querySelector(`[data-tmatch="${teamMatch}"]`);if(nb)nb.focus({preventScroll:true});});
   host.querySelectorAll('[data-tround]').forEach(b=>b.onclick=()=>{teamRound=+b.dataset.tround;teamPick=null;teamLit=new Set();paintTeams();const nb=host.querySelector(`[data-tround="${teamRound}"]`);if(nb)nb.focus({preventScroll:true});});
   const cn=host.querySelector('#courtNames');if(cn)cn.onclick=()=>openCourtNames(g);
   const hm=host.querySelector('#hostMap');if(hm)hm.onclick=()=>openCourtMap(g,teamRound);
   const rb=host.querySelector('#reTeams');
-  if(rb)rb.onclick=()=>{const was=JSON.stringify(teamPlan);teamPlan=planTeams(g);paintTeams();toastUndo(`${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} rebuilt by level.`,()=>{teamPlan=JSON.parse(was);paintTeams();});};
+  if(rb)rb.onclick=()=>{const was=JSON.stringify(teamPlan);teamPlan=levelPlan(g);paintTeams();toastUndo(`${RACKET[g.sport]?'Courts':g.sport==='golf'?'Groups':'Teams'} rebuilt by level.`,()=>{teamPlan=JSON.parse(was);paintTeams();});};
   if(isHost(g))watchCourts(host,()=>{if(window.__liveCourtSeen&&window.__liveCourtSeen(g))return;if(g._cseen)g.in.forEach(n=>g._cseen.add(n));});
   if(isHost(g)&&teamEdit)wireTeamSwap(host);
+}
+/* ---------- Check in (Joseph Spanti, 24 Dec 2026, option C) ----------
+   A pop-up from the courts row. The host ticks players as they arrive; Here is a pressed button that taps straight back.
+   Rebuild courts with who's here balances the courts by level from the players ticked, and everyone not here sits out
+   until they arrive and the host rebuilds again. Kept on the game for this visit only, so nothing is saved. */
+/* Courts by level from who's checked in, once check-in has started; everyone else sits out. Rebuild by level and
+   Balanced by level use it too, so they never put someone who isn't here back on court. */
+function levelPlan(g){const here=hereOf(g);if(here.size<courtsPer(g)||here.size>=g.in.length)return planTeams(g);
+  const out=g.in.filter(p=>!here.has(p)),f=planTeams(Object.assign({},g,{in:g.in.filter(p=>here.has(p))}));
+  f.bench=f.bench.map(b=>b.concat(out));f.roster=rosterOf(g);f.edited=true;f.gid=g.id;return f;}
+const hereOf=g=>{if(!g._here)g._here=new Set();[...g._here].forEach(n=>{if(!g.in.includes(n))g._here.delete(n);});return g._here;};
+function openCheckIn(g){shareOpener=document.activeElement;
+  document.getElementById('shareTitle').textContent='Check in';
+  paintCheckIn(g);
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
+function paintCheckIn(g){const here=hereOf(g),n=g.in.length,per=courtsPer(g),nn=RACKET[g.sport]?'courts':g.sport==='golf'?'groups':'teams';
+  const list=[...g.in].sort((a,b)=>(b==='You')-(a==='You')||a.localeCompare(b));const left=n-here.size;
+  const body=document.getElementById('shareBody');const top=body.querySelector('.cilist');const keep=top?top.scrollTop:0;
+  body.innerHTML=`<div class="cisum"><b>${here.size} of ${n} here</b><span>${left?`${left} to come`:'Everyone is here'}</span></div>
+    <div class="cilist">${list.map(p=>{const on=here.has(p);return `<div class="cirow">${courtFace(p)}<span class="pn">${esc(p)}</span><button type="button" class="btn btn-outline btn-sm cibtn" data-here="${esc(p)}" aria-pressed="${on}" aria-label="${esc(p)} is here">${on?'<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Here':'Here'}</button></div>`;}).join('')}</div>
+    ${here.size&&left?(here.size>=per?`<p class="hint cihint">Anyone not here sits out. Tick them when they arrive, then rebuild again.</p><button type="button" class="btn btn-primary btn-block" id="ciRebuild">Rebuild ${nn} with who's here</button>`
+      :`<p class="hint cihint">Tick at least ${per} players to rebuild the ${nn}.</p>`)
+      :`<p class="hint cihint">${here.size?`Everyone is here. The ${nn} stay as they are.`:`Tick players as they arrive. Ticking someone doesn't tell them anything.`}</p>`}`;
+  const nl=body.querySelector('.cilist');if(nl)nl.scrollTop=keep;
+  body.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{const p=b.dataset.here;here.has(p)?here.delete(p):here.add(p);haptic('tap');paintCheckIn(g);paintTeams();
+    const nb=document.querySelector(`#shareBody [data-here="${CSS.escape(p)}"]`);if(nb)nb.focus({preventScroll:true});});
+  const rb=document.getElementById('ciRebuild');
+  if(rb)rb.onclick=()=>{const was=JSON.stringify(teamPlan),out=g.in.filter(p=>!here.has(p));
+    teamPlan=levelPlan(g);teamPick=null;teamLit=new Set();closeShare();paintTeams();
+    toastUndo(`${nn[0].toUpperCase()+nn.slice(1)} rebuilt with the ${here.size} here.`,()=>{teamPlan=JSON.parse(was);paintTeams();});};
 }
 function openCourtNames(g){shareOpener=document.activeElement;const n=Math.max(...teamPlan.rounds.map(r=>r.length),(VENUES.find(x=>x.area===g.venue)||{}).courts||0,1);
   document.getElementById('shareTitle').textContent=RACKET[g.sport]?'Court names':'Names';
