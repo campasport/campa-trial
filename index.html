@@ -7055,7 +7055,7 @@ const TRIAL_GAME=8;
   );
   games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
-  [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,12],[2005,12],[2021,12],[2022,8],[2024,12],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
+  [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,15],[2005,12],[2021,12],[2022,8],[2024,15],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
