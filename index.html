@@ -6384,12 +6384,8 @@ const EI={search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="
    Get game alerts), not over it (Joseph Spanti, 23 Dec 2026, option A). */
 function toastTop(t){try{const ph=t.offsetParent||t.parentElement,box=ph.getBoundingClientRect(),x=box.left+box.width/2;let bar=null;
   const sb=ph.querySelector(':scope>.status'),y=(sb&&sb.getClientRects().length?sb.getBoundingClientRect().bottom:box.top)+2;/* below the 9:41 bar on a computer */
-  /* With a pop-up open, the toast sits 8px under the pop-up's own header, or under its top edge once the header has scrolled away,
-     not under the page's top bar behind it (Joseph Spanti, 23 Dec 2026). */
-  const pops=[...document.querySelectorAll('.share-pop:not(.hidden)')].filter(p=>p.getClientRects().length&&getComputedStyle(p).visibility!=='hidden');
-  if(pops.length){const p=pops[pops.length-1],pr=p.getBoundingClientRect(),hd=p.querySelector(':scope>.share-head');let b=Math.max(pr.top,y-2);
-    if(hd){const hr=hd.getBoundingClientRect();if(hr.bottom>pr.top+1)b=Math.max(b,hr.bottom);}
-    t.style.setProperty('--tbar',Math.max(0,Math.round(b-box.top))+'px');return;}
+  /* With a pop-up open too, the toast stays 8px under the top bar, where it always is, not inside the pop-up (Joseph Spanti, 24 Dec 2026,
+     replaces sitting under the pop-up's header). */
   for(const el of document.elementsFromPoint(x,y)){if(el===t||t.contains(el))continue;
     for(let e=el;e&&e!==document.body;e=e.parentElement){const ps=getComputedStyle(e).position,h=e.getBoundingClientRect().height;
       if((ps==='sticky'||ps==='fixed')&&h>30&&h<240){bar=e;break;}}
