@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b182 · 23 Dec 2026
+
+- BOTH: one focus style for every field you type in (form fields, code boxes, message boxes, search bars, the handle field and the New game title): a 2px green line with a soft green glow. Errors show the same in red.
+
 ## trial-b181 · 23 Dec 2026
 
 - BOTH: Calendar days with no games show just the date, without "No games".

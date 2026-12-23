@@ -4863,6 +4863,18 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .pplrow{cursor:default}.pplmain{flex:1;min-width:0;display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}button.pplmain{cursor:pointer}
 .pplmain:focus-visible{outline:2px solid var(--green-500);outline-offset:4px;border-radius:var(--radius-sm)}
 .pplmain .main span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* One focus style for every field you type in: a 2px green line (1px border plus 1px inside, so nothing moves)
+   and a soft 4px green glow. Form fields, code boxes, message boxes, search bars, the handle field and the
+   New game title all share it. Rows inside a grouped list (Settings rows, Things to know items) keep their
+   2px line drawn inside the row, because a glow would spill onto the next row.
+   (Joseph Spanti, 23 Dec 2026, option B) */
+:root{--focus-field:inset 0 0 0 1px var(--green-500),0 0 0 4px rgba(40,125,107,.15);--focus-field-bad:inset 0 0 0 1px var(--danger,#C2412D),0 0 0 4px rgba(194,65,45,.15)}
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file],[type=color]),textarea,select):focus{outline:none;border-color:var(--green-500);box-shadow:var(--focus-field)}
+:is(.search,.unwrap,.ainp,.fgroup.ftitle):focus-within{border-color:var(--green-500);box-shadow:var(--focus-field)}
+:is(.search,.unwrap,.ainp,.ftitle,.kprow,.frow) :is(input,textarea,select):focus{box-shadow:none}
+.field.invalid :is(input,textarea,select):focus,.fgroup.invalid input:focus{border-color:var(--danger,#C2412D);box-shadow:var(--focus-field-bad)}
+.fgroup.ftitle.invalid:focus-within{border-color:var(--danger,#C2412D);box-shadow:var(--focus-field-bad)}
 </style>
 </head>
 <body>
