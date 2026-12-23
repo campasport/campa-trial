@@ -4899,6 +4899,15 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 /* Courts: no outline when you're only looking, the green line only while editing, so edit mode is clear (Joseph Spanti, 24 Dec 2026). */
 .courtgrid{border-color:transparent}
 .teams.editing .courtgrid{border-color:var(--green-300)}
+
+/* Game summary on one line you swipe across, like Hinge, with thin grey lines between the parts (Joseph Spanti, 24 Dec 2026, audit F05 option B). */
+#detail .dsum{display:flex;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:4px calc(-1*var(--dsum-gut,16px)) 0;padding:2px var(--dsum-gut,16px)}
+#detail .dsum.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#detail .dsum::-webkit-scrollbar{display:none}
+#detail .dsum .dsi{flex:none;padding:0 12px}
+#detail .dsum .dsi:first-child{padding-left:0}
+#detail .dsum .dsi+.dsi{border-left:1px solid var(--border-primary)}
+#detail .dsum b.dspots{font-weight:600}
 </style>
 </head>
 <body>
@@ -8064,7 +8073,7 @@ function renderDetail(){setTimeout(fixHeads,0);
       return `<div class="o1top"><div class="o1head${H?' tappable':''}"${H?` data-view="host" data-host="${esc(o)}"`:''}><span class="avatar o1ph">${ini(o)}${face(o)}</span><span class="o1tx"><span class="o1nm">${o==='You'?'You':esc(o)}</span>${H&&H.area?`<span class="o1mt">${esc(H.area)}</span>`:''}${H?`<button type="button" class="o1lk" data-view="host" data-host="${esc(o)}">See profile</button>`:''}</span></div><span class="o1wx">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`;})()
     :`<div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`}
     <h1 class="dtitle">${esc(g.title)}</h1>
-    <p class="dsum">${label(g.sport)} · ${vibeName(vibeOf(g))} · ${bandText(g)}${g.format?' · '+esc(g.format):''}${g.cancelled?'':` · <span class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</span>`}</p>
+    <p class="dsum">${[label(g.sport),vibeName(vibeOf(g)),bandText(g),g.format?esc(g.format):'',g.cancelled?'':`<b class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</b>`].filter(Boolean).map(x=>`<span class="dsi">${x}</span>`).join('')}</p>
     ${g.one?'':(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
       if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
@@ -14758,5 +14767,11 @@ function holdHome(){
   window.addEventListener('resize',all);})();
 </script>
 
+<script>
+/* The summary line fades at the right only while there's more to swipe to (Joseph Spanti, 24 Dec 2026). */
+(()=>{const f=()=>document.querySelectorAll('#detail .dsum').forEach(d=>d.classList.toggle('more',d.scrollWidth-d.clientWidth-d.scrollLeft>2));let q=0;const go=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;f();});}};
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('dsum'))go();},true);addEventListener('resize',go);
+const t=()=>{const d=document.getElementById('detail');if(!d)return setTimeout(t,300);new MutationObserver(go).observe(d,{childList:true,subtree:true});go();};t();})();
+</script>
 </body>
 </html>
