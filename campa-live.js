@@ -1866,40 +1866,60 @@ window.addEventListener("load", function () {
       setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
     } catch (e) { toast(word(e), "warn"); }
   }
+  /* Hosts, option A (Joseph Spanti, 24 Dec 2026, BOTH): two jobs, two sections. Paid to shows who players pay, with Edit
+     and a warning when they have no PayID; Hosts lists who can run the game, with Remove in each row's three-dot menu;
+     Add a co-host is the dashed card Manage game uses, and opens the search. */
   VIEWS.hosts = function () {
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
-    const iAmCreator = row && row.host_id === me;
-    const rows = hostsList.map((h) => {
-      const sub = [h.is_creator ? "Made the game" : "Co-host", !h.has_payid && row.accepts_payid ? "No PayID yet" : ""].filter(Boolean).join(" · ");
-      const right = h.is_payee ? '<span class="lhpill ok">Paid to</span>' : "";
-      const btns = [
-        !h.is_payee ? `<button type="button" class="btn btn-secondary lhmark" data-payee="${h.user_id}">Make Paid to</button>` : "",
-        !h.is_creator ? `<button type="button" class="lhlink" data-rm="${h.user_id}">${h.user_id === me ? "Stop hosting" : "Remove"}</button>` : "",
-      ].join("");
-      return `<div class="lhtx"><span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(nm(h))}</b><span>${esc(sub)}</span></div>${right ? `<div class="lhright">${right}</div>` : ""}${btns ? `<div class="lhbtns">${btns}</div>` : ""}</div>`;
-    }).join("");
+    const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
+    const role = (h) => h.is_creator ? "Made the game" : "Co-host";
+    const pay = hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
+    const noPayid = !!(pay && row && row.accepts_payid && !pay.has_payid);
+    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
+    const warn = !noPayid ? "" : pay.user_id === me
+      ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
+      : `<div class="ptwarn">${LH_WARN}<span>${esc(nm(pay))} hasn't added a PayID yet, so players can't pay by bank transfer.</span></div>`;
+    const rows = hostsList.map((h) => `<div class="lhtx">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}</span></div>${!h.is_creator ? `<button type="button" class="lhkeb" data-hkeb="${h.user_id}" aria-haspopup="dialog" aria-label="More for ${esc(nm(h))}">${LH_I.kebab}</button>` : ""}</div>`).join("");
     return {
       title: "Hosts",
-      html: `<p class="gplead">Hosts can manage this game's players and payments, for example while you're away. Players pay the host marked <b>Paid to</b>.</p>
+      html: `<h2 class="sec" style="margin-top:0">Paid to</h2>
+        <div class="lhcard" style="margin-top:0">${payRow || skRows("Loading hosts", 1)}</div>${warn}
+        <h2 class="sec" style="margin-top:22px">Hosts</h2>
         <div class="lhcard" style="margin-top:0">${rows || skRows("Loading hosts", 2)}</div>
-        <h2 class="sec" style="margin-top:20px">Add a co-host</h2>
-        <label class="field"><span>Search by name</span><input id="hsQ" type="search" autocomplete="off" placeholder="e.g. Nicole" maxlength="40"></label>
-        <div id="hsRes"></div>
-        <p class="hint" style="margin-top:12px">They need to have signed up to Campa. Players who've already paid stay paid to whoever they paid, and hosts settle up between themselves.</p>`,
+        ${hmDash('id="hsAdd"', "host", "Add a co-host", "They can manage players and payments")}
+        <div id="hsBox" hidden>
+          <label class="field" style="margin-top:16px"><span>Add a co-host</span><input id="hsQ" type="search" autocomplete="off" placeholder="Search by name" maxlength="40"></label>
+          <div id="hsRes"></div>
+          <p class="hint" style="margin-top:10px">They need to have signed up to Campa.</p>
+        </div>`,
       after() {
-        document.querySelectorAll("[data-payee]").forEach((b) => b.onclick = () => {
-          const h = hostsList.find((x) => x.user_id === b.dataset.payee); if (!h) return;
-          if (!confirm(`Players who join from now will pay ${nm(h) === "You" ? "you" : nm(h)}${row.accepts_payid ? " by PayID" : ""}. Anyone who's already paid stays paid to who they paid. Go ahead?`)) return;
-          hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h)}.`);
-        });
-        document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => {
-          const h = hostsList.find((x) => x.user_id === b.dataset.rm); if (!h) return;
+        const ed = document.getElementById("ptEdit");
+        if (ed) ed.onclick = () => {
+          shareOpener = ed; document.getElementById("shareTitle").textContent = "Paid to";
+          document.getElementById("shareBody").innerHTML = `<p class="hint" style="margin:0 0 6px">Players who join from now pay this host. Anyone who's already paid stays paid to who they paid.</p>
+            <div class="lhcard ptpick" style="margin-top:0">${hostsList.map((h) => `<label class="lhset">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}${row.accepts_payid && !h.has_payid ? " · No PayID yet" : ""}</span></div><input type="radio" name="ptPick" value="${h.user_id}"${h === pay ? " checked" : ""} aria-label="Players pay ${esc(nm(h) === "You" ? "you" : nm(h))}"></label>`).join("")}</div>
+            <button type="button" class="btn btn-primary btn-block" id="ptSave" style="margin-top:16px">Save</button>`;
+          document.getElementById("ptSave").onclick = () => {
+            const v = (document.querySelector('[name="ptPick"]:checked') || {}).value; closeShare();
+            const h = hostsList.find((x) => x.user_id === v); if (!h || h === pay) return;
+            hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h).replace(/\.$/, "")}.`);
+          };
+          document.getElementById("shareBg").classList.remove("hidden"); document.getElementById("sharePop").classList.remove("hidden");
+        };
+        const gp = document.getElementById("ptGetpaid"); if (gp) gp.onclick = () => push({ type: "getpaid" });
+        document.querySelectorAll("[data-hkeb]").forEach((k) => k.onclick = () => {
+          const h = hostsList.find((x) => x.user_id === k.dataset.hkeb); if (!h) return;
           const self = h.user_id === me;
-          if (!confirm(self ? `Stop hosting ${row.title}? You won't see its payments any more.` : `Remove ${nm(h)} as a co-host?${h.is_payee ? " Players will pay the person who made the game again." : ""}`)) return;
-          await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`);
-          if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+          personMenu(nm(h), [{ t: self ? "Stop hosting" : "Remove as co-host", s: self ? "You won't see this game's payments any more" : "They won't be able to manage this game", red: true,
+            ic: PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
+            go: () => confirmBox(self ? "Stop hosting?" : `Remove ${esc(nm(h))}?`, self ? `You won't see ${esc(row.title)}'s players or payments any more.` : `${esc(nm(h))} won't be able to manage ${esc(row.title)} any more.${h.is_payee ? " Players will pay the person who made the game again." : ""}`, self ? "Stop hosting" : "Remove", async () => {
+              await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`);
+              if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+            }, true) }], k);
         });
+        const add = document.getElementById("hsAdd"), box = document.getElementById("hsBox");
+        add.onclick = () => { add.hidden = true; box.hidden = false; document.getElementById("hsQ").focus(); };
         const q = document.getElementById("hsQ"), res = document.getElementById("hsRes");
         let tm = 0, seq = 0;
         q.oninput = () => {
@@ -1918,9 +1938,10 @@ window.addEventListener("load", function () {
               ? `<div class="lhcard">${ppl.map((x) => `<button type="button" class="lhset" data-add="${x.user_id}" data-n="${esc(`${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim())}"><span class="lhav">${esc((x.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.first_name)} ${esc(x.last_initial ? x.last_initial + "." : "")}</b><span>Add as co-host</span></div><span class="lhplus" aria-hidden="true">+</span></button>`).join("")}</div>`
               : '<p class="hint">No one found. Ask them to sign up first.</p>';
             res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
-              if (!confirm(`Make ${b.dataset.n} a co-host of ${row.title}? They'll be able to manage its players and payments.`)) return;
-              q.value = ""; res.innerHTML = "";
-              hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
+              confirmBox(`Make ${esc(b.dataset.n)} a co-host?`, `They'll be able to manage ${esc(row.title)}'s players and payments.`, "Make co-host", () => {
+                q.value = ""; res.innerHTML = "";
+                hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
+              });
             });
           }, 250);
         };

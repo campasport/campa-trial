@@ -163,6 +163,12 @@
 .edbtn.btn{display:inline-flex;flex:0 0 auto!important;width:auto;margin:0 0 0 auto;align-self:center;pointer-events:none}
 .lhset .main span.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .lhav{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green-100);color:var(--green-800);font-weight:700;font-size:var(--text-md);flex:none}
+/* Hosts, option A (24 Dec 2026): Paid to with Edit, a PayID warning, the radio list in the Paid to pop-up. */
+.lhtx .main span.ptno{color:var(--apricot-700);font-weight:600}
+.ptwarn{appearance:none;width:100%;display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border:0;border-radius:var(--radius-xl);background:var(--apricot-50);color:var(--apricot-900);font:inherit;font-size:var(--text-sm);text-align:left}
+button.ptwarn{cursor:pointer}.ptwarn svg{flex:none;width:18px;height:18px;margin-top:1px;stroke:var(--apricot-700)}
+.ptpick .lhset{cursor:pointer}.ptpick input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--action)}
+#hsAdd[hidden],#hsBox[hidden]{display:none}
 .lhright{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.lhright b{font-size:var(--text-md);font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-primary)}
 .lhpill{font-size:var(--text-xs);font-weight:600;padding:1px 8px;border-radius:99px}.lhpill.ok{background:var(--green-100);color:var(--green-800)}.lhpill.wait{background:#FEF0C7;color:#7A4A0E}
 .lhmark{min-height:36px;padding:4px 16px;margin-left:52px;font-size:var(--text-sm)}.lhtx>.lhmark{order:5}.lhtx::after{content:"";flex-basis:100%;order:4;height:0}
@@ -11354,6 +11360,7 @@ document.getElementById('pplList').addEventListener('click',e=>{const k=e.target
     {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}],k);});
 /* The three-dot menu beside everyone in People (Joseph Spanti, 21 Dec 2026, BOTH): the same sheet as a player's in Payments. */
 const PM_I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const LH_WARN='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
 function personMenu(title,acts,opener){shareOpener=opener;document.getElementById('shareTitle').textContent=title;
   document.getElementById('shareBody').innerHTML=`<div class="lhsheet">${acts.map((a,i)=>`<button type="button" class="act${a.red?' red':''}" data-pm="${i}"${a.attr||''}><span class="ic">${a.ic}</span><span>${a.t}<small>${a.s}</small></span></button>`).join('')}</div>`;
   document.querySelectorAll('#shareBody [data-pm]').forEach(b=>{const a=acts[+b.dataset.pm];if(a.go)b.onclick=()=>{closeShare();a.go();};});
