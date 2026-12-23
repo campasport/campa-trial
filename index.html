@@ -4893,7 +4893,11 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 /* Map pins use the app's font, not Google's Roboto (Joseph Spanti, 24 Dec 2026, audit F34). */
 .gm-style .pin,.gm-style .pin *{font-family:var(--body)}
 /* Moved players flash light green, then fade back to white (Joseph Spanti, 24 Dec 2026). */
-.litfade{transition:background-color .5s ease,color .5s ease,translate .2s cubic-bezier(.2,.8,.2,1)!important}
+.litfade{transition:background-color .25s ease,color .25s ease,translate .2s cubic-bezier(.2,.8,.2,1)!important}
+
+/* Courts: no outline when you're only looking, the green line only while editing, so edit mode is clear (Joseph Spanti, 24 Dec 2026). */
+.courtgrid{border-color:transparent}
+.teams.editing .courtgrid{border-color:var(--green-300)}
 </style>
 </head>
 <body>
@@ -9337,7 +9341,7 @@ function teamsHTML(g){
   const chip=(n,ri,ci,sd)=>{const mv=ed&&aiMoved.has(n+'|'+ri);return `<button type="button" class="plr${ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri?' picked':''}${ed&&teamLit.has(n+'|'+ri)?' lit':''}${mv?' aimoved':''}" data-p="${esc(n)}" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}" aria-pressed="${!!(ed&&teamPick&&teamPick.n===n&&teamPick.ri===ri)}" aria-label="${esc(n)}, level ${lvlOf(n)}${mv?', moved by Campa':''}${ed?'. Swap with another player':''}">${courtFace(n)}<span class="pn">${esc(n)}</span><i>${lvlOf(n)}</i>${ed?GRIP:''}${news.has(n)?NEWTAG:''}</button>`;};
   const side=(arr,ri,ci,sd)=>`<div class="side" data-zone="1" data-ri="${ri}" data-ci="${ci}" data-sd="${sd}">${arr.map(n=>chip(n,ri,ci,sd)).join('')}${isHost(g)&&sd!=='BENCH'?'<span class="plrgap">Open spot</span>'.repeat(Math.max(0,half-arr.length)):''}</div>`;
   const noun=golf?'groups':RACKET[k]?'courts':'teams';
-  let html=`<div class="teams"><div class="teamtop">${ed?`<b>${pl.edited?'Edited by you':'Balanced by level'}</b><span class="ttacts"><button type="button" class="link" id="teamUndo"${teamUndo.length?'':' disabled'}>${UNDO_I}Undo</button>${pl.edited?'<button type="button" class="link" id="teamReset">Reset</button>':''}</span>`
+  let html=`<div class="teams${ed?' editing':''}"><div class="teamtop">${ed?`<b>${pl.edited?'Edited by you':'Balanced by level'}</b><span class="ttacts"><button type="button" class="link" id="teamUndo"${teamUndo.length?'':' disabled'}>${UNDO_I}Undo</button>${pl.edited?'<button type="button" class="link" id="teamReset">Reset</button>':''}</span>`
     :isHost(g)?`<b>${pl.edited?'Set by you':'Drafted by level'}</b>`
     :`<b>${pl.edited?'Set by the host':'Balanced by level'}</b>`}</div>${isHost(g)&&!ed&&!g.courtsPushed?'<p class="draftnote">Only you can see these until you share them.</p>':''}${isHost(g)&&!ed?`<button type="button" class="btn btn-secondary" id="editCourts">${PEN_I}Edit ${noun}</button>`:''}`;
   /* Courts first, one round at a time, with the rounds as a switch on top (Joseph, 6 Dec 2026). */
@@ -9363,7 +9367,8 @@ function teamsHTML(g){
       /* Your own court, or the first one, stays open. The rest fold away, so a sixteen-player
          night is not a wall of names you have to scroll past (Joseph, 8 Dec 2026). A host sees the
          first four, because arranging them is their job (21 Dec 2026). */
-      const lead = ed || mine || (isHost(g) ? ci<4 : !courts.some(x=>x.A.includes('You')||x.B.includes('You')) && ci===0);
+      /* Hosts see every court (Joseph Spanti, 24 Dec 2026, replaces the first four). Players see their own, or the first. */
+      const lead = ed || mine || isHost(g) || (!courts.some(x=>x.A.includes('You')||x.B.includes('You')) && ci===0);
       if(lead) html+=body; else moreHtml+=body;
     });
     if(moreHtml){const n=isHost(g)?courts.length-4:courts.length-1;
@@ -9530,7 +9535,7 @@ function flipChips(list){
   });
 }
 /* Moved players flash light green, then fade back to white (Joseph Spanti, 24 Dec 2026). */
-function litFade(sel,done){clearTimeout(litFade._t);litFade._t=setTimeout(()=>{document.querySelectorAll(sel).forEach(x=>{x.classList.add('litfade');x.classList.remove('lit');setTimeout(()=>x.classList.remove('litfade'),600);});if(done)done();},1200);}
+function litFade(sel,done){clearTimeout(litFade._t);litFade._t=setTimeout(()=>{document.querySelectorAll(sel).forEach(x=>{x.classList.add('litfade');x.classList.remove('lit');setTimeout(()=>x.classList.remove('litfade'),350);});if(done)done();},600);}
 function wireTeamSwap(host){
   if(teamLit.size)litFade('.plr.lit',()=>{teamLit=new Set();});
   const HOLD=160, SLOP=10;

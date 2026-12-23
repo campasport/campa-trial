@@ -1110,10 +1110,11 @@ window.addEventListener("load", function () {
     cs.forEach((c, ci) => {
       const body = `<div class="court${ci === myCi ? " mine" : ""}"><div class="courthd"><b>${esc(cname(ci))}${ci === myCi ? " · You" : ""}</b><span>Levels ${sum(c.A)} v ${sum(c.B)}</span></div>
         <div class="courtgrid">${CTL("tennis")}${side(c.A)}${side(c.B)}</div></div>`;
-      if (ci === myCi || (myCi < 0 && ci < (host ? 4 : 1))) lead += body; else more += body;
+      /* Hosts see every court (Joseph Spanti, 24 Dec 2026). Players see their own, or the first. */
+      if (host || ci === myCi || (myCi < 0 && ci < 1)) lead += body; else more += body;
     });
     h += lead;
-    if (more) { const n = cs.length - (host ? 4 : 1); const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
+    if (more) { const n = cs.length - 1; const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
     const bn = (d.bench || [])[viewRound] || [];
     /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
     if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
@@ -1273,7 +1274,7 @@ window.addEventListener("load", function () {
       if (swapPick.split("|")[0] === k.split("|")[0]) swapLit = new Set([swapPick, k]);
       swapPlayers(swapPick, k); swapPick = null; renderDetail();
       /* Light green for a moment, then back to white (Joseph Spanti, 24 Dec 2026). */
-      if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 1200); }
+      if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 600); }
     });
     sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
     if ($("lcNote")) $("lcNote").onclick = () => {
