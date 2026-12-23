@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b193 · 24 Dec 2026
+
+- BOTH: in Players, Paid is a small green rectangle tag after how they paid, like Recommended in People. Not received is the same tag in apricot. MAIN's big Paid pill is gone (undo a transfer from the ⋮ menu).
+
 ## trial-b192 · 24 Dec 2026
 
 - BOTH: Players pop-up: a little more room under the search bar. A player's ⋮ menu slides in from the right, and Back slides the list in from the left.
