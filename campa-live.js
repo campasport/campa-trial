@@ -525,9 +525,16 @@ window.addEventListener("load", function () {
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
   const settle = async () => { oldTo = loadNo; await refresh(true); };
+  /* Marking a transfer paid or not paid offers Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
+  async function markPaidUndo(id, to, name, el, quiet) {
+    const nm = String(name || "Their").replace(/\.$/, "");
+    const msg = quiet ? "Undone." : to ? `${nm}'s payment confirmed.` : `${nm} marked as not paid.`;
+    const ok = await act(() => db.rpc("host_mark_paid", { p_booking: id, p_paid: to }), msg, null, null, el);
+    if (ok && !quiet && typeof toastUndo === "function") toastUndo(msg, () => markPaidUndo(id, !to, name, null, true));
+  }
   async function act(call, msg, tone, label, el) {
-    try { await wait(label || "Saving", async () => { await waitForSync(); const { error } = await call(); if (error) throw error; await settle(); }, el); toast(msg, tone); }
-    catch (e) { toast(word(e), "warn"); }
+    try { await wait(label || "Saving", async () => { await waitForSync(); const { error } = await call(); if (error) throw error; await settle(); }, el); toast(msg, tone); return true; }
+    catch (e) { toast(word(e), "warn"); return false; }
   }
 
   /* The pay sheet: card through Stripe, or PayID. Uses the app's own sheet and styles. */
@@ -1444,7 +1451,7 @@ window.addEventListener("load", function () {
           const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
           const word2 = !b.paid && b.pay_method === "payid" && b.not_received_at ? '<em class="ptag bad">Not received</em>' : "";
           return hmPlayer({ st: b._fst || st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
-            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="ptag ptagbtn" data-lmark="${b.id}" data-to="false" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
+            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="btn btn-sm hmok paidon" data-lmark="${b.id}" data-to="false" aria-pressed="true" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">${typeof LH_TK === "string" ? LH_TK : ""}Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
         }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
       credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
@@ -1461,7 +1468,8 @@ window.addEventListener("load", function () {
     L.hostOpen = openHost;
     /* Everything here works the same on the page and in a pop-up. */
     function bind(root) {
-      root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? (hmSheetOpen("players") ? "Marked paid. Tap Paid to undo." : "Marked paid.") : "Marked as not paid. Tap Confirm to undo.", null, null, x));
+      /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
+      root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => { const b = list.find((r) => String(r.id) === x.dataset.lmark); markPaidUndo(x.dataset.lmark, x.dataset.to === "true", b ? nm1(b) : "", x); });
       root.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
         const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
         root.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
@@ -1542,10 +1550,10 @@ window.addEventListener("load", function () {
     document.getElementById("shareBody").innerHTML = `${payLine(money(row.price_cents / 100), how, st)}<div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
       if (a === "msg") { dmGame[b.user_id] = GID; openMsgPop("dm-" + b.user_id, b._n); }
-      else if (a === "paid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: true }), "Marked paid.");
+      else if (a === "paid") markPaidUndo(b.id, true, b._n);
       else if (a === "give") giveCreditTo(b.user_id, b._n);
       else if (a === "refund") doRefund(b);
-      else if (a === "unpaid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: false }), "Unticked.");
+      else if (a === "unpaid") markPaidUndo(b.id, false, b._n);
       else if (a === "nrundo") act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: false }), "Undone. They've been told their spot is safe.");
       else if (a === "nr") { const hrs = row.unpaid_hours || 24; confirmBox("Payment not received?", `${esc(b._n)} will be told you haven't received their ${money(row.price_cents / 100)}. If it still hasn't arrived in ${hrs} hours, their spot goes to the waitlist.`, "Send reminder",
           () => act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: true }), `Reminder sent. Their spot is released in ${hrs} hours unless it arrives.`)); }

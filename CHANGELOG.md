@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b210 · 24 Dec 2026
+
+- TRIAL: in Manage game, Players, Paid on a confirmed transfer is now a light green button with a tick, the same size as Confirm, so it's clear it can be tapped to undo. Confirm, Paid and the ⋮ menu's Mark as paid or not paid each offer Undo in the message for 5 seconds.
+
 ## trial-b209 · 24 Dec 2026
 
 - BOTH: in Edit courts, a player turns light green as soon as you press it, stays green while you drag it, and fades back to white 0.2 seconds after it lands. Tapping one player then another to swap them works as before.

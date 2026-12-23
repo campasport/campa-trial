@@ -4927,9 +4927,10 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 
 /* Paid, Not received and Paying are small rectangle tags, like Recommended in People (Joseph Spanti, 24 Dec 2026). */
 .ptag{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin-left:6px;border-radius:var(--radius-sm);border:1px solid var(--green-200);background:var(--green-50);color:var(--text-brand);font-size:var(--text-xs);font-weight:700;font-style:normal;line-height:1;vertical-align:1px}
-.ptagbtn{position:relative;cursor:pointer;font-family:inherit;line-height:1}
-.ptagbtn::after{content:'';position:absolute;inset:-10px -8px}
-.ptagbtn:active{background:var(--green-100)}
+/* Paid that can be undone is a pressed button, the same size and place as Confirm, light green with a tick, like Following.
+   A plain Paid tag means it can't be undone here (option B, Joseph Spanti, 24 Dec 2026). */
+.btn.paidon{background:var(--green-50);border-color:var(--green-500);color:var(--text-brand);gap:4px}
+.btn.paidon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ptag.bad{border-color:var(--apricot-300);background:var(--apricot-50);color:var(--apricot-900)}
 .ptag.chk{border-color:var(--border-secondary);background:var(--grey-100);color:var(--text-tertiary)}
 
@@ -7988,7 +7989,8 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
     ${PASSES_ON?`<div class="toggle"><span>Sell a group pass<small>e.g. 10 games for the price of 9</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Sell a group pass"></button></div>`:''}
   </div>`;}
 function wireHub(root,redraw){
-  root.querySelectorAll('[data-hubpaid]').forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.hubpaid.split('|');const g=games.find(x=>x.id===+id);if(!g)return;const p=payOf(g);p.paid=[...(p.paid||[]),n];p.pending=(p.pending||[]).filter(x=>x!==n);toast(`${n}'s payment confirmed. They're in.`);redraw();});
+  root.querySelectorAll('[data-hubpaid]').forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.hubpaid.split('|');const g=games.find(x=>x.id===+id);if(!g)return;const p=payOf(g);p.paid=[...new Set([...(p.paid||[]),n])];p.pending=(p.pending||[]).filter(x=>x!==n);redraw();
+    toastUndo(`${n}'s payment confirmed.`,()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast('Undone.');redraw();});});
   root.querySelectorAll('[data-gpid]').forEach(b=>b.onclick=()=>push({type:'getpaid',step:'payid',m:'bank'}));
   root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}
 
@@ -8230,7 +8232,8 @@ function renderDetail(){setTimeout(fixHeads,0);
   document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.note;if(g.sentNotes&&g.sentNotes[k]){unsendNote(g,k);return;}sendNote(g,k);}));
   const sn=document.getElementById('sendNow'); if(sn) sn.addEventListener('click',()=>orgTool(g,'send'));
   if(isHost(g))hmDemoBind(g);
-  document.querySelectorAll('[data-markpaid]').forEach(b=>b.addEventListener('click',()=>{const p=payOf(g),n=b.dataset.markpaid;p.paid=[...(p.paid||[]),n];p.pending=(p.pending||[]).filter(x=>x!==n);toast(`${n}'s payment confirmed. They're in.`);renderDetail();}));
+  /* Only the game page's own buttons: the Players pop-up wires its own, with Undo (24 Dec 2026). */
+  document.querySelectorAll('#detail [data-markpaid]').forEach(b=>b.addEventListener('click',()=>hmDemoPaid(g,b.dataset.markpaid)));
   /* Confirmed a transfer by mistake (Joseph, 6 Dec 2026): tap Paid to undo. Only for transfers
      the host confirms by hand; card payments are refunds, not undo. */
   document.querySelectorAll('[data-unpaid]').forEach(b=>b.addEventListener('click',()=>{const p=payOf(g),n=b.dataset.unpaid;
@@ -9016,7 +9019,7 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
     ${m.payers.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${m.payers.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
     ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:hold.st(n)||(ok?'paid':'check'),name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${!ok&&late?'<em class="ptag bad">Not received</em>':''}`,
-        btn:ok?(m.venue?`<button type="button" class="ptag ptagbtn" data-unmark="${esc(n)}" aria-label="${esc(nm)} has paid. Tap to mark as not paid">Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+        btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   else if(k==='pay'){t='Payments';h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>${m.venue?'PayID':'Card payments'}</b><span>${m.venue?'Players send it to your PayID':'On · paid out Mondays'}</span></div></div></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
@@ -9026,9 +9029,10 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
     b.querySelectorAll('[data-hmgo]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'players',x.dataset.hmgo));
     b.querySelectorAll('[data-hmpol]').forEach(x=>x.onclick=()=>{g._pol=x.dataset.hmpol;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});});
   if(f){const c=document.querySelector(`#shareBody [data-hmf="${f}"]`);if(c)c.click();}}
-function hmDemoPaid(g,n){const p=payOf(g);p.paid=[...new Set([...(p.paid||[]),n])];p.pending=(p.pending||[]).filter(x=>x!==n);toast(hmSheetOpen('players')?`${n}'s payment confirmed. Tap Paid to undo.`:`${n}'s payment confirmed. They're in.`);renderDetail();}
+/* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
+function hmDemoPaid(g,n,quiet){const p=payOf(g);p.paid=[...new Set([...(p.paid||[]),n])];p.pending=(p.pending||[]).filter(x=>x!==n);if(quiet)toast('Undone.');else toastUndo(`${n}'s payment confirmed.`,()=>hmDemoUnmark(g,n,true));renderDetail();}
 /* Tapping Paid in Players undoes it straight away, with no question first: they keep their spot and aren't told (Joseph Spanti, 24 Dec 2026). */
-function hmDemoUnmark(g,n){const p=payOf(g);p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid. Tap Confirm to undo.`);renderDetail();}
+function hmDemoUnmark(g,n,quiet){const p=payOf(g);p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];if(quiet)toast('Undone.');else toastUndo(`${n} marked as not paid.`,()=>hmDemoPaid(g,n,true));renderDetail();}
 function hmDemoUnpaid(g,n){const p=payOf(g);confirmBox(`Undo ${n}'s payment?`,`${esc(n)} goes back to waiting for you to confirm their transfer. They keep their spot for now, and nothing is sent to them.`,'Undo payment',()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid yet.`);renderDetail();});}
 /* Called after the game page draws: the rows open their pop-ups, and an open pop-up shows the new numbers. */
 function hmDemoBind(g){const box=document.querySelector('#detail [data-hmdemo]');if(!box)return;
