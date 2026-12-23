@@ -14169,7 +14169,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('notifications');tourEgNotesOn();}},
   {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: the people you play with',
-   b:()=>'People lists everyone in your games. Messages holds your chats. Groups has '+tourGroup()+', with its members, all its games and the group chat. Invites shows groups you have been asked to join.',
+   b:()=>'People fills up with everyone in your games once you join one. Messages holds your chats. Groups has '+tourGroup()+', with its members, all its games and the group chat. Invites shows groups you have been asked to join.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-hosts');}},
   {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, t:'Messages keeps your chats together',
@@ -14201,7 +14201,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b:'Your name, photo, area and alerts.',
+   b:'Your name, photo, Location and alerts.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */
@@ -14210,8 +14210,9 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Hosts only (the list is filtered by who is looking). */
-  {host:true, demoOnly:true, sel:'#createBtn', t:'Post a game',
-   b:'As a host, tap + to create a game in your group. Set the time, courts, spots and price, then share the link to the WhatsApp group.',
+  /* TRIAL hosts don't post games from scratch: Campa sets up the first one and hosts duplicate it (Joseph Spanti, 24 Dec 2026). */
+  {host:true, demoOnly:true, t:'Your first game is set up for you',
+   b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post.',
    cta:'Next',
    before(){stack=[];goTab('home');}},
   {host:true, sel:'#tab-settings [data-view="getpaid"]', t:'Set up Get paid once',
@@ -14219,7 +14220,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   {host:true, sel:'#gameMenuBtn', t:'Run the game from the three dots',
-   b:'Open your game, then tap the three dots to share it, edit it, message players, tick off who has paid, add a co-host or change who players pay, or cancel it. Duplicate game copies it to next week, ready for you to check and post.',
+   b:'Open your game, then tap the three dots to share it, edit it, message players, add a co-host, change who players pay, or cancel it. Further down your game, Manage game shows who has paid and anything waiting for you.',
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourHostGame()||games.find(x=>isHost(x)&&!x.cancelled)||games[0];if(g)openGame(g.id);}},
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more

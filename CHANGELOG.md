@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b201 · 24 Dec 2026
 
+- TRIAL: walkthrough wording. Community says People fills up once you join a game. Settings says Location, not area. The host step about posting a game now says Campa sets up the first game and hosts use Duplicate game after that. The three dots step points to Manage game for who has paid, instead of ticking off payments.
+
+## trial-b201 · 24 Dec 2026
+
 - BOTH: Playtomic is gone everywhere: Linked ratings is UTR only.
 
 ## trial-b200 · 24 Dec 2026
