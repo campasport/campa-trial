@@ -2063,7 +2063,7 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 /* ---- Level picker ----
    One band at a time with its description, rather than five rows to compare.
    Five stops, not ten: PRD D4 rejects a 1-to-10 scale because it "invites
-   gaming", and the research notes Playtomic's numeric levels draw complaints. */
+   gaming", and the research notes that numeric levels in other apps draw complaints. */
 /* ---- Handle field ----
    The @ sits inside the box so the field reads as a handle rather than a name,
    and the hint doubles as the live validation message (role="status"). */
@@ -5122,7 +5122,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="set-group">
       <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
       <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
-      <button class="toggle" data-view="ratings" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Linked ratings<small>UTR or Playtomic, optional</small></span></button>
+      <button class="toggle" data-view="ratings" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Linked ratings<small>UTR, optional</small></span></button>
       <button class="toggle" data-view="wallet" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments and wallet<small>Cards, credit and payouts</small></span></button>
       <button class="toggle" data-view="getpaid" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg><span>Get paid<small>How players pay you, payouts and PayID</small></span></button>
       <button class="toggle" data-view="hstats" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg><span>Hosting stats<small>Spots filled, regulars and busiest nights</small></span></button>
@@ -5937,7 +5937,7 @@ const chats={
    joined from a shared link). Old announcement links land in the group's chat. */
 function chatKey(k){if(!k)return k;if(k.startsWith('ann-'))return 'grp-'+k.slice(4);return k;}
 const AREAS=['Gold Coast','Brisbane','Sunshine Coast','Tweed Coast'];
-let me={name:'Joseph S.',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',playtomic:'',showLevel:true,blocked:['Lou'],
+let me={name:'Joseph S.',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:['Lou'],
   bio:'Saturday doubles regular. Keen to get better at padel.',radius:'15',style:'Mixed',goals:['Regular group','Meeting new people'],
   avail:['Mon-Eve','Wed-Eve','Sat-Morn','Sun-Morn'],flex:true,
   info:{tennis:{years:'5 to 10 years',format:'Doubles',hand:'Right'},padel:{years:'Under 1 year',format:'Doubles',hand:'Right'},pickleball:{years:'1 to 2 years',format:'Doubles',hand:'Right'}}};
@@ -10777,7 +10777,7 @@ const VIEWS={
 
       <button class="btn btn-primary btn-block" id="profSave" style="margin-top:24px">Done</button>
       <p class="hint" style="margin:8px 0 0;text-align:center">Changes save as you go.</p>
-      <button class="btn btn-secondary btn-block" data-view="ratings">Linked ratings (UTR, Playtomic)</button>
+      <button class="btn btn-secondary btn-block" data-view="ratings">Linked ratings (UTR)</button>
       <div style="height:20px"></div></div>`,
       after(){
         const f=document.getElementById('profForm');
@@ -11079,10 +11079,9 @@ const VIEWS={
   levels(){return VIEWS.profile();},
   ratings(){return {title:'Linked ratings',html:`<form id="ratForm">
       <label class="field"><span>UTR (optional)</span><input name="utr" inputmode="decimal" value="${esc(me.utr)}" placeholder="e.g. 5.2"></label>
-      <label class="field"><span>Playtomic level (optional)</span><input name="pt" inputmode="decimal" value="${esc(me.playtomic)}" placeholder="e.g. 2.8"></label>
       <div class="toggle" style="padding:8px 0 16px"><span>Show next to my level</span><button type="button" class="switch" role="switch" aria-checked="${me.showLevel}" aria-label="Show ratings next to my level" id="showLvl"></button></div>
       <div class="vfoot"><button class="btn btn-primary btn-block">Save</button></div><i class="vsent" aria-hidden="true"></i></form>`,
-      after(){document.getElementById('ratForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);me.utr=f.get('utr').trim();me.playtomic=f.get('pt').trim();me.showLevel=document.getElementById('showLvl').getAttribute('aria-checked')==='true';toast('Ratings saved.');pop();};}};},
+      after(){document.getElementById('ratForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);me.utr=f.get('utr').trim();me.showLevel=document.getElementById('showLvl').getAttribute('aria-checked')==='true';toast('Ratings saved.');pop();};}};},
   /* Account deletion. Required by Apple and Google for any app that creates accounts,
      and it has to actually delete, not deactivate. Groups you own are handed over first,
      otherwise deleting an account would silently strand everyone in them. */
