@@ -1431,7 +1431,7 @@ window.addEventListener("load", function () {
     const SHEETS = {
       todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
-      players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting"]])}
+      players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
         ${rows.length ? `<div class="hmbox hmlist">${rows.map((b) => {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
@@ -1441,7 +1441,7 @@ window.addEventListener("load", function () {
           return hmPlayer({ st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
             btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : "", keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
-        }).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
+        }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
       credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
         : hmCreditEmpty()],
       pay: () => ["Payments", `<div class="hmbox">

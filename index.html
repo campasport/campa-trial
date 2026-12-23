@@ -4907,6 +4907,14 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .dsum .dsi{flex:none}
 #detail .dsum .dsi+.dsi::before{content:"·";margin:0 .4em;color:var(--text-tertiary);font-weight:400}
 #detail .dsum b.dspots{font-weight:600}
+
+/* Players sheet: room under the search bar, and a slide between the list and a player's menu (Joseph Spanti, 24 Dec 2026). */
+.lhsearch{margin:12px 0}
+@keyframes shSlideR{from{transform:translateX(56px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shSlideL{from{transform:translateX(-56px);opacity:0}to{transform:none;opacity:1}}
+#shareBody.slider{animation:shSlideR .28s cubic-bezier(.2,.8,.2,1)}
+#shareBody.slidel{animation:shSlideL .28s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){#shareBody.slider,#shareBody.slidel{animation:none}}
 </style>
 </head>
 <body>
@@ -8937,11 +8945,11 @@ function hmDemo(g){const p=payOf(g),each=dueOf(g),venue=p.mode==='venue';
 function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   if(k==='todo'){t=m.check.length?'Confirm payments':'To do';h=m.check.length?`<p class="hmlead">Confirm each one once it's in your account.</p><div class="hmneed">${m.check.map(n=>hmNeedRow('$',`${esc(n)} paid ${money(m.each)}`,(m.p.nr||[]).includes(n)?'PayID · not received, reminder sent':'PayID · check it arrived',`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`)).join('')}</div>`:'<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>';}
   else if(k==='players'){t='Players';const rows=[...m.check,...m.paid];
-    h=`${hmTotals([[m.payers.length,'In','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting']])}
+    h=`${hmTotals([[m.payers.length,'In','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting',(g.wait||[]).length?'wl':'']])}
     ${m.payers.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${m.payers.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
     ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:ok?'paid':'check',name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${ok?' · <em class="ok">Paid</em>':late?' · <em class="bad">Not received</em>':''}`,
-        btn:ok?'':`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+        btn:ok?'':`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   else if(k==='pay'){t='Payments';h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>${m.venue?'PayID':'Card payments'}</b><span>${m.venue?'Players send it to your PayID':'On · paid out Mondays'}</span></div></div></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
@@ -9012,6 +9020,8 @@ function hmPolicy(sel,attr,hrs,none){const W={credit:'Campa credit for a future 
   return `<p class="hmlead">Players who drop out up to ${hrs} hours before the game get:</p><div class="hmseg" role="group" aria-label="What they get">${[['credit','Credit'],['refund','Refund'],['choice','Their choice']].map(([k,l])=>`<button type="button" ${attr}="${k}" aria-pressed="${sel===k}">${l}</button>`).join('')}</div>
   <p class="hint">${sel?W[sel]+'.':none}</p><p class="hint">Later than ${hrs} hours, they only get the game price back if someone from the waitlist takes the spot.</p>`;}
 function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgo="all">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
+/* Waiting opens the waitlist, in order, under the same tiles (Joseph Spanti, 24 Dec 2026). In shows only people who are in. */
+function wlOrd(n){return n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));}
 function hmTotals(xs){return `<div class="hmtot" role="group" aria-label="Show">${xs.map(([n,l,k])=>k?`<button type="button" class="hmt" data-hmf="${k}" aria-pressed="${k==='all'}"><b>${n}</b><small>${l}</small></button>`:`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`;}
 function hmChips(all,check,paid){return `<div class="chips hmchips" role="group" aria-label="Show">${[['all','All '+all],['check','To check '+check],['paid','Paid '+paid]].filter(([k],i)=>i===0||(k==='check'?check:paid)).map(([k,l],i)=>`<button type="button" class="chip" data-hmf="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>`;}
 /* One player in the Players pop-up: the face, name, price and how they paid, then Confirm only when there's a
@@ -9021,7 +9031,9 @@ function hmPlayer(o){return `<div class="hmpl" data-st="${o.st}" data-q="${esc(S
    with its filter kept (Joseph Spanti, 23 Dec 2026). */
 function hmBackHere(open){const s=document.querySelector('#shareBody .hmsheet');if(!s||document.getElementById('sharePop').classList.contains('hidden'))return null;
   const k=s.dataset.hmk,c=s.querySelector('[data-hmf][aria-pressed="true"]'),f=c&&c.dataset.hmf!=='all'?c.dataset.hmf:null;return ()=>open(k,f);}
-function shareBackTo(fn){const b=document.getElementById('shareBack');if(!b)return;b.classList.toggle('hidden',!fn);b.onclick=fn?()=>{b.classList.add('hidden');fn();}:null;}
+/* Going into a player's menu slides in from the right; Back slides the list in from the left (Joseph Spanti, 24 Dec 2026). */
+function shareSlide(dir){const b=document.getElementById('shareBody');if(!b)return;b.classList.remove('slidel','slider');void b.offsetWidth;b.classList.add(dir>0?'slider':'slidel');setTimeout(()=>b.classList.remove('slidel','slider'),320);}
+function shareBackTo(fn){const b=document.getElementById('shareBack');if(!b)return;b.classList.toggle('hidden',!fn);b.onclick=fn?()=>{b.classList.add('hidden');fn();shareSlide(-1);}:null;}
 function hmSheet(key,title,html,bind){shareBackTo(null);
   if(!hmSheetOpen(key))shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent=title;
@@ -9036,7 +9048,7 @@ function hmKeep(){const b=document.getElementById('shareBody'),c=b.querySelector
 function hmRestore(k){const b=document.getElementById('shareBody'),q=b.querySelector('.hmq');if(q)q.value=k.q;
   const c=b.querySelector(`[data-hmf="${k.f}"]`);if(c)c.click();else hmFilter(b);b.scrollTop=k.top;const sc=b.closest('.sharepop,#sharePop');if(sc)sc.scrollTop=k.ptop;}
 function hmFilter(root){const f=(root.querySelector('[data-hmf][aria-pressed="true"]')||{dataset:{hmf:'all'}}).dataset.hmf,q=root.querySelector('.hmq'),t=q?q.value.trim().toLowerCase():'';let n=0;
-  root.querySelectorAll('.hmpl').forEach(r=>{const m=(f==='all'||r.dataset.st===f)&&(!t||r.dataset.q.includes(t));r.classList.toggle('hidden',!m);if(m)n++;});
+  root.querySelectorAll('.hmpl').forEach(r=>{const m=(f==='all'?r.dataset.st!=='wl':r.dataset.st===f)&&(!t||r.dataset.q.includes(t));r.classList.toggle('hidden',!m);if(m)n++;});
   const none=root.querySelector('.hmnone');if(none)none.classList.toggle('hidden',n>0||!root.querySelector('.hmpl'));}
 function hmFilterBind(root){root.querySelectorAll('[data-hmf]').forEach(c=>c.onclick=()=>{const on=c.getAttribute('aria-pressed')==='true'&&c.dataset.hmf!=='all'?root.querySelector('[data-hmf="all"]')||c:c;root.querySelectorAll('[data-hmf]').forEach(x=>x.setAttribute('aria-pressed',String(x===on)));hmFilter(root);});
   const q=root.querySelector('.hmq');if(q)q.oninput=()=>hmFilter(root);}
@@ -9065,6 +9077,7 @@ function openPlayerPay(g,n){if(!g)return;const back=hmBackHere((k,f)=>hmDemoShee
     n!=='You'?['remove','Remove from game','Their spot goes to the waitlist',LH_I.remove,1]:null].filter(Boolean);
   document.getElementById('shareTitle').textContent=nm;shareBackTo(back);
   document.getElementById('shareBody').innerHTML=`${payLine(money(each),ok&&!venue?'Card':'PayID',ok?'Paid':late?'Not received':'To check')}<div class="lhsheet">${acts.map(a=>`<button type="button" class="act${a[4]?' red':''}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`;
+  shareSlide(1);
   document.querySelectorAll('#shareBody [data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;closeShare();
     if(a==='msg')openMsgPop('dm-'+n,nm);
     else if(a==='nr')confirmBox('Payment not received?',`${esc(nm)} will be told you haven't received their ${money(each)}. If it still hasn't arrived in 24 hours, their spot goes to the waitlist.`,'Send reminder',()=>{p.nr=[...(p.nr||[]),n];renderDetail();toast('Reminder sent. Their spot is released in 24 hours unless it arrives.');});
