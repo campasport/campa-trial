@@ -1437,7 +1437,7 @@ window.addEventListener("load", function () {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
           const extra = b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : "";
           const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
-          const word2 = b.paid ? ' · <em class="ok">Paid</em>' : b.pay_method === "payid" ? (b.not_received_at ? ' · <em class="bad">Not received</em>' : "") : ' · <em class="chk">Paying</em>';
+          const word2 = b.paid ? '<em class="ptag">Paid</em>' : b.pay_method === "payid" ? (b.not_received_at ? '<em class="ptag bad">Not received</em>' : "") : '<em class="ptag chk">Paying</em>';
           return hmPlayer({ st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
             btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : "", keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
