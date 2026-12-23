@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b206 · 24 Dec 2026
+
+- TRIAL: in Manage game, Players, tap Paid on a PayID payment to mark it as not paid straight away. Rows stay in place, and in their tab, while the pop-up is open, so Confirm or Paid can be undone at once. They sort again when you close it.
+
 ## trial-b205 · 24 Dec 2026
 
 - BOTH: the three circles under Collected in Manage game are the very light grey of the filled boxes, not a mid grey.
