@@ -1760,6 +1760,8 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* The target rides above the dim under its own power, so it stays visible and tappable
    even where the measured hole does not land. */
 .tour-lift{position:relative;z-index:1210}
+/* The floating Chat button would sit over the highlight, and the walkthrough doesn't use it (24 Dec 2026). */
+.phone:has(#tour:not(.hidden)) #chatFab{visibility:hidden}
 #payPop.tour-nofoot #payFoot{display:none}
 /* The floating Map pill is positioned absolutely; keep it there while it is lifted. */
 .fpill.tour-lift{position:absolute}
@@ -12047,7 +12049,7 @@ function bubbleHTML(c,m,i){
   const me=m.who==='You',isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;
   const rx=m.react?Object.entries(m.react).filter(([,v])=>v.n>0):[];
   return `<div class="bubble${me?' me':''}${m.deleted?' gone':''}" data-mi="${i}" tabindex="0" role="button" aria-haspopup="menu" aria-label="${esc(m.who)}: ${esc(m.deleted?'Message deleted':m.text)}. Press and hold for options.">
-    <span class="who">${!me&&(FACES.includes(m.who)||FACE_SRC[m.who])?`<span class="avatar xs">${face(m.who)}</span>`:''}${esc(m.who)}</span>
+    <span class="who">${!me&&(FACES.includes(m.who)||FACE_SRC[m.who])?`<span class="avatar xs">${face(m.who)}</span>`:''}${esc(m.who)}${m.eg?' <em class="tegtag">Example</em>':''}</span>
     ${m.reply&&!m.deleted?`<span class="quote"><b>${esc(m.reply.who)}</b>${esc(m.reply.text)}</span>`:''}
     <span class="mtxt">${m.deleted?'This message was deleted':mentionHTML(m.text,m)}</span>
     <span class="mmeta">${m.star&&!m.deleted?STAR_I:''}${isPin&&!m.deleted?PIN_I:''}<time>${m.ts?hm(m.ts):''}</time></span>
@@ -14210,6 +14212,30 @@ function tourMsgHTML(){const org=(groups.find(x=>x.name===tourGroup())||{}).orga
   return `<div class="list">${row(esc(ini(org)),esc(org),'Hi! Can you make it 15 minutes early on Sunday? We are setting up the courts together.','5m',true)}${row('OL','Olive N.','You: No worries, see you there','2h')}${row('RY','Ryan O.','Thanks, that is sorted now','1d')}</div>`;}
 function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
+/* Host steps run on the host-only Wednesday TEST game (Joseph Spanti, 24 Dec 2026). Opens it when it isn't already showing,
+   then keeps the step's part in view: a game page goes back to its top a moment after it opens, and parts arrive late. */
+const tourTestGame=()=>games.find(x=>x.test&&/^Wednesday/.test(x.title)&&!x.cancelled)||games.find(x=>x.test&&!x.cancelled)||null;
+function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=stack[stack.length-1];
+  if(!(top&&top.type==='game'&&top.id===g.id&&current&&current.id===g.id)){stack=[];goTab('home');openGame(g.id);}
+  const n=tourAt;let left=20;const go=()=>{if(tourAt!==n||left--<=0)return;const el=want?[...document.querySelectorAll(want)].find(e=>e.getBoundingClientRect().width>0):null;
+    if(el){const r=el.getBoundingClientRect(),c=document.getElementById('tourCard').getBoundingClientRect();if(r.bottom<80||r.top>c.top-40||r.top>innerHeight-120)el.scrollIntoView({block:'center'});}
+    tourPlace();setTimeout(go,150);};setTimeout(go,60);
+  return g;}
+/* A pop-up opened for a step: it slides in, so place the highlight again as it settles, and close it when the step is left. */
+let tourSheetOn=false;
+function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;try{open();}catch(e){}tourSheetOn=true;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
+function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.getBoundingClientRect().width>0);if(!el)return undefined;return sel;}
+/* Example messages for the game chat step, marked Example and gone when the step ends, like the Messages step (24 Dec 2026). */
+let tourChatKey=null;
+function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.n).find(n=>n&&n!=='You')||'Cameron';tourChatKey='game-'+g.id;
+  c.msgs.push({who:org,text:'@everyone Courts are up for Wednesday. Have a look at yours before you come.',eg:true},
+    {who:'Maya P.',text:'Running 10 minutes late, sorry!',eg:true},
+    {who:'You',text:'No worries Maya, see you soon',eg:true});}
+function tourSheetShut(){if(teamEdit)try{leaveCourtEdit(false);}catch(e){}
+  if(tourChatKey){const c=chats[tourChatKey];if(c)c.msgs=c.msgs.filter(m=>!m.eg);tourChatKey=null;}
+  if(!tourSheetOn)return;tourSheetOn=false;
+  try{if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();}catch(e){}
+  try{if(!document.getElementById('sheet').classList.contains('hidden'))closeSheet();}catch(e){}}
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way
@@ -14293,32 +14319,63 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Hosts only (the list is filtered by who is looking). */
+  /* The host part is longer and teaches running a night on the host-only Wednesday TEST game, which has sample players,
+     transfers to check, a waitlist and courts, so every step shows the real screen. Hosts finish here, not on Home
+     (Joseph Spanti, 24 Dec 2026). */
+  {host:true, sel:'.testbar', t:'Practise on your test game',
+   b:'As a host you also get two TEST games with sample players, shown only to hosts. Try anything in them: confirm payments, move players, share courts. Nothing is saved and players never see them. The next steps use this one.',
+   cta:'Next',
+   before(){tourOpenTest();}},
   /* TRIAL hosts don't post games from scratch: Campa sets up the first one and hosts duplicate it (Joseph Spanti, 24 Dec 2026). */
   {host:true, demoOnly:true, t:'Your first game is set up for you',
    b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post.',
    cta:'Next',
    before(){stack=[];goTab('home');}},
-  {host:true, sel:'#tab-settings [data-view="getpaid"]', t:'Set up Get paid once',
-   b:'Set up card payments here and they are paid to your bank every Monday. Add your PayID too, so players can pay you by bank transfer. That money comes straight to you.',
+  {host:true, sel:'#screen-sub .sub-body', show:true, t:'Set up Get paid once',
+   b:'Card, Apple Pay and Google Pay money is paid to your bank every Monday. Add your PayID too, so players can pay you by bank transfer. That money comes straight to you.',
    cta:'Next',
-   before(){stack=[];goTab('settings');}},
+   before(){stack=[];goTab('settings');push({type:'getpaid'});}},
+  {host:true, sel:'#detail .hmcard', selTo:'#detail .hmstats', t:'Manage game at a glance',
+   b:'Only you and your co-hosts see this. The ring shows how many have paid and the money collected so far. Under it: spots left, bank transfers you still need to check, and who is on the waitlist.',
+   cta:'Next',
+   before(){tourOpenTest('#detail .hmcard');}},
+  {host:true, get sel(){return tourSheetSel('#shareBody .hmlist');}, lite:true, keepScroll:true, t:'Check bank transfers',
+   b:'Players lists everyone in your game. Bank transfers wait under To check until you tap Confirm, once the money is in your account. Tapped one by mistake? Tap Paid and it goes straight back.',
+   cta:'Next',
+   before(){const g=tourOpenTest('#detail .hmcard');if(g)tourSheet(()=>hmDemoSheet(g,'players','check'));}},
+  {host:true, get sel(){return tourSheetSel('#shareBody .hmsheet');}, lite:true, keepScroll:true, t:'Payments and drop-outs',
+   b:'Payments under Manage shows how players pay you. Drop-outs sets what players get if they drop out 24 hours or more before: Campa credit, a refund, or their choice. Later than that, they get the game price back only if someone from the waitlist takes the spot.',
+   cta:'Next',
+   before(){const g=tourOpenTest('#detail .hmcard');if(g)tourSheet(()=>hmDemoSheet(g,'drop'));}},
+  {host:true, sel:'#detail [data-hmdemo] .hmdash', selTo:()=>[...document.querySelectorAll('#detail [data-hmdemo] .hmdash')].pop(), t:'Give credit, add a co-host',
+   b:'Give someone Campa credit, after a rained-out night or a mix-up, and they get an alert with the amount. Add a co-host to share the work: they can confirm payments and edit the game.',
+   cta:'Next',
+   before(){tourOpenTest('#detail [data-hmdemo] .hmdash');}},
+  {host:true, sel:'#detail #teams .teamtop', selTo:'#detail #teams .court', t:'Courts are sorted for you',
+   b:'Once 4 players are in, Campa puts everyone on courts by level. Only you and your co-hosts see them until you share them.',
+   cta:'Next',
+   before(){tourOpenTest('#detail #teams .teamtop');}},
+  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Edit courts',
+   b:'Tap a player, then another, and the two swap. Or drag a player onto someone and everyone moves along one. Balanced by level puts them back in order, Undo steps back a move, and Save keeps it.',
+   cta:'Next',
+   before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});}},
+  {host:true, get sel(){return tourSheetSel('#shareBody');}, lite:true, keepScroll:true, t:'Court map',
+   b:'The venue as players see it, with this round\u2019s courts in green, so you can point people to their court on the night.',
+   cta:'Next',
+   before(){const g=tourOpenTest('#detail #teams .courtsend');if(g)tourSheet(()=>openCourtMap(g,0));}},
+  {host:true, sel:'#detail #teams .courtsend', selTo:'#detail #teams .cbrow', t:'Share courts',
+   b:'When the courts look right, Share courts sends them to everyone playing and the button stays as Shared. Until then players see Courts coming soon. Change them later and only the players whose court changed get an alert.',
+   cta:'Next',
+   before(){tourOpenTest('#detail #teams .cbrow');}},
   {host:true, sel:'#gameMenuBtn', t:'Run the game from the three dots',
-   b:'Open your game, then tap the three dots to share it, edit it, message players, add a co-host, change who players pay, or cancel it. Further down your game, Manage game shows who has paid and anything waiting for you.',
+   b:'Tap the three dots on your game to share it, edit it, duplicate it for next week, message players, change who players pay, or cancel it.',
    cta:'Next',
-   before(){stack=[];goTab('home');const g=tourHostGame()||games.find(x=>isHost(x)&&!x.cancelled)||games[0];if(g)openGame(g.id);}},
-  /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
-     lists every player for them. Shown on the live app only, where the Courts section exists. */
-  {host:true, liveOnly:true, sel:'#liveCourts', t:'Share courts and See more',
-   b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts coming soon. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
-   cta:'Next',
-   before(){stack=[];goTab('home');openGame((tourHostGame()||{id:TRIAL_GAME}).id);/* Opening a game goes back to its top a moment later, so scroll again after that (22 Dec 2026). */
-     const n=tourAt;
-     /* On a slower connection Courts arrives, or is redrawn, later than that: keep watching for a few seconds. */
-     let seen=null,left=30;const go=()=>{if(tourAt!==n||!left--)return;const el=document.getElementById('liveCourts');
-       if(el){const r=el.getBoundingClientRect(),c=document.getElementById('tourCard').getBoundingClientRect();
-         if(el!==seen||r.bottom<80||r.top>c.top-40){seen=el;el.scrollIntoView({block:'center'});tourPlace();}}
-       setTimeout(go,200);};setTimeout(go,60);}},
-  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, t:"You're all set",
+   before(){tourOpenTest();}},
+  {host:true, get sel(){return tourSheetSel('#sheet .bubble');}, selTo:()=>[...document.querySelectorAll('#sheet .bubble')].pop(), lite:true, keepScroll:true, t:'Talk to everyone in the game',
+   b:'Each game has its own chat. Type @ and a name to alert one person. Only hosts can use @everyone, which alerts everybody in the chat.',
+   cta:'Done',
+   before(){const g=tourOpenTest();if(g)tourSheet(()=>{tourChatEg(g);openSheet('game-'+g.id);});}},
+  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, player:true, t:"You're all set",
    b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}}
@@ -14331,13 +14388,13 @@ const TOUR_STEPS=[
 /* The host steps open a game they really host, the next one first (22 Dec 2026). */
 const tourHostGame=()=>games.filter(x=>x.liveHost&&!x.cancelled&&!isPast(x)).sort((a,b)=>hoursUntil(a)-hoursUntil(b))[0];
 const tourOrganises=()=>window.__campaIsHost===true||games.some(x=>x.liveHost)||groups.some(g=>g.member&&g.role==='Organiser');
-const TOUR=()=>TOUR_STEPS.filter(st=>(!st.host||tourOrganises())&&!(st.demoOnly&&window.__campaLiveOn)&&!(st.liveOnly&&!window.__campaLiveOn));
+const TOUR=()=>TOUR_STEPS.filter(st=>(!st.host||tourOrganises())&&!(st.player&&tourOrganises())&&!(st.demoOnly&&window.__campaLiveOn)&&!(st.liveOnly&&!window.__campaLiveOn));
 let tourAt=-1, tourTapTarget=null;
 /* Some targets exist twice in the page, once in a pane that is not showing. Take the
    first one with real size, or the step would dim the screen with no highlight. */
 function tourEl(st){ if(!st||!st.sel)return null;
   return [...document.querySelectorAll(st.sel)].find(n=>n.getBoundingClientRect().width>0)||null; }
-function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourGreenOff();tourEgNotesOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
+function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
   document.querySelectorAll('.tour-lift').forEach(n=>n.classList.remove('tour-lift'));
   document.getElementById('tour').classList.add('hidden');
   window.removeEventListener('resize',tourPlace);
@@ -14350,7 +14407,7 @@ function tourStart(){clearOverlays();tourAt=-1;document.getElementById('tour').c
   tourGo(0);}
 function tourGo(i){
   if(i>=TOUR().length){tourEnd();toast('Tour finished.');return;}
-  tourAt=i;const st=TOUR()[i];tourPayShut();tourGreenOff();tourEgNotesOff();
+  tourAt=i;const st=TOUR()[i];tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();
   document.getElementById('payPop')?.classList.remove('tour-nofoot');
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
@@ -14404,7 +14461,10 @@ function tourPlace(){
     /* Only Next, Back and Skip work during the walkthrough (Joseph Spanti, 21 Dec 2026): a clear cover stops taps on the screen. */
     if(st.show){panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;panels[0].classList.remove('dim');tourDock(card,'tabs');return;}
     tourDock(card,'bottom');return;}
-  const vr=el.getBoundingClientRect(), pad=8;
+  let vr=el.getBoundingClientRect();const pad=8;
+  /* selTo: the highlight runs down to a second part too, like the Manage game card and the stats under it (24 Dec 2026). */
+  if(st.selTo){const e2=typeof st.selTo==='function'?st.selTo():[...document.querySelectorAll(st.selTo)].find(n=>n.getBoundingClientRect().width>0);
+    if(e2){const b=e2.getBoundingClientRect(),l=Math.min(vr.left,b.left),t=Math.min(vr.top,b.top);vr={left:l,top:t,width:Math.max(vr.right,b.right)-l,height:Math.max(vr.bottom,b.bottom)-t,right:Math.max(vr.right,b.right),bottom:Math.max(vr.bottom,b.bottom)};}}
   /* Frame-relative, not viewport-relative. */
   const r={left:vr.left-fb.left,top:vr.top-fb.top,width:vr.width,height:vr.height};
   let x=Math.max(0,r.left-pad), y=Math.max(0,r.top-pad),
