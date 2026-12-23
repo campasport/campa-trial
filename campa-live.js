@@ -1272,6 +1272,8 @@ window.addEventListener("load", function () {
       if (swapPick === k) { swapPick = null; renderDetail(); return; }
       if (swapPick.split("|")[0] === k.split("|")[0]) swapLit = new Set([swapPick, k]);
       swapPlayers(swapPick, k); swapPick = null; renderDetail();
+      /* Light green for a moment, then back to white (Joseph Spanti, 24 Dec 2026). */
+      if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 1200); }
     });
     sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
     if ($("lcNote")) $("lcNote").onclick = () => {

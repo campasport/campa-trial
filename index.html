@@ -4887,6 +4887,11 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 :is(.search,.unwrap,.ainp,.ftitle,.kprow,.frow) :is(input,textarea,select):focus{box-shadow:none}
 .field.invalid :is(input,textarea,select):focus,.fgroup.invalid input:focus{border-color:var(--danger,#C2412D);box-shadow:var(--focus-field-bad)}
 .fgroup.ftitle.invalid:focus-within{border-color:var(--danger,#C2412D);box-shadow:var(--focus-field-bad)}
+
+/* Map pins use the app's font, not Google's Roboto (Joseph Spanti, 24 Dec 2026, audit F34). */
+.gm-style .pin,.gm-style .pin *{font-family:var(--body)}
+/* Moved players flash light green, then fade back to white (Joseph Spanti, 24 Dec 2026). */
+.litfade{transition:background-color .5s ease,color .5s ease,translate .2s cubic-bezier(.2,.8,.2,1)!important}
 </style>
 </head>
 <body>
@@ -9520,7 +9525,10 @@ function flipChips(list){
     });
   });
 }
+/* Moved players flash light green, then fade back to white (Joseph Spanti, 24 Dec 2026). */
+function litFade(sel,done){clearTimeout(litFade._t);litFade._t=setTimeout(()=>{document.querySelectorAll(sel).forEach(x=>{x.classList.add('litfade');x.classList.remove('lit');setTimeout(()=>x.classList.remove('litfade'),600);});if(done)done();},1200);}
 function wireTeamSwap(host){
+  if(teamLit.size)litFade('.plr.lit',()=>{teamLit=new Set();});
   const HOLD=160, SLOP=10;
   const lit=(...r)=>{teamLit=new Set(r.map(x=>x.n+'|'+x.ri));};
   host.querySelectorAll('[data-zone]').forEach(z=>{

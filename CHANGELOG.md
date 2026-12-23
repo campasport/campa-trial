@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b185 · 24 Dec 2026
+
+- BOTH: Edit courts: players just swapped or moved flash light green, then fade back to white.
+- BOTH: map pins use the app's font (Inter) instead of Google's Roboto (audit F34).
+
 ## trial-b184 · 23 Dec 2026
 
 - BOTH: Edit courts: tap a player and they turn light green, tap another and the two swap and both stay light green. Dragging a player onto someone now puts them in that spot and moves everyone in between along one, across each row and then down, instead of swapping the two.
