@@ -2360,6 +2360,11 @@ h2.sec + .hint{margin-top:0!important}
 .frow .fv{color:var(--text-tertiary);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .frow select,.frow input{border:0;background:transparent;font:inherit;color:var(--text-tertiary);text-align:right;text-align-last:right;padding:0;height:44px;min-width:0;max-width:62%;-webkit-appearance:none;appearance:none;cursor:pointer}
 .frow select{padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23287D6B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center/16px no-repeat}
+/* A long choice ends in … rather than being cut mid-word (design audit F21, 23 Dec 2026). */
+.frow select{text-overflow:ellipsis}
+/* Number boxes are typed, with no browser up and down arrows (design audit F22, Joseph 23 Dec 2026). */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .frow input[type=number]{width:64px}
 /* Focus ring only for keyboard focus or a field being typed in, never after a tap that
    opens a row: that left a half-box outline cut off by the panel opening under it
@@ -6101,7 +6106,7 @@ const FEE=0; // players pay exactly the price the host sets; nothing is added at
    of it. Players paying in the app add one service fee, worked out exactly as the live pay sheet does (svcFee in
    campa-live.js), e.g. $1.10 on $12. PayID stays at the host's price. Campa's percentage is never stated. */
 const svcFee=a=>a>0?Math.round(a*6.65+30)/100:0;
-const feeLines=a=>`<div class="feelines"><div><span>Your price</span><b>${money(a)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(a))}</b></div><div><span>Player pays in the app</span><b>${money(a+svcFee(a))}</b></div><div class="t"><span>You get</span><b>${money(a)}</b></div></div>`;
+const feeLines=a=>`<div class="feelines"><div><span>Your price</span><b>${money2(a)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money2(svcFee(a))}</b></div><div><span>Player pays in the app</span><b>${money2(a+svcFee(a))}</b></div><div class="t"><span>You get</span><b>${money2(a)}</b></div></div>`;
 /* Get paid (Joseph, 7 Dec 2026): how this host is paid. In-app payouts go through Stripe, which
    checks identity; PayID is for bank transfers. The defaults set what a new game starts with;
    each game can still be changed, and can offer both. */
@@ -6151,6 +6156,8 @@ function dropCase(g){const r=refOf(g);if(r.as==='none')return 'none';if(hoursUnt
 function reclaimSpot(g){const r=g.refundIfFilled||[];if(!r.includes('You'))return false;g.refundIfFilled=r.filter(n=>n!=='You');
   const p=payOf(g);p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how=g.fillHow||'card';g.fillHow=null;return true;}
 const money=n=>'$'+(Math.round(n*100)/100).toFixed(Number.isInteger(n)?0:2);
+/* Money in a breakdown always shows cents, $15.00, so the lines read as sums (design audit F15, Joseph 23 Dec 2026). Cards and game pages keep $15. */
+const money2=n=>'$'+(Math.round(n*100)/100).toFixed(2);
 function share(g){const p=payOf(g);return p.mode==='split'?p.amt/Math.max(g.cap,1):p.amt||0;}
 /* The price line names how you really paid (Joseph Spanti, 22 Dec 2026, TRIAL). Before you join it names what the
    game takes. campa-live.js sets how, takesCard and takesPayid. */
@@ -6908,9 +6915,9 @@ const TRIAL_GAME=8;
     /* Test games for hosts (Joseph Spanti, 21 Dec 2026): a full Sunday and Wednesday with sample players, so James and
        Cameron can try marking paid, building courts and sharing. Nothing is saved and no money moves. Shown to hosts
        only, first on Home, never to players. The sample names are not real people. */
-    {...T,id:3001,week:3,test:true,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
+    {...T,id:3001,week:3,test:true,_payee:'James',img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
-    {...T,id:3002,week:3,test:true,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
+    {...T,id:3002,week:3,test:true,_payee:'Cameron',poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
@@ -10825,7 +10832,11 @@ const VIEWS={
           const b=e.currentTarget;busy(b,'Saving…',()=>{gp.payid={type:v.pt,value,name};gp.remind=document.getElementById('gpRemind').getAttribute('aria-checked')==='true';gp.defBank=true;
             btnDone(b,'Saved',()=>{stack.pop();stack.push({type:'payments'});route();toast('PayID saved. Players can pay you by bank transfer.');});},600);};}};},
   payments(){return {title:'Payments',html:hubHTML(),after(){wireHub(document.getElementById('subBody'),route);}};},
-  hstats(v){const r=v.range||'3m',D=HS_DATA[r],mx=Math.max(...D.bars.map(b=>b[1]));
+  hstats(v){
+    /* TRIAL never shows made-up stats: until Hosting stats counts real games, it says when they start
+       (design audit F14, Joseph 23 Dec 2026). The sample screen below stays for when it does. */
+    if(!window.HS_REAL)return {title:'Hosting stats',html:emptyState(EI.cal,'Your stats start after your first game','Spots filled, your regulars and your busiest night show here once your games have been played.')};
+    const r=v.range||'3m',D=HS_DATA[r],mx=Math.max(...D.bars.map(b=>b[1]));
     const hosted=games.filter(isHost),cnt={};hosted.forEach(g=>g.in.forEach(n=>{if(n!=='You')cnt[n]=(cnt[n]||0)+1;}));
     const regs=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
     const dc={};hosted.forEach(g=>{dc[g.day%7]=(dc[g.day%7]||0)+g.in.length/Math.max(g.cap,1);});
