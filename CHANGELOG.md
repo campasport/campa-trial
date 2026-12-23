@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b178 · 23 Dec 2026
+
+- BOTH: with a pop-up open, messages like "Swapped You and Priya" show just under the pop-up's header, not partway down it.
+
 ## trial-b177 · 23 Dec 2026
 
 - BOTH: Your game on a game page has a line and a "Your game" heading above the card, like Poll. The small title inside the card is gone.
