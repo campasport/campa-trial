@@ -1443,7 +1443,7 @@ window.addEventListener("load", function () {
     const SHEETS = {
       todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
-      players: () => ["Players", `${hmTotals([[going.length, "In", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
+      players: () => ["Players", `${hmTotals([[going.length, "Going", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
         ${rows.length ? `<div class="hmbox hmlist">${heldRows().map((b) => {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";

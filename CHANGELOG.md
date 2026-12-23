@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: in Manage game, Players, the first tile says Going instead of In. It counts everyone with a spot (Paid plus To check), matching "24 of 24 going" on the game page.
 - TRIAL: the host walkthrough is longer. After the player steps, hosts get 13 steps on the host-only Wednesday TEST game, each showing the real screen: practice game, first game, Get paid, Manage game, checking transfers, payments and drop-outs, credit and co-host, courts by level, Edit courts, Court map, Share courts, the three dots and the game chat (with marked example messages). Hosts finish there instead of on Home; players are unchanged.
 
 ## trial-b210 · 24 Dec 2026
