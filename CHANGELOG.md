@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the host walkthrough is longer. After the player steps, hosts get 13 steps on the host-only Wednesday TEST game, each showing the real screen: practice game, first game, Get paid, Manage game, checking transfers, payments and drop-outs, credit and co-host, courts by level, Edit courts, Court map, Share courts, the three dots and the game chat (with marked example messages). Hosts finish there instead of on Home; players are unchanged.
 - BOTH: in the courts row, Check in replaces Post to chat. Hosts tick who has arrived, and Rebuild courts with who's here balances the courts by level from them; anyone not here sits out until they're ticked and the courts are rebuilt.
 ## trial-b210 · 24 Dec 2026
 
