@@ -1164,6 +1164,57 @@ window.addEventListener("load", function () {
     const lh = document.getElementById("liveHost"), lc = document.getElementById("liveCourts");
     if (lh && lc && lh.parentNode === lc.parentNode && isHostLive) lh.after(lc);
   }
+  /* Players by court (Joseph Spanti, 24 Dec 2026, option B): grouped by court for the round picked, then
+     Sitting out, then anyone going who isn't on the courts yet. Each row has the level, payment, any note,
+     a Check in button that presses in, and the three-dot menu (Remove from game is in there). */
+  function byCourtHTML() {
+    const ag = games.find((x) => x.id === APP_ID); if (ag) applyDraw(ag);
+    const d = !shared() && going().length < 4 ? null : drawNow();
+    const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
+    const rows = playerRows || [], byId = {}; rows.forEach((r) => byId[r.user_id] = r);
+    const hostIds = new Set([row.host_id, ...hostsList.map((x) => x.user_id)]);
+    const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
+    const TICK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id), host = hostIds.has(r.user_id);
+      const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID";
+      const pay = r.paid ? `Paid · ${m}` : host ? "Host" : r.pay_method === "payid" ? "To check · PayID" : `Paying · ${m}`;
+      const on = !!r.checked_in;
+      return hmPlayer({ st: "all", name: nm, open: host ? "" : `data-lckeb="${r.booking_id}"`, keb: !host,
+        face: `<span class="lhav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span>`,
+        sub: `${esc(lvName(r.tennis_level))} · <span class="nw">${pay}</span>`,
+        btn: `<button type="button" class="btn btn-sm hmok lcchk2${on ? " paidon" : ""}" data-lcchk="${r.booking_id}" data-to="${!on}" data-n="${esc(nm)}" aria-pressed="${on}" aria-label="${esc(nm)} ${on ? "is here. Tap to undo check-in" : "check in"}">${on ? TICK + "Here" : "Check in"}</button>`,
+        after: (host ? '<span class="lcgap" aria-hidden="true"></span>' : "") + (r.note ? `<p class="hmpnote">“${esc(r.note)}”</p>` : "") }); };
+    const box = (ids) => `<div class="hmbox hmlist">${ids.map(prow).join("")}</div>`;
+    let body = '<p class="hmlead">Level, payment, check-in and notes for each court. Only you and your co-hosts see this.</p>';
+    if (d && d.rounds.length) {
+      if (seeRound >= d.rounds.length) seeRound = 0;
+      const placed = new Set();
+      if (d.rounds.length > 1) body += `<div class="hmseg" role="group" aria-label="Round">${d.rounds.map((_, ri) => `<button type="button" data-seer="${ri}" aria-pressed="${ri === seeRound}">Round ${ri + 1}</button>`).join("")}</div>`;
+      (d.rounds[seeRound] || []).forEach((c, ci) => { const ids = [...(c.A || []), ...(c.B || [])]; ids.forEach((x) => placed.add(x));
+        body += `<h3 class="hmsec">Court ${ci + 1} · Round ${seeRound + 1}${rt(seeRound) ? " · " + esc(rt(seeRound)) : ""}</h3>` + box(ids); });
+      const bn = (d.bench || [])[seeRound] || []; bn.forEach((x) => placed.add(x));
+      if (bn.length) body += `<h3 class="hmsec">Sitting out</h3>` + box(bn);
+      const rest = rows.filter((r) => !placed.has(r.user_id)).map((r) => r.user_id);
+      if (rest.length) body += `<h3 class="hmsec">Not on the courts yet</h3><p class="hmlead">Joined after the courts were made.</p>` + box(rest);
+    } else body += rows.length ? box(rows.map((r) => r.user_id)) : '<p class="hmnone">Nobody is going yet.</p>';
+    return body;
+  }
+  /* Check in presses in, and the message offers Undo for 5 seconds (Undo rule, 24 Dec 2026). */
+  async function setHere(id, on, name, el, quiet) {
+    const msg = quiet ? "Undone." : on ? `${String(name || "They").replace(/\.$/, "")} checked in.` : "Check-in removed.";
+    const ok = await act(() => db.rpc("host_set_checked_in", { p_booking: id, p_on: on }), msg, undefined, "Saving", el);
+    if (ok && !quiet && typeof toastUndo === "function") toastUndo(msg, () => setHere(id, !on, name, null, true));
+  }
+  function openByCourt() {
+    const html = byCourtHTML(), cur = document.querySelector('#shareBody .hmsheet[data-hmk="bycourt"]');
+    if (cur && hmSheetOpen("bycourt") && cur.dataset.src === html) return;
+    hmSheet("bycourt", "Players by court", html, (root) => {
+      root.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; openByCourt(); });
+      root.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => setHere(x.dataset.lcchk, x.dataset.to === "true", x.dataset.n, x));
+      root.querySelectorAll("[data-lckeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => String(y.id) === x.dataset.lckeb)));
+    });
+    const n = document.querySelector('#shareBody .hmsheet[data-hmk="bycourt"]'); if (n) n.dataset.src = html;
+  }
   function courtsPanel() {
     const d0 = document.getElementById("detail"); if (!d0) return;
     const old = document.getElementById("liveCourts"); if (old) old.remove();
@@ -1206,32 +1257,9 @@ window.addEventListener("load", function () {
         if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild" style="margin-top:12px">Rebuild by level</button>`;
       }
       h += `</div>`;
-      /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
-         anyone going who isn't in the courts yet. Payment pills and Check in. */
-      const rows = playerRows || [], byId = {}; rows.forEach((r) => byId[r.user_id] = r);
-      const hostIds = new Set(hostsList.map((x) => x.user_id));
-      const pill = (r) => {
-        const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID";
-        if (r.paid) return `<span class="lcpill ok">Paid · ${m}</span>`;
-        if (hostIds.has(r.user_id)) return `<span class="lcpill grey">Host</span>`;
-        return `<span class="lcpill pend">Pending · ${m}</span>`;
-      };
-      const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
-      const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id);
-        return `<div class="lcp"><span class="lcav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span><div class="main"><b>${esc(nm)}</b><span>${esc(lvName(r.tennis_level))}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}${hostIds.has(r.user_id) || r.user_id === row.host_id ? "" : `<button type="button" class="lcrm" data-lcrm="${r.booking_id}" data-n="${esc(nm)}" data-paid="${!!r.paid}">Remove</button>`}</div><div class="lcpr">${pill(r)}<button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "✓ Checked in" : "Check in"}</button></div></div>`; };
-      let body = "";
-      if (d && d.rounds.length) {
-        if (seeRound >= d.rounds.length) seeRound = 0;
-        const placed = new Set();
-        body += d.rounds.length > 1 ? `<div class="lcseg" role="group" aria-label="Round">${d.rounds.map((_, ri) => `<button type="button" data-seer="${ri}" aria-pressed="${ri === seeRound}">Round ${ri + 1}</button>`).join("")}</div>` : "";
-        (d.rounds[seeRound] || []).forEach((c, ci) => { const ids = [...(c.A || []), ...(c.B || [])]; ids.forEach((x) => placed.add(x));
-          body += `<p class="lcgh">Court ${ci + 1}<small>Round ${seeRound + 1}${rt(seeRound) ? " · " + rt(seeRound) : ""}</small></p>` + ids.map(prow).join(""); });
-        const bn = (d.bench || [])[seeRound] || []; bn.forEach((x) => placed.add(x));
-        if (bn.length) body += `<p class="lcgh">Sitting out</p>` + bn.map(prow).join("");
-        const rest = rows.filter((r) => !placed.has(r.user_id));
-        if (rest.length) body += `<p class="lcgh">Not on the courts yet<small>Joined after the courts were made</small></p>` + rest.map((r) => prow(r.user_id)).join("");
-      } else body += rows.length ? rows.map((r) => prow(r.user_id)).join("") : '<p class="lhempty">Nobody is going yet.</p>';
-      h += `<details class="lcmore" id="lcMore"${sessionStorage.getItem("lcMoreOpen") ? " open" : ""}><summary><span class="lcsum"><b>See more</b><small>Level, payment, check-in and notes. Only hosts see this.</small></span></summary>${body}</details>`;
+      /* Players by court (Joseph Spanti, 24 Dec 2026, option B, replaces the See more box): a Manage-style row
+         with no arrow that opens a pop-up, so the page stays short on a 92-player Sunday. */
+      h += hmW2Row("data-lcbyc", "users", "Players by court", "Level, payment, check-in and notes");
     }
     const sec = document.createElement("section"); sec.id = "liveCourts"; sec.innerHTML = h;
     const anchor = d0.querySelector("#seeAll") || d0.querySelector(".estate-row");
@@ -1284,21 +1312,14 @@ window.addEventListener("load", function () {
       /* Light green for a moment, then back to white (Joseph Spanti, 24 Dec 2026). */
       if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 600); }
     });
-    sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
+    const byc = sec.querySelector("[data-lcbyc]"); if (byc) byc.onclick = openByCourt;
     if ($("lcNote")) $("lcNote").onclick = () => {
       const t = prompt("Note to the host (only the hosts see it). Leave empty to remove it.", myNote || "");
       if (t === null) return;
       act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the host." : "Note removed.");
     };
-    const more = $("lcMore"); if (more) more.ontoggle = () => { if (more.open) sessionStorage.setItem("lcMoreOpen", "1"); else sessionStorage.removeItem("lcMoreOpen"); };
-    /* Hosts can remove a player (Joseph, 15 Dec 2026): someone who joined and never paid, a
-       no-show, or anyone else. Paid players get it back as credit; the waitlist hears a spot opened. */
-    sec.querySelectorAll("[data-lcrm]").forEach((x) => x.onclick = () => {
-      const n = x.dataset.n, paid = x.dataset.paid === "true";
-      if (!confirm(`Remove ${n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`)) return;
-      act(() => db.rpc("host_remove_player", { p_booking: x.dataset.lcrm }), `${n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`);
-    });
-    sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed.", undefined, "Saving", x));
+    /* A Players by court pop-up that's open is redrawn with the new numbers, keeping the round and place. */
+    if (isHostLive && hmSheetOpen("bycourt")) openByCourt();
     /* Players get a notice the first time they see newly shared courts. */
     if (!isHostLive && sh) {
       const k = "campaCourtsSeen:" + GID;
@@ -1530,7 +1551,7 @@ window.addEventListener("load", function () {
   /* The three-dot menu for one player (Joseph Spanti, 17 Dec 2026): every action that is about that player. */
   function playerMenu(b) {
     if (!b) return;
-    const back = hmBackHere((k, f) => L.hostOpen && L.hostOpen(k, f));
+    const back = hmBackHere((k, f) => k === "bycourt" ? openByCourt() : L.hostOpen && L.hostOpen(k, f));
     const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
     const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
