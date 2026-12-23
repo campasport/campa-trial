@@ -4462,6 +4462,8 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 /* Spacing: 6px under the title, the two info lines close together, 6px before the faces row. */
 .ecard h3{margin-bottom:6px}
 .ecard .going{margin-top:6px}
+/* The dot in "4 going · 8 spots left" is its own item, so the row's gap puts the same space either side of it (Joseph, 23 Dec 2026). */
+.going .gdot{flex:none}
 .going .sl{color:var(--text-tertiary);font-weight:500}
 .going .sl.near{color:var(--green-500);font-weight:700}
 .going .sl.full{color:var(--text-primary);font-weight:600}
@@ -6808,7 +6810,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
       <h3>${esc(g.title)}</h3>
       <div class="when">${longDate(g)} · ${g.time}</div>
       <div class="lvl"><span class="vn">${esc(g.venue)}</span> · ${esc(bandText(g))}</div>
-      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:` · <span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
+      <div class="going">${avStack(g.in)}${g.one?g.in.length+'/'+g.cap+' players':g.in.length+' going'}${(g.mine==='in'&&!iPending(g)&&!g.cancelled&&!hostsIt(g))?''/* spots left is for someone deciding whether to join, and you already have. Who else is coming stays, because that is what you check before a game. A host keeps it either way: the fill rate is the thing they are watching. */:`<span class="gdot" aria-hidden="true">·</span><span class="${spotsCls(g)}">${g.one&&!g.cancelled&&g.in.length<g.cap?'Looking for 1 more':spotsText(g)}</span>`}<span class="gprice">${payOf(g).mode==='free'?'Free':money(dueOf(g))}</span></div>
     </button>`;}
 /* Game card, version B (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): title; day · time · venue · price;
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
@@ -7983,7 +7985,7 @@ function seatsHTML(g,ranked){
   const all=[...filled,...opens];if(vs)all.splice(vs,0,'<span class="seatvs" aria-hidden="true">vs</span>');
   const wl=g.wait.length?` · <button type="button" class="seatwait" id="seeWait">${g.wait.length} waiting</button>`:'';
   return `<div class="seats${vs?' duo':''}" role="group" aria-label="${g.in.length} of ${g.cap} spots taken">${all.join('')}</div>
-    <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled?'':' · '}${g.cancelled?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2||big?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>
+    <p class="seatline">${g.in.length} of ${g.cap} going${g.cancelled||isPast(g)?'':' · '}${g.cancelled||isPast(g)?'':full?`<span class="sfull">Full</span>${wl}`:`<span class="${open<=2||big?'snear':''}">${open} spot${open>1?'s':''} left</span>${wl}`}</p>
     ${big&&g.in.length?`<button type="button" class="btn btn-secondary btn-block" data-seemore style="margin-top:14px">Show all players</button>`:''}`;}
 /* Get game alerts sits in a full-width bar pinned under the top bar, not inside the page
    where its place moved from game to game (Joseph, 22 Dec 2026). A soft shadow under it,
@@ -8058,7 +8060,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
     <div class="gprog">
-    ${g.cancelled||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
+    ${g.cancelled||isPast(g)||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
     <div class="drule"></div>
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
