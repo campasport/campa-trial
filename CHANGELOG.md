@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b171 · 23 Dec 2026
+- The courts box on a game page is quiet grey instead of light green.
+
 ## trial-b170 · 23 Dec 2026
 - The host's courts actions are one row of round buttons: Court map, Post to chat, and Share courts on the right.
 
