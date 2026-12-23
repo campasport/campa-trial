@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b187 · 24 Dec 2026
+
+- BOTH: courts have no outline when you're only looking; the green outline shows in Edit courts. Hosts see every court; players still see their own, then See more.
+- BOTH: in Edit courts, moved players' light green fades twice as fast.
+
 ## trial-b186 · 24 Dec 2026
 
 - BOTH: "Edit photo" instead of "Change photo" (audit F32); a long PayID or email drops under its label on narrow screens (F33); the place you play from is called Location everywhere, as in the filter: Settings row, screen title, Edit location, Save location, Your profile and the sign-up step.
