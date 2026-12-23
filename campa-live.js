@@ -1167,7 +1167,7 @@ window.addEventListener("load", function () {
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
     if (!isHostLive) {
-      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts not set yet</b><span>The host sets the courts once everyone’s in, close to game day. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
+      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>The host is still setting the courts. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
       else {
         h += teamsBlock(d, ag, false);
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;

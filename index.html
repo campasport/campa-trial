@@ -5053,7 +5053,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="toggle" data-act="Would show the privacy policy and terms." style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span></button>
     </div>
     <button class="btn btn-ghost btn-block" data-signout>Sign out</button>
-    <p class="hint" style="text-align:center;margin-top:8px">Version 0.2 prototype · 18+ to use</p>
+    <p class="hint" style="text-align:center;margin-top:8px">Version 0.2</p>
   </section>
 
   <!-- sticky save bar: shows only once an edit form has unsaved changes -->
@@ -10790,7 +10790,7 @@ const VIEWS={
     if(st==='choose')return {title:'Get paid',html:`${bar}<p class="gplead">Choose how players pay you for your games. This is your usual choice: each game can change it, and can offer both.</p>
       <div class="gpchoices" role="radiogroup" aria-label="How you get paid">
         <button type="button" class="gpchoice" role="radio" data-gpm="app" aria-checked="${v.m==='app'}"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payments <span class="gppill">Recommended</span></b><small>Players pay by card, Apple Pay or Google Pay when they join. Money goes to your bank automatically, and refunds and the waitlist are handled for you.</small></span><span class="gprad" aria-hidden="true"></span></button>
-        <button type="button" class="gpchoice" role="radio" data-gpm="bank" aria-checked="${v.m==='bank'}"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer to you</b><small>Players transfer to your PayID and you tick them off. No fees, but you check and chase payments yourself.</small></span><span class="gprad" aria-hidden="true"></span></button>
+        <button type="button" class="gpchoice" role="radio" data-gpm="bank" aria-checked="${v.m==='bank'}"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer to you</b><small>Players transfer to your PayID and you tick them off yourself.</small></span><span class="gprad" aria-hidden="true"></span></button>
       </div>
       <h2 class="sec">Fees for in-app payments</h2>
       <div class="feelines"><div><span>Service fee</span><b>Added when players pay</b></div><div><span>Players pay</span><b>Your price plus the service fee</b></div><div><span>You get</span><b>Your full price</b></div></div>
@@ -12302,7 +12302,7 @@ const DOCS={
     <h3>What we do</h3>
     <p>We help hosts post social games and help players reply, join a waitlist and see where they stand. We do not run the games, book the courts or supervise play. The host does that.</p>
     <h3>Turning up</h3>
-    <p>If you say you are in, the host has held a spot for you. Mark yourself out as soon as you know you cannot make it, so someone else can play. Hosts can remove players who repeatedly fail to turn up.</p>
+    <p>If you say you are in, the host has held a spot for you. Tap Can't make it as soon as you know, so someone else can play. Hosts can remove players who repeatedly fail to turn up.</p>
     <h3>Playing safely</h3>
     <p>You play at your own risk. Check that you are fit to play, and that the venue and the format suit you. We are not responsible for injuries, lost property or disputes between players.</p>
     <h3>Behaviour</h3>
@@ -13108,7 +13108,7 @@ function obRender(){
     <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
     <button class="link" style="align-self:flex-start;margin-top:8px" data-ob="usecode">Forgot it, or never set one? Email me a code</button>
     <div class="onb-foot"><button class="onb-skip" data-ob="signup">New to Campa? Sign up</button><div class="onb-nav"><button class="btn btn-secondary" data-ob="back">${obIcon(OBI.back)}Back</button><button class="btn btn-primary" data-ob="next">Sign in${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;
-  else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to sign you in. There is no password to remember or lose.'}</p>
+  else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.'}</p>
     <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="obEmailHint" aria-required="true"></label>
     <p class="hint" id="obEmailHint" role="status">Any email address works. We use it to sign you in and to send game reminders.</p>
     <p class="reqnote"><b>*</b> Required</p>
@@ -13119,7 +13119,7 @@ function obRender(){
     <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
     <p class="hint" id="obPwHint" role="status">At least 8 characters. A phrase you'll remember works well.</p>
     <div class="onb-foot">${next('Continue')}</div>`;
-  if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It signs you in, no password needed.'}</p>
+  if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It confirms it\u2019s you.'}</p>
     <div class="onb-code" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
     <div class="onb-foot">${next('Continue')}</div>`;
   if(key==='name') h=`<h1 id="onbTitle">Set up your profile</h1><p class="lead">Your name is what players see on games. Your handle is how a host invites the right you.</p>
@@ -13148,7 +13148,7 @@ function obRender(){
     <p class="lead">Three things you are agreeing to. The full Terms and Privacy Policy are linked below if you want them.</p>
     <ol class="tmrules">
       <li><span class="tmnum">1</span><span class="tmtxt"><b>You are 18 or over</b><span>${BRAND} is for adults. Juniors play through a parent or guardian's account.</span></span></li>
-      <li><span class="tmnum">2</span><span class="tmtxt"><b>Turn up, or say you can't</b><span>Mark yourself Out as soon as you know. The spot passes on and the game still fills. Repeated no-shows can get you removed by a host.</span></span></li>
+      <li><span class="tmnum">2</span><span class="tmtxt"><b>Turn up, or say you can't</b><span>Tap Can't make it as soon as you know. Your spot passes on and the game still fills. Repeated no-shows can get you removed from a game by its host.</span></span></li>
       <li><span class="tmnum">3</span><span class="tmtxt"><b>Your data stays yours</b><span>We collect the minimum to run a game, never sell it, and never read your messages. Delete your account any time and it goes with you.</span></span></li>
     </ol>
     <label class="tmagree${ob.terms?' on':''}">
@@ -14098,7 +14098,7 @@ const TOUR_STEPS=[
   /* Courts (15 Dec 2026): the live game's hosts build and share the court draw, and See more
      lists every player for them. Shown on the live app only, where the Courts section exists. */
   {host:true, liveOnly:true, sel:'#liveCourts', t:'Share courts and See more',
-   b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts not set yet. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
+   b:'On your game, under Courts, courts are sorted by level for you. Move anyone you like, then Share courts locks them and tells everyone going. Until then players see Courts coming soon. See more lists each player\u2019s level, payment, check-in and note, for hosts only.',
    cta:'Next',
    before(){stack=[];goTab('home');openGame((tourHostGame()||{id:TRIAL_GAME}).id);/* Opening a game goes back to its top a moment later, so scroll again after that (22 Dec 2026). */
      const n=tourAt;
