@@ -1760,6 +1760,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* The target rides above the dim under its own power, so it stays visible and tappable
    even where the measured hole does not land. */
 .tour-lift{position:relative;z-index:1210}
+#payPop.tour-nofoot #payFoot{display:none}
 /* The floating Map pill is positioned absolutely; keep it there while it is lifted. */
 .fpill.tour-lift{position:absolute}
 /* Every step moves on with Next, so the highlighted thing is for looking at, not tapping.
@@ -12223,6 +12224,8 @@ function openPay(g,mode){
       ${pass?`<button type="button" role="radio" data-pm="pass" aria-checked="true"><span class="pmic">${ico(g.sport,'i sm')}</span><span class="pmt"><b>Group pass</b><small>${pass.left} of ${pass.of} games left</small></span></button>`:''}
       <button type="button" role="radio" data-pm="credit" aria-checked="${!pass&&creditFor(g)>=total}" ${creditFor(g)<=0?'disabled':''}><span class="pmic">$</span><span class="pmt"><b>Campa credit</b><small>${money(creditFor(g))} available</small></span></button>
       <button type="button" role="radio" data-pm="apple" aria-checked="${!pass&&creditFor(g)<total}"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><span class="pmt"><b>Apple Pay</b><small>Face ID</small></span></button>
+      <!-- Google Pay shows beside Apple Pay in the demo, so both can be seen (Joseph Spanti, 24 Dec 2026). The live app shows only the phone's own wallet. -->
+      <button type="button" role="radio" data-pm="google" aria-checked="false"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span class="pmt"><b>Google Pay</b><small>Fingerprint or PIN</small></span></button>
       <button type="button" role="radio" data-pm="card" aria-checked="false"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span><span class="pmt"><b>${wallet.card||'Debit or credit card'}</b><small>${wallet.card?'Saved card':'Add a new card'}</small></span></button>
       ${p.bank?`<button type="button" role="radio" data-pm="payid" aria-checked="false"><span class="pmic"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg></span><span class="pmt"><b>Bank transfer</b><small>PayID to the host. Your spot is held until they confirm it</small></span></button>`:''}
     </div>
@@ -12250,14 +12253,14 @@ function openPay(g,mode){
      (audit bug, fixed 7 Dec 2026). */
   let restPm='apple';
   const draw=()=>{const usePass=pm==='pass',useCredit=pm==='credit';const due=usePass?0:useCredit?Math.max(0,total-creditFor(g)):total;
-    const via=pm==='apple'?'Apple Pay':pm==='card'?(wallet.card||'New card'):pm==='payid'?'PayID':'';
+    const via=pm==='apple'?'Apple Pay':pm==='google'?'Google Pay':pm==='card'?(wallet.card||'New card'):pm==='payid'?'PayID':'';
     const rest=useCredit&&due>0,pr=document.getElementById('payRest');pr.classList.toggle('hidden',!rest);
-    if(rest)pr.innerHTML=`<p class="fsub">Pay the remaining ${money(due)} with</p><div class="restpm">${[['apple','Apple Pay'],['card',wallet.card||'New card']].map(([k,l])=>`<button type="button" role="radio" data-rpm="${k}" aria-checked="${restPm===k}">${esc(l)}</button>`).join('')}</div>`;
+    if(rest)pr.innerHTML=`<p class="fsub">Pay the remaining ${money(due)} with</p><div class="restpm">${[['apple','Apple Pay'],['google','Google Pay'],['card',wallet.card||'New card']].map(([k,l])=>`<button type="button" role="radio" data-rpm="${k}" aria-checked="${restPm===k}">${esc(l)}</button>`).join('')}</div>`;
     pr.querySelectorAll('[data-rpm]').forEach(x=>x.onclick=()=>{restPm=x.dataset.rpm;draw();});
     document.getElementById('payCard').classList.toggle('hidden',!((pm==='card'||(rest&&restPm==='card'))&&!wallet.card));
     document.getElementById('payId').classList.toggle('hidden',pm!=='payid');
     document.getElementById('payLines').innerHTML=usePass?`<div><span>Group pass</span><b>1 game</b></div><div><span>Passes left after</span><b>${pass.left-1} of ${pass.of}</b></div><div class="tot"><span>To pay</span><b>$0</b></div>`
-      :`<div><span>${p.mode==='split'?'Your share':'Game'}</span><b>${money(dueOf(g))}</b></div>${useCredit?`<div><span>Credit</span><b>−${money(Math.min(creditFor(g),total))}</b></div>${due>0?`<div><span>Rest on</span><b>${restPm==='apple'?'Apple Pay':esc(wallet.card||'New card')}</b></div>`:''}`:`<div><span>Paying with</span><b>${via}</b></div>`}<div class="tot"><span>Total</span><b>${money(due)}</b></div>`;
+      :`<div><span>${p.mode==='split'?'Your share':'Game'}</span><b>${money(dueOf(g))}</b></div>${useCredit?`<div><span>Credit</span><b>−${money(Math.min(creditFor(g),total))}</b></div>${due>0?`<div><span>Rest on</span><b>${restPm==='apple'?'Apple Pay':restPm==='google'?'Google Pay':esc(wallet.card||'New card')}</b></div>`:''}`:`<div><span>Paying with</span><b>${via}</b></div>`}<div class="tot"><span>Total</span><b>${money(due)}</b></div>`;
     document.getElementById('payGo').textContent=usePass?'Use 1 pass and join':due===0?'Join with credit':pm==='payid'?`I've sent ${money(due)}`:`Pay ${money(due)} and join`;
     return {due,usePass,useCredit};};
   b.querySelectorAll('[data-pm]').forEach(x=>x.onclick=()=>{pm=x.dataset.pm;b.querySelectorAll('[data-pm]').forEach(y=>y.setAttribute('aria-checked',y===x));draw();});
@@ -14096,7 +14099,7 @@ function tourPayOpen(g){const was=PAY[g.id];try{PAY[g.id]={mode:'fixed',amt:payO
     :`<div><span>Game</span><b>${money(amt)}</b></div><div><span>Service fee</span><b>${money(Math.round(amt*6.65+30)/100)}</b></div><div class="tot"><span>Total</span><b>${money(amt+Math.round(amt*6.65+30)/100)}</b></div>`;
   if(go)go.textContent=bank?`I've sent ${money(amt)}`:`Pay ${money(amt+Math.round(amt*6.65+30)/100)} and join`;
   if(h)h.textContent="Can't make it? Drop out at least 24 hours before and what you paid comes back as Campa credit.";}
-function tourPayShut(){if(!tourPaid)return;tourPaid=false;document.getElementById('payPop').inert=false;closePay();}
+function tourPayShut(){document.getElementById('payPop')?.classList.remove('tour-nofoot');if(!tourPaid)return;tourPaid=false;document.getElementById('payPop').inert=false;closePay();}
 /* Three small game cards, tags where they sit on the real card: open, playing, hosting (Joseph Spanti, 20 Dec 2026). */
 function tourKey(){const g=games.find(x=>!x.preview&&!x.cancelled&&!x.one&&!isPast(x)&&!isHost(x)&&x.mine!=='in');if(!g)return '';
   const c=(tag,l,on)=>`<div class="tkc${on?' on':''}"><div class="tkp">${pic(g)}${tag?`<span class="${on?'mk':''}">${on?TICK_SM:''}${tag}</span>`:''}</div><b>${l}</b></div>`;
@@ -14199,10 +14202,16 @@ const TOUR_STEPS=[
    b:'The pay screen shows the game, any service fee and the total before you pay anything.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
-  {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, t:'Choose how to pay',
-   b:'Pick card, Apple Pay, Google Pay or PayID, whichever the game takes. Bank transfer to the host\u2019s PayID has no service fee. You see the total before you pay.',
+  {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, keepScroll:true, t:'Choose how to pay',
+   b:'Pick whichever way the game takes. Bank transfer to the host\u2019s PayID has no service fee.',
    cta:'Next',
-   before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
+   before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);
+     /* The step before scrolls the sheet down to the total; start this one at the top, so all four ways to pay fit under the card on a small phone (24 Dec 2026). */
+     const pb=document.getElementById('payBody');if(pb)pb.scrollTop=0;
+     /* The pay button can't be tapped here and the step before shows it, so it steps aside to leave room for every way to pay. */
+     document.getElementById('payPop').classList.add('tour-nofoot');
+     /* The sheet slides in again here, so place the highlight once it has settled. */
+     const at=tourAt;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===at)tourPlace();},ms);}},
   {t:'If you can\u2019t make it',
    b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid usually comes back as Campa credit for your next game. Inside 24 hours, you get it back only if the game was full and someone from the waitlist takes your spot.',
    cta:'Next',
@@ -14275,6 +14284,7 @@ function tourStart(){clearOverlays();tourAt=-1;document.getElementById('tour').c
 function tourGo(i){
   if(i>=TOUR().length){tourEnd();toast('Tour finished.');return;}
   tourAt=i;const st=TOUR()[i];tourPayShut();tourGreenOff();tourEgNotesOff();
+  document.getElementById('payPop')?.classList.remove('tour-nofoot');
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
   const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
@@ -14296,7 +14306,7 @@ function tourGo(i){
   if(tel){/* Bring it into view before measuring, or the hole lands off screen. */
     const fr=(document.querySelector('.phone')||document.body).getBoundingClientRect();
     const r=tel.getBoundingClientRect();
-    if((r.top<fr.top+80||r.bottom>fr.bottom-80)&&!tel.closest('#tabs'))tel.scrollIntoView({block:'center',behavior:'auto'});}
+    if((r.top<fr.top+80||r.bottom>fr.bottom-80)&&!tel.closest('#tabs')&&!st.keepScroll)tel.scrollIntoView({block:'center',behavior:'auto'});}
   document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
   if(st.tapOk&&tel){tel.classList.add('tour-tap');tourTapTarget=tel;}
   if(st.tap&&st.sel){const el=tel;

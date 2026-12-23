@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b204 · 24 Dec 2026
+
+- TRIAL: the demo's pay screen shows Google Pay beside Apple Pay. The live app still shows only the phone's own wallet.
+- TRIAL: in the walkthrough, the Choose how to pay step is shorter and starts at the top of the pay screen, so all four ways to pay show under the card, even on a small phone.
+
 ## trial-b203 · 24 Dec 2026
 
 - BOTH: in Manage game, the three circles under Collected (Spots left, To check, Waitlist) are light grey, so the green card leads.
