@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b196 · 24 Dec 2026
+
+- Organiser questions: the bank account box no longer asks for an email. Joseph asks for it in the WhatsApp message instead.
+
 ## trial-b195 · 24 Dec 2026
 
 - Organiser questions: the setup question now asks whose bank account the night's money goes into and the email they'll sign up with, in its own box. Get paid asks for PayID and card payments. Every question that sends hosts into the app has an apricot "Real, not a test" note to stay in their test game, because payments are live.
