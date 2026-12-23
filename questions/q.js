@@ -12,7 +12,7 @@
   /* ---------------------------------------------------------------- Questions */
   const PHOTO = "Got a photo or screenshot? Add it here, or text it to Joseph. It helps a lot.";
   const ORG = [
-    { s: "You and your groups", id: "setup", q: "Sketch your setup for me: which nights run, who runs each one, who collects the money, and who takes over when someone is away?", h: "Is there a hierarchy (a lead organiser, an organiser for each night, helpers)? Who has the final say on rules, prices and new nights?", photo: "A photo of a hand sketch is perfect. Add it here, or text it to Joseph." },
+    { s: "You and your groups", id: "setup", q: "Sketch your setup for me: which nights run, who runs each one, whose bank account the money goes into, and who takes over when someone is away?", h: "Is there a hierarchy (a lead organiser, an organiser for each night, helpers)? Who has the final say on rules, prices and new nights?", ask: "Whose bank account should your night's money go into on Campa, and what email will you sign up with? If it's someone else's account, add their name and email too, so I can set them up to get paid.", askField: "Bank account holder and emails…", photo: "A photo of a hand sketch is perfect. Add it here, or text it to Joseph." },
     { s: "You and your groups", id: "players", q: "Roughly how many players come in a month, and how many are regulars?", h: "Do people play more than one night?" },
     { s: "Your game week", id: "week", q: "Take last week's night. List every step from first thinking about it to getting home, and star the ones you'd happily never do again.", h: "Roughly how long each took, and what you used: notes, spreadsheet, group chat, bank app.", photo: PHOTO },
     { s: "Getting players in", id: "waitlist", q: "In this scenario, a game is full and a number of people have joined the waiting list. Then a spot opens up. Who should get it?", t: "choice", o: ["Whoever joined the waitlist first", "Everyone on the waitlist is told, first to claim it", "Not sure"], h: "Some people may have changed plans or forgotten by then.", more: "Anything to add?" },
@@ -25,10 +25,10 @@
     { s: "On the night", id: "on_the_spot", q: "When a night might not go ahead, because not enough players sign up, it rains, or people are late or don't show, what do you do, and how do you let everyone know?", h: "Should Campa cancel a game by itself if too few sign up? If so, how many players, and how long before the start?" },
     { s: "On the night", id: "competition", q: "Would your players be interested in tournaments or competition play?", h: "Have you had any feedback from players either way?", t: "choice", o: ["Yes, now and then", "Maybe", "No, keep it purely social"], more: "Have players said they want more competition, or that they like it relaxed and casual?" },
     { s: "Messages and alerts", id: "phone_alerts", q: "Which alerts should go to your players' phones?", h: "The rest would still show in Campa, under Alerts.", t: "multi", o: ["The game is cancelled or moved", "A spot opens and they're on the waitlist", "Delays on the day", "Their court or partner changes", "A reminder before the game", "A reminder to pay", "New games they can book", "New messages in the game chat", "All of the above"], ask: "Do your regular group messages help remind people to book? Which alerts would annoy them?", more: "Type your answer here…" },
-    { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", h: "Home shows three kinds of games:", kinds: ["live", "test", "preview"], sign: "Not signed up yet? Tap Get started and use the email you gave Joseph. That's what makes you a host, so your test game shows.", link: "https://app.campasport.com.au" },
-    { s: "Trying Campa", id: "get_paid", q: "In the app, go to Settings, then Get paid, and add your PayID. Was anything unclear?", h: "Only you can add it. It's where players send your money when they pay by bank transfer." },
-    { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Practise in your Sunday test game", card: "/img/q/test-sunday.jpg", cardAlt: "The Sunday test game card, marked TEST ONLY", cap: "Find this card on Home, under Test games. Only hosts can see it.", link: "https://app.campasport.com.au/?game=3001", linkText: "Open your Sunday test game", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "How did it go? What felt easy, and what felt slow or confusing?" },
-    { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Practise in your Wednesday test game", card: "/img/q/test-wednesday.jpg", cardAlt: "The Wednesday test game card, marked TEST ONLY", cap: "Find this card on Home, under Test games. Only hosts can see it.", link: "https://app.campasport.com.au/?game=3002", linkText: "Open your Wednesday test game", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "How did it go? What felt easy, and what felt slow or confusing?" },
+    { s: "Trying Campa", id: "try_player", q: "Open app.campasport.com.au and have a look around. What did you like, and what didn't you like?", h: "Home shows three kinds of games:", kinds: ["live", "test", "preview"], sign: "Not signed up yet? Tap Get started and use the email you gave Joseph. That's what makes you a host, so your test game shows.", warn: "Only try things in your test game. The live games are real: joining one takes real money, and changes reach real players.", link: "https://app.campasport.com.au" },
+    { s: "Trying Campa", id: "get_paid", q: "In the app, go to Settings, then Get paid, and set up your PayID and card payments. Was anything unclear?", h: "Only you can add these. PayID is where players send money by bank transfer. Card, Apple Pay and Google Pay money is paid into your bank account every Monday.", warn: "This is where your players' money goes. If your night's money goes into someone else's account, skip this and I'll set them up instead." },
+    { s: "Trying Campa", id: "try_host_sun", only: "james", q: "Practise in your Sunday test game", card: "/img/q/test-sunday.jpg", cardAlt: "The Sunday test game card, marked TEST ONLY", cap: "Find this card on Home, under Test games. Only hosts can see it.", link: "https://app.campasport.com.au/?game=3001", linkText: "Open your Sunday test game", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", warn: "Stay in this test game. Your live Sunday game is real: changes there reach real players, and joining it takes real money.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "How did it go? What felt easy, and what felt slow or confusing?" },
+    { s: "Trying Campa", id: "try_host_wed", only: "cameron", q: "Practise in your Wednesday test game", card: "/img/q/test-wednesday.jpg", cardAlt: "The Wednesday test game card, marked TEST ONLY", cap: "Find this card on Home, under Test games. Only hosts can see it.", link: "https://app.campasport.com.au/?game=3002", linkText: "Open your Wednesday test game", sign: "If Campa asks, sign up or sign in first. Your test game opens straight after.", h: "Tap anything you like. The players are samples, no money moves and nothing is saved, so you can't break it.", warn: "Stay in this test game. Your live Wednesday game is real: changes there reach real players, and joining it takes real money.", tasks: ["Mark a few people paid", "Build the courts and move players around", "Share the courts"], after: "How did it go? What felt easy, and what felt slow or confusing?" },
     { s: "Trying Campa", id: "features", q: "Campa already does all of these. Which would help your nights most?", t: "multi", o: ["Court map showing each player's partner and opponents", "Quick notes to the organiser (“Running late”, “Need a racquet”)", "Check-in on the night", "Singles partner posts", "Automatic credit for drop-outs", "Co-hosts", "Repeat a game every week"], more: "Any extras that would help?" },
     { s: "Trying Campa", id: "switch", q: "Have you tried other apps or tools for this, and are there any apps or brands you love? What would make your group switch fully to Campa, and what would stop you?", h: "What do you like about them?", photo: "Screenshots welcome. Add them here, or text them to Joseph." },
     { s: "Sunday set-up", id: "sun_cohosts", only: "james", q: "Who else should be a co-host for Sunday, able to mark payments and share courts?", h: "If they're happy to share it, add the email they'll sign up with, and I'll set them up the same way as you." },
@@ -55,7 +55,7 @@
   ];
   /* The three headings on TRIAL's Home, in the app's own order and words (Joseph Spanti, 21 Dec 2026) */
   const KINDS = {
-    live: ["Live games", "The real January nights. Players book and pay for these."],
+    live: ["Live games", "The real January nights. Players book and pay real money for these, so look but don't join or change them."],
     test: ["Test games", "Just for you and the other hosts. This is where you try things out and get used to the app. Nothing in them is real."],
     preview: ["Preview games", "Examples of the group's other nights, so you can picture the whole week on Campa. Nobody can join them."],
   };
@@ -79,7 +79,7 @@
     list.push({ k: "review" }, { k: "done" });
     return list;
   }
-  const answered = (q) => { const v = st.a[q.id]; if (!v) return false; if (v.f && v.f.length) return true; if (Array.isArray(v.c)) return v.c.length > 0 || !!(v.t && v.t.trim()); return !!((v.c && v.c.length) || (v.t && v.t.trim())); };
+  const answered = (q) => { const v = st.a[q.id]; if (!v) return false; if (v.f && v.f.length) return true; if (v.e && v.e.trim()) return true; if (Array.isArray(v.c)) return v.c.length > 0 || !!(v.t && v.t.trim()); return !!((v.c && v.c.length) || (v.t && v.t.trim())); };
 
   /* ------------------------------------------------------------------ Render */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -160,6 +160,8 @@
       ${q.more ? `<textarea class="field" id="more" rows="1" placeholder="${esc(q.more)}">${esc(v.t || "")}</textarea>` : ""}`;
     } else {
       input = `<textarea class="field" id="txt" rows="1" placeholder="Type your answer here…">${esc(v.t || "")}</textarea>`;
+      /* Bank account and email (Joseph Spanti, 24 Dec 2026): its own box, sent as its own answer. */
+      if (q.askField) input += `<p class="lead ask" id="ask">${esc(q.ask)}</p><textarea class="field" id="txt2" rows="1" aria-labelledby="ask" placeholder="${esc(q.askField)}">${esc(v.e || "")}</textarea>`;
     }
     const last = qi === list.length - 1;
     return `<div class="qwrap"><div class="qbody">
@@ -171,6 +173,7 @@
       <figure class="tcard"><img src="${q.card}" alt="${esc(q.cardAlt || "")}" width="631" height="490"><figcaption>${esc(q.cap || "")}</figcaption></figure>` : ""}
       ${q.h ? `<p class="lead">${esc(q.h)}</p>` : ""}
       ${q.kinds ? `<dl class="kinds">${q.kinds.map((k) => `<div${k === "test" ? ' class="on"' : ""}><dt>${esc(KINDS[k][0])}</dt><dd>${esc(KINDS[k][1])}</dd></div>`).join("")}</dl>` : ""}
+      ${q.warn ? `<p class="warn" role="note"><b>Real, not a test.</b> ${esc(q.warn)}</p>` : ""}
       ${q.tasks ? `<p class="lead">Things to try:</p><ol class="tasks">${q.tasks.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
       ${q.after ? `<p class="lead${q.card ? " ask" : ""}">${esc(q.after)}</p>` : ""}
       ${q.sign && !q.card ? `<p class="hint">${esc(q.sign)}</p>` : ""}
@@ -290,7 +293,8 @@
       $("#next").onclick = nextStep;
     }
     if (step.k === "q") {
-      const q = step.q, t = $("#txt"), more = $("#more");
+      const q = step.q, t = $("#txt"), more = $("#more"), t2 = $("#txt2");
+      if (t2) { grow(t2); t2.oninput = () => { grow(t2); setAns(q.id, { e: t2.value }); refreshSkip(q); }; }
       [t, more].forEach((el) => { if (!el) return; grow(el); el.oninput = () => { grow(el); setAns(q.id, { t: el.value }); refreshSkip(q); }; });
       const upf = $("#upf"); if (upf) upf.onchange = () => { if (upf.files && upf.files.length) upload(q, upf.files); };
       document.querySelectorAll("[data-upx]").forEach((b) => b.onclick = () => { const f = ((st.a[q.id] || {}).f || []).slice(); f.splice(+b.dataset.upx, 1); setAns(q.id, { f }); render(); refreshSkip(q); });
@@ -330,7 +334,9 @@
   async function send() {
     if (sending) return; sending = true;
     const b = $("#send"), err = $("#err"); b.innerHTML = 'Sending<span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span>'; b.disabled = true; err.innerHTML = "";
-    const answers = qs().filter(answered).map((q) => { const v = st.a[q.id]; return { id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null, files: (v.f || []).map((x) => x.p) }; });
+    const answers = qs().filter(answered).flatMap((q) => { const v = st.a[q.id], out = [{ id: q.id, section: q.s, question: q.q, choice: v.c || null, text: (v.t || "").trim() || null, files: (v.f || []).map((x) => x.p) }];
+      if (q.askField && v.e && v.e.trim()) out.push({ id: q.id + "_money", section: q.s, question: q.ask, choice: null, text: v.e.trim(), files: [] });
+      return out; });
     const who = (WHO.find((w) => w.v === st.who) || {}).l || null;
     try {
       if (!CFG.supabaseUrl || !CFG.supabasePublishableKey) throw new Error("not_configured");

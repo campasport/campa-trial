@@ -142,6 +142,9 @@ textarea.field{min-height:52px;overflow:hidden}
 .facts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 0 0;font-size:14px;color:var(--soft)}
 .facts span{display:flex;align-items:center;gap:6px}
 .facts svg{width:16px;height:16px;color:var(--mint)}
+/* Real, not a test (Joseph Spanti, 24 Dec 2026): apricot, like the app's warn toast. */
+.warn{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#FFF6EB;border:1px solid #FFB866;color:#021E19;font-size:15px;line-height:22px}
+.warn b{font-weight:600}
 .resume{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--fill-on);color:var(--ink);font-size:14px;line-height:20px}
 .done-ico{width:72px;height:72px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:0 0 22px}
 .done-ico svg{width:36px;height:36px;color:var(--mint-ink)}
