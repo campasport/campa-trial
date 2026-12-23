@@ -1781,7 +1781,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tkc{padding:4px 4px 8px;border-radius:12px;background:var(--bg-secondary);box-shadow:inset 0 0 0 1px var(--border-secondary);text-align:center}
 .tkc.on{background:var(--bg-brand-soft);box-shadow:inset 0 0 0 1px var(--green-100)}
 .tkp{position:relative;height:56px;border-radius:8px;overflow:hidden;background:var(--grey-100)}.tkp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tkp>span:last-child{position:absolute;left:4px;top:4px;z-index:2;display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.88);color:var(--text-strong);font:600 12px/16px var(--body)}
+.tkp>span:last-child:not(.shade){position:absolute;left:4px;top:4px;z-index:2;display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.88);color:var(--text-strong);font:600 12px/16px var(--body)}
 .tkp>span.mk:last-child{background:var(--bg-brand-solid);color:var(--text-on-brand)}.tkp span svg{width:12px;height:12px;stroke:currentColor}
 .tkc b{display:block;margin-top:6px;font:600 12px/16px var(--body);color:var(--text-strong)}
 .tourfoot{display:flex;align-items:center;gap:12px;margin-top:18px}
@@ -14031,7 +14031,9 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
         ['Pickleball Social','Pickleball Beginners'].forEach(n=>{const g=groups.find(x=>x.name===n);if(g)g.community='demo-mine';});}
       commPromptOff=true;openComm.add('demo-mine');goTab('groups');document.querySelector('[data-pane="g-mine"]')?.click();renderGroups();
       setTimeout(()=>document.querySelector('.comm[data-comm="demo-mine"]')?.scrollIntoView({block:'start'}),300);},
-    alerts:openAlertAsk,'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
+    alerts:openAlertAsk,
+    /* Links that open the walkthrough straight away, as a player or as a host (Joseph Spanti, 24 Dec 2026). */
+    tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
   const want=new URLSearchParams(location.search).get('screen')||(location.hash.match(/screen=([\w-]+)/)||[])[1];
   if(DEEPLINK[want]){setTimeout(DEEPLINK[want],120);return;}
   /* ONB_MODE: 'always' opens sign-up on every load (the demo link), 'never' skips it
@@ -14091,8 +14093,9 @@ function tourPayOpen(g){const was=PAY[g.id];try{PAY[g.id]={mode:'fixed',amt:payO
 function tourPayShut(){if(!tourPaid)return;tourPaid=false;document.getElementById('payPop').inert=false;closePay();}
 /* Three small game cards, tags where they sit on the real card: open, playing, hosting (Joseph Spanti, 20 Dec 2026). */
 function tourKey(){const g=games.find(x=>!x.preview&&!x.cancelled&&!x.one&&!isPast(x)&&!isHost(x)&&x.mine!=='in');if(!g)return '';
-  const c=(tag,l,on)=>`<div class="tkc${on?' on':''}"><div class="tkp">${pic(g)}<span class="${on?'mk':''}">${on?TICK_SM:''}${tag}</span></div><b>${l}</b></div>`;
-  return `<div class="tkey" aria-hidden="true">${c(payOf(g).mode==='free'?'Free':money(dueOf(g)),'Open to join',false)}${c('Playing','You are in',true)}${c('Hosting','You run it',true)}</div>`;}
+  const c=(tag,l,on)=>`<div class="tkc${on?' on':''}"><div class="tkp">${pic(g)}${tag?`<span class="${on?'mk':''}">${on?TICK_SM:''}${tag}</span>`:''}</div><b>${l}</b></div>`;
+  /* The price is on the card's bottom right now, so the Open to join example has no tag on its photo (Joseph Spanti, 24 Dec 2026). */
+  return `<div class="tkey" aria-hidden="true">${c('','Open to join',false)}${c('Playing','You are in',true)}${c('Hosting','You run it',true)}</div>`;}
 /* Shows a real game card as it looks once you are playing, beside nothing else changing: the card itself is hidden, not edited,
    and comes back as soon as the step is left (Joseph Spanti, 20 Dec 2026). */
 let tourEg=null,tourEgCard=null,tourEgObs=null;
@@ -14144,7 +14147,7 @@ const TOUR_STEPS=[
    html(){const gm=tourGames();return tourTree([['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null],['game',gm[0]||'Sunday Social Tennis',2,!gm[1],null]].concat(gm[1]?[['game',gm[1],2,true,null]]:[]));},
    b:'Every game belongs to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
    cta:'Next'},
-  {sel:'#tabs [data-tab="home"]', t:'Home is for finding games',
+  {sel:'#tabs [data-tab="home"]', show:true, t:'Home is for finding games',
    b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game to see the details, then join the group to play regularly, or just come along for one game.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
@@ -14325,7 +14328,10 @@ function tourPlace(){
   /* A wide target (a row, a card) gets a spotlight as wide as the tour card below it,
      so the two line up (Joseph, 5 Dec 2026). */
   /* A bottom tab keeps to its own width, so the spotlight never touches the next tab's name (Joseph Spanti, 20 Dec 2026). */
-  if(el.closest('#tabs')){const tp=5;x=Math.max(0,r.left-tp);w=Math.min(W-x,r.width+tp*2);}   /* a little room either side of the name (21 Dec 2026) */
+  if(el.closest('#tabs')){const tp=5;x=Math.max(0,r.left-tp);w=Math.min(W-x,r.width+tp*2);}
+  /* A tab or the Pay & play bar sits on the bottom bar: the highlight starts at the bar's top line, never above it (Joseph Spanti, 24 Dec 2026). */
+  const bar=el.closest('#tabs')||el.closest('#rsvpBar');
+  if(bar){const bt=bar.getBoundingClientRect().top-fb.top,bot=y+hh;if(y<bt){y=bt;hh=Math.max(0,bot-y);}}   /* a little room either side of the name (21 Dec 2026) */
   if(r.width>W*0.6){const cw=Math.min(W-32,400),cx0=(W-cw)/2;if(cw>w){x=cx0;w=cw;}}
   panels[0].classList.remove('dim');
   panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${y}px`;
@@ -14333,6 +14339,8 @@ function tourPlace(){
   panels[2].style.cssText=`left:0;top:${y}px;width:${x}px;height:${hh}px`;
   panels[3].style.cssText=`left:${x+w}px;top:${y}px;width:${Math.max(0,W-x-w)}px;height:${hh}px`;
   ring.classList.remove('off');
+  /* Only the card's buttons work: the highlight itself catches taps, so nothing under it opens (Joseph Spanti, 24 Dec 2026). */
+  ring.style.pointerEvents=st.tapOk?'none':'auto';
   /* Steps that need a tap get a pulsing green outline (Joseph, 5 Dec 2026). */
   ring.classList.toggle('pulse',!!st.tap);
   ring.classList.toggle('lite',!!(st.show||st.lite));
@@ -14340,7 +14348,7 @@ function tourPlace(){
      than a white square cut out of the header. */
   const br=parseFloat(getComputedStyle(el).borderRadius)||0;
   const rad=br>=Math.min(r.width,r.height)/2-1 ? '999px' : (br+pad)+'px'; /* follows a pill button's shape, never an oval (Joseph Spanti, 20 Dec 2026) */
-  ring.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${rad}`;
+  ring.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${rad};pointer-events:${st.tapOk?'none':'auto'}`;
   /* The spotlight always stays on. Removing the dim when a hit test failed is what left the
      tour with no highlight on iPhone, where that test is unreliable inside the preview frame.
      If the target really can't be tapped, a Continue button appears so nobody is stuck. */

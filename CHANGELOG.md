@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b200 · 24 Dec 2026
+
+- TRIAL: in the walkthrough, the Home tab and Pay & play highlights start at the bottom bar's top line instead of sitting above it.
+- TRIAL: the walkthrough's Open to join example has no price tag, because the price is on the card's bottom right now.
+- TRIAL: during the walkthrough only the card's buttons work. Tapping the highlighted item, such as Map, does nothing.
+- TRIAL: two links open the walkthrough straight away in the demo: ?demo&screen=tour (player) and ?demo&screen=tour-host (host).
+
 ## trial-b199 · 24 Dec 2026
 
 - TRIAL: Your profile starts with your banner and round photo, each with a camera, as in MAIN, then your sports, then the rest. The separate Cover photo section is gone; the banner camera opens the same choices.
