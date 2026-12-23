@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- BOTH: design audit fixes Joseph answered on 23 Dec. Host instead of Organiser everywhere players read it; even space either side of the dot in "4 going · 8 spots left"; played games drop Full and the waitlist note; a host not playing a full game sees the Hosting bar, never Join waitlist; "Message all players" in every host menu; "Courts coming soon"; Hosting stats says your stats start after your first game; fee breakdowns show cents ($15.00); test games paid to Cameron and James; Get paid wording; long choices end in …; number boxes typed with no arrows; Social / Mixed / Competitive as a segmented control; distance 5 to 100 km; Your profile without Edit and Preview tabs; "Version 0.2"; sign-up code wording; terms point 2 reworded.
+
 ## trial-b182 · 23 Dec 2026
 
 - BOTH: one focus style for every field you type in (form fields, code boxes, message boxes, search bars, the handle field and the New game title): a 2px green line with a soft green glow. Errors show the same in red.
