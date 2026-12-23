@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b194 · 24 Dec 2026
+
+- BOTH: in Players, the Paid tag sits on the right where Confirm is, lined up with it. Not received stays as a tag after how they paid, because Confirm still shows.
+
 ## trial-b193 · 24 Dec 2026
 
 - BOTH: in Players, Paid is a small green rectangle tag after how they paid, like Recommended in People. Not received is the same tag in apricot. MAIN's big Paid pill is gone (undo a transfer from the ⋮ menu).
