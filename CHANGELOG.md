@@ -4,6 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b181 · 23 Dec 2026
+
+- BOTH: Calendar days with no games show just the date, without "No games".
+- BOTH: game page maps use the same teardrop pin as the area maps.
+- BOTH: on sign-in and sign-up steps, Back and Continue ride on top of the iPhone keyboard.
+- BOTH: a search field at the top of a pop-up (Where is it?) no longer has its focus ring cut off.
+- TRIAL: live games' courts buttons are one row of round buttons (Edit courts, Court map, Share courts), like the TEST games; Rebuild by level shows below only after a host moves players.
+
 ## trial-b180 · 23 Dec 2026
 
 - BOTH: a little more space between Collected and the amount in Manage game.

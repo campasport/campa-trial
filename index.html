@@ -474,6 +474,8 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
    text input alone, and those buttons carry their own ring below. */
 .search input:focus,.search input:focus-visible{outline:none}
 .search:has(input:focus-visible){border-color:var(--green-500);box-shadow:0 0 0 2px var(--green-500)}
+/* A search field at the very top of a scrolling pop-up keeps room for its focus ring, which was clipped (Joseph Spanti, 23 Dec 2026). */
+:is(#shareBody,.popbody)>.search:first-child{margin-top:3px!important}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-control);background:var(--bg-primary);border-radius:var(--radius-full);height:var(--btn-sm);padding:0 12px;font-size:var(--text-sm);font-weight:600;cursor:pointer}
@@ -1000,6 +1002,9 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
    pop-up or chat sheet that's being typed in sits above it while it's open (Joseph Spanti, 23 Dec 2026). */
 .phone.kbup :is(.share-pop,.sheet):not(.hidden){bottom:var(--kb,0px);max-height:calc(100% - var(--kb,0px) - 12px)}
 .phone.kbup .share-pop:not(.hidden){padding-bottom:16px}
+/* Sign-in and sign-up steps: the page stops at the top of the keyboard, so Back and Continue ride on it
+   (Joseph Spanti, 23 Dec 2026, option A, as the Message pop-up does). */
+.phone.kbup .onb{bottom:var(--kb,0px);box-shadow:0 0 0 100vmax var(--bg-primary)} /* the shadow keeps the screen behind hidden under the keyboard */
 #sportPickBg{z-index:12}
 #sportPickPop{z-index:13}
 /* ---- Overlay headers: one pattern for every popup ----
@@ -3937,6 +3942,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 #detail .vcopy{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;flex:none;border:0;background:none;padding:0;border-radius:50%;color:var(--action);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #detail .vcopy:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 #detail .dmap .dpin{background:var(--green-800)} /* dark green so the pin never blends into the green Chat button (Joseph Spanti, 19 Dec 2026) */
+#detail .dmap .dpin{width:34px;height:38px;margin:-38px 0 0 -17px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 38'%3E%3Cpath d='M31 15c0 10.5-14 21-14 21S3 25.5 3 15a14 14 0 0 1 28 0Z' fill='%230E322B' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='15' r='5.25' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}#detail .dmap .dpin .di{display:none} /* the same teardrop as the area maps, tip on the venue (Joseph Spanti, 23 Dec 2026, option A) */
 #detail .dexp{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--text-primary);box-shadow:0 2px 8px rgba(2,30,25,.18);pointer-events:none}
 #detail .dplace{margin:14px 0 0}
 #detail .dplace b{display:block;font-size:var(--text-md);line-height:22px;font-weight:600}
@@ -11169,7 +11175,7 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
    that much. Only while a text box inside one has focus (Joseph Spanti, 23 Dec 2026, BOTH). */
 (function(){const vv=window.visualViewport;if(!vv)return;let raf=0;
   const fit=()=>{raf=0;const ph=document.querySelector('.phone');if(!ph)return;const a=document.activeElement;
-    const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet');
+    const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet,.onb');
     const kb=typing?Math.max(0,Math.round(ph.getBoundingClientRect().bottom-(vv.offsetTop+vv.height))):0;
     ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);};
   const q=()=>{if(!raf)raf=requestAnimationFrame(fit);};
@@ -11418,7 +11424,7 @@ function renderCalendar(){
   const card=g=>`<div class="list calcard${g.mine||hostsIt(g)?' mine':''}${g.mine==='in'&&iPending(g)?' pend':''}">${gameCardSmall(g)}</div>`;
   const dayBlock=k=>{const dt=at(k),gs=gamesOn(dt);if(!gs.length&&!week)return '';
     return `<p class="dayhead" data-dayk="${k}">${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}${k===dayKey(TODAY_D)?' · Today':''}</p>`
-      +(gs.length?gs.filter(g=>isYours(g)).concat(gs.filter(g=>!isYours(g))).map(card).join(''):'<p class="cnone">No games</p>');};
+      +(gs.length?gs.filter(g=>isYours(g)).concat(gs.filter(g=>!isYours(g))).map(card).join(''):'');}; /* an empty day keeps its date and nothing else (Joseph Spanti, 23 Dec 2026, option A) */
   if(daysToShow.some(k=>gamesOn(at(k)).length))html=daysToShow.map(dayBlock).join('');
   list.innerHTML=html||emptyState(EI.cal,'No games in this period','Try another week, or change the sport in the filter.');
   {const sc=document.getElementById('tab-calendar');if(sc&&!sc._spy){sc._spy=1;sc.addEventListener('scroll',()=>requestAnimationFrame(calSpy),{passive:true});}}

@@ -1182,11 +1182,18 @@ window.addEventListener("load", function () {
       if (d) h += teamsBlock(d, ag, true);
       else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? "This game is over." : `${n} of 4 players going. Courts show here once 4 are in, already sorted by level.`}</span></div></div>`;
       h += `<div class="lcbtns">`;
+      /* One row of round buttons, as on the TEST games: Edit courts, Court map, then Share on the right in the dark
+         circle until the courts are shared, and again when they change. Rebuild by level sits below only once the host
+         has moved someone (Joseph Spanti, 23 Dec 2026, option A). */
       if (d) {
-        if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button>`;
-        else if (chg) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share changes</button>`;
-        h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">${SPARKI}Edit courts</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div><p class="lchint">Edit courts lets you ask Campa to rearrange them, or drag players to swap.</p>`;
-        if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild">Rebuild by level</button>`;
+        const ci = (p) => `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
+        const cb = (id, cls, p, label) => `<button type="button" class="cbb${cls}" id="${id}">${ci(p)}<span>${label}</span></button>`;
+        h += `<div class="cbrow">`
+          + cb("lcEdit", "", '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>', "Edit courts")
+          + cb("lcMap", "", '<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>', "Court map")
+          + (!sh || chg ? cb("lcShare", " pri", '<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>', chg && sh ? "Share changes" : "Share courts") : "")
+          + `</div>`;
+        if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild" style="margin-top:12px">Rebuild by level</button>`;
       }
       h += `</div>`;
       /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
