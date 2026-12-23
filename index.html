@@ -4923,6 +4923,12 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 
 /* Paid sits on the right, where Confirm was, as a small tag (Joseph Spanti, 24 Dec 2026). */
 .hmpl>.ptag,.lhrow>.ptag{margin:0;flex:none;height:24px;padding:0 8px}
+
+/* Fields with an icon or a clear button inside: only the outer box shows the focus line and glow, never a second box
+   around the text (Joseph Spanti, 24 Dec 2026). */
+:is(.search,.unwrap,.ainp,.ftitle,.kprow,.frow,.lfield) :is(input,textarea,select):focus,
+:is(.search,.unwrap,.ainp,.ftitle,.kprow,.frow,.lfield) :is(input,textarea,select):focus-visible{box-shadow:none!important;outline:none!important;border-color:transparent}
+.lfield:focus-within{border:1px solid var(--green-500);padding:0 6px 0 16px;box-shadow:var(--focus-field)}
 </style>
 </head>
 <body>
