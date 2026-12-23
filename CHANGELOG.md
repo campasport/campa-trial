@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b192 · 24 Dec 2026
+
+- BOTH: Players pop-up: a little more room under the search bar. A player's ⋮ menu slides in from the right, and Back slides the list in from the left.
+- TRIAL: in Players, Waiting can be tapped and shows the waitlist in order (1st, 2nd, 3rd on the waitlist). In shows only people who are in.
+
 ## trial-b191 · 24 Dec 2026
 
 - Card, Apple Pay and Google Pay now take real payments (Stripe live).
