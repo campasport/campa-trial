@@ -110,7 +110,7 @@ window.addEventListener("load", function () {
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
-  let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
+  let myCredit = 0, hostFirst = "the host", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
   const inGame = {}, bookedAt = {}; let liveGroup = null; // who is in each live game, when you joined, and the group, for the chats (21 Dec 2026)
@@ -1172,7 +1172,7 @@ window.addEventListener("load", function () {
         h += teamsBlock(d, ag, false);
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
       }
-      h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the organiser</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
+      h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the host</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
     } else {
       const n = going().length, chg = changedSinceShare();
       const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
@@ -1272,9 +1272,9 @@ window.addEventListener("load", function () {
     });
     sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
     if ($("lcNote")) $("lcNote").onclick = () => {
-      const t = prompt("Note to the organiser (only the hosts see it). Leave empty to remove it.", myNote || "");
+      const t = prompt("Note to the host (only the hosts see it). Leave empty to remove it.", myNote || "");
       if (t === null) return;
-      act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the organiser." : "Note removed.");
+      act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the host." : "Note removed.");
     };
     const more = $("lcMore"); if (more) more.ontoggle = () => { if (more.open) sessionStorage.setItem("lcMoreOpen", "1"); else sessionStorage.removeItem("lcMoreOpen"); };
     /* Hosts can remove a player (Joseph, 15 Dec 2026): someone who joined and never paid, a

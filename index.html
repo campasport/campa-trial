@@ -544,7 +544,7 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 .gcard .gtxt span{display:block;font-size:var(--text-xs);color:var(--text-tertiary);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ecard h3{font-family:var(--display);font-size:var(--text-xl);margin:12px 0 3px;line-height:1.2}/* 20px: once the when/where/price line went up to 16px the 18px title stopped leading the card (Joseph, 8 Dec 2026). *//* 18px. Tried at 20px and brought back down: at 18 the title sits
    comfortably against the caps meta line beneath it rather than crowding it,
-   and the two-line clamp still catches anything longer an organiser writes. */
+   and the two-line clamp still catches anything longer a host writes. */
 /* The deciding facts: when, where, how much. They were set smaller than the blurb
    underneath them, which put the nice-to-have above the thing people choose on
    (Joseph, 8 Dec 2026). Now a step larger, and the blurb steps back a shade. */
@@ -1646,7 +1646,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .grules[open] .rules{margin-top:8px}
 .sheetopt.danger{color:var(--alert)}.sheetopt svg{flex:0 0 auto}
 /* Built like the Going tag, a soft fill inside a visible outline, so the two read as a
-   pair. Deliberately not green: Organiser is a role, and green in this app means a
+   pair. Deliberately not green: Host is a role, and green in this app means a
    confirmed status, so a green outline here would say the wrong thing. */
 .badge-s.role{background:var(--grey-50);color:var(--grey-800);border-color:var(--grey-400)}
 .badge-s.new{background:var(--apricot-50);color:var(--apricot-900);border-color:var(--apricot-600)}
@@ -2471,7 +2471,7 @@ h2.sec + .hint{margin-top:0!important}
 .wd i span,.md i span{width:5px;height:5px;border-radius:50%}
 .wd i .dm,.md i .dm{background:var(--action)}
 .wd i .do,.md i .do{background:var(--grey-300)}
-/* Player rows: level and badges (First game, Organiser) share one line, wrapping only when needed */
+/* Player rows: level and badges (First game, Host) share one line, wrapping only when needed */
 .plvl{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .plvl > span:first-child{white-space:nowrap}
 /* Hosting: solid dark green tag, so your role stands out from Going (outlined) without a new colour meaning */
@@ -2780,7 +2780,7 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 /* Both sit on their own line rather than inside a sentence, so the inline exception
    in 2.5.8 does not cover them. */
 .orgname,.link.orggroup{min-height:24px;display:inline-flex;align-items:center}
-/* A flex row drops the space between "Organised by" and the name, so the gap puts it back. */
+/* A flex row drops the space between "Hosted by" and the name, so the gap puts it back. */
 .orgname{gap:4px}
 h2.sec .hint,#shareBody .cmlegend,#shareBody .cmlegend span{font-family:var(--body);font-weight:400;font-variation-settings:normal}
 /* "All" is only 21px wide as text. 24px is the minimum tap target. */
@@ -3033,7 +3033,7 @@ h3{font-family:var(--display);font-size:var(--text-md);font-weight:700;line-heig
 .ttabs .tind,.cats .tind{height:var(--tab-indicator-h);bottom:0}
 /* ---- Reorderable thumbnail strips ----
    Hold a thumbnail and drag it along the row to change the order. The first image is the
-   cover, so reordering is how an organiser chooses which one leads.
+   cover, so reordering is how a host chooses which one leads.
    Dragging alone would fail WCAG 2.2 2.5.7, which asks for a single-pointer path that
    needs no dragging, so a plain tap picks a thumbnail up and a second tap drops it where
    you want it. Arrow keys do the same from the keyboard. Three ways in, one behaviour. */
@@ -3299,7 +3299,7 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 .plr.shift .grip{fill:var(--fg-brand)}
 .plr.moving{position:relative;z-index:4}
 /* The bench. Reads as part of the court list, not a separate screen, because the
-   organiser is moving people between the two constantly. */
+   host is moving people between the two constantly. */
 .bench{margin-top:8px}
 .bench .courtlab{margin-bottom:4px}
 .benchrow{display:flex;flex-wrap:wrap;gap:4px;min-height:40px;align-content:flex-start;
@@ -3547,7 +3547,7 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .rsvp-bar.dropping .ptxt b{color:var(--red-900)}
 /* Payment pending is a state you sit in, not an action you take: you have sent the
-   transfer and you are waiting on the organiser. It was a small chip on a white bar,
+   transfer and you are waiting on the host. It was a small chip on a white bar,
    which read as a note rather than as where you stand. It now takes the whole bar, on
    the green confirmed state's construction, in apricot. The ring carries a timer rather
    than a tick because nothing has been confirmed yet.
@@ -3577,7 +3577,7 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
 .avatar.xxl.isvenue{font-size:var(--text-xl);border-radius:var(--radius-2xl);display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .orglbl{margin:16px 0 4px}
 /* "You're a member" on a group page (Joseph, 5 Dec 2026): your photo with a green tick,
-   laid out like the organiser line on a game. Tapping it opens Members. */
+   laid out like the host line on a game. Tapping it opens Members. */
 .memline{display:flex;align-items:center;gap:16px;width:100%;margin:16px 0 8px;padding:0;border:0;background:none;font:inherit;text-align:left;color:var(--text-primary);cursor:pointer}
 .memline .memav{position:relative;width:48px;height:48px;flex:none;overflow:visible;font-size:var(--text-md)}
 .memav .face{border-radius:50%}
@@ -3585,7 +3585,7 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
 .memtick svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .memtxt{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:var(--text-md);line-height:var(--lh-sm)}
 .memtxt>*{line-height:var(--lh-sm)}
-/* Same type as "You organise this game" on a game page. */
+/* Same type as "You host this game" on a game page. */
 .memtxt b{min-height:24px;display:inline-flex;align-items:center;font-weight:700;color:var(--fg-brand);text-decoration:underline;text-underline-offset:3px}#orgList > .orglbl:first-child{margin-top:8px}
 .onb-pill[hidden]{display:none!important}
 .rsvp-bar .ptxt b.hp{font-size:var(--text-md);white-space:nowrap}
@@ -3876,7 +3876,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .dragghost .gthumb{width:36px;height:36px}
 /* Group page title: same 26px title as game and venue pages (type consistency, 5 Dec 2026) */
 /* Group header, compact (Joseph, 6 Dec 2026, option A): your photo with a member tick sits
-   half over the banner; the facts are one line; organiser and community share a link line.
+   half over the banner; the facts are one line; host and community share a link line.
    Not a member: no photo, and the title moves up. */
 .gme{position:relative;height:0;z-index:3}
 .gmein{position:absolute;left:0;top:-48px;width:64px;height:64px}
@@ -3886,7 +3886,7 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .gsum.hasme > .gtitle{margin-top:44px!important}
 .gsum > .gtitle{margin-bottom:6px!important}
 /* The top of every page about one thing (Joseph Spanti, 21 Dec 2026): the name, then the line under it, look the same
-   on a game, venue, group, community and organiser page. The game page sets the style: narrow name, plain grey line. */
+   on a game, venue, group, community and host page. The game page sets the style: narrow name, plain grey line. */
 .gline{margin:0;font-size:var(--text-sm);color:var(--text-tertiary);line-height:var(--lh-sm)}
 .gline b{color:inherit;font-weight:400}
 .gorg{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--text-sm);color:var(--text-secondary);line-height:1.45}
@@ -4193,7 +4193,7 @@ h1,h2,h3,h4,.lead,.radios label,.sheet-head h2,.month,.detail-head .title,.badge
 #screen-game .detail-head .title{transition:opacity .18s ease}
 .detail-head .title.titlehid{opacity:0}
 
-/* Host line: "Organised by <name>" reads as one line that wraps, the group under it (7 Dec 2026). */
+/* Host line: "Hosted by <name>" reads as one line that wraps, the group under it (7 Dec 2026). */
 #detail .orgline .orgname{display:block;white-space:normal;text-align:left}
 #detail .orgline .orgname.hostname{display:inline;min-height:0}
 /* Chevrons and the info button sit in the middle of their row, not at the top (7 Dec 2026). */
@@ -4704,7 +4704,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 #detail .dsec{margin-bottom:14px}
 #detail .dtitle{margin:20px 0 6px}
 #detail .vrow{margin-bottom:16px}
-/* Organiser under the title, like Airbnb (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): first thing under the
+/* Host under the title, like Airbnb (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): first thing under the
    summary line, text the same size as the info rows (15px name line, 14px group link), 40px photo. */
 #detail .orgline{margin:16px 0 0;gap:12px}
 #detail .orgline > .avatar.sm,#detail .orgline .avstack .avatar{width:40px;height:40px;font-size:13px}
@@ -5095,7 +5095,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="share-head"><h2 id="gfiltTitle">Sort and filter groups</h2><button class="icon-btn" id="gfiltClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div class="popbody"><h3 class="fh">Sort by</h3><div class="fchips" role="radiogroup" aria-label="Sort groups by"><button class="chip" data-gsort="next">Next game</button><button class="chip" data-gsort="az">A to Z</button><button class="chip" data-gsort="members">Most members</button></div>
-    <h3 class="fh">Your role</h3><div class="fchips" role="group" aria-label="Your role"><button class="chip" data-gf="role" data-v="any">Any</button><button class="chip" data-gf="role" data-v="Organiser">I organise</button><button class="chip" data-gf="role" data-v="Player">I play</button></div>
+    <h3 class="fh">Your role</h3><div class="fchips" role="group" aria-label="Your role"><button class="chip" data-gf="role" data-v="any">Any</button><button class="chip" data-gf="role" data-v="Organiser">I host</button><button class="chip" data-gf="role" data-v="Player">I play</button></div>
     <h3 class="fh">Group type</h3><div class="fchips" role="group" aria-label="Group type"><button class="chip" data-gf="privacy" data-v="any">Any</button><button class="chip" data-gf="privacy" data-v="Private">Private</button><button class="chip" data-gf="privacy" data-v="Discoverable">Public</button></div><h3 class="fh">Group size</h3><div class="fchips" role="group" aria-label="Group size"><button class="chip" data-gf="size" data-v="any">Any</button><button class="chip" data-gf="size" data-v="s">Under 15</button><button class="chip" data-gf="size" data-v="m">15 to 30</button><button class="chip" data-gf="size" data-v="l">Over 30</button></div>
     </div><div class="popfoot"><button class="btn btn-primary btn-block" id="gfiltGo">Show groups</button>
     <button class="btn btn-ghost btn-block" id="gfiltReset">Reset filters</button></div>
@@ -5569,7 +5569,7 @@ function cropSave(){
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);})();
 /* ---- Venue search (Joseph, 5 Dec 2026) ----
    Type and pick from suggestions. The live app asks Google Places Autocomplete, biased
-   to where the organiser is, so it works in any city or country. The prototype cannot
+   to where the host is, so it works in any city or country. The prototype cannot
    call Google, so it suggests from its own venues and a few sample places, and always
    offers what you typed as a custom address. */
 const PLACE_SAMPLES=[
@@ -5715,7 +5715,7 @@ const games=[
   /* ---- Finished games ----
      week:-1 and -2 put these behind the prototype's frozen clock (Mon 9 Nov, 9am).
      `attended` is who actually turned up, which is not the same list as who said
-     they would: that gap is the thing organisers want to look back at. */
+     they would: that gap is the thing hosts want to look back at. */
   {id:801,sport:'tennis',title:'Saturday doubles',vibe:'social',desc:'Four courts, rotating partners.',day:5,week:-1,time:'8:00am',venue:'Burleigh Heads',level:'3.0 to 4.0',cap:8,group:'Tennis Social',in:['Sam','Jo','Alex','Mia','You','Kai','Lou','Ben'],maybe:[],wait:[],mine:'in',attended:['Sam','Jo','Alex','Mia','You','Kai'],img:'g16'},
   {id:802,sport:'tennis',title:'Wednesday night hit',vibe:'social',desc:'Lights on until nine.',day:2,week:-1,time:'7:00pm',venue:'Burleigh Heads',level:'2.5 to 3.5',cap:8,group:'Tennis Social',in:['Sam','You','Zoe','Ella','Noah','Grace'],maybe:[],wait:[],mine:'in',attended:['Sam','You','Zoe','Ella','Noah','Grace'],img:'g17'},
   {id:803,sport:'pickleball',title:'Thursday mixer',vibe:'social',desc:'Round robin, all levels.',day:3,week:-1,time:'6:30pm',venue:'Southport',level:'All levels',cap:12,group:'Pickleball Social',in:['Mia','Kai','Lou','You','Ava','Liam','Grace'],maybe:[],wait:[],mine:'in',attended:['Mia','Kai','Lou','You','Ava'],img:'g3'},
@@ -5795,7 +5795,7 @@ const COMMUNITIES=[
   {id:'sgcp',name:'Uni Mates',owner:'Nina',about:'Old uni friends who still play every week. Weekday pickleball mornings and a Sunday mix of whatever we feel like.'},
   {id:'spc',name:'Bounce Padel Club',owner:'Bounce Padel Club',venue:true,about:'Run by the venue. Social mixers, beginner clinics and a Sunday cup on our four covered courts. Book a court or join a session.'}
 ];
-/* Hosts run communities: a community only holds groups its owner organises, a group sits
+/* Hosts run communities: a community only holds groups its owner hosts, a group sits
    in at most one, and members keep their own groups (Joseph, 4 to 5 Dec 2026). */
 const runsGroup=g=>!!g&&g.member&&(g.organiser==='You'||g.role==='Organiser'||g.role==='Owner');
 const myRun=()=>groups.filter(runsGroup);
@@ -5840,7 +5840,7 @@ const RULES={
 };
 groups.forEach(g=>{g.rules=RULES[g.name]||[];});
 const NOTES={1:['Courts 3 and 4 this week, enter by the side gate'],20:['Lights go off at 9pm sharp']};
-/* A chat per group, plus a chat per game. Organisers pin what matters to the top instead of a separate announcements tab. */
+/* A chat per group, plus a chat per game. Hosts pin what matters to the top instead of a separate announcements tab. */
 const chats={
   'grp-Thursday Padel':{title:'Thursday Padel',msgs:[{who:'Tom',text:'Tuesday is off, courts are being resurfaced. Thursday still on.'}],pinned:{who:'Tom',text:'Tuesday is off, courts are being resurfaced. Thursday still on.'},unread:0},
   'grp-Tennis Social':{title:'Tennis Social',msgs:[{who:'Jo',text:'Great hit last week, thanks all.'},{who:'Sam',text:'Same time Saturday. Courts 3 and 4.'},{who:'Sam',text:'Bring a spare can of balls Saturday.'},{who:'Jo',text:'Running 5 minutes late Saturday, start without me.'},{who:'Sam',text:'@Joseph can you bring the spare net strap Saturday?'}],pinned:{who:'Sam',text:'Bring a spare can of balls Saturday.'},unread:2},
@@ -5851,7 +5851,7 @@ const chats={
   'game-21':{title:'Tuesday seven-a-side',game:21,msgs:[{who:'Ben',text:'Bibs and cones in my car, I will be there at 5:45.'},{who:'Ava',text:'Anyone got a spare pump? Ball is flat.'}],unread:0}
 };
 /* Two kinds of chat (Joseph, 6 Dec 2026): the group chat for every member, and a game chat
-   for the people in one game (In, waitlist, offered a spot, the organiser, and guests who
+   for the people in one game (In, waitlist, offered a spot, the host, and guests who
    joined from a shared link). Old announcement links land in the group's chat. */
 function chatKey(k){if(!k)return k;if(k.startsWith('ann-'))return 'grp-'+k.slice(4);return k;}
 const AREAS=['Gold Coast','Brisbane','Sunshine Coast','Tweed Coast'];
@@ -5982,7 +5982,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pfc]');if(
   openStock(Object.keys(me.levels)[0]||'tennis',0,n=>{const [kind,file]=String(n).split(':');me.cover=(kind==='ph'?'img/ev/':'img/ill/')+file+'.webp';redraw('Cover photo updated.');});});
 function profilePreview(){
   const ks=Object.keys(me.levels);
-  return `<p class="hint" style="margin:8px 0 12px">This is how organisers and players in your groups see you.</p>
+  return `<p class="hint" style="margin:8px 0 12px">This is how hosts and players in your groups see you.</p>
   <div class="pcard"><div class="pcard-top">${me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()"><span class="shade"></span>`:ks[0]?photo(ks[0]):''}<div class="pcard-name"><div class="avatar xl">${esc(me.name).slice(0,2).toUpperCase()}${face(me.name)}</div><div><b>${esc(me.name)}</b><span>${esc(me.area)}</span></div></div></div>
   <div class="pcard-body">
    ${me.bio?`<p class="pq">${esc(me.bio)}</p>`:''}
@@ -6009,8 +6009,8 @@ const VENUES=[
    the streets are real. In the live app hosts pick a venue from an address search. */
 const VENUE_ST={'Burleigh Heads':'Matilda Street, Burleigh Heads QLD 4220','Robina':'Robina Town Centre Drive, Robina QLD 4226','Southport':'Queen Street, Southport QLD 4215','Nerang':'Price Street, Nerang QLD 4211','Palm Beach':'Eleventh Avenue, Palm Beach QLD 4221','Miami':'Courtside Drive, Miami QLD 4218','Broadbeach':'Old Burleigh Road, Broadbeach QLD 4218','Mermaid Beach':'Pizzey Drive, Mermaid Waters QLD 4218'};
 /* Who players pay (Joseph, 14 Dec 2026): the live game names its "Paid to" host, set by
-   campa-live.js; anything else says the organiser. */
-function payToLabel(g,short){const n=g&&(g._payee||((g.id===TRIAL_GAME||(window.__campaLiveApps||[]).includes(g.id))&&window.LIVE_PAYEE_NAME));return n||(short?'organiser':'the organiser');}
+   campa-live.js; anything else says the host. */
+function payToLabel(g,short){const n=g&&(g._payee||((g.id===TRIAL_GAME||(window.__campaLiveApps||[]).includes(g.id))&&window.LIVE_PAYEE_NAME));return n||(short?'host':'the host');}
 function venueOf(g){if(g.place&&g.place.custom)return {name:g.place.name,street:g.place.street};if(g.venueOpen)return {name:g.venue+' area',street:'Venue agreed in chat'};const v=VENUES.find(x=>x.area===g.venue);return {name:g.booked?g.booked.ven:v?v.name:g.venue==='Mermaid Beach'?'Mermaid Courts':g.venue,street:VENUE_ST[g.venue]||g.venue+' QLD'};}
 /* How each venue looks on its page. GCA Tennis (Burleigh Waters) hosts the trial's Sunday game:
    its own logo and court photo, supplied by Joseph Spanti 13 Dec 2026. */
@@ -6048,7 +6048,7 @@ const levelOpts=()=>[['All levels','All levels'],['2.0 to 3.0','Beginner to Amat
    Level says how well people play. Vibe says how hard they will try. They are
    independent: a relaxed hit and a hard-fought match can both be Intermediate,
    and turning up to the wrong one is the usual reason people quietly stop coming.
-   Before this existed organisers smuggled it into the title ("Sat social doubles"),
+   Before this existed hosts smuggled it into the title ("Sat social doubles"),
    where nothing could filter on it. Defaults to social: the product is for social
    sport, so that is the honest majority case, and competitive games say so. */
 /* Mixed is the neutral middle and the default for new games (Joseph, 5 Dec 2026). */
@@ -6087,7 +6087,7 @@ let nextId=100;
 const PAY={1:{mode:'split',amt:60},2:{mode:'fixed',amt:15},3:{mode:'venue',amt:8,pending:['Priya','Ava']},4:{mode:'free'},5:{mode:'venue',amt:6,pending:['Jo']},6:{mode:'free'},7:{mode:'fixed',amt:12},
   41:{mode:'fixed',amt:25},44:{mode:'fixed',amt:15},42:{mode:'fixed',amt:35},43:{mode:'fixed',amt:30},
   8:{mode:'split',amt:40},9:{mode:'fixed',amt:6},10:{mode:'split',amt:120},11:{mode:'free'},12:{mode:'free'},13:{mode:'venue',amt:5,pending:[]},14:{mode:'fixed',amt:14},15:{mode:'split',amt:64}};
-// Nobody counts as In on a paid game until their payment has gone through (card) or the organiser has confirmed it (pay host).
+// Nobody counts as In on a paid game until their payment has gone through (card) or the host has confirmed it (pay host).
 function initPaid(){games.forEach(g=>{const p=payOf(g);if(p.mode==='free')return;p.pending=p.pending||[];p.paid=g.in.filter(n=>!p.pending.includes(n));});}
 /* Group passes are switched off for now, as in MAIN (Joseph, 13 Dec 2026). Set to true to bring them back. */
 const PASSES_ON=false;
@@ -6157,7 +6157,7 @@ function payWay(g){const p=payOf(g),how=g.mine==='in'?p.how:null;
   return p.takesCard?(p.takesPayid?'card or bank transfer':'card'):'bank transfer';}
 function priceText(g,long){const p=payOf(g);
   if(p.mode==='free')return long?'<b>Free</b>':'Free';
-  /* Once the organiser has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
+  /* Once the host has confirmed, drop the waiting sentence: it contradicts the Paid tag beside it. */
   /* Host wording (Joseph Spanti, 18 Dec 2026): a host reading their own game sees it from their side. */
   if(p.mode==='venue'&&long&&isHost(g))return `<b>${money(p.amt)}</b> per player, paid to you. Bank transfers hold a spot until you confirm them in Payments.`;
   /* Card and credit go to Campa, which pays the host. A bank transfer goes straight to the host's own PayID, so it
@@ -6177,15 +6177,15 @@ const isHost=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||!!(g.h
 const isSched=g=>!!g.inviteDays&&!g.sent&&!g.cancelled&&((g.week||0)*7+g.day)-g.inviteDays>0;
 const sendText=g=>{const off=(g.week||0)*7+g.day-g.inviteDays;return `${dateLabel(off)}, 9am`;};
 const sendShort=g=>{const off=(g.week||0)*7+g.day-g.inviteDays;const d=dayDate(off);return `${DAYS[(d.getDay()+6)%7]} ${d.getDate()} ${MON[d.getMonth()]}`;};
-/* Co-hosts: the group organiser and session leads can be hosts. Others are never offered. */
+/* Co-hosts: the group host and session leads can be hosts. Others are never offered. */
 function hostCands(grp){const set=new Set();if(grp.organiser)set.add(grp.organiser);games.filter(x=>x.group===grp.name&&x.lead).forEach(x=>set.add(x.lead));
   if(set.size<3)memberList(grp).slice(1,4).forEach(n=>set.add(n));set.delete('You');return [...set].slice(0,5);}
-function openHostPicker(grp,hosts,done){shareOpener=document.activeElement;const c=hostCands(grp);const role=n=>n===grp.organiser?'Organiser':'Session lead';
+function openHostPicker(grp,hosts,done){shareOpener=document.activeElement;const c=hostCands(grp);const role=n=>n===grp.organiser?'Host':'Session lead';
   document.getElementById('shareTitle').textContent='Hosts';
   document.getElementById('shareBody').innerHTML=`<div class="list hostpick">
     <label class="row"><div class="avatar sm">${ini('You')}${face('You')}</div><div class="main"><b>You</b><span>Creating this game</span></div><input type="checkbox" checked disabled aria-label="You, always a host"></label>
     ${c.map(n=>{const h=hosts.find(x=>x.n===n);return `<label class="row"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b><span>${role(n)}${h&&h.st==='yes'?' · Confirmed':h?' · Invited':''}</span></div><input type="checkbox" value="${esc(n)}"${h?' checked':''} aria-label="Make ${esc(n)} a host"></label>`;}).join('')}
-    </div><p class="hint" style="margin:12px 0">Only organisers and session leads can host. Each person you add is asked to confirm. Hosts can edit, message players, add guests and mark attendance. Payment details and deleting the series stay with you.</p>
+    </div><p class="hint" style="margin:12px 0">Only the group's host and session leads can host. Each person you add is asked to confirm. Hosts can edit, message players, add guests and mark attendance. Payment details and deleting the series stay with you.</p>
     <button type="button" class="btn btn-primary btn-block" id="hostsDone">Done</button>`;
   document.getElementById('hostsDone').onclick=()=>{const picked=[...document.querySelectorAll('.hostpick input[value]')].filter(x=>x.checked).map(x=>x.value);
     done(picked.map(n=>hosts.find(h=>h.n===n)||{n,st:'pending'}));closeShare();};
@@ -6318,7 +6318,7 @@ const KNOW={
   mon:{sum:'We can point you towards coaching, or other nights in the community that suit your level.',pts:['Level: about 6 in 10 serves and returns in play','Know the rules and scoring']},
   tue:{sum:'Each week we send a message in the group asking who is available to play.',pts:['Match play on grass courts','Shan announces the player list by Monday']},
   fri:{sum:'We stay at the club afterwards for dinner and drinks. Bring friends, partners and kids.',pts:['Arrive by 5:50pm','3 matches of 4 games, one with each player on your court','Short deuce: the second deuce is a golden point','Round 1 at 6:00pm, round 2 at 6:50pm','We also play on the Miami Seniors courts next door']},
-  hel:{pts:['Arrive by 6:15pm','Level: about 6 in 10 serves and returns in play','Know the rules and scoring','An organiser opens spots on Saturday between 7 and 11am']}};
+  hel:{pts:['Arrive by 6:15pm','Level: about 6 in 10 serves and returns in play','Know the rules and scoring','A host opens spots on Saturday between 7 and 11am']}};
 const KNOW_OF={8:'sun',9:'sun',2003:'wed',2006:'wed',2001:'mon',2021:'mon',2002:'tue',2022:'tue',2004:'fri',2024:'fri',2005:'hel',2025:'hel'};
 /* What a host saves is kept as plain text in the game's description: the summary, then each point after a dot
    ("Ask us for help.\n• Arrive by 5:15pm"). A dot on its own means there are no points, so old ones never come back.
@@ -6414,7 +6414,7 @@ function cardRead(root){const n=root.querySelector('[name=ccnum]'),x=root.queryS
   return {label:`${brand} ending ${d.slice(-4)}`,exp:x.value,save:!sv||sv.checked};}
 
 
-/* Following: notifications from organisers you follow (new games they post). Shown in All and in the Following tab. */
+/* Following: notifications from hosts you follow (new games they post). Shown in All and in the Following tab. */
 function renderFollowNotes(){
   const list=document.getElementById('nList');if(!list)return;
   list.querySelectorAll('[data-kind="following"]').forEach(r=>r.remove());
@@ -6459,7 +6459,7 @@ function applyNoteFilter(){
   document.querySelectorAll('#tab-notifications > .list').forEach(l=>{const vis=[...l.children].filter(w=>!w.classList.contains('hidden'));l.querySelectorAll('.lastvis').forEach(w=>w.classList.remove('lastvis'));if(vis.length)vis[vis.length-1].classList.add('lastvis');});
   const em=document.getElementById('nFollowEmpty'),empty=!shown&&(f!=='all'||nxCount()>0);
   em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
-  em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):emptyState(EI.users,'No updates from people you follow','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>');}
+  em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):emptyState(EI.users,'No updates from people you follow','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>');}
 /* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread and Delete.
    Save was removed (Joseph Spanti, 19 Dec 2026). */
 const SA_I={read:'<path d="M20 6 9 17l-5-5"/>',unread:'<circle cx="12" cy="12" r="4"/>',del:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
@@ -6558,7 +6558,7 @@ function matchWhen(g){
 const FACES=['Sam','Jo','Priya','Tom','Alex','Mia','Kai','Lou','Ben','Ava','Zoe','Ella'];
 const ME_PHOTO='';
 /* Venues and clubs show their logo, not a face (Joseph, 5 Dec 2026). */
-/* Trial: real organisers whose photo file is not just their first name. */
+/* Trial: real hosts whose photo file is not just their first name. */
 const FACE_SRC={'Nicole M':'img/av/nicole.webp','Cameron':'img/av/cameron.webp','James Deacon':'img/av/james.webp','Shan':'img/av/shan.webp'};
 const face=n=>FACE_SRC[n]?`<img class="face" src="${FACE_SRC[n]}" alt="" loading="lazy" onerror="this.remove()">`:(typeof HOSTS!=='undefined'&&HOSTS[n]&&HOSTS[n].logo)?`<img class="face logo" src="${HOSTS[n].logo}" alt="" onerror="this.remove()">`:(n==='You'||n===me.name)?'':FACES.includes(n)?`<img class="face" src="img/av/${n.toLowerCase()}.webp" alt="" loading="lazy" onerror="this.remove()">`:'';
 const myIni=()=>{const w=String(me.name||'').trim().split(/\s+/).filter(Boolean);return w.length>1?(w[0][0]+w[w.length-1][0]).toUpperCase():(w[0]||'JS').slice(0,2).toUpperCase();};
@@ -6895,7 +6895,7 @@ const TRIAL_GAME=8;
      Burleigh is the one players can join. The rest of the week is shown so the app looks
      like a real calendar, marked Preview: they open, but cannot be joined or paid for.
      Times, venues and prices are the group's own; the players listed are placeholders,
-     and no organiser's PayID or bank details are copied in. */
+     and no host's PayID or bank details are copied in. */
   const TG='Social Tennis Gold Coast', T={sport:'tennis',group:TG,maybe:[],wait:[],mine:null};
   games.length=0;
   games.push(
@@ -6920,7 +6920,7 @@ const TRIAL_GAME=8;
       desc:"Social singles for an hour or so, then a coffee if you're keen. I'll book a court once we match and we split it.",
       in:['Priya']},
     {...T,id:2001,week:3,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday Night Social Tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
-      desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
+      desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe host will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
     {...T,id:2002,week:3,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'t-tuesday-hit',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     /* Wednesday 6 Jan (16 Dec 2026): Cameron's night is live now, no longer a preview. */
@@ -6930,19 +6930,19 @@ const TRIAL_GAME=8;
     {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
-      desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
+      desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the host pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the host's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
     {...T,id:2005,week:3,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'t-stgc-party-1',title:'Friday Social Night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
-      desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
+      desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: a host usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe host will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
     /* Copies of the preview nights for the second January week (16 Dec 2026). Hidden through LATER since
        22 Dec 2026, when Joseph asked for one round only. Preview only, not playable. */
     {...T,id:2021,week:4,lvl:[2,5],poster:'Nicole M',preview:true,place:{custom:true,name:'KDV Sports Carrara',street:'Carrara QLD 4211',address:'KDV Sports Carrara, Carrara QLD 4211'},img:'t-night-grass',title:'Monday Night Social Tennis',vibe:'social',day:0,time:'6:30pm',venue:'Carrara',level:'Upper beginner and up',cap:20,
-      desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
+      desc:"To keep the night running smoothly, the minimum playing level is upper beginner: on average 6 out of 10 serves and returns in play, and an understanding of the rules and scoring system. We can point you towards coaching, or other nights in the community that suit your level.\n\nYour spot is secured once payment is received. Use your name as the payment reference, then comment 'paid and in' to lock it in.\n\nNo refunds with less than 24 hours notice. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe host will do their best to balance courts by skill level, but please be understanding if it's not always perfect.",in:['Alex','Tom','Lou','Ava','Zoe','Ben','Ella']},
     {...T,id:2022,week:4,poster:'Shan',lvl:[3,4],preview:true,place:{custom:true,name:'Palm Beach grass courts',street:'Palm Beach QLD 4221',address:'Palm Beach grass courts, Palm Beach QLD 4221'},img:'t-tuesday-hit',title:'Tuesday Night Match Play',vibe:'comp',day:1,time:'7:00pm',venue:'Palm Beach',level:'Intermediate to advanced',cap:12,
       desc:"Match play on grass courts. Each week we send a message in the group asking who is available to play. Shan works out the player schedule and announces the player list no later than Monday.\n\nIf you need to cancel your spot you'll be credited for another week, but no refunds or credits apply for cancellations within 48 hours of the game.",in:['Ava','Ella','Priya','Sam']},
     {...T,id:2024,week:4,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
-      desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the organiser pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the organiser's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
+      desc:"How the night runs: four players to a court, 4 games each so everyone gets a serve, short deuce with the second deuce a golden point. You pair with every player on your court, so you play 3 matches of 4 games. Round 1 starts around 6:00pm and runs to 6:45pm; finish early and go back to your closest match. After a 5 minute changeover, Round 2 starts at 6:50pm with different players and possibly a different court. More doubles pairings, fewer court switches.\n\nPlease arrive by 5:50pm. We also play on the Miami Seniors courts next door.\n\nCancelling: the host pays for courts upfront, so if you cancel and no replacement is found, a refund can't be offered. Cancelling on the Friday means no refund or credit even if your spot is filled, as it takes time out of the host's Friday to change the draw.\n\nWe stay at the club afterwards for dinner and drinks. The bar stays open for our group, so bring friends, partners and kids.",in:['Sam','Ben','Tom','Priya','Zoe','Mia','Kai','Jo','Ava','Ella','Lou']},
     {...T,id:2025,week:4,lvl:[2,5],preview:true,place:{custom:true,name:'Helensvale Discovery Park Tennis Club',street:'Helensvale QLD 4212',address:'Helensvale Discovery Park Tennis Club, Helensvale QLD 4212'},img:'t-stgc-party-2',title:'Friday Social Night, Helensvale',vibe:'social',day:4,time:'6:30pm',venue:'Helensvale',level:'Upper beginner and up',cap:16,
-      desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: an organiser usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe organiser will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
+      desc:"Please arrive by 6:15pm. As welcoming as we are of all standards, to keep the nights running smoothly we ask that you can get on average 6 out of 10 serves and returns in play, and understand the rules and scoring system.\n\nGetting a spot: a host usually posts on Saturday between 7 and 11am. The first players to comment and pay secure their spot. If you comment but don't pay, your spot goes to someone who has done both.\n\nCancelling: cancelling on the Friday means no refund, as that money pays for the courts and a replacement. If you withdraw on Thursday or earlier, your replacement reimburses you directly. If no replacement is found by 5:30pm Friday, your payment goes towards court hire. If weather or anything else cancels the night, you'll be refunded or credited, whichever you prefer.\n\nThe host will do their best to even out pairs.",in:['Alex','Ava','Lou','Ella','Tom']},
   );
   games.forEach(g=>{g.desc0=g.desc;});   /* the app's own text, so knowOf can tell when a host has changed it */
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
@@ -6987,8 +6987,8 @@ const FOLLOWERS=['Jo','Priya','Lou','Ava','Ella','Noah','Grace','Liam','Ben'];
 function hostGroups(n){return groups.filter(g=>g.organiser===n).concat(invites.filter(v=>v.from===n&&!groups.some(g=>g.name===v.group)).map(v=>({name:v.group,sport:v.sport,members:v.members,privacy:'Private',invite:true})));}
 function hostGames(n){const gs=hostGroups(n).map(g=>g.name);return games.filter(g=>(gs.includes(g.group)||g.poster===n||(g.hosts||[]).some(h=>h.n===n&&h.st==='yes'))&&!isGone(g)&&!isLater(g)).sort((a,b)=>a.day-b.day);}/* the second week stays hidden on profiles too, as on Home (Joseph, 22 Dec 2026) */
 function hostSports(n){return [...new Set(hostGroups(n).flatMap(g=>gSports(g)))];}
-/* Venue and organiser pages open on a cover photo: the venue's own court photo, or the
-   organiser's main group photo, with their logo or face half over it (Joseph, 6 Dec 2026). */
+/* Venue and host pages open on a cover photo: the venue's own court photo, or the
+   host's main group photo, with their logo or face half over it (Joseph, 6 Dec 2026). */
 function hostCover(n){const h=HOSTS[n]||{};if(h.cover)return `<img class="ph loaded" src="${h.cover}" alt="">`;
   const g=hostGroups(n).find(x=>x.img||x.photo||x.photos)||hostGames(n).find(x=>x.img||x.photo||x.photos);return g?pic(g):ico((hostGroups(n)[0]||{}).sport||'tennis');}
 const followLabel=on=>on?TICK+'Following':'Follow';
@@ -7069,8 +7069,8 @@ function gEmpty(){return emptyState(EI.search,'No groups found','Try another spo
 const unreadOf=g=>myChatKeys(g.name).reduce((a,k)=>a+(chats[k].unread||0),0);
 const ucountHTML=u=>u?`<span class="ucount" aria-label="${u} unread message${u>1?'s':''}">${u}</span>`:'';
 /* Groups you run carry a small green clipboard badge on the photo (Joseph, 6 Dec 2026, option A):
-   same spot and size as the chat mute badge, same icon as "I organise games" in sign-up. */
-const RUN_BADGE='<span class="runbadge" role="img" aria-label="You organise this group"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>';
+   same spot and size as the chat mute badge, same icon as "I host games" in sign-up. */
+const RUN_BADGE='<span class="runbadge" role="img" aria-label="You host this group"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>';
 const gThumbRun=g=>`<div class="gthumb${runsGroup(g)?' isrun':''}">${pic(g)}${runsGroup(g)?RUN_BADGE:''}</div>`;
 const gNoGames=g=>/^No /.test(gUpcoming(g));
 const commOtherRow=g=>`<button class="row notin" data-group="${esc(g.name)}"><div class="gthumb">${pic(g)}</div><div class="main"><b class="nmt">${esc(g.name)}</b><span>${gSportLabel(g)} · ${mem(g.members)}</span><span class="rnext">${gNoGames(g)?'Not joined':'Not joined · '+gUpcoming(g)}</span></div></button>`;
@@ -7116,7 +7116,7 @@ function myGroupsHTML(list){
 /* A community always shows as a stack of three tiles, so it never looks like one of its
    own groups (Joseph, 5 Dec 2026). Groups you are not in go in front; spare tiles show the
    sport icon on grey. */
-/* A community with its own image (a club or venue logo, or a photo the organiser adds) puts
+/* A community with its own image (a club or venue logo, or a photo the host adds) puts
    it on the front tile, with its groups behind (Joseph, 6 Dec 2026). The groups keep their
    own photos underneath. */
 const commImg=c=>c.photo||c.logo||(c.venue&&HOSTS[c.owner]&&HOSTS[c.owner].logo)||'';
@@ -7390,11 +7390,11 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
 /* game detail */
 
 /* People lists everywhere follow one rule:
-   show at most 5, ranked organiser > session leads > you > people you follow or have played with > everyone else (newest first);
+   show at most 5, ranked host > session leads > you > people you follow or have played with > everyone else (newest first);
    "See all N" opens a searchable sheet with sections. */
 
-/* Contacting an organiser. Each organiser picks: Off, Open (people in their groups and games see the number),
-   or On request (players ask, the organiser gets a notification to accept). Only people in one of their groups
+/* Contacting a host. Each host picks: Off, Open (people in their groups and games see the number),
+   or On request (players ask, the host gets a notification to accept). Only people in one of their groups
    or going to one of their games can see the option at all. Numbers are fictional (ACMA reserved range). */
 /* Contact exchange rules (agreed 10 Nov 2026):
    1. Players can only ask a host; hosts can ask people in their own groups and games. No player-to-player requests.
@@ -7402,7 +7402,7 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
    3. Each person chooses which channels they share (phone, WhatsApp, Instagram).
    4. Shares can be withdrawn; any request can be blocked and reported.
    5. Max 3 pending requests at once, and a declined request can't be re-sent for 30 days.
-   6. No bulk export, including for organisers. Numbers are fictional (ACMA reserved range). */
+   6. No bulk export, including for hosts. Numbers are fictional (ACMA reserved range). */
 const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491 570 159','0491 570 110','0491 570 313','0491 570 737'];
 const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
@@ -7451,7 +7451,7 @@ document.addEventListener('click',e=>{
   const ct=e.target.closest('[data-contact]');if(ct){e.stopPropagation();openContact(ct.dataset.contact);return;}
   if(e.target.closest('#ctClose,#ctBg')){closeContact();return;}
   const ask=e.target.closest('[data-ctask]');if(ask){const n=ask.dataset.ctask;if(Object.values(ctReq).filter(v=>v==='sent').length>=CT_MAX_PENDING){refreshContact(n);return;}ctReq[n]='sent';refreshContact(n);toast(`Request sent. ${n} will get a notification.`);
-    /* Prototype only: the organiser accepts a few seconds later. */
+    /* Prototype only: the host accepts a few seconds later. */
     setTimeout(()=>{if(ctReq[n]!=='sent')return;ctReq[n]='yes';refreshContact(n);toast(`${n} shared their contact details.`);
       addNote(`<button class="row" data-kind="following" data-contact="${esc(n)}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} shared their contact details</b><span>${ctOf(n).ch.map(x=>CH_LABEL[x]).join(', ')}</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);},4000);return;}
   const cc=e.target.closest('[data-ctcancel]');if(cc){delete ctReq[cc.dataset.ctcancel];refreshContact(cc.dataset.ctcancel);toast('Request cancelled.');return;}
@@ -7476,7 +7476,7 @@ const PEOPLE_MAX=5;
 function playedWithYou(n){return games.some(x=>x.in.includes('You')&&x.in.includes(n));}
 function rankPeople(names,lead=[]){const order=[...names];const rank=n=>lead.includes(n)?0:n==='You'?1:(following.has(n)||playedWithYou(n))?2:3;
   return order.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n)||(rank(a.n)===3?b.i-a.i:a.i-b.i)).map(x=>x.n);}
-/* The organiser is always in Who's playing, first, even when they run the game without playing (Joseph Spanti, 20 Dec 2026).
+/* The host is always in Who's playing, first, even when they run the game without playing (Joseph Spanti, 20 Dec 2026).
    A host who joined shows under the name they have in the list ("James Deacon" is "James D." there), so nobody appears twice. */
 function orgNames(g,lead){const grp=(groups.find(x=>x.name===g.group)||{}).organiser;
   const all=[g.poster||grp,...(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n),...lead.filter(n=>n!==grp||g.in.includes(n))].filter(Boolean);
@@ -7492,19 +7492,19 @@ function openPeopleSheet(title,sections){pplOpener=document.activeElement;pplSec
   document.getElementById('pplBg').classList.remove('hidden');document.getElementById('pplPop').classList.remove('hidden');document.getElementById('pplClose').focus({preventScroll:true});}
 function closePeopleSheet(){document.getElementById('pplBg').classList.add('hidden');document.getElementById('pplPop').classList.add('hidden');if(pplOpener&&pplOpener.focus)pplOpener.focus();}
 function seeAllBtn(total,id){return total>PEOPLE_MAX?`<button class="link more" id="${id}">See all ${total}</button>`:'';}
-function memberRow(g,n){return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':esc(n)}</b><span>${n===g.organiser?'Organiser':'Player'}${LEVEL[n]!=null?' · '+lvlName(LEVEL[n]):''}</span></div></div>`;}
+function memberRow(g,n){return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':esc(n)}</b><span>${n===g.organiser?'Host':'Player'}${LEVEL[n]!=null?' · '+lvlName(LEVEL[n]):''}</span></div></div>`;}
 /* Lists that already sit under a Going or Waitlist heading leave the status tag out (Joseph Spanti, 17 Dec 2026). */
 function person(name,status,host,noTag){
   const tag=noTag?'':status==='in'?'<span class="tag in">'+TICK+'Going</span>':status==='maybe'?'<span class="tag maybe">Maybe</span>':`<span class="tag wait">Waitlist</span>`;
-  /* One badge per player. Organiser takes precedence over First game. */
-  const badges=host?'<span class="badge-s role">Organiser</span>':(name==='Ben'||name==='Ava'?'<span class="badge-s new">First game</span>':'');
+  /* One badge per player. Host takes precedence over First game. */
+  const badges=host?'<span class="badge-s role">Host</span>':(name==='Ben'||name==='Ava'?'<span class="badge-s new">First game</span>':'');
   const me=name==='You';
   return `<${me?'div':'button type="button"'} class="row${me?'':' prow'}" ${me?'style="cursor:default"':`data-contact="${esc(name)}" aria-label="${esc(name)}, view player"`}><div class="avatar sm">${ini(name)}${face(name)}</div><div class="main"><b>${esc(name)}</b><span class="plvl"><span>${lvlName(LEVEL[name])}</span></span></div><span class="rowtags">${badges}${tag}</span></${me?'div':'button'}>`;
 }
 
 /* ---- Your night ----
    For a game you're in: a countdown, your court and court-mates each round, a court map,
-   and one-tap notes to the organiser. Courts come from the same level-balanced plan the
+   and one-tap notes to the host. Courts come from the same level-balanced plan the
    host sees (including any swaps they made), so players and host always agree. */
 const NIGHT_LOAD=Date.now();
 const hoursLeft=g=>hoursUntil(g)-(Date.now()-NIGHT_LOAD)/36e5;
@@ -7548,9 +7548,9 @@ function nightNotes(g){const gear=GEAR[g.sport];const sent=g.sentNotes||{};
   const row=(k,label)=>{const done=sent[k];const ic=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${NOTE_IC[k]}</svg>`;
     /* One line: tap a sent note again to take it back; the toast says so (Joseph, 18 Dec 2026). */
     return `<button type="button" class="nnote${k==='out'?' out':''}${done?' isdone':''}" data-note="${k}" aria-pressed="${!!done}"${done?` aria-label="${label}, sent. Tap to take it back."`:''}>${ic}<span>${label}</span>${done?`<span class="nsent">${TICK}Sent</span>`:''}</button>`;};
-  /* Running late joins the other things you tell the organiser, instead of sitting on its
+  /* Running late joins the other things you tell the host, instead of sitting on its
      own under the title. One place to say anything about tonight (Joseph, 8 Dec 2026). */
-  return `<div class="nnotes"><p class="nlab">Let the organiser know</p>
+  return `<div class="nnotes"><p class="nlab">Let the host know</p>
     ${row('late','I am running late')}${gear?row('borrow',`I need to borrow a ${gear}`)+row('spare',`I can bring a spare ${gear}`):''}</div>`;}
 /* Two urgent notes, side by side under the title while you're playing (Joseph, 7 Dec 2026).
    Same rule as the old Your game rows: players who are in, not hosts, until the game ends. */
@@ -7559,7 +7559,7 @@ function quickNotes(g){
   if(hoursLeft(g)<-((g.dur||90)/60))return '';
   const sent=g.sentNotes||{};
   const b=(k,label,doneLabel)=>{const done=sent[k];return `<button type="button" class="btn btn-secondary qnote${k==='out'?' out':''}" data-note="${k}"${done?' aria-disabled="true"':''}>${done?TICK:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${NOTE_IC[k]}</svg>`}<span>${done?doneLabel:label}</span></button>`;};
-  /* Late moved into Let the organiser know, and Can't make it is on the sticky bar at the
+  /* Late moved into Let the host know, and Can't make it is on the sticky bar at the
      bottom of this page, so this row had nothing left of its own (Joseph, 8 Dec 2026). */
   return '';}
 function nightHTML(g){
@@ -7739,7 +7739,7 @@ function openCourtMap(g,ri=0){
         const bn=((teamPlan.bench||[])[r.ri])||[];
         return `<div class="cmnames" aria-label="Who is on each court, round ${r.ri+1}">${cs.map((c,ci)=>{const me=[...c.A,...c.B].includes('You');return `<div class="lcrow${me?' me':''}"><span class="lcnum">${ci+1}</span><span>${sd(c.A)} <i>v</i> ${sd(c.B)}</span></div>`;}).join('')}${bn.length?`<div class="lcrow bench"><span class="lcnum">–</span><span>Sitting out: ${esc(andList(bn))}</span></div>`:''}</div>`;})()}
       ${r.host?`<p class="hint" style="margin:12px 0 16px">${r.courts} court${r.courts===1?'':'s'} in round ${r.ri+1} at ${r.t}. Everyone in the game sees these courts with their own one highlighted.</p>`:`
-      <p class="hint cmhint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the organiser moves players.</p>`}
+      <p class="hint cmhint" style="margin:8px 0 16px">${rs.length>1&&r.courts===1?'One court tonight, so you stay on it. Your partner changes each round. ':''}Meet at the clubhouse before your first round. Courts can change if the host moves players.</p>`}
       <div class="cmfoot"><button type="button" class="btn btn-primary btn-block" id="cmDone">Done</button></div>`;
     document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{ri=+b.dataset.cmr;draw();const nb=document.querySelector(`[data-cmr="${ri}"]`);if(nb)nb.focus();});
     document.getElementById('cmDone').onclick=closeShare;
@@ -8041,7 +8041,7 @@ function renderDetail(){setTimeout(fixHeads,0);
       if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
-      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Organised'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You organise this game'):`${g.one?'Posted':'Organised'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
+      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Hosted'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You host this game'):`${g.one?'Posted':'Hosted'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
     
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
@@ -8053,7 +8053,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
-    ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the organiser to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
+    ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the host to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
     ${g.booked?`<div class="irow">${DI.check}<div class="it"><b>Court ${g.booked.court} booked</b><span>${esc(g.booked.ven)}</span></div></div>`:''}
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
@@ -8089,7 +8089,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   const tdd=document.getElementById('teamsDD'); if(tdd) tdd.addEventListener('toggle',()=>{if(tdd.open)buildTeams();});
   document.querySelectorAll('[data-ot]').forEach(b=>b.addEventListener('click',()=>orgTool(g,b.dataset.ot)));
   const pi=document.getElementById('payInfo'); if(pi) pi.addEventListener('click',()=>openPay(g,'info'));
-  /* Long descriptions (organisers paste their whole post) show four lines and a Read more
+  /* Long descriptions (hosts paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
   {const da=document.getElementById('dAbout'),dm=document.getElementById('dAboutMore');
    /* Facebook style (Joseph Spanti, 20 Dec 2026): the text is trimmed to whole words so "See more" sits at the
@@ -8121,16 +8121,16 @@ function renderDetail(){setTimeout(fixHeads,0);
   if(isHost(g))hmDemoBind(g);
   document.querySelectorAll('[data-markpaid]').forEach(b=>b.addEventListener('click',()=>{const p=payOf(g),n=b.dataset.markpaid;p.paid=[...(p.paid||[]),n];p.pending=(p.pending||[]).filter(x=>x!==n);toast(`${n}'s payment confirmed. They're in.`);renderDetail();}));
   /* Confirmed a transfer by mistake (Joseph, 6 Dec 2026): tap Paid to undo. Only for transfers
-     the organiser confirms by hand; card payments are refunds, not undo. */
+     the host confirms by hand; card payments are refunds, not undo. */
   document.querySelectorAll('[data-unpaid]').forEach(b=>b.addEventListener('click',()=>{const p=payOf(g),n=b.dataset.unpaid;
     confirmBox(`Undo ${n}'s payment?`,`${esc(n)} goes back to waiting for you to confirm their transfer. They keep their spot for now, and nothing is sent to them.`,'Undo payment',()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid yet.`);renderDetail();});}));
   const dp=document.getElementById('declinePay'); if(dp) dp.addEventListener('click',()=>{const p=payOf(g);const n=g.in.find(x=>(p.pending||[]).includes(x));if(!n)return;confirmBox(`Release ${n}'s spot?`,`${esc(n)} said they transferred but nothing has arrived. They will be told, and everyone waiting is told the spot is open.`,'Release spot',()=>{g.in=g.in.filter(x=>x!==n);p.pending=p.pending.filter(x=>x!==n);offerNext(g);renderDetail();},true);});
   
   document.querySelectorAll('#detail [data-seatjoin]').forEach(b=>b.onclick=()=>{const a=document.querySelector('#rsvpBar .btn-primary');if(a)a.click();});
-  document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Organiser',items:orgRows(g,lead)},{label:'Going',items:r.filter(n=>!orgNames(g,lead).includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
+  document.querySelectorAll('#detail [data-seemore]').forEach(b=>b.onclick=()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);openPeopleSheet("Who's playing",[{label:'Host',items:orgRows(g,lead)},{label:'Going',items:r.filter(n=>!orgNames(g,lead).includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))}]);});
   const sw=document.getElementById('seeWait');if(sw)sw.onclick=()=>openPeopleSheet('Waitlist',[{label:'In order',items:g.wait.map(n=>({name:n,html:person(n,'wait',false,1)}))}]);
   const sa=document.getElementById('seeAll');if(sa)sa.addEventListener('click',()=>{const lead=[org,g.lead].filter(Boolean);const r=rankPeople(g.in,lead);
-    openPeopleSheet("Who's playing",[{label:'Organiser',items:orgRows(g,lead)},
+    openPeopleSheet("Who's playing",[{label:'Host',items:orgRows(g,lead)},
       {label:'Going',items:r.filter(n=>!orgNames(g,lead).includes(n)).map(n=>({name:n,html:person(n,'in',false,1)}))},
       {label:'Waitlist',items:g.wait.map(n=>({name:n,html:person(n,'wait',false,1)}))}]);});
 
@@ -8173,7 +8173,7 @@ function removeMe(g){
   if(g.offered&&g.offered.who==='You')g.offered=null;
   g.mine=null;
 }
-/* The organiser's own place in their game is never a payment, so dropping it is never a refund.
+/* The host's own place in their game is never a payment, so dropping it is never a refund.
    Games they post start with them marked paid, and dropping out used to credit them money. */
 const ownGame=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You';
 function leaveGame(g,prev){
@@ -8241,7 +8241,7 @@ function drawRsvp(g){
       info=`<span class="pring">${TICK}</span><span class="ptxt"><b${isHost(g)?' class="hp"':''}>${isHost(g)?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
       act=link('out',host?"Can't play":"Can't make it");
     } else if(pend){
-      /* Waiting on the organiser. Same construction as the confirmed state, apricot
+      /* Waiting on the host. Same construction as the confirmed state, apricot
          rather than green, and a timer in the ring because nothing is settled yet. */
       pending=true;
       info=`<span class="pring">${TIMER}</span><span class="ptxt"><b>Payment pending</b><span>${DAYS[g.day%7]} \u00b7 ${g.time}</span></span>`;
@@ -8773,11 +8773,11 @@ function reply(v){
   if(prev==='offered'&&v!=='in'){g.offered=null;g.mine=v==='maybe'?'maybe':'out';if(v==='maybe')g.maybe.push('You');toast('Offer passed to the next person waiting.');offerNext(g);render();return;}
   if(v===prev){removeMe(g);render();return;} // untoggle Maybe or Wait
   removeMe(g);
-  /* The money goes to the group's organiser. When that is you, "I'm playing too" opened a
+  /* The money goes to the group's host. When that is you, "I'm playing too" opened a
      payment sheet asking you to pay yourself, by PayID to your own account. */
   if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(groups.find(x=>x.name===g.group)||{}).organiser==='You'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
     p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how='host';
-    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing too. As the organiser, there's nothing for you to pay.");render();return;}
+    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing too. As the host, there's nothing for you to pay.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)){if(prev)reAdd(g,prev);openPay(g,'join');return;}
   if(v==='in'){
@@ -9050,7 +9050,7 @@ function orgTool(g,k){
   if(k==='nudge'){const nr=g.noreply||[];confirmBox(`Remind ${nr.length} ${nr.length===1?'person':'people'} who ${nr.length===1?"hasn't":"haven't"} replied?`,`${esc(nr.join(', '))} ${nr.length===1?'gets':'get'} one notification: "${esc(g.title)} has ${Math.max(0,g.cap-g.in.length)} spot${g.cap-g.in.length===1?'':'s'} left. Are you in?"`,'Send reminder',()=>toast(`Reminder sent to ${nr.length} player${nr.length===1?'':'s'}.`));return;}
   if(k==='guest'){panel.innerHTML=`<div class="otbox"><b>Add a guest</b><p>For someone who replied on WhatsApp or is not on ${BRAND} yet. They take a spot like anyone else.</p><label class="field req"><span>Name</span><input id="gName" placeholder="e.g. Dave" autocomplete="off" aria-required="true"></label>${payOf(g).mode!=='free'?`<div class="toggle" style="padding:0 0 12px"><span>They have paid you directly</span><button type="button" class="switch" role="switch" aria-checked="true" id="gPaid"></button></div>`:''}<button class="btn btn-primary btn-block" id="gAdd">Add to the game</button></div>`;
     document.getElementById('gAdd').onclick=()=>{const n=document.getElementById('gName').value.trim();if(!n)return;if(g.in.length<g.cap){g.in.push(n);const p=payOf(g);if(p.mode!=='free'){const pd=document.getElementById('gPaid').getAttribute('aria-checked')==='true';if(pd)p.paid=(p.paid||[]).concat(n);else p.pending=(p.pending||[]).concat(n);}toast(`${n} added. ${g.cap-g.in.length} spot${g.cap-g.in.length===1?'':'s'} left.`);}else{g.wait.push(n);toast(`Full. ${n} added to the waitlist.`);}renderDetail();};return;}
-  if(k==='attend'){g.noshow=g.noshow||[];panel.innerHTML=`<div class="otbox"><b>Who turned up?</b><p>Tick anyone who did not show. This feeds show-up rates, which only organisers see.</p><div class="list">${g.in.map(n=>`<label class="row" style="cursor:pointer"><input type="checkbox" data-ns="${esc(n)}" ${g.noshow.includes(n)?'checked':''} style="width:20px;height:20px;accent-color:var(--alert)"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':n}</b><span>${g.noshow.includes(n)?'No show':'Played'}</span></div></label>`).join('')}</div><button class="btn btn-primary btn-block" id="nsSave">Save attendance</button></div>`;
+  if(k==='attend'){g.noshow=g.noshow||[];panel.innerHTML=`<div class="otbox"><b>Who turned up?</b><p>Tick anyone who did not show. This feeds show-up rates, which only hosts see.</p><div class="list">${g.in.map(n=>`<label class="row" style="cursor:pointer"><input type="checkbox" data-ns="${esc(n)}" ${g.noshow.includes(n)?'checked':''} style="width:20px;height:20px;accent-color:var(--alert)"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':n}</b><span>${g.noshow.includes(n)?'No show':'Played'}</span></div></label>`).join('')}</div><button class="btn btn-primary btn-block" id="nsSave">Save attendance</button></div>`;
     document.getElementById('nsSave').onclick=()=>{g.noshow=[...panel.querySelectorAll('[data-ns]:checked')].map(x=>x.dataset.ns);panel.innerHTML='';toast(g.noshow.length?`${g.noshow.length} no-show${g.noshow.length===1?'':'s'} recorded.`:'Everyone played. Nice.');};return;}
 }
 /* ---- Courts and teams ----
@@ -9065,7 +9065,7 @@ const PER_SIDE={tennis:4,padel:4,pickleball:4,badminton:4,squash:4,tabletennis:4
   futsal:10,volleyball:8,afl:18,nrl:14,rugby:14,touch:12,netball:14,cricket:16,hockey:16,golf:4,bowls:8,
   climbing:8,running:20,surfing:8,swimming:10,sup:8,cycling:12,hiking:12,trailrun:15,beachvolley:4,baseball:18,
   ultimate:14,dodgeball:12,waterpolo:14,lacrosse:20,handball:14,yoga:15,bootcamp:15,roundnet:4,tenpin:6,pooldarts:4,discgolf:4,croquet:4};
-/* Nobody splits a run club or a bouldering session into teams, so the organiser
+/* Nobody splits a run club or a bouldering session into teams, so the host
    is not offered a team builder for these. */
 const NO_TEAMS={running:1,climbing:1,surfing:1,swimming:1,sup:1,cycling:1,hiking:1,trailrun:1,yoga:1,bootcamp:1};
 /* Make your own sport (Joseph, 5 Dec 2026): anything not on the list gets a plain icon,
@@ -9224,7 +9224,7 @@ function planTeams(g){
     }
     out.push(courts);prev=order;
     /* Whoever did not fill a court. Held as real names, not just a count, so the
-       organiser can pick who sits out instead of accepting who the sort dropped. */
+       host can pick who sits out instead of accepting who the sort dropped. */
     benches.push(order.slice(Math.floor(order.length/per)*per));
   }
   return {gid:g.id, roster:[...g.in].sort().join('|'), rounds:out, bench:benches, per,
@@ -9433,7 +9433,7 @@ function zoneOf(ref){
   return ct?ct[ref.sd]||null:null;
 }
 /* Swap two players wherever they sit, across courts, across the bench and across
-   rounds. Joseph's call on rounds: full manual control is worth more to an organiser
+   rounds. Joseph's call on rounds: full manual control is worth more to a host
    on the night than a guaranteed partner rotation. */
 function swapPlayers(a,b){
   if(!a||!b||a.n===b.n)return false;
@@ -9714,7 +9714,7 @@ const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
 /* Hosting and playing is one tag with one tick, as on the game cards (Joseph, 18 Dec 2026). */
 const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
-   number an organiser actually wants afterwards is who turned up. */
+   number a host actually wants afterwards is who turned up. */
 function pastRow(g){
   const att=attendedOf(g), n=att?att.length:g.in.length;
   const who=att?`${n} played`:`${n} were down to play`;
@@ -9744,18 +9744,18 @@ const VIEWS={
     return {title:'Starred messages',html:all.length?`<div class="list">${all.map(({k,c,m})=>`<button class="row" data-chat="${esc(k)}" data-mjump="${c.msgs.indexOf(m)}"><div class="avatar">${ini(m.who)}${face(m.who)}</div><div class="main"><b>${esc(m.who)} · ${esc(c.title)}</b><span>${esc(m.text)}</span></div></button>`).join('')}</div>`
       :emptyState(EI.chat||EI.users,'No starred messages','Press and hold a message in a group chat, then tap Star to keep it here.')};},
   follows(v){const pane=v.pane||'following';
-    const row=(n,act)=>`<div class="row"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b><span>${HOSTS[n]?'Organiser · '+HOSTS[n].area:lvlName(LEVEL[n])}</span></div>${act}</div>`;
+    const row=(n,act)=>`<div class="row"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b><span>${HOSTS[n]?'Host · '+HOSTS[n].area:lvlName(LEVEL[n])}</span></div>${act}</div>`;
     const fl=[...following],fr=FOLLOWERS;
     const body=pane==='following'
-      ?(fl.length?`<div class="list">${fl.map(n=>row(n,followBtn(n))).join('')}</div>`:emptyState(EI.users,'Not following anyone yet','Follow organisers to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find organisers</button>'))
-      :`<p class="hint" style="margin-top:0">People who follow you see the games you organise first. They never see your number unless you share it.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
+      ?(fl.length?`<div class="list">${fl.map(n=>row(n,followBtn(n))).join('')}</div>`:emptyState(EI.users,'Not following anyone yet','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>'))
+      :`<p class="hint" style="margin-top:0">People who follow you see the games you host first. They never see your number unless you share it.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
     return {title:'Following and followers',html:`<div class="ttabs" role="tablist" aria-label="Show"><button role="tab" data-fpane="following" aria-selected="${pane==='following'}">Following ${fl.length}</button><button role="tab" data-fpane="followers" aria-selected="${pane==='followers'}">Followers ${fr.length}</button></div><div id="fBody">${body}</div>`,
       after(){document.querySelectorAll('[data-fpane]').forEach(b=>b.onclick=()=>{stack[stack.length-1].pane=b.dataset.fpane;route();});}};},
   contactset(){const r=(v,b,t)=>`<label class="radio"><input type="radio" name="myct" value="${v}"${myContact===v?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
     const c=(k,b,t)=>`<label class="radio"><input type="checkbox" name="mych" value="${k}"${myCh[k]?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
     const prow=(n,btn)=>`<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)}</b></div>${btn}</div>`;
     const bl=blockList();
-    return {title:'Contact sharing',html:`<p class="hint" style="margin-top:0">Only hosts can ask for your details, and only for groups and games you're in. You can ask a host for theirs. Players can't ask each other. Nothing is shared unless you accept, and no one can export players' details, including organisers.</p>
+    return {title:'Contact sharing',html:`<p class="hint" style="margin-top:0">Only hosts can ask for your details, and only for groups and games you're in. You can ask a host for theirs. Players can't ask each other. Nothing is shared unless you accept, and no one can export players' details, including hosts.</p>
     <h2 class="sec">Requests</h2><div class="set-group">${r('request','On request','You get a notification to share or decline.')}${r('off','Off','No one can ask. Players use the group or game chat instead.')}</div>
     ${myContact==='off'?'':`<h2 class="sec">What you share</h2><div class="set-group">${c('phone','Phone number','0491 570 110. Shared in full once you approve a request.')}${c('wa','WhatsApp','Opens a chat with your number')}${c('ig','Instagram','@'+MY_IG)}</div>`}
     <h2 class="sec">Shared with</h2>${sharedWith.length?`<div class="list">${sharedWith.map(n=>prow(n,`<button class="btn btn-outline btn-sm" data-ctstop="${esc(n)}">Stop sharing</button>`)).join('')}</div><p class="hint">Stopping hides your details in the app. Anything they already saved stays with them.</p>`:'<p class="hint">No one yet.</p>'}
@@ -9774,7 +9774,7 @@ const VIEWS={
       <div class="gsum${g.member?' hasme':''}">
         <h1 class="gtitle">${esc(g.name)}</h1>
         <p class="gline"><b>${esc(gSports(g).map(label).join(' & '))}</b> · ${g.privacy==='Private'?(g.member?'Private group':'Private, invite only'):(g.member?'Public group':'Open to join')} · <span class="gmem">${mem(g.members)}</span>${g.member?'<span class="sr-only"> · You\'re a member</span>':''}</p>
-        ${g.organiser||commOf(g)?`<p class="gorg">${g.organiser?`<span class="avatar xs">${ini(g.organiser)}${face(g.organiser)}</span><span>${g.organiser==='You'?'You organise this group':'Organised by '+(HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser))}${commOf(g)?` · Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button>`:''}</span>`:`<span>Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button></span>`}</p>`:''}
+        ${g.organiser||commOf(g)?`<p class="gorg">${g.organiser?`<span class="avatar xs">${ini(g.organiser)}${face(g.organiser)}</span><span>${g.organiser==='You'?'You host this group':'Hosted by '+(HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser))}${commOf(g)?` · Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button>`:''}</span>`:`<span>Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button></span>`}</p>`:''}
       </div>
       <div class="ttabs" role="tablist" aria-label="Group sections"><button role="tab" data-pane="gp-games" aria-selected="true" aria-controls="gp-games">Games</button><button role="tab" data-pane="gp-mem" aria-selected="false" aria-controls="gp-mem">Members</button><button role="tab" data-pane="gp-about" aria-selected="false" aria-controls="gp-about">About</button><button role="tab" data-pane="gp-past" aria-selected="false" aria-controls="gp-past">Past</button></div>
       <div class="tpane" id="gp-games" role="tabpanel">
@@ -9796,7 +9796,7 @@ const VIEWS={
         const past=games.filter(x=>x.group===g.name&&isPast(x)).sort((a,b)=>gameDate(b)-gameDate(a));
         if(!past.length)return emptyState(EI.cal,'No games yet','Finished games collect here, so you can look back at who played.');
         return `<h2 class="sec" style="margin-top:8px">Past games</h2>`+past.map(x=>pastRow(x)).join('');})()}</div>
-      <div class="tpane hidden" id="gp-mem" role="tabpanel">${!g.member&&g.privacy==='Private'?`<p class="hint notice">Members are only shown to people in this group. ${esc(g.organiser)} is the organiser.</p>`:`<h2 class="sec" style="margin-top:8px">Members ${seeAllBtn(memberList(g).length,'memAll')}</h2><div class="list">${rankPeople(memberList(g),[g.organiser]).slice(0,PEOPLE_MAX).map(n=>memberRow(g,n)).join('')}</div><p class="hint" style="margin:12px 0 0">${mem(g.members)}. Organisers, you and people you play with are shown first.</p>`}</div>
+      <div class="tpane hidden" id="gp-mem" role="tabpanel">${!g.member&&g.privacy==='Private'?`<p class="hint notice">Members are only shown to people in this group. ${esc(g.organiser)} is the host.</p>`:`<h2 class="sec" style="margin-top:8px">Members ${seeAllBtn(memberList(g).length,'memAll')}</h2><div class="list">${rankPeople(memberList(g),[g.organiser]).slice(0,PEOPLE_MAX).map(n=>memberRow(g,n)).join('')}</div><p class="hint" style="margin:12px 0 0">${mem(g.members)}. Hosts, you and people you play with are shown first.</p>`}</div>
       <div class="tpane hidden" id="gp-about" role="tabpanel">
       ${g.about?`<p style="font-size:var(--text-sm);margin:0 0 8px">${esc(g.about)}</p>`:''}
       ${(g.rules||[]).length?`<h2 class="sec">Group rules ${g.role==='Organiser'?'<button class="link more" data-rules-edit>Edit</button>':''}</h2>${rulesList(g.rules)}<p class="hint" style="margin-top:12px">These show on every game in this group.</p>`:''}
@@ -9804,15 +9804,15 @@ const VIEWS={
       <div class="set-group">
         <div class="toggle"><span>New games<small>One message when a game is posted</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="New games"></button></div>
         <div class="toggle"><span>Chat messages<small>Off means you still see them in the app</small></span><button type="button" class="switch" role="switch" aria-checked="${g.sport==='tennis'}" aria-label="Chat messages"></button></div>
-        <div class="toggle"><span>Pinned messages<small>When an organiser pins something. Always on.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Pinned messages" disabled style="opacity:.6"></button></div>
+        <div class="toggle"><span>Pinned messages<small>When a host pins something. Always on.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Pinned messages" disabled style="opacity:.6"></button></div>
       </div>`:''}
-      <p class="rule">Organiser: ${g.organiser==='You'?'you':HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser)}${g.role==='Organiser'?' · You organise this group':''}</p>
+      <p class="rule">Host: ${g.organiser==='You'?'you':HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser)}${g.role==='Organiser'?' · You host this group':''}</p>
       </div>
       <div style="height:80px"></div>`,
       after(){
         /* Joining lives in the bottom bar, in the same place as I'm in on a game (Joseph, 11 Dec 2026). */
         {const jb=document.getElementById('joinBar');if(jb){jb.innerHTML=g.member?'':`<div class="rbar"><div class="rinfo">${
-        g.requested?`<b>Request sent</b><span>${esc(g.organiser||'The organiser')} will let you know</span>`
+        g.requested?`<b>Request sent</b><span>${esc(g.organiser||'The host')} will let you know</span>`
         :g.invited?`<b>You're invited</b><span>${mem(g.members)}${g.organiser?' · '+esc(g.organiser):''}</span>`
         :g.privacy==='Private'?`<b>Private group</b><span>${mem(g.members)}</span>`
         :`<b>Open to join</b><span>${mem(g.members)}</span>`}</div>${g.requested?'':`<div class="ract"><button class="btn btn-primary" id="joinGroup">${g.invited?'Accept invite':g.privacy==='Private'?'Ask to join':'Join group'}</button></div>`}</div>`;jb.setAttribute('aria-label','Join '+g.name);jb.classList.toggle('hidden',!!g.member);placeFab();}}
@@ -9837,7 +9837,7 @@ const VIEWS={
           replyFx('in');
           setTimeout(()=>{if(jb)jb.classList.remove('fx-join','confirmed');commit();},1500);
         };
-        g._leave=()=>{if(g.organiser==='You'){toast('You run this group. Hand it to another organiser before leaving.');return;}confirmBox('Leave '+g.name+'?','You will be removed from its games and chats. You can ask to join again later.','Leave group',()=>{g.member=false;g.members=Math.max(0,g.members-1);
+        g._leave=()=>{if(g.organiser==='You'){toast('You run this group. Hand it to another host before leaving.');return;}confirmBox('Leave '+g.name+'?','You will be removed from its games and chats. You can ask to join again later.','Leave group',()=>{g.member=false;g.members=Math.max(0,g.members-1);
           /* Upcoming games only: past games are a record of who played. Going through
              leaveGame means a freed spot goes to the next person waiting and any payment
              follows the game's refund rule, as if each had been dropped by hand. */
@@ -9872,7 +9872,7 @@ const VIEWS={
           ${live?`<div class="frow fixed">${FI('users')}<span class="fl">Group</span><span class="fv">${esc(pre)}</span></div><input type="hidden" name="sport" id="gameSport" value="${esc(v.edit.sport)}"><input type="hidden" name="group" value="${esc(pre)}">`:`${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
           ${isEdit?frow('users','Group',`<select name="group">${opts(pool.map(g=>[g.name,g.name]),pre)}</select>`):`
           <label class="frow" id="ptGroupRow">${FI('users')}<span class="fl" id="ptGroupLbl">Group</span><select name="group" id="ptGroup">${opts(pool.map(g=>[g.name,g.name]).concat([['__new','+ New group']]),pre)}</select></label>
-          <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as organiser. You can add a photo and invite people after.</p></div>`}`}
+          <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as host. You can add a photo and invite people after.</p></div>`}`}
           <button type="button" class="frow" id="dateRow" aria-expanded="false" aria-controls="dateCal">${FI('cal')}<span class="fl" id="calLbl">Date</span><span class="fv" id="dateVal"></span>${foldChev()}</button>
           <div class="mcal fexp hidden" id="dateCal" role="group" aria-labelledby="calLbl"></div>
           ${frow('clock','Starts',`<select name="time" id="gfStart">${startOpts(v.edit?to24(v.edit.time):'18:00')}</select>`)}
@@ -10058,7 +10058,7 @@ const VIEWS={
           const ss=document.getElementById('stopSel');if(ss&&ss.dataset.unit!==(on?'m':'w')){const keep=ss.selectedIndex;ss.dataset.unit=on?'m':'w';ss.innerHTML=opts(on?[['3','After 3 months'],['6','After 6 months'],['12','After 12 months'],['0','Never']]:[['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']]);ss.selectedIndex=keep;}};
         if(rs)rs.onchange=()=>{const on=rs.value!=='none';repeat=on;document.getElementById('repeatMore').classList.toggle('hidden',!on);document.getElementById('repeatNote').classList.toggle('hidden',!on);mUnit();};
         const costRow=document.getElementById('costRow'),showCost=open=>toggleExp(costRow,document.getElementById('costBox'),open);costRow.onclick=()=>showCost();
-        /* Hosts: you plus any organisers or session leads of the group. Each one added is asked to confirm. */
+        /* Hosts: you plus any hosts or session leads of the group. Each one added is asked to confirm. */
         let hosts=v.edit&&v.edit.hosts?v.edit.hosts.map(h=>Object.assign({},h)):[];
         const hostsVal=document.getElementById('hostsVal');
         const drawHosts=()=>{if(!hostsVal)return;const o=hosts.filter(h=>h.n!=='You');hostsVal.textContent=o.length?'You and '+o.map(h=>h.n+(h.st==='pending'?' (invited)':'')).join(', '):'You';};drawHosts();
@@ -10243,7 +10243,7 @@ const VIEWS={
             :`Optional. Leave it empty and a ${label(sportSel.value).toLowerCase()} image is used.`;};
         /* A stock illustration is sport specific, so changing the sport afterwards would
            leave a tennis picture on a netball group. Only an image that came from the
-           stock sheet follows the change; an uploaded photo is the organiser's own and
+           stock sheet follows the change; an uploaded photo is the host's own and
            is left alone. */
         let more=[],moreAll=false;
         const ngHint=()=>(more.length?`<b>${more.length} selected.</b> `:'')+'For clubs that run more than one. Games can be any of these.';
@@ -10591,7 +10591,7 @@ const VIEWS={
       `,
       after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>toast('Would open Maps with directions.');}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
-      <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the organiser moves a game you will need to add it again. You will also see the change in Alerts.</p>
+      <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the host moves a game you will need to add it again. You will also see the change in Alerts.</p>
       <button class="btn btn-primary btn-block" id="icsGo"${n?'':' disabled aria-disabled="true"'}>${n?`Add ${n} game${n>1?'s':''} to my calendar`:'No games to add yet'}</button>
       <p class="hint" style="margin-top:12px">Works with Apple Calendar, Google Calendar and Outlook. Nothing leaves your phone.</p>`,
       after(){const b=document.getElementById('icsGo');if(b)b.onclick=downloadICS;}};},
@@ -10623,10 +10623,10 @@ const VIEWS={
         <div><b class="pname">${esc(me.name)}</b><span>${esc(me.area)} · plays within ${me.radius} km</span><span>${me.style} player</span></div>
       </div>
       <div class="pstats two">${/* Games played comes back once it counts real games (Joseph Spanti, 20 Dec 2026) */''}<div><b>${memberOf}</b><span>Groups</span></div><div><b>${Object.keys(me.levels).length}</b><span>Sports</span></div></div>
-      <p class="hint" style="margin:8px 0 0">Your show-up rate is only visible to organisers of games you join.</p>
+      <p class="hint" style="margin:8px 0 0">Your show-up rate is only visible to hosts of games you join.</p>
 
       <h2 class="sec">My sports and levels</h2>
-      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so organisers can match you to the right games.</p>'}</div>
+      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so hosts can match you to the right games.</p>'}</div>
       ${others.length?`<div class="pkwrap pilot-hide" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:others,selected:[],attr:'data-view="sport" data-sport',hint:'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`:''}
 
       <h2 class="sec">Cover photo</h2>
@@ -10645,7 +10645,7 @@ const VIEWS={
       <div class="pick" role="group" aria-label="Play style" id="stylePick">${['Social','Mixed','Competitive'].map(x=>`<button type="button" data-style="${x}" aria-pressed="${me.style===x}">${x}</button>`).join('')}</div>
       <p class="hint" style="margin:12px 0 8px">Looking for</p>
       <div class="chips" style="flex-wrap:wrap;margin:0;padding:0" id="goalPick">${['Casual hits','Regular group','Match practice','Coaching','Meeting new people'].map(x=>`<button type="button" class="chip" data-goal="${x}" aria-pressed="${me.goals.includes(x)}">${x}</button>`).join('')}</div>
-      <div class="toggle" style="padding:16px 0 0"><span>Happy to play up or down a level<small>Helps organisers fill uneven numbers</small></span><button type="button" class="switch" role="switch" aria-checked="${me.flex}" aria-label="Happy to play up or down a level" id="flexSw"></button></div>
+      <div class="toggle" style="padding:16px 0 0"><span>Happy to play up or down a level<small>Helps hosts fill uneven numbers</small></span><button type="button" class="switch" role="switch" aria-checked="${me.flex}" aria-label="Happy to play up or down a level" id="flexSw"></button></div>
 
       <h2 class="sec">When you can usually play</h2>
       <div class="avail" role="group" aria-label="Usual availability">
@@ -10669,7 +10669,7 @@ const VIEWS={
         document.getElementById('addPhoto').onclick=()=>toast('Would open your camera or photo library.');
         document.getElementById('profSave').onclick=()=>{syncMe();pop();};
       }};},
-  /* New or edit community. Only groups you organise can go in; a group already in another
+  /* New or edit community. Only groups you host can go in; a group already in another
      of your communities moves when ticked. Communities show in Discover; private groups
      inside still need an invite. */
   newcomm(v){const c=v.id?COMMUNITIES.find(x=>x.id===v.id):null,edit=!!c,mine=myRun(),pre=new Set(v.pre||[]);
@@ -10734,7 +10734,7 @@ const VIEWS={
       ${c.owner==='You'?`<button type="button" class="btn btn-secondary btn-block" id="ccEdit" style="margin-top:16px">Edit community</button>`:''}
       <h2 class="sec">Groups</h2>
       <div class="list">${gs.map(row).join('')||'<p class="hint">No groups yet.</p>'}</div>
-      <p class="hint" style="margin:12px 0 0">${own?'Taking a group out keeps its members, games and chat. It just stops being part of this community.':'Each group has its own members and games. Private groups need an invite from their organiser.'}</p>`,
+      <p class="hint" style="margin:12px 0 0">${own?'Taking a group out keeps its members, games and chat. It just stops being part of this community.':'Each group has its own members and games. Private groups need an invite from their host.'}</p>`,
       after(){const e=document.getElementById('ccEdit');if(e)e.onclick=()=>push({type:'newcomm',id:c.id});}};},
   sport(v){
     const k=v.sport, has=k in me.levels, cur=has?me.levels[k]:(v.suggest||3.0), i=Object.assign({years:'1 to 2 years',format:'Doubles',hand:'Right',pos:'Any'},me.info[k]||{});
@@ -10751,7 +10751,7 @@ const VIEWS={
       <!-- Level check entry point removed 16 Nov 2026 at Joseph's request: the four-question
            check still exists as a view below, but it has not been designed or validated,
            so nothing links to it. Parked in docs/product/ideas.md. -->
-      <p class="hint" style="margin:12px 0 0">Self-assessed. Organisers can adjust your level for their group.</p>
+      <p class="hint" style="margin:12px 0 0">Self-assessed. Hosts can adjust your level for their group.</p>
       <label class="field" style="margin-top:16px"><span>How long have you played?</span><select id="yrsSel">${opts(['Under 1 year','1 to 2 years','2 to 5 years','5 to 10 years','Over 10 years'].map(x=>[x,x]),i.years)}</select></label>
       ${extra}
       <div class="vfoot"><button class="btn btn-primary btn-block" id="sportSave">${has?'Save':'Add '+label(k)}</button></div><i class="vsent" aria-hidden="true"></i>
@@ -10774,14 +10774,14 @@ const VIEWS={
       <div class="hmerow"><span class="hme${h.venue?' isvenue':''}"><span class="avatar">${ini(n)}${face(n)}</span></span><span id="hostFollow">${followBtn(n)}</span></div>
       <div class="hsum">
         <h1 class="gtitle">${esc(n)}</h1>
-        <p class="gline"><b>${h.venue?'Venue':h.role||'Organiser'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
+        <p class="gline"><b>${h.venue?'Venue':h.role||'Host'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
       </div>
       ${h.hosted!=null?`<div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
       <div class="drule" style="margin:16px 0"></div>`:''}
       ${contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
       
       <h2 class="sec">Upcoming games</h2>
-      ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This organiser has nothing scheduled. Follow them to hear when they post.')}
+      ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This host has nothing scheduled. Follow them to hear when they post.')}
       <h2 class="sec">${gr.length?`Groups ${esc(n)} runs`:`Groups ${esc(n)} hosts in`}</h2>
       <div class="list">${(gr.length?gr:hin).map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg">${pic(g)}</div><div class="main"><b class="nmt">${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div></button>`).join('')}</div>
       <div style="height:16px"></div>`};},
@@ -10919,11 +10919,11 @@ const VIEWS={
         <div class="guestwho">${showNames?(()=>{const MAX=9,n=g.in.length,show=n>MAX?MAX-1:n;return g.in.slice(0,show).map(x=>`<span>${ini(x)}${face(x)}</span>`).join('')+(n>show?`<span class="wmore">+${n-show}</span>`:'');})():'<small>Who is playing is shown to group members</small>'}</div>
         <form id="guestForm" style="margin-top:16px">
           <label class="field req"><span>Your first name</span><input id="guestName" placeholder="e.g. Dave" autocomplete="given-name" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
-          <label class="field"><span>Mobile (so the organiser can reach you)</span><input id="guestPhone" inputmode="tel" placeholder="04..."></label>
-          <button class="btn btn-primary btn-block" type="submit">${left>0?(p.mode==='free'?"I'm in":p.mode==='venue'?"I'm in, I'll pay the organiser":`I'm in, pay ${money(dueOf(g))}`):'Join the waitlist'}</button>
+          <label class="field"><span>Mobile (so the host can reach you)</span><input id="guestPhone" inputmode="tel" placeholder="04..."></label>
+          <button class="btn btn-primary btn-block" type="submit">${left>0?(p.mode==='free'?"I'm in":p.mode==='venue'?"I'm in, I'll pay the host":`I'm in, pay ${money(dueOf(g))}`):'Join the waitlist'}</button>
           <button type="button" class="btn btn-secondary btn-block" id="guestOut">Can't make it</button>
         </form>
-        <p class="hint" style="margin-top:12px">By replying you agree to the organiser seeing your name and number. 18+ only. <button type="button" class="link" onclick="openDoc('privacy')">Privacy Policy</button></p>
+        <p class="hint" style="margin-top:12px">By replying you agree to the host seeing your name and number. 18+ only. <button type="button" class="link" onclick="openDoc('privacy')">Privacy Policy</button></p>
         <div id="guestDone"></div>
       </div>
       <div class="guestnote">This is what someone sees when they open the link from WhatsApp. No app, no account.</div>
@@ -10937,10 +10937,10 @@ const VIEWS={
           if(left>0){g.in.push(n);if(p.mode==='fixed'||p.mode==='split')p.paid=(p.paid||[]).concat(n);if(p.mode==='venue')p.pending=(p.pending||[]).concat(n);}else g.wait.push(n);
           const rem=Math.max(0,g.cap-g.in.length);
           document.getElementById('guestDone').innerHTML=`<div class="hero" style="margin-top:16px"><div class="eyebrow">${left>0?"You're going":"On the waitlist"}</div><div class="big">${esc(g.title)}</div><div class="sub">${longDate(g)} ${g.time} · ${esc(g.venue)}. We will text you if anything changes.</div>${left>0&&rem>0?`<div class="sub" style="margin-top:14px"><b>${rem} ${rem===1?'spot':'spots'} left.</b> Know someone who would make up the numbers?</div><button class="btn btn-secondary btn-block" id="guestInv">Invite a mate</button>`:''}<button class="btn btn-ghost on-dark btn-block" id="guestUp">Get the app to see your games and chat</button><button class="btn btn-ghost on-dark btn-block" id="guestNo">Not now</button></div>`;
-          document.getElementById('guestForm').classList.add('hidden');toast(left>0?`${n} is in. The organiser has been told.`:`${n} added to the waitlist.`);
+          document.getElementById('guestForm').classList.add('hidden');toast(left>0?`${n} is in. The host has been told.`:`${n} added to the waitlist.`);
           const gi=document.getElementById('guestInv');if(gi)gi.onclick=()=>openShare({type:'game',id:g.id});
           document.getElementById('guestUp').onclick=()=>toast('Would create an account with your name and number already filled in.');document.getElementById('guestNo').onclick=()=>{stack.pop();route();};};
-        document.getElementById('guestOut').onclick=()=>{toast('Thanks for letting the organiser know.');stack.pop();route();};}};},
+        document.getElementById('guestOut').onclick=()=>{toast('Thanks for letting the host know.');stack.pop();route();};}};},
   levelcheck(v){const k=v.sport;return {title:'Level check',html:`
       <p style="font-size:var(--text-sm);margin:4px 0 8px">Four quick questions about your ${label(k).toLowerCase()}. We suggest a level, you decide.</p>
       <form id="chkForm">${CHECK.map(([q,a],qi)=>`<fieldset class="q"><legend>${qi+1}. ${q}</legend>${a.map((t,ai)=>`<label class="opt"><input type="radio" name="q${qi}" value="${ai}" required><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
@@ -10975,11 +10975,11 @@ const VIEWS={
       </ul>
       <p style="margin:0 0 8px;font-weight:700;color:var(--text-strong)">What stays</p>
       <ul class="dellist">
-        <li>Games you organised stay on the calendar for the people who played them, with your name removed</li>
+        <li>Games you hosted stay on the calendar for the people who played them, with your name removed</li>
         <li>Anything another person wrote about a game is theirs and stays</li>
       </ul>
       ${owned.length?`<div class="delblock"><b>Hand over your ${owned.length===1?'group':'groups'} first</b>
-        <p>You organise ${owned.map(g=>'<b style="display:inline">'+esc(g.name)+'</b>').join(' and ')}. Make someone else an organiser, or delete the ${owned.length===1?'group':'groups'}, so nobody is left without one.</p>
+        <p>You host ${owned.map(g=>'<b style="display:inline">'+esc(g.name)+'</b>').join(' and ')}. Make someone else a host, or delete the ${owned.length===1?'group':'groups'}, so nobody is left without one.</p>
         ${owned.map(g=>`<button type="button" class="btn btn-secondary btn-block" data-delgo="${esc(g.name)}" style="margin-top:8px">Open ${esc(g.name)}</button>`).join('')}</div>`:''}
       <label class="field"><span>Type DELETE to confirm</span><input id="delWord" autocapitalize="characters" autocomplete="off" placeholder="DELETE" aria-describedby="delHint"></label>
       <p class="hint" id="delHint" style="margin:-8px 0 16px">We ask for this so it cannot happen by accident.</p>
@@ -10996,7 +10996,7 @@ const VIEWS={
         confirmBox('Delete your account?','This removes your profile, history and messages for good. It cannot be undone.','Delete my account',()=>{
           toast('Account deleted. You would be signed out now.');pop();},true);};
     }};},
-  /* Edit a group after it exists. Organisers change the name, the blurb and the
+  /* Edit a group after it exists. Hosts change the name, the blurb and the
      photos here; the photos use the same picker and crop as a game. */
   editgroup(v){
     const g=groups.find(x=>x.name===v.name)||{};
@@ -11032,7 +11032,7 @@ const VIEWS={
       <div style="height:84px" aria-hidden="true"></div>`,
     after(){
       /* The save bar only appears once something has actually changed, so an
-         organiser who opens this to look around is not nagged by a live button. */
+         host who opens this to look around is not nagged by a live button. */
       const was=JSON.stringify({n:g.name||'',a:g.about||'',p:photos});
       const bar=document.getElementById('editBar'),form=document.getElementById('egForm');
       const dirty=()=>{const f=new FormData(form);
@@ -11072,7 +11072,7 @@ const VIEWS={
   privacy(){return {title:'Privacy and blocking',html:`
       <div class="set-group">
         <div class="toggle"><span>Show my name on shared game links<small>Off means people outside your groups see "1 player"</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Show my name on shared links"></button></div>
-        <div class="toggle"><span>Let discoverable groups find me<small>Suggest you to nearby organisers</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Let groups find me"></button></div>
+        <div class="toggle"><span>Let discoverable groups find me<small>Suggest you to nearby hosts</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Let groups find me"></button></div>
       </div>
       <h2 class="sec">Blocked</h2>
       <div class="list" id="blockList">${blockRows()||'<p class="hint notice">No one blocked.</p>'}</div>
@@ -11082,7 +11082,7 @@ const VIEWS={
         document.getElementById('dl').onclick=()=>toast('We would email you a copy of your data.');
         document.getElementById('del').onclick=()=>toast('Would ask you to confirm. Nothing deleted in this prototype.');}};},
   help(){return {title:'Help and feedback',html:`<div class="list">
-      ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Organiser guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div></button>`).join('')}</div>
+      ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Host guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div></button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="Feedback form would open.">Send feedback</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};}
 };
@@ -11782,7 +11782,7 @@ document.getElementById('sheetBack').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('sheet').classList.contains('hidden'))closeSheet();});
 
 /* Chat messages work like WhatsApp: press and hold (or right-click, or Enter) a message for reactions and actions.
-   Actions: Reply, Copy, Star, Pin (organisers), Report (others' messages), Delete (your own; organisers can remove any). */
+   Actions: Reply, Copy, Star, Pin (organisers), Report (others' messages), Delete (your own; hosts can remove any). */
 const REACTS=['👍','❤️','😂','😮','😢','🙏'];
 const STAR_I='<svg class="i sm" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
 const MI={reply:'<svg class="i sm" viewBox="0 0 24 24"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
@@ -12030,7 +12030,7 @@ function closeMsgMenu(){const mm=document.getElementById('msgMenu');mm.classList
     if(k==='pin'){const isPin=c.pinned&&c.pinned.text===m.text&&c.pinned.who===m.who;if(isPin){delete c.pinned;toast('Unpinned.');}else{c.pinned={who:m.who,text:m.text,by:'You'};toast('Pinned. Everyone in the group gets a notification.');}}
     if(k==='report'){openReport('message',m.who,null,isDM(sheetKey)?{dm:m.id}:{message:m.id});return;}
     if(k==='block'){const s=safety();if(s)s.block(m.sid,m.who,true).then(afterBlock);return;}
-    if(k==='del'){confirmBox('Delete this message?',m.who==='You'?`It will be removed for everyone in the ${String(sheetKey).startsWith('game-')?'game':'group'}.`:`You ${String(sheetKey).startsWith('game-')?'host this game':'organise this group'}, so you can remove ${esc(m.who)}'s message for everyone.`,'Delete',()=>{if(realChat(sheetKey)){window.__campaChat.del(sheetKey,m);return;}m.deleted=true;if(c.pinned&&c.pinned.text===m.text)delete c.pinned;showChat(sheetKey);toast('Message deleted.');});return;}
+    if(k==='del'){confirmBox('Delete this message?',m.who==='You'?`It will be removed for everyone in the ${String(sheetKey).startsWith('game-')?'game':'group'}.`:`You ${String(sheetKey).startsWith('game-')?'host this game':'host this group'}, so you can remove ${esc(m.who)}'s message for everyone.`,'Delete',()=>{if(realChat(sheetKey)){window.__campaChat.del(sheetKey,m);return;}m.deleted=true;if(c.pinned&&c.pinned.text===m.text)delete c.pinned;showChat(sheetKey);toast('Message deleted.');});return;}
     showChat(sheetKey);});
   mm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeMsgMenu();}});
   document.getElementById('sheet').addEventListener('click',e=>{if(e.target.closest('#replyX')){replyTo=null;renderReplyBar();}});
@@ -12078,13 +12078,13 @@ function openPay(g,mode){
   const t=document.getElementById('payTitle'), b=document.getElementById('payBody');
   if(mode==='info'){t.textContent='Payment for this game';
     b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
-      <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):'Let the organiser know as early as you can.'}</b></div>
-      <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode!=='venue'||['card','Campa credit'].includes(payWay(g))?'Only once your payment has gone through.':payWay(g)==='bank transfer'?'Only once the organiser confirms your transfer.':'Straight away if you pay by card. With a bank transfer, once the organiser confirms it.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
+      <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):'Let the host know as early as you can.'}</b></div>
+      <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode!=='venue'||['card','Campa credit'].includes(payWay(g))?'Only once your payment has gone through.':payWay(g)==='bank transfer'?'Only once the host confirms your transfer.':'Straight away if you pay by card. With a bank transfer, once the host confirms it.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
       <div><span>Cancelled game</span><b>Everyone is refunded automatically.</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
-  if(p.mode==='venue'){t.textContent='Pay the organiser';const grp=groups.find(x=>x.name===g.group)||{};const org=grp.organiser||'the organiser';
-    if(!grp.member){b.innerHTML=`<p style="font-size:var(--text-sm);margin:0 0 16px">This game is paid by bank transfer to the organiser. For everyone's safety, payment details are only shown to members of <b>${esc(g.group)}</b>.</p><button class="btn btn-primary btn-block" id="payGo" data-group="${esc(g.group)}">Open the group to join</button>`;document.getElementById('payGo').onclick=()=>{closePay();push({type:'group',name:g.group});};show2();return;}
+  if(p.mode==='venue'){t.textContent='Pay the host';const grp=groups.find(x=>x.name===g.group)||{};const org=grp.organiser||'the host';
+    if(!grp.member){b.innerHTML=`<p style="font-size:var(--text-sm);margin:0 0 16px">This game is paid by bank transfer to the host. For everyone's safety, payment details are only shown to members of <b>${esc(g.group)}</b>.</p><button class="btn btn-primary btn-block" id="payGo" data-group="${esc(g.group)}">Open the group to join</button>`;document.getElementById('payGo').onclick=()=>{closePay();push({type:'group',name:g.group});};show2();return;}
     b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span>Spot held for 24 hours</span></div></div>
       <div class="bankbox"><div><span>Amount</span><b>${money(p.amt)}</b></div><div><span>PayID</span><b>${esc(org.toLowerCase().replace(/[^a-z0-9]+/g,''))}.${esc(g.group.toLowerCase().split(' ')[0])}@payid.example</b></div><div><span>Reference</span><b>CU${1000+g.id}</b></div></div>
       <button class="btn btn-primary btn-block" id="payGo">I've sent ${money(p.amt)}</button>
@@ -12103,7 +12103,7 @@ function openPay(g,mode){
     </div>
     <div id="payRest" class="hidden" role="radiogroup" aria-label="Pay the rest with"></div>
     <div id="payCard" class="hidden">${cardFields(true)}</div>
-    <div id="payId" class="hidden">${(()=>{const org=(groups.find(x=>x.name===g.group)||{}).organiser||'Organiser';const pid=(org==='You'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
+    <div id="payId" class="hidden">${(()=>{const org=(groups.find(x=>x.name===g.group)||{}).organiser||'Host';const pid=(org==='You'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
       return `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(dueOf(g))}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-copy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div class="bkrow"><span>Name</span><b>${esc(org==='You'?'Joseph Spanti':org)}</b></div><div class="bkrow"><span>Reference</span><b>CA${1000+g.id}</b><button type="button" class="copybtn" data-copy="CA${1000+g.id}" aria-label="Copy reference">${COPY_I}</button></div></div>
       <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. Your spot is held while ${org==='You'?'you confirm':esc(org)+' confirms'} the transfer.</p>`;})()}</div>
     <div class="paylines" id="payLines"></div>`;
@@ -12139,7 +12139,7 @@ function openPay(g,mode){
   b.querySelectorAll('[data-copy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.copy);}catch(e){}x.innerHTML=TICK_SM;x.classList.add('done');haptic('tap');toast(x.getAttribute('aria-label').replace('Copy','Copied')+'.');setTimeout(()=>{x.innerHTML=COPY_I;x.classList.remove('done');},1600);});
   draw();cardFormat(document.getElementById('payCard'));
   document.getElementById('payGo').onclick=e=>{const r=draw();
-    if(pm==='payid'){const org=(groups.find(x=>x.name===g.group)||{}).organiser||'the organiser';const pb=e.currentTarget;g.chargeFailed=false;
+    if(pm==='payid'){const org=(groups.find(x=>x.name===g.group)||{}).organiser||'the host';const pb=e.currentTarget;g.chargeFailed=false;
       busy(pb,'Holding your spot…',()=>{p.how='payid';p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';
         btnDone(pb,'Spot held',()=>{closePay();render();toast(org==='You'?'Spot held. Confirm the transfer in Payments.':`Spot held. ${org} will confirm your transfer.`);});},700);return;}
     if((pm==='card'||(r.useCredit&&r.due>0&&restPm==='card'))&&!wallet.card){const c=cardRead(document.getElementById('payCard'));if(!c)return;if(c.save){wallet.card=c.label;wallet.exp=c.exp;}}
@@ -12184,7 +12184,7 @@ function openBooking(ven,sp,day,court,dur,time,price){
     /* "Post it to a group" was read and then ignored: every booking became a game in a group. */
     if(!post||!my.length){toast(`Court ${court} booked at ${ven.name}.`);return;}
     const grp=document.getElementById('bGroup')?document.getElementById('bGroup').value:my[0].name;
-    /* You booked it, so you run it, even in a group someone else organises. */
+    /* You booked it, so you run it, even in a group someone else hosts. */
     const g={id:nextId++,hosts:[{n:'You',st:'yes'}],sport:sp,title:`${DAYS[day%7]} ${label(sp).toLowerCase()} at ${ven.area}`,day,time,venue:ven.area,level:'All levels',cap,group:grp,in:['You'],maybe:[],wait:[],mine:'in',desc:`Court ${court} booked at ${ven.name}, ${dur/60} hour${dur>60?'s':''}.`,booked:{ven:ven.name,court}};
     PAY[g.id]=price&&mode==='split'?{mode:'split',amt:price,paid:['You'],pending:[]}:{mode:'free'};
     games.push(g); renderHome(); stack=[]; push({type:'game',id:g.id}); toast(`Court booked and game posted to ${grp}.`);};
@@ -12194,7 +12194,7 @@ function openBooking(ven,sp,day,court,dur,time,price){
 function dropConfirm(g,go){
   payOpener=document.activeElement;const r=refOf(g),c=dropCase(g),byPass=payOf(g).how==='pass',amt=byPass?'pass':money(dueOf(g)),h=Math.max(0,Math.round(hoursUntil(g)));
   const title={full:'Drop out of '+g.title+'?',fill:`You may lose your ${amt}`,none:`You'll lose your ${amt}`}[c];
-  const warn=c==='full'?'':`<div class="dropwarn ${c}"><b>${c==='none'&&r.as==='none'?'This game has no refunds':`The game starts in ${h} hour${h===1?'':'s'}`}</b><span>${c==='fill'?`It's inside the ${r.hrs}-hour refund window, so you're refunded only if someone from the waitlist takes your spot.`:r.as==='none'?`${esc((groups.find(x=>x.name===g.group)||{}).organiser||'The organiser')} has set no refunds for drop-outs.`:`It's inside the ${r.hrs}-hour refund window, so the ${amt} you paid isn't refunded.`}</span></div>`;
+  const warn=c==='full'?'':`<div class="dropwarn ${c}"><b>${c==='none'&&r.as==='none'?'This game has no refunds':`The game starts in ${h} hour${h===1?'':'s'}`}</b><span>${c==='fill'?`It's inside the ${r.hrs}-hour refund window, so you're refunded only if someone from the waitlist takes your spot.`:r.as==='none'?`${esc((groups.find(x=>x.name===g.group)||{}).organiser||'The host')} has set no refunds for drop-outs.`:`It's inside the ${r.hrs}-hour refund window, so the ${amt} you paid isn't refunded.`}</span></div>`;
   const due=dueOf(g);
   const body=c==='full'?(byPass?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You used 1 pass for this game. It goes straight back on your ${esc(g.group)} pass.</p>`
       :payOf(g).how==='credit'?`<p style="font-size:var(--text-sm);margin:4px 0 12px">You paid ${amt} with credit. It goes straight back as Campa credit.</p>`
@@ -12300,15 +12300,15 @@ const DOCS={
     <h3>Who can use ${'Campa'}</h3>
     <p>You need to be 18 or over. Under-18s play through a parent or guardian's account, and that adult is responsible for them.</p>
     <h3>What we do</h3>
-    <p>We help organisers post social games and help players reply, join a waitlist and see where they stand. We do not run the games, book the courts or supervise play. The organiser does that.</p>
+    <p>We help hosts post social games and help players reply, join a waitlist and see where they stand. We do not run the games, book the courts or supervise play. The host does that.</p>
     <h3>Turning up</h3>
-    <p>If you say you are in, the organiser has held a spot for you. Mark yourself out as soon as you know you cannot make it, so someone else can play. Organisers can remove players who repeatedly fail to turn up.</p>
+    <p>If you say you are in, the host has held a spot for you. Mark yourself out as soon as you know you cannot make it, so someone else can play. Hosts can remove players who repeatedly fail to turn up.</p>
     <h3>Playing safely</h3>
     <p>You play at your own risk. Check that you are fit to play, and that the venue and the format suit you. We are not responsible for injuries, lost property or disputes between players.</p>
     <h3>Behaviour</h3>
     <p>Treat people the way you would on court. No harassment, no abuse, no discrimination. We can suspend or remove an account that does not.</p>
     <h3>Paying</h3>
-    <p>Where an organiser charges for a game, you are paying that organiser, not us. Refunds follow the rule the organiser set when they posted the game, and it is shown before you pay.</p>
+    <p>Where a host charges for a game, you are paying that host, not us. Refunds follow the rule the host set when they posted the game, and it is shown before you pay.</p>
     <h3>Your account</h3>
     <p>You can delete your account at any time, and your profile and messages go with it.</p>
     <h3>Changes</h3>
@@ -12317,7 +12317,7 @@ const DOCS={
     <h3>What we collect</h3>
     <p>Your name, how to reach you, your skill level and the area you play in. The games and groups you join. Messages you send inside the app.</p>
     <h3>Why</h3>
-    <p>To show you games near you at your level, to tell organisers who is coming, and to let a group talk to itself. Nothing else.</p>
+    <p>To show you games near you at your level, to tell hosts who is coming, and to let a group talk to itself. Nothing else.</p>
     <h3>What other people see</h3>
     <p>Players in a game see your name, your level and that you are in. Your contact details are never shown to other players.</p>
     <h3>What we never do</h3>
@@ -12353,7 +12353,7 @@ function openShare(o){
   const I={copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',wa:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'};
   let title,sub,sport,link,hint,what,srcObj;
   if(o.type==='game'){const g=games.find(x=>x.id===o.id);srcObj=g;title=g.title;sub=`${DAYS[g.day%7]} ${g.time} · ${g.venue} · ${spotsText(g)}`;sport=g.sport;link=gameLink(g);hint='The link opens this game. New people sign up first, then land on it.';what='Share game';}
-  else{const g=groups.find(x=>x.name===o.name)||invites.find(x=>x.group===o.name)||{sport:'all',members:''};srcObj=g;title=o.name;sub=`${mem(g.members)} · ${g.privacy||''}`;sport=g.sport;link='https://'+LINK_HOST;hint=g.privacy==='Private'?'People who use this link ask to join. An organiser approves them.':'Anyone with the link can join.';what='Invite people';}
+  else{const g=groups.find(x=>x.name===o.name)||invites.find(x=>x.group===o.name)||{sport:'all',members:''};srcObj=g;title=o.name;sub=`${mem(g.members)} · ${g.privacy||''}`;sport=g.sport;link='https://'+LINK_HOST;hint=g.privacy==='Private'?'People who use this link ask to join. A host approves them.':'Anyone with the link can join.';what='Invite people';}
   document.getElementById('shareTitle').textContent=what;
   document.getElementById('shareBody').innerHTML=`<div class="lpv"><div class="th">${ico(sport)}${pic(srcObj)}</div><div class="main"><b>${esc(title)}</b><span>${esc(sub)}</span><span>${link.replace('https://','')}</span></div></div>
     <div class="shareopts">${[['copy','Copy link'],['wa','WhatsApp'],['sms','Messages'],['mail','Email']].map(([k,l])=>`<button type="button" data-sh="${k}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${I[k]}</svg></span>${l}</button>`).join('')}</div>
@@ -12423,7 +12423,7 @@ function splitSheet(footHTML){
    Every report asks why. Common reasons first so most people tap once, plus a free
    text box for anything that does not fit. Nothing is sent until Report is pressed. */
 const RPT={
-  game:{title:'Report this game',intro:'Tell us what is wrong with this game. The organiser is not told who reported it.',
+  game:{title:'Report this game',intro:'Tell us what is wrong with this game. The host is not told who reported it.',
     reasons:['Not a real game','Misleading details','Spam or advertising','Inappropriate content','Safety concern'],
     done:'Thanks. Our team will review this game.'},
   group:{title:'Report this group',intro:'Tell us what is wrong with this group. The owner is not told who reported it.',
@@ -12484,7 +12484,7 @@ let gameCoverChanged=null;
 const CAM='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
 /* ---- Stock image set ----
    Five illustrations and five photographs per sport, side by side. The five are meant to
-   cover the compositions an organiser actually picks between: a singles hit with one or
+   cover the compositions a host actually picks between: a singles hit with one or
    two players, a mixed group, a men's game, a women's game. That brief lives in
    docs/stock-images.md; this file just lists what exists.
    Illustrations are complete for every sport. Photographs exist for four sports only. */
@@ -12721,7 +12721,7 @@ function reorderStrip(strip,onMove){
 }
 /* Move one item of an array and hand back the new order. */
 function moveItem(arr,from,to){const a=arr.slice(),[x]=a.splice(from,1);a.splice(to,0,x);return a;}
-const CXR=['Weather','Courts unavailable','Not enough players','Organiser unavailable'];
+const CXR=['Weather','Courts unavailable','Not enough players','Host unavailable'];
 function openCancelSheet(g){
   shareOpener=document.activeElement;
   /* Split games are paid by card too, so they are refunded the same way. */
@@ -12747,7 +12747,7 @@ function openCancelSheet(g){
   const det=document.getElementById('cxDetail'),lab=document.getElementById('cxDetailLab'),
         txt=document.getElementById('cxText'),go=document.getElementById('cxGo');
   /* "Something else" is the only one that must be typed out: a cancellation with no
-     reason reads as the organiser not caring, and players are the ones left without a
+     reason reads as the host not caring, and players are the ones left without a
      game. The other four already say enough on their own. */
   const other=()=>pick!==null&&CXR[pick]===undefined;
   const sync=()=>{go.disabled=pick===null||(other()&&!txt.value.trim());};
@@ -12833,7 +12833,7 @@ document.addEventListener('click',e=>{
 document.getElementById('filtBtn').addEventListener('click',openFilt);
 document.getElementById('gfiltBtn').addEventListener('click',openGfilt);
 document.addEventListener('click',e=>{if(!e.target.closest('#memAll'))return;const top=stack[stack.length-1];const g=groups.find(x=>x.name===(top&&top.name));if(!g)return;const all=memberList(g);
-  openPeopleSheet(`${g.name} members`,[{label:'Organisers',items:all.filter(n=>n===g.organiser).map(n=>({name:n,html:memberRow(g,n)}))},{label:'Members',items:all.filter(n=>n!==g.organiser).sort((a,b)=>a==='You'?-1:b==='You'?1:a.localeCompare(b)).map(n=>({name:n,html:memberRow(g,n)}))}]);});
+  openPeopleSheet(`${g.name} members`,[{label:'Hosts',items:all.filter(n=>n===g.organiser).map(n=>({name:n,html:memberRow(g,n)}))},{label:'Members',items:all.filter(n=>n!==g.organiser).sort((a,b)=>a==='You'?-1:b==='You'?1:a.localeCompare(b)).map(n=>({name:n,html:memberRow(g,n)}))}]);});
 document.getElementById('pplClose').addEventListener('click',closePeopleSheet);document.getElementById('pplBg').addEventListener('click',closePeopleSheet);
 document.getElementById('pplQ').addEventListener('input',drawPeople);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('pplPop').classList.contains('hidden'))closePeopleSheet();});
@@ -12982,7 +12982,7 @@ function openGroupMenu(name){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gmenu]');if(b)openGroupMenu(b.dataset.gmenu);});
 
-/* ===== Onboarding: 2 minutes from install to a game, or to a first group for organisers ===== */
+/* ===== Onboarding: 2 minutes from install to a game, or to a first group for hosts ===== */
 /* Demo place list. In the real app this comes from a places API (e.g. Google Places or Mapbox), so any city works with no code change. */
 const OB_PLACES=AU_PLACES.filter(p=>p[2]).map(PLACE_STR);
 const OB_AREAS=['Burleigh Heads','Broadbeach','Southport','Robina','Miami','Palm Beach','Mermaid Beach','Nerang','Coolangatta','Surfers Paradise'];
@@ -13031,12 +13031,12 @@ function dobWheelHtml(dob){const YN=new Date().getFullYear();
     </div>
     <div class="dw-band" aria-hidden="true"></div></div>`;}
 /* Trial build. One group, one sport, email only. The sport picker, the play-area map and
-   the organiser's group and invite steps are gone: the host sets the game up in advance and
+   the host's group and invite steps are gone: the host sets the game up in advance and
    the players find it already there. The sport is preset below, which is where the level
    step has always read it from, so that step needs no change of its own. 'email' is new:
    the trial sends a real code, so the address has to be typed rather than assumed. */
 const TRIAL_SPORT='tennis';
-/* The organiser's link carries ?host. Declared here because obBlank reads it on the very
+/* The host's link carries ?host. Declared here because obBlank reads it on the very
    next line, and a const is not usable before the line that declares it. */
 const LINK_IS_HOST=/[?&#]host\b/.test(location.search+location.hash);
 const obBlank=()=>({radius:10,_last:'',step:0,sports:[TRIAL_SPORT],levels:{},areas:[],role:LINK_IS_HOST?'host':'player',name:'',
@@ -13045,7 +13045,7 @@ let ob=obBlank();
 /* 'welcome' was the pick-your-provider screen. Email is the only way in, so it asked a
    question with one answer, and its two buttons repeated the pair already on intro. */
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
-   players' link makes players; the organiser gets a link with ?host on the end. */
+   players' link makes players; the host gets a link with ?host on the end. */
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
 function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */return (window.CampaAuth&&CampaAuth.live)?s:s.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
@@ -13089,10 +13089,10 @@ function obRender(){
   const next=(label,dis,act)=>`${opt?'<button class="onb-skip" data-ob="next">Skip for now</button>':''}<div class="onb-nav"><button class="btn btn-secondary" data-ob="back">${obIcon(OBI.back)}Back</button><button class="btn btn-primary" data-ob="${act||'next'}"${dis?' disabled aria-disabled="true"':''}>${label}${(act&&act!=='notifyOk')?'':obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div>`;
   let h='';
   if(key==='intro'){const SL=[
-      ['tennis-2','Find a game near you','Social games near you, posted by local organisers. Filter by level and time.',['Sat 8:00am · Burleigh','2 spots left']],
+      ['tennis-2','Find a game near you','Social games near you, posted by local hosts. Filter by level and time.',['Sat 8:00am · Burleigh','2 spots left']],
       ['pickleball-3','Tap In. That\'s it.','Skip the group chat scroll.<br>One tap and your spot is saved.',['You\'re in','4 of 4 going']],
       ['basketball-2','Dropouts, sorted','Someone drops out and everyone<br>on the waitlist hears straight away.',['A spot just opened','Claim it']],
-      ['volleyball-1','Organise, no chasing','Post once. Numbers, reminders,<br>payments and courts are handled.',['Courts by level','Paid $10']]];
+      ['volleyball-1','Host, no chasing','Post once. Numbers, reminders,<br>payments and courts are handled.',['Courts by level','Paid $10']]];
     /* Photos, not illustrations (Joseph Spanti, 20 Dec 2026): option B, one photo per message, in img/onb. */
     const IMGS=['1','2','3','4'];
     h=`<div class="intro-brand">${LOGO_HZ}</div>
@@ -13122,7 +13122,7 @@ function obRender(){
   if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It signs you in, no password needed.'}</p>
     <div class="onb-code" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
     <div class="onb-foot">${next('Continue')}</div>`;
-  if(key==='name') h=`<h1 id="onbTitle">Set up your profile</h1><p class="lead">Your name is what players see on games. Your handle is how an organiser invites the right you.</p>
+  if(key==='name') h=`<h1 id="onbTitle">Set up your profile</h1><p class="lead">Your name is what players see on games. Your handle is how a host invites the right you.</p>
     <button class="onb-photo" type="button" data-ob="toast" data-v="Would open your camera or photos.">${obIcon(OBI.cam)}Add photo</button>
     <label class="field req"><span>First name</span><input id="obFirst" value="${esc(ob.first||'')}" placeholder="e.g. Alex" autocomplete="given-name" aria-describedby="obNameHint" aria-required="true"></label>
     <label class="field req"><span>Last name</span><input id="obLast" value="${esc(ob.last||'')}" placeholder="e.g. Morgan" autocomplete="family-name" aria-describedby="obNameHint" aria-required="true"></label>
@@ -13148,7 +13148,7 @@ function obRender(){
     <p class="lead">Three things you are agreeing to. The full Terms and Privacy Policy are linked below if you want them.</p>
     <ol class="tmrules">
       <li><span class="tmnum">1</span><span class="tmtxt"><b>You are 18 or over</b><span>${BRAND} is for adults. Juniors play through a parent or guardian's account.</span></span></li>
-      <li><span class="tmnum">2</span><span class="tmtxt"><b>Turn up, or say you can't</b><span>Mark yourself Out as soon as you know. The spot passes on and the game still fills. Repeated no-shows can get you removed by an organiser.</span></span></li>
+      <li><span class="tmnum">2</span><span class="tmtxt"><b>Turn up, or say you can't</b><span>Mark yourself Out as soon as you know. The spot passes on and the game still fills. Repeated no-shows can get you removed by a host.</span></span></li>
       <li><span class="tmnum">3</span><span class="tmtxt"><b>Your data stays yours</b><span>We collect the minimum to run a game, never sell it, and never read your messages. Delete your account any time and it goes with you.</span></span></li>
     </ol>
     <label class="tmagree${ob.terms?' on':''}">
@@ -13160,7 +13160,7 @@ function obRender(){
     <p class="tmfine">Recorded against version ${TERMS_VER}. If these change in a way that matters, we ask you again rather than quietly updating them.</p>
     <div class="onb-foot">${next('Agree and continue',!ob.terms)}</div>`;
   /* Guided level check. Three questions, each worth 0 to 3, mapped onto the five
-     levels. It is a starting point, not a rating: the organiser can still adjust it
+     levels. It is a starting point, not a rating: the host can still adjust it
      for their group, and the player can override the answer on the last screen. */
   if(key==='level'&&ob.lvg){const G=ob.lvg,k=G.k;
     const Q=[
@@ -13181,7 +13181,7 @@ function obRender(){
       h=`<div class="lvgres">${obIcon('<path d="m5 13 4 4L19 7"/>')}</div>
       <h1 id="onbTitle">That puts you at ${esc(LEVELS[lv-1])}</h1>
       <p class="lead">${esc(lvlDesc(lv,k))}</p>
-      <p class="lvgfine">This is a starting point, not a rating. Your organiser can adjust it for their group, and you can change it any time in Settings.</p>
+      <p class="lvgfine">This is a starting point, not a rating. Your host can adjust it for their group, and you can change it any time in Settings.</p>
       <div class="onb-foot"><button class="onb-skip" data-ob="lvgredo">Answer again</button>
         <div class="onb-nav"><button class="btn btn-secondary" data-ob="lvgquit">Set it myself</button><button class="btn btn-primary" data-ob="lvgtake">Use ${esc(LEVELS[lv-1])}${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;}
   }
@@ -13211,11 +13211,11 @@ function obRender(){
       <button type="button" class="lvguide" data-ob="lvguide" data-k="${k}">${obIcon('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')}Not sure? Answer three questions</button>
       </div>`;}).join('')}
     <p class="lvnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-      Don't overthink it. Your organiser can adjust it for their group, and nobody else sees that.</p>
+      Don't overthink it. Your host can adjust it for their group, and nobody else sees that.</p>
     <div class="onb-foot">${next('Continue')}</div>`;}
   /* Date of birth and gender sit on a screen each (Joseph, 9 Dec 2026), after level,
      because by then the person has put work in; asked up front they read as a gate.
-     Both exist so an organiser can run a women's, men's, mixed or age-group game and have
+     Both exist so a host can run a women's, men's, mixed or age-group game and have
      the app fill it correctly, and the lead on each says so before the field.
      The date is a wheel, not three selects: a wheel cannot hold an impossible date,
      because the day column is built from the chosen month and year. Day, month, year in
@@ -13228,11 +13228,11 @@ function obRender(){
     const ahead=!!(full&&age!==null&&age<0);
     const under=!!(full&&age!==null&&age>=0&&age<MIN_AGE);
     const ok=!!(ob.dobSet&&full&&age!==null&&age>=MIN_AGE&&age<120);
-    h=`<h1 id="onbTitle">What's your date of birth?</h1><p class="lead">Organisers use this to run age-group games. Only an age band is ever shared, and only with a game that asks for one. Your birthday never shows on your profile.</p>
+    h=`<h1 id="onbTitle">What's your date of birth?</h1><p class="lead">Hosts use this to run age-group games. Only an age band is ever shared, and only with a game that asks for one. Your birthday never shows on your profile.</p>
     ${dobWheelHtml(dob)}
     <p class="dobage${ahead||(under&&ob.dobSet)?' bad':''}" id="obDobAge" role="status">${dobNote(age,ahead,ob.dobSet,under)}</p>
     <div class="onb-foot">${next('Continue',!ok)}</div>`;}
-  if(key==='gender') h=`<h1 id="onbTitle">What's your gender?</h1><p class="lead">This is how an organiser fills a women's, men's or mixed game. It never shows on your profile, and you can skip it.</p>
+  if(key==='gender') h=`<h1 id="onbTitle">What's your gender?</h1><p class="lead">This is how a host fills a women's, men's or mixed game. It never shows on your profile, and you can skip it.</p>
     <div class="obradios" role="radiogroup" aria-labelledby="onbTitle">${GENDERS.map(([v,t],i)=>`<button type="button" class="obradio" role="radio" aria-checked="${ob.gender===v}" tabindex="${ob.gender?(ob.gender===v?0:-1):(i===0?0:-1)}" data-ob="gender" data-v="${v}"><span class="rmark" aria-hidden="true"></span><span class="rtxt"><b>${t}</b></span></button>`).join('')}</div>
     <p class="hint" style="margin:14px 0 0">You can change this any time in Settings.</p>
     <div class="onb-foot">${next('Continue')}</div>`;
@@ -13267,7 +13267,7 @@ function obRender(){
     <p class="hint" style="margin:14px 0 0">You can search any other area from Home once you are in.</p>
     <div class="onb-foot">${next('Continue',!ob.areas.length)}</div>`;}
   if(key==='role') h=`<h1 id="onbTitle">How will you use ${BRAND}?</h1><p class="lead">This only changes where you start. You can do both any time.</p>
-    ${[['player','I want to play','Find games, reply In or Out, and get a spot when someone drops out.',OBI.sports],['host','I organise games','Post games, fill spots automatically and stop chasing people in group chats.',OBI.clip],['both','Both','I play in some groups and run others.',OBI.both]].map(([v,b,t,i])=>`<button class="onb-role" data-ob="role" data-v="${v}" aria-pressed="${ob.role===v}"><span class="ric">${obIcon(i)}</span><span><b>${b}</b><span>${t}</span></span></button>`).join('')}
+    ${[['player','I want to play','Find games, reply In or Out, and get a spot when someone drops out.',OBI.sports],['host','I host games','Post games, fill spots automatically and stop chasing people in group chats.',OBI.clip],['both','Both','I play in some groups and run others.',OBI.both]].map(([v,b,t,i])=>`<button class="onb-role" data-ob="role" data-v="${v}" aria-pressed="${ob.role===v}"><span class="ric">${obIcon(i)}</span><span><b>${b}</b><span>${t}</span></span></button>`).join('')}
     <div class="onb-foot">${next('Continue',!ob.role)}</div>`;
   if(key==='notify') h=`<h1 id="onbTitle">Turn on notifications</h1><p class="lead">${NOTIF_LEAD}</p>
     ${URGENT_LIST}
@@ -13286,7 +13286,7 @@ function obRender(){
       <small class="hint">A photo helps people spot your group in a list. You can change it any time.</small></div>
     <h2 class="flabel flreq">Who can find it</h2>
     <div class="obradios" role="radiogroup" aria-label="Who can find it" aria-required="true">${[['Private','Private','Invite only. It stays off search and nobody can request to join.'],['Discoverable','Public','Players nearby can find it in search and ask to join. You still approve every member.']].map(([v,t,d])=>{/* Nothing is picked to start with, so the host makes the choice on purpose (Joseph, 8 Dec 2026). */const on=ob.priv===v;return `<button type="button" class="obradio" role="radio" data-ob="priv" data-v="${v}" aria-checked="${on}"><span class="rmark" aria-hidden="true"></span><span class="rtxt"><b>${t}</b><span>${d}</span></span></button>`;}).join('')}</div>
-    <p class="hint" style="margin:0">You can add rules and co-organisers later.</p>
+    <p class="hint" style="margin:0">You can add rules and co-hosts later.</p>
     <div class="onb-foot">${next('Create group',!ob.grp.trim()||!ob.priv)}</div>`;
   if(key==='invite') h=`<h1 id="onbTitle">Bring your players across</h1><p class="lead">Drop the link in your WhatsApp group. Players can reply In without making an account.</p>
     <div class="lpv" style="margin-bottom:16px"><div class="th">${ob.grpImg?`<img src="${esc(ob.grpImg)}" alt="">`:ico(document.getElementById('obGrpSport')?document.getElementById('obGrpSport').value:(ob.sports[0]||'tennis'))}</div><div class="main"><b>${esc(ob.grp||'Your group')}</b><span>${LINK_HOST}/j/${(ob.grp||'group').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,18)}</span></div></div>
@@ -13630,7 +13630,7 @@ function clearOverlays(){
   try{closeSheet();}catch(e){}
   ['shareBg','osBg','osPop'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden');});
   document.querySelectorAll('.sheet-bg').forEach(e=>e.classList.add('hidden'));}
-/* A game link is how a player arrives. The organiser drops it in the group chat, the
+/* A game link is how a player arrives. The host drops it in the group chat, the
    player opens it, signs up, and lands back on the game they were invited to instead of
    on Home with a list to read. ?game=<id> survives the whole of onboarding. Opening the
    link joins nothing: the spot is only taken when they tap In, which is the thing the
@@ -13731,7 +13731,7 @@ document.getElementById('onb').addEventListener('keydown',e=>{
     e.preventDefault();const n=all[Math.max(0,Math.min(all.length-1,to))];if(n)n.click();return;}
   if(e.key==='Escape'){closeOnboarding();}});
 
-/* ===== Hosting: one place for everything an organiser does ===== */
+/* ===== Hosting: one place for everything a host does ===== */
 /* Test games only count for a real host: players were getting their Payments to confirm alerts (21 Dec 2026). */
 function hostedGames(){return games.filter(g=>isHost(g)&&!g.cancelled&&!(g.test&&!testOk())).sort((a,b)=>a.day-b.day);}
 /* Alerts and the Hosting to-do list are for real games only: the built-in Test games made it look like real players owed money (Joseph, 22 Dec 2026). */
@@ -13864,7 +13864,7 @@ VIEWS.oneinv=function(){
 };
 /* Prototype view switch and pilot clean-up of demo alerts that point at sports or groups outside the pilot. */
 (function(){const seg=document.getElementById('modeSeg');if(seg){seg.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.mode==='pilot')===PILOT);b.onclick=()=>{if((b.dataset.mode==='pilot')===PILOT)return;location.hash=b.dataset.mode==='full'?'full':'pilot';location.reload();};});
-  (document.getElementById('modeHint')||{}).textContent=PILOT?'Pilot view: tennis only, private groups, no card payments. This is what the first organisers would use.':'Full vision: every sport, discovery, card payments and 1 on 1 games.';}
+  (document.getElementById('modeHint')||{}).textContent=PILOT?'Pilot view: tennis only, private groups, no card payments. This is what the first hosts would use.':'Full vision: every sport, discovery, card payments and 1 on 1 games.';}
   if(!PILOT)return;const gn=new Set(groups.map(g=>g.name).concat(invites.map(x=>x.group))),ids=new Set(games.map(g=>String(g.id)));
   document.querySelectorAll('#tab-notifications > .list > *').forEach(w=>{const r=w.matches('.row')?w:w.querySelector('.row');if(!r)return;const ctx=r.dataset.ctx||w.dataset.ctx,op=r.dataset.open;if((op&&!ids.has(op))||(ctx&&!gn.has(ctx)&&!/account/i.test(ctx)))w.remove();});
 /* Trial: a new player only gets alerts that could really be theirs (Joseph, 11 Dec 2026).
@@ -13891,11 +13891,11 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
       if(k==='new')push({type:'create-game'});else if(k==='group')push({type:'create-group'});
       else if(k==='invite'&&g1)openShare({type:'group',name:g1.name});
       else if(k==='msg'&&g1){try{openSheet('grp-'+g1.name,g1.name);}catch(e){toast('Would open the group chat.');}}});}};};
-/* Every organiser and host gets a profile you can open from their name (Joseph Spanti,
+/* Every host and host gets a profile you can open from their name (Joseph Spanti,
    13 Dec 2026). Anyone without a full profile gets a plain one: no made-up stats. */
 (function fillHosts(){const area=n=>{const g=games.find(x=>x.poster===n||(groups.find(y=>y.name===x.group)||{}).organiser===n);return g?(g.venue||'Gold Coast'):'Gold Coast';};
   const names=new Set([...groups.map(g=>g.organiser),...games.map(g=>g.poster),...games.flatMap(g=>(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n))]);
-  names.forEach(n=>{if(n&&n!=='You'&&!HOSTS[n])HOSTS[n]={area:area(n),role:groups.some(g=>g.organiser===n)?'Organiser':'Host'};});})();
+  names.forEach(n=>{if(n&&n!=='You'&&!HOSTS[n])HOSTS[n]={area:area(n),role:groups.some(g=>g.organiser===n)?'Host':'Host'};});})();
 (function(){renderNeedsYou();alertSummary();const _rg=renderGroups;renderGroups=function(){_rg.apply(this,arguments);renderNeedsYou();};
   let seen=false;try{seen=localStorage.getItem('onbDone')==='1';}catch(e){}
   /* Deep links for review: ?screen=<name> opens straight onto one screen and skips
@@ -14009,15 +14009,15 @@ function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way
-     in, by organiser, club or venue. Alerts covers news from your groups, not only your own
+     in, by host, club or venue. Alerts covers news from your groups, not only your own
      games. Trial players may not be confident with a new app, so each step says what the
      screen is for in plain words first. The walk follows the bottom menu left to right. */
   {t:'Welcome to '+BRAND,
    b:()=>'You are already in '+tourGroup()+'. This quick tour shows how to find games, how groups work and where everything lives. It takes about a minute.',
    cta:'Show me around', skip:'Skip the tour'},
-  {t:'How games are organised',
+  {t:'How games are hosted',
    html(){const gm=tourGames();return tourTree([['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null],['game',gm[0]||'Sunday Social Tennis',2,!gm[1],null]].concat(gm[1]?[['game',gm[1],2,true,null]]:[]));},
-   b:'Every game belongs to a group, run by an organiser, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
+   b:'Every game belongs to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', t:'Home is for finding games',
    b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game to see the details, then join the group to play regularly, or just come along for one game.',
@@ -14082,9 +14082,9 @@ const TOUR_STEPS=[
    b:'It lives here in Settings, so you can go through it again any time.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
-  /* Organisers only (the list is filtered by who is looking). */
+  /* Hosts only (the list is filtered by who is looking). */
   {host:true, demoOnly:true, sel:'#createBtn', t:'Post a game',
-   b:'As an organiser, tap + to create a game in your group. Set the time, courts, spots and price, then share the link to the WhatsApp group.',
+   b:'As a host, tap + to create a game in your group. Set the time, courts, spots and price, then share the link to the WhatsApp group.',
    cta:'Next',
    before(){stack=[];goTab('home');}},
   {host:true, sel:'#tab-settings [data-view="getpaid"]', t:'Set up Get paid once',
@@ -14112,10 +14112,10 @@ const TOUR_STEPS=[
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}}
 ];
-/* Trial: the hosting steps point at the organiser's strip in Alerts, which is not rendered
+/* Trial: the hosting steps point at the host's strip in Alerts, which is not rendered
    for a player. A tour must never dim the screen around a control the viewer has not got,
    so the list is filtered by who is looking rather than fixed at write time. */
-/* Live trial (15 Dec 2026): the signed-in host of the live game counts as an organiser, and
+/* Live trial (15 Dec 2026): the signed-in host of the live game counts as a host, and
    steps for features the live app doesn't have yet (posting new games) are left out. */
 /* The host steps open a game they really host, the next one first (22 Dec 2026). */
 const tourHostGame=()=>games.filter(x=>x.liveHost&&!x.cancelled&&!isPast(x)).sort((a,b)=>hoursUntil(a)-hoursUntil(b))[0];
@@ -14264,7 +14264,7 @@ if(tourBtn)tourBtn.addEventListener('click',()=>{stack=[];goTab('home');setTimeo
 
 
 /* Photos turn up after the game, and the person holding the good one is usually not the
-   organiser. Anyone who played can add to the same pool the group collage already reads, so a
+   host. Anyone who played can add to the same pool the group collage already reads, so a
    photo keeps its game, date and players instead of landing in an orphan gallery (Joseph, 9 Dec 2026). */
 const canAddPhotos=g=>!!g&&isPast(g)&&(isHost(g)||(g.in||[]).includes('You'));
 function gpFileInput(){let f=document.getElementById('gpFile');
@@ -14383,7 +14383,7 @@ function openNoteDecision(row){shareOpener=document.activeElement;const acts=[..
   /* The name comes off the buttons where they carry one: "Join request" has no name in
      its title, so splitting the title would put "Join" on the avatar. */
   const who=(row.querySelector('.nacts [data-who]')||{dataset:{}}).dataset.who||t.split(' ')[0];
-  document.getElementById('shareBody').innerHTML=`<div class="npop-face"><span class="avatar">${ini(who)}${face(who)}</span></div><p class="npop-sub">${esc(sub)}. ${row.querySelector('[data-ctreply]')?`If you accept, they'll see your ${myChList()}.`:row.querySelector('[data-cohost]')?'Hosts can edit the game, message players, add guests and mark attendance. Payments stay with the organiser.':row.querySelector('[data-joinreq]')?'Members see every game in the group and can reply In. You can remove them later from the group page.':''}</p><div class="npop-acts">${acts.map((b,i)=>[b,i]).sort((x,y)=>(y[0].hasAttribute('data-yes')?1:0)-(x[0].hasAttribute('data-yes')?1:0)).map(([b,i])=>`<button type="button" class="btn ${b.hasAttribute('data-yes')?'btn-primary':'btn-secondary'} btn-block" data-npi="${i}">${esc(b.textContent)}</button>`).join('')}<button type="button" class="btn btn-ghost btn-block" data-npi="later">Decide later</button></div>${row.querySelector('[data-ctreply]')?ctFoot(who):''}`;
+  document.getElementById('shareBody').innerHTML=`<div class="npop-face"><span class="avatar">${ini(who)}${face(who)}</span></div><p class="npop-sub">${esc(sub)}. ${row.querySelector('[data-ctreply]')?`If you accept, they'll see your ${myChList()}.`:row.querySelector('[data-cohost]')?'Hosts can edit the game, message players, add guests and mark attendance. Payments stay with the host.':row.querySelector('[data-joinreq]')?'Members see every game in the group and can reply In. You can remove them later from the group page.':''}</p><div class="npop-acts">${acts.map((b,i)=>[b,i]).sort((x,y)=>(y[0].hasAttribute('data-yes')?1:0)-(x[0].hasAttribute('data-yes')?1:0)).map(([b,i])=>`<button type="button" class="btn ${b.hasAttribute('data-yes')?'btn-primary':'btn-secondary'} btn-block" data-npi="${i}">${esc(b.textContent)}</button>`).join('')}<button type="button" class="btn btn-ghost btn-block" data-npi="later">Decide later</button></div>${row.querySelector('[data-ctreply]')?ctFoot(who):''}`;
   document.querySelectorAll('#shareBody [data-npi]').forEach(b=>b.onclick=()=>{closeShare();const k=b.dataset.npi;if(k!=='later'){const d=row.querySelector('.unreaddot');acts[+k].click();}else{const d=row.querySelector('.unreaddot');if(d){d.remove();updateNBadge();}}});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});}
 document.getElementById('tab-notifications').addEventListener('click',e=>{const row=e.target.closest('.nrow');if(!row||e.target.closest('.nacts')||e.target.closest('.swipe-acts,.sw-acts'))return;
@@ -14434,7 +14434,7 @@ document.addEventListener('click',e=>{const bar=e.target.closest('.search');if(!
 </script>
 <script>
 /* Co-host invite: accepting makes you a host of that group's next game (Manage game menu, Hosting tab). */
-/* Accept or decline someone asking to join a group you organise. */
+/* Accept or decline someone asking to join a group you host. */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-joinreq]');if(!b)return;e.stopPropagation();
   const row=b.closest('.nrow'),yes=b.dataset.joinreq==='yes',who=b.dataset.who,gn=b.dataset.grp;
   const grp=groups.find(x=>x.name===gn);
