@@ -8270,7 +8270,9 @@ function drawRsvp(g){
   } else if(!host&&repliesClosed(g)){
     info=`<div class="rrow"><span class="tag closedtag">${DI.lock}Replies closed</span><span>Message the host if you can still play</span></div>`;
     act=btn('msghost','Message','btn-outline');
-  } else if(left<=0){
+  } else if(left<=0&&!host){
+    /* A host who isn't playing never sees Join waitlist on their own game: they get the
+       Hosting bar below (design audit F02, Joseph 23 Dec 2026). */
     info=`<b class="bprice">${amt}</b><span>Full · ${g.wait.length} waiting</span>`;
     act=btn('in','Join waitlist');
     sub='';
@@ -8278,7 +8280,7 @@ function drawRsvp(g){
     /* The price always sits on the left; the button stays short. */
     const payBtn=!host&&paid&&!iPaid(g);
     info=host?`<b>Hosting</b><span>${g.in.length} of ${g.cap} in</span>`:price;
-    act=btn('in',host?"I'm playing too":payBtn?'Pay &amp; play':"I'm in");
+    act=host&&left<=0?'':btn('in',host?"I'm playing too":payBtn?'Pay &amp; play':"I'm in");
     sub=g.mine==='maybe'?`You said maybe earlier. It does not hold a spot. ${link('maybe','Remove')}`:'';
   }
   {const ri=document.getElementById('rInfo'), ra=document.getElementById('rAct');
@@ -14329,7 +14331,7 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
   const opt=(k,l,danger)=>`<button type="button" class="sheetopt${danger?' danger':''}" data-gmo="${k}">${M&&HMK[k]?HM_I[HMK[k]].replace('class="i srowic"','class="i"'):`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`}${l}</button>`;
   document.getElementById('shareTitle').textContent=host||liveM?'Manage game':'Game options';
   document.getElementById('shareBody').innerHTML=M?M.map(([k,l,red])=>opt(k,l,red)).join(''):host
-    ?(isSched(g)?opt('send','Send invite now'):'')+(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('edit','Edit game')+opt('msg','Message players')+opt('poll',g.poll?'Edit poll':'Add a poll')+((g.noreply||[]).length?opt('nudge',`Remind ${g.noreply.length} who ${g.noreply.length===1?"hasn't":"haven't"} replied`):'')+opt('guest','Add a guest')+opt('attend','Attendance')+opt('dup','Duplicate game')+(g.cancelled?'':opt('cancel','Cancel game',true))
+    ?(isSched(g)?opt('send','Send invite now'):'')+(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('edit','Edit game')+opt('msg','Message all players')+opt('poll',g.poll?'Edit poll':'Add a poll')+((g.noreply||[]).length?opt('nudge',`Remind ${g.noreply.length} who ${g.noreply.length===1?"hasn't":"haven't"} replied`):'')+opt('guest','Add a guest')+opt('attend','Attendance')+opt('dup','Duplicate game')+(g.cancelled?'':opt('cancel','Cancel game',true))
     :(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('group','Go to group')+opt('report','Report game',true);
   document.querySelectorAll('#shareBody [data-gmo]').forEach(b=>b.onclick=()=>{const k=b.dataset.gmo;closeShare();
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
