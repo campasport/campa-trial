@@ -14217,8 +14217,10 @@ function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(
 const tourTestGame=()=>games.find(x=>x.test&&/^Wednesday/.test(x.title)&&!x.cancelled)||games.find(x=>x.test&&!x.cancelled)||null;
 function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=stack[stack.length-1];
   if(!(top&&top.type==='game'&&top.id===g.id&&current&&current.id===g.id)){stack=[];goTab('home');openGame(g.id);}
-  const n=tourAt;let left=20;const go=()=>{if(tourAt!==n||left--<=0)return;const el=want?[...document.querySelectorAll(want)].find(e=>e.getBoundingClientRect().width>0):null;
-    if(el){const r=el.getBoundingClientRect(),c=document.getElementById('tourCard').getBoundingClientRect();if(r.bottom<80||r.top>c.top-40||r.top>innerHeight-120)el.scrollIntoView({block:'center'});}
+  const n=tourAt;let left=20,settled=false;const go=()=>{if(tourAt!==n||left--<=0)return;const el=want?[...document.querySelectorAll(want)].find(e=>e.getBoundingClientRect().width>0):null;
+    if(el&&!settled){const r=el.getBoundingClientRect(),cd=document.getElementById('tourCard'),c=cd.getBoundingClientRect();
+      /* Only bring it in once it is off screen or under a card at the bottom; the tour then moves the card or nudges the page itself. */
+      if(r.bottom<80||r.top>innerHeight-120||(cd.classList.contains('at-bottom')&&r.top>c.top-40))el.scrollIntoView({block:'center'});else if(left<12)settled=true;}
     tourPlace();setTimeout(go,150);};setTimeout(go,60);
   return g;}
 /* A pop-up opened for a step: it slides in, so place the highlight again as it settles, and close it when the step is left. */
