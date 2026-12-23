@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b172 · 23 Dec 2026
+- The court drawings in the courts box are a lighter green with a softer edge.
+
 ## trial-b171 · 23 Dec 2026
 - The courts box on a game page is quiet grey instead of light green.
 
