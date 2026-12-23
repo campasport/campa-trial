@@ -3243,6 +3243,9 @@ h3{font-family:var(--display);font-size:var(--text-md);font-weight:700;line-heig
 .frow:has(.vibeseg) .vibehint{order:6;flex:1 0 100%;margin:0!important;text-align:left}
 .frow:has(.vibeseg){row-gap:10px}
 .frow:has(.vibeseg) .vibeseg{padding:4px!important;gap:4px;box-sizing:border-box}
+/* How you like to play uses the same segmented control as Vibe in New game (design audit F23, Joseph 23 Dec 2026). */
+.seg2.stylepick{display:flex;gap:4px;padding:4px;margin:0 0 4px}
+.pfphotorow{display:flex;align-items:center;gap:16px;margin:8px 0 0}.pfphotorow b{display:block;font-size:var(--text-md);color:var(--text-primary)}.pfphotorow span{display:block;font-size:var(--text-sm);color:var(--text-secondary)}
 .vibeseg button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:var(--text-sm)!important}
 .frow:has(.vibeseg) > .fl{flex:1 1 auto}
 .vibehint{flex:0 0 100%;display:block;margin:0;text-align:right}
@@ -8483,7 +8486,8 @@ const PLACE_STR=p=>`${p[0]} ${p[1]}${p[2]?' '+p[2]:''}`;
 function searchPlaces(q,n=8){q=q.trim().toLowerCase();if(!q)return [];const sc=p=>{const nm=p[0].toLowerCase(),all=(PLACE_STR(p)).toLowerCase();return nm.startsWith(q)?0:nm.split(' ').some(w=>w.startsWith(q))?1:all.includes(q)?2:9;};
   return AU_PLACES.map(p=>[sc(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1][0].length-b[1][0].length).slice(0,n).map(x=>PLACE_STR(x[1]));}
 /* Distance 1 to 150 km (Joseph Spanti, 18 Dec 2026; was 5 to 100). TRIAL steps through these with + and -. */
-const AREA_KM=[1,2,5,10,15,25,50,100,150];
+/* 5 to 100 km in both apps (Joseph, 23 Dec 2026, design audit F24; was 1 to 150). */
+const AREA_KM=[5,10,15,25,50,100];
 const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h));};
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
 function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
@@ -10624,17 +10628,13 @@ const VIEWS={
   profile(){
     const mine=Object.keys(me.levels), others=SPORTS.filter(x=>x!=='all'&&!(x in me.levels));
     const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], P=[['Morn','Morning'],['Day','Daytime'],['Eve','Evening']];
-    const memberOf=groups.filter(g=>g.member).length;
     return {title:'Your profile',html:`
-      <div class="ttabs" role="tablist" aria-label="Profile"><button role="tab" data-pane="pf-edit" aria-selected="true" aria-controls="pf-edit">Edit</button><button role="tab" data-pane="pf-view" aria-selected="false" aria-controls="pf-view">Preview</button></div>
-      <div class="tpane hidden" id="pf-view" role="tabpanel">${profilePreview()}</div>
-      <div class="tpane" id="pf-edit" role="tabpanel">
-      <div class="profhero">
+      <!-- Only what you can change, as in MAIN: no Edit and Preview tabs, no stats card (design audit F25, Joseph 23 Dec 2026). -->
+      <div id="pf-edit">
+      <div class="pfphotorow">
         <button type="button" class="avatar xl addph" id="addPhoto" aria-label="Add a profile photo">${esc(me.name).slice(0,2).toUpperCase()}<span class="cam"><svg class="i sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span></button>
-        <div><b class="pname">${esc(me.name)}</b><span>${esc(me.area)} · plays within ${me.radius} km</span><span>${me.style} player</span></div>
+        <div><b>Your photo</b><span>Tap the camera to add or change it</span></div>
       </div>
-      <div class="pstats two">${/* Games played comes back once it counts real games (Joseph Spanti, 20 Dec 2026) */''}<div><b>${memberOf}</b><span>Groups</span></div><div><b>${Object.keys(me.levels).length}</b><span>Sports</span></div></div>
-      <p class="hint" style="margin:8px 0 0">Your show-up rate is only visible to hosts of games you join.</p>
 
       <h2 class="sec">My sports and levels</h2>
       <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so hosts can match you to the right games.</p>'}</div>
@@ -10653,7 +10653,7 @@ const VIEWS={
       </form>
 
       <h2 class="sec">How you like to play</h2>
-      <div class="pick" role="group" aria-label="Play style" id="stylePick">${['Social','Mixed','Competitive'].map(x=>`<button type="button" data-style="${x}" aria-pressed="${me.style===x}">${x}</button>`).join('')}</div>
+      <div class="seg2 vibeseg stylepick" role="radiogroup" aria-label="Play style" id="stylePick">${['Social','Mixed','Competitive'].map(x=>`<button type="button" role="radio" data-style="${x}" aria-checked="${me.style===x}">${x}</button>`).join('')}</div>
       <p class="hint" style="margin:12px 0 8px">Looking for</p>
       <div class="chips" style="flex-wrap:wrap;margin:0;padding:0" id="goalPick">${['Casual hits','Regular group','Match practice','Coaching','Meeting new people'].map(x=>`<button type="button" class="chip" data-goal="${x}" aria-pressed="${me.goals.includes(x)}">${x}</button>`).join('')}</div>
       <div class="toggle" style="padding:16px 0 0"><span>Happy to play up or down a level<small>Helps hosts fill uneven numbers</small></span><button type="button" class="switch" role="switch" aria-checked="${me.flex}" aria-label="Happy to play up or down a level" id="flexSw"></button></div>
@@ -10673,7 +10673,7 @@ const VIEWS={
         const f=document.getElementById('profForm');
         f.oninput=()=>{const d=new FormData(f);me.name=d.get('name').trim()||me.name;me.area=d.get('area');me.bio=d.get('bio');me.radius=d.get('radius');me.gender=d.get('gender');document.getElementById('bioCount').textContent=me.bio.length+'/140';syncMe();};
         f.onsubmit=e=>e.preventDefault();
-        document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{me.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+        document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{me.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-checked',x===b));});
         document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{const g=b.dataset.goal,on=!me.goals.includes(g);me.goals=on?[...me.goals,g]:me.goals.filter(x=>x!==g);b.setAttribute('aria-pressed',on);});
         document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const k=b.dataset.av,on=!me.avail.includes(k);me.avail=on?[...me.avail,k]:me.avail.filter(x=>x!==k);b.setAttribute('aria-pressed',on);});
         document.getElementById('flexSw').onclick=e=>{me.flex=!me.flex;e.currentTarget.setAttribute('aria-checked',me.flex);};
