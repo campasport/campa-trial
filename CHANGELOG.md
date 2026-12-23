@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b198 · 24 Dec 2026
 
+- TRIAL: on the map, preview games' cards say PREVIEW ONLY across the photo, the same way TEST ONLY games do and as they do on Home.
+
+## trial-b198 · 24 Dec 2026
+
 - BOTH: on the 3D court map, "Clubhouse" now reads upright when the map zooms in to the entry, instead of looking squashed. It stays hidden on the zoomed-out venue view.
 
 ## trial-b197 · 24 Dec 2026
