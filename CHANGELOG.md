@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b198 · 24 Dec 2026
+
+- BOTH: on the 3D court map, "Clubhouse" now reads upright when the map zooms in to the entry, instead of looking squashed. It stays hidden on the zoomed-out venue view.
+
 ## trial-b197 · 24 Dec 2026
 
 - BOTH: fields with an icon or a clear button inside only show the focus line and glow on the outer box, never on the text inside.
