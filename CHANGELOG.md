@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b209 · 24 Dec 2026
+
+- BOTH: in Edit courts, a player turns light green as soon as you press it, stays green while you drag it, and fades back to white 0.2 seconds after it lands. Tapping one player then another to swap them works as before.
+
 ## trial-b208 · 24 Dec 2026
 
 - TRIAL: Shan has a new, sharper profile photo and a banner of a player on a clay court.
