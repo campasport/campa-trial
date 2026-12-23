@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b179 · 23 Dec 2026
+
+- BOTH: Manage game's three stats are centred, each with an icon on top, the number, then one line (Spots left, To check, Waitlist). To check's apricot dot sits on its icon.
+
 ## trial-b178 · 23 Dec 2026
 
 - BOTH: with a pop-up open, messages like "Swapped You and Priya" show just under the pop-up's header, not partway down it.

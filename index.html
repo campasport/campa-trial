@@ -114,6 +114,10 @@
 .hmmh+.hmw{border-top:0}
 .hmstats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0}.hmst{padding:0 12px 0 18px;border-left:1px solid var(--border-secondary);min-width:0}.hmst:first-child{border:0;padding-left:2px}
 .hmst small{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-tertiary)}.hmst b{display:block;font:800 22px/1.2 var(--body);color:var(--text-strong);margin-top:2px}.hmst span{font-size:12px;color:var(--text-tertiary)}
+.hmst,.hmst:first-child{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px}
+.hmsti{position:relative;width:40px;height:40px;border-radius:50%;background:var(--green-50);color:var(--text-brand);display:grid;place-items:center;margin-bottom:8px}.hmsti svg{width:20px;height:20px}
+.hmsti .hmdot{position:absolute;top:0;right:0}
+.hmst b{margin-top:0}.hmst small{display:block;margin-top:2px}
 .hmdot{width:9px;height:9px;border-radius:50%;background:var(--apricot-500);box-shadow:0 0 0 3px var(--apricot-100);flex:none}
 .hmbdg{flex:none;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--apricot-500);color:#fff;font:700 12px/22px var(--body);text-align:center;box-shadow:0 0 0 3px var(--apricot-100);margin-left:4px}
 .hmsharebig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px}.hmsharebig svg{width:20px;height:20px}
@@ -8933,7 +8937,9 @@ function hmDash(attrs,ic,t,sub){return `<button type="button" class="hmdash" ${a
 function hmW2Top(o){const pct=o.inN?Math.round(o.paid/o.inN*100):0;
   /* V1 with H1 (Joseph Spanti, 23 Dec 2026): the ring and the money, then three stats. To check gets the Alerts dot while payments wait.
      The rows below only say what these don't. */
-  const st=(l,v,sub,dot)=>`<div class="hmst"><small>${l}${dot?'<i class="hmdot" aria-label="needs you"></i>':''}</small><b>${v}</b><span>${sub}</span></div>`;
+  /* Centred, with an icon on top and one line under the number (Joseph Spanti, 23 Dec 2026). */
+  const SI={'Spots left':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>','To check':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','Waitlist':'<path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.5c0 2 4 3.5 4 5.5s-4 3.5-4 5.5V21M16 3v3.5c0 2-4 3.5-4 5.5s4 3.5 4 5.5V21"/>'};
+  const st=(l,v,sub,dot)=>`<div class="hmst"><span class="hmsti">${HM_SV(SI[l])}${dot?'<i class="hmdot" aria-label="needs you"></i>':''}</span><b>${v}</b><small>${l}</small></div>`;
   return `<div class="drule"></div><h2 class="dsec lhtitle">Manage game</h2>
   <p class="hmonly">${HM_SV(HM_W.lock)}Only you and your co-hosts see this</p>
   <div class="hmcard"><span class="hmring" style="--p:${pct}%" role="img" aria-label="${o.paid} of ${o.inN} players paid"><i>${o.paid}/${o.inN}</i></span>
