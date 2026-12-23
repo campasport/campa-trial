@@ -1149,6 +1149,11 @@ window.addEventListener("load", function () {
     setTimeout(() => { try { renderDetail(); } catch (e) {} if (save) toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes to share." : "Saved. Share the courts when you're ready."); }, 380);
     return true;
   };
+  /* Hosts see Manage game first, then the Courts line and title with the courts box, the same order as the TEST games (Joseph Spanti, 23 Dec 2026). */
+  function courtsUnderManage() {
+    const lh = document.getElementById("liveHost"), lc = document.getElementById("liveCourts");
+    if (lh && lc && lh.parentNode === lc.parentNode && isHostLive) lh.after(lc);
+  }
   function courtsPanel() {
     const d0 = document.getElementById("detail"); if (!d0) return;
     const old = document.getElementById("liveCourts"); if (old) old.remove();
@@ -1214,6 +1219,7 @@ window.addEventListener("load", function () {
     const sec = document.createElement("section"); sec.id = "liveCourts"; sec.innerHTML = h;
     const anchor = d0.querySelector("#seeAll") || d0.querySelector(".estate-row");
     if (anchor) anchor.after(sec); else d0.appendChild(sec);
+    courtsUnderManage();
     const $ = (id) => document.getElementById(id);
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
     if ($("lcRebuild")) $("lcRebuild").onclick = () => { const was = JSON.stringify(courtDraft); courtDraft = Object.assign(buildDraw(false), { base: row.courts_shared_at || null, auto: !shared() }); saveDraft(); renderDetail();
@@ -1391,17 +1397,22 @@ window.addEventListener("load", function () {
     const hNames = hostsList.map(hName), hostsLine = hNames.length > 1 ? hNames.slice(0, -1).join(", ") + " and " + hNames[hNames.length - 1] : "Just you";
     /* Manage game as a Wise-style summary (Joseph Spanti, 23 Dec 2026, W2). Helpers are in index.html. */
     const owed = going.reduce((t, b) => t + cash(b), 0), jobsN = refunds.length + checking.length;
-    sec.innerHTML = `${hmW2Top({ got: collected / 100, owed: owed / 100, paid: paidList.length, inN: going.length, toCheck, waitN, left, jobs: jobsN, refunds: refunds.length, cancelled: row.cancelled, msgAttr: 'data-lhost="msgall"' })}
-      ${hmW2Row('data-hm="players"', "users", "Players", going.length ? `${going.length} in${waitN ? ` · ${waitN} waiting` : ""}` : "Nobody has joined yet", going.length ? `${paidList.length}<small>of ${going.length} paid</small>` : "")}
-      ${hmW2Row('data-hm="pay"', "bank", "Payments", `Players pay ${esc(payTo)} · ${ways}`, money(collected / 100))}
-      ${hmW2Row('data-hm="drop"', "undo", "Drop-outs", polName ? `${polName}, up to ${row.credit_cutoff_hours || 24} hours before` : "Not chosen yet. Until you choose, they get credit")}
+    const checkAmt = going.filter((b) => !b.paid && b.pay_method === "payid").reduce((t, b) => t + cash(b), 0);
+    const o = { got: collected / 100, owed: owed / 100, paid: paidList.length, inN: going.length, toCheck, checkAmt: checkAmt / 100, waitN, left, cap: row.capacity || 0, cancelled: row.cancelled };
+    /* V1 with H1 (Joseph Spanti, 23 Dec 2026): each row says only what the summary and stats don't, with an apricot count when it needs you. */
+    sec.innerHTML = `${hmW2Top(o)}
+      ${hmW2Row(`data-hm="players"${toCheck ? ' data-hmfil="check"' : ""}`, "users", "Players", hmPlayersSub(o), "", toCheck)}
+      ${hmW2Row('data-hm="pay"', "bank", "Payments", `${ways} · paid to ${esc(payTo)}`)}
+      ${hmW2Row(`data-hm="${refunds.length ? "todo" : "drop"}"`, "undo", "Drop-outs", `${polName || "Not chosen yet, they get credit"}${refunds.length ? ` · ${refunds.length} refund${refunds.length === 1 ? "" : "s"} to send` : `, up to ${row.credit_cutoff_hours || 24} hours before`}`, "", refunds.length)}
       ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
       ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
       ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
       ${credList.length ? "" : hmDash('data-hm="credit"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
       ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
+      ${hmTail(o)}
       ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
     d.appendChild(sec);
+    courtsUnderManage();
     /* The pop-ups. Each is drawn fresh from the latest data, so a refresh can redraw one that's open. */
     const SHEETS = {
       todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
@@ -1445,7 +1456,7 @@ window.addEventListener("load", function () {
       root.querySelectorAll("[data-hmgo]").forEach((x) => x.onclick = () => openHost("players", x.dataset.hmgo));
     }
     bind(sec);
-    sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm));
+    sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm, x.dataset.hmfil));
     hmShareBind(sec);
     const ma = sec.querySelector('[data-lhost="msgall"]'); if (ma) ma.onclick = () => hmMessageAll(APP_ID);
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
