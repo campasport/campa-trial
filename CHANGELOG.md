@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b205 · 24 Dec 2026
+
+- BOTH: the three circles under Collected in Manage game are the very light grey of the filled boxes, not a mid grey.
+
 ## trial-b204 · 24 Dec 2026
 
 - TRIAL: the demo's pay screen shows Google Pay beside Apple Pay. The live app still shows only the phone's own wallet.
