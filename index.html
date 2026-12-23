@@ -4900,13 +4900,12 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .courtgrid{border-color:transparent}
 .teams.editing .courtgrid{border-color:var(--green-300)}
 
-/* Game summary on one line you swipe across, like Hinge, with thin grey lines between the parts (Joseph Spanti, 24 Dec 2026, audit F05 option B). */
+/* Game summary on one line you swipe across, like Hinge, with space, dot, space between the parts (Joseph Spanti, 24 Dec 2026, audit F05; dots chosen over grey lines). */
 #detail .dsum{display:flex;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:4px calc(-1*var(--dsum-gut,16px)) 0;padding:2px var(--dsum-gut,16px)}
 #detail .dsum.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 #detail .dsum::-webkit-scrollbar{display:none}
-#detail .dsum .dsi{flex:none;padding:0 12px}
-#detail .dsum .dsi:first-child{padding-left:0}
-#detail .dsum .dsi+.dsi{border-left:1px solid var(--border-primary)}
+#detail .dsum .dsi{flex:none}
+#detail .dsum .dsi+.dsi::before{content:"·";margin:0 .4em;color:var(--text-tertiary);font-weight:400}
 #detail .dsum b.dspots{font-weight:600}
 </style>
 </head>
@@ -9395,7 +9394,7 @@ function teamsHTML(g){
       </div>`;
   });
   const un=unevenNote(); if(un) html+=`<p class="rule uneven">${un}</p>`;
-  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':pr?nightRule(g,teamRound):RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Drag a player onto another to swap them, or into a space or the bench to move them. Tap one then the other works too.':''}</p>`;
+  html+=`<p class="rule">${golf?'Groups of four, mixed by level.':pr?nightRule(g,teamRound):RACKET[k]?'Partners rotate each round, so nobody plays with the same partner twice.':'Sides balanced by level.'}${ed?' Tap two players to swap them. Drag one onto another to move everyone in between along one, or into a space or the bench to move just them.':''}</p>`;
   if(isHost(g)&&!ed){const sent=!!g.courtsPushed,chg=courtsChanged(g),nn=RACKET[k]?'courts':'teams';
     /* Share courts (15 Dec 2026): nothing reaches players until the host shares. */
     html+=`<div class="courtsend${sent&&!chg?' sent':''}">`
