@@ -33,6 +33,8 @@ Sign-in, payments and bookings:
 - The sandbox runs on sample data, so it can't check real sign-in, payments or bookings. Say so.
 - Anything stored in Supabase (for example game names) needs a step Joseph runs himself. Write it out for him in the chat, and wait until he says it has run before going live. Never ask for passwords, secret keys or card details.
 
+Questionnaire (Joseph, 24 Dec 2026): `questions/` must match the app. If a change touches something it shows or names (the test game cards in `img/q`, Home's Live, Test and Preview games, Get started, Settings › Get paid, marking paid, building or sharing courts, the `?game=` links), update its pictures and words in the same change.
+
 Checking: keep it light. One quick look at what changed at 390x844 in Chrome, with the console checked for errors. Say Safari wasn't checked.
 
 Going live:
