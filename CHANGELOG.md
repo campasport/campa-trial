@@ -7,6 +7,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## trial-b188 · 24 Dec 2026
 
 - TRIAL: hosts get the same 3D court map as players and MAIN, with the round's courts in green, instead of the flat map (audit F31). The host's courts hint now says players see "Courts coming soon".
+- BOTH: once the courts are shared, Share courts stays in the row as a pressed "Shared" button with a tick, instead of disappearing. Tapping it says to use Edit courts to share again. TRIAL: players read "Courts by level, shared by the host", as in MAIN.
 
 ## trial-b187 · 24 Dec 2026
 
