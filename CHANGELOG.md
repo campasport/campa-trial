@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b177 · 23 Dec 2026
+
+- BOTH: Your game on a game page has a line and a "Your game" heading above the card, like Poll. The small title inside the card is gone.
+
 ## trial-b176 · 23 Dec 2026
 - Manage game is simpler: the ring and the money, then three stats (Spots left, To check with an alert dot, Waitlist). The rows only say what these don't, with an apricot count when something needs you. Share game is a big button above Cancel this game. Message, Give credit and Confirm round buttons are gone: tapping Players opens the payments to check.
 - On a live game, hosts see the Courts box under Manage game, the same order as the TEST games.
