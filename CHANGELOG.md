@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b224 · 24 Dec 2026
+
+- Cameron hosts both nights while James has a break: in the organiser questions, Cameron now also gets the Sunday test game and Sunday co-host questions.
+
 ## trial-b223 · 24 Dec 2026
 
 - TRIAL: Manage game on the TEST games has a dashed Add a poll card until a poll is posted, and Add a poll (or Edit poll) in the ⋮ menu.
