@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b229 · 24 Dec 2026
 
+- BOTH: accessibility (WCAG 2.2): the bottom bar reads out Alerts and Community; Calendar days and the chat button are read out with the words they show; unread dots, counts and the "needs you" dot are read out; the two urgent Alerts rows read out their title. Nothing looks different.
+
+## trial-b229 · 24 Dec 2026
+
 - BOTH: Ask Campa understands any mix you type, in the order you say it: level, women and men, mixed doubles, similar or mixed ages, regulars or newcomers with regulars, who lives near each other, friends and new faces.
 
 ## trial-b228 · 24 Dec 2026

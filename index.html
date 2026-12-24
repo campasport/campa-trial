@@ -5023,7 +5023,7 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 </style>
 </head>
 <body>
-<div class="phone" aria-label="App concept">
+<div class="phone" role="group" aria-label="App concept">
   <div class="splash" id="splash" role="status" aria-live="polite" aria-label="Loading">
     <div class="splash-bg" id="splashBg" aria-hidden="true"><i class="splash-photo" id="splashPhoto"></i></div>
     <svg class="splash-logo" role="img" aria-label="Campa" xmlns="http://www.w3.org/2000/svg" viewBox="720 152.25 493.8 297.75"><g transform="translate(882.257 150.857) scale(0.42097)"><g class="spm" fill="none" stroke="currentColor" stroke-width="18.67" stroke-linecap="butt"><circle class="sp-ring" cx="200" cy="200" r="180" pathLength="1" transform="rotate(-90 200 200)"/><line class="sp-v" x1="200" y1="20" x2="200" y2="380" pathLength="1"/><line class="sp-h" x1="20" y1="200" x2="380" y2="200" pathLength="1"/><path class="sp-a" style="--i:0" d="M67.354,141.844 A160,104 0 0 1 332.646,141.844" pathLength="1"/><path class="sp-a" style="--i:1" d="M332.646,258.156 A160,104 0 0 1 67.354,258.156" pathLength="1"/><path class="sp-a" style="--i:2" d="M141.844,332.646 A104,160 0 0 1 141.844,67.354" pathLength="1"/><path class="sp-a" style="--i:3" d="M258.156,67.354 A104,160 0 0 1 258.156,332.646" pathLength="1"/></g></g><g class="sp-name" fill="currentColor"><path fill-rule="evenodd" d="M798.53 391.28C796.64 379.57 787.41 369.64 769.66 369.64C749.67 369.64 737.01 381.11 737.01 404.18C737.01 420.15 745.65 436.59 768.95 436.59C783.74 436.59 794.98 429.49 798.53 413.05L811.07 413.05C809.06 431.74 792.97 447.47 768.84 447.47C747.54 447.47 724.47 435.76 724.47 402.88C724.47 378.27 739.85 358.75 768.72 358.75C785.63 358.75 808.94 365.97 811.07 391.28L798.53 391.28Z"/><path fill-rule="evenodd" d="M860.75 372.47L844.90 409.86L876.96 409.86L860.75 372.47M881.57 420.74L840.16 420.74L829.40 445.35L815.91 445.35L854.12 360.88L868.44 360.88L906.65 445.35L892.33 445.35L881.57 420.74Z"/><path fill-rule="evenodd" d="M1000.22 360.88L1017.61 360.88L1017.61 445.35L1005.07 445.35L1005.07 375.31L1004.83 375.31L971.94 445.35L960.82 445.35L928.06 376.73L927.82 376.73L927.82 445.35L915.28 445.35L915.28 360.88L932.91 360.88L966.38 430.91L1000.22 360.88Z"/><path fill-rule="evenodd" d="M1079.00 400.63C1091.42 400.63 1095.56 393.89 1095.56 385.37C1095.56 377.33 1090.83 371.77 1081.25 371.77L1048.83 371.77L1048.83 400.63L1079.00 400.63M1036.29 360.88L1079.83 360.88C1098.40 360.88 1108.10 369.40 1108.10 385.13C1108.10 400.98 1098.40 411.51 1080.65 411.51L1048.83 411.51L1048.83 445.35L1036.29 445.35L1036.29 360.88Z"/><path fill-rule="evenodd" d="M1152.10 372.47L1136.25 409.86L1168.31 409.86L1152.10 372.47M1172.92 420.74L1131.52 420.74L1120.75 445.35L1107.27 445.35L1145.48 360.88L1159.79 360.88L1198.00 445.35L1183.69 445.35L1172.92 420.74Z"/></g></svg>
@@ -5108,15 +5108,15 @@ window.SPLASH_PHOTO='img/splash.webp';
     <h2 class="sec lbl nsec hidden" id="nLatestHead">Latest</h2>
     <h2 class="sec lbl nsec hidden" id="nHostHead">Hosting</h2>
     <div class="list" id="nHostList">
-      <button class="row" data-kind="game" data-role="host" data-ctx="Pickleball Social" data-open="3" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="main"><b>3 players joined</b><span>Thu pickleball mixer · Mia, Tom and Ava</span></div><span class="ntime">20m</span><span class="unreaddot" aria-label="Unread"></span></button>
+      <button class="row" data-kind="game" data-role="host" data-ctx="Pickleball Social" data-open="3" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="main"><b>3 players joined</b><span>Thu pickleball mixer · Mia, Tom and Ava</span></div><span class="ntime">20m</span><span class="unreaddot" role="img" aria-label="Unread"></span></button>
       <button class="row" data-kind="game" data-role="host" data-ctx="Tennis Social" data-open="1" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>Payment received</b><span>Sunday dink and drill · Priya paid $6</span></div><span class="ntime">1h</span></button>
-      <div class="row nrow" data-kind="group" data-role="host" data-ctx="Pickleball Social" data-imp="1"><div class="avatar">AV</div><div class="main"><button class="nlink" data-group="Pickleball Social"><b>Join request</b><span>Ava asked to join Pickleball Social</span></button><div class="nacts"><button class="btn btn-outline btn-sm" data-joinreq="no" data-who="Ava" data-grp="Pickleball Social">Decline</button><button class="btn btn-primary btn-sm" data-yes data-joinreq="yes" data-who="Ava" data-grp="Pickleball Social">Accept</button></div></div><span class="ntime">3h</span><span class="unreaddot" aria-label="Unread"></span></div>
+      <div class="row nrow" data-kind="group" data-role="host" data-ctx="Pickleball Social" data-imp="1"><div class="avatar">AV</div><div class="main"><button class="nlink" data-group="Pickleball Social"><b>Join request</b><span>Ava asked to join Pickleball Social</span></button><div class="nacts"><button class="btn btn-outline btn-sm" data-joinreq="no" data-who="Ava" data-grp="Pickleball Social">Decline</button><button class="btn btn-primary btn-sm" data-yes data-joinreq="yes" data-who="Ava" data-grp="Pickleball Social">Accept</button></div></div><span class="ntime">3h</span><span class="unreaddot" role="img" aria-label="Unread"></span></div>
     </div>
     <h2 class="sec lbl nsec hidden" id="nPlayHead">Playing</h2>
     <div class="list" id="nList">
-      <button class="row nurgent" data-kind="game" data-open="2" role="status" data-imp="2"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></div><div class="main"><b>Game cancelled</b><span>Tue padel · Robina, Tue 6:00pm · courts closed for resurfacing</span></div><span class="ntime">1m</span><span class="unreaddot" aria-label="Unread"></span></button>
-      <div class="row nrow" data-kind="group" data-ctx="Pickleball Social" data-imp="2"><div class="avatar">LO</div><div class="main"><button class="nlink"><b>Contact request</b><span>Lou · you both play in Burleigh Locals</span></button><div class="nacts"><button class="btn btn-outline btn-sm" data-ctreply="no" data-who="Lou">Decline</button><button class="btn btn-primary btn-sm" data-yes data-ctreply="yes" data-who="Lou">Share details</button></div></div><span class="ntime">5m</span><span class="unreaddot" aria-label="Unread"></span></div>
-      <div class="row nrow" data-kind="game" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="main"><button class="nlink" data-open="3"><b>Spot confirmed</b><span>Thu pickleball · Southport</span></button><div class="nacts"><button class="btn btn-secondary btn-sm" data-open="3">View game</button><button class="btn btn-outline btn-sm" data-nout="3">Can't make it</button></div></div><span class="ntime">2m</span><span class="unreaddot" aria-label="Unread"></span></div>
+      <button class="row nurgent" data-kind="game" data-open="2" data-imp="2"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></div><div class="main"><b>Game cancelled</b><span>Tue padel · Robina, Tue 6:00pm · courts closed for resurfacing</span></div><span class="ntime">1m</span><span class="unreaddot" role="img" aria-label="Unread"></span></button>
+      <div class="row nrow" data-kind="group" data-ctx="Pickleball Social" data-imp="2"><div class="avatar">LO</div><div class="main"><button class="nlink"><b>Contact request</b><span>Lou · you both play in Burleigh Locals</span></button><div class="nacts"><button class="btn btn-outline btn-sm" data-ctreply="no" data-who="Lou">Decline</button><button class="btn btn-primary btn-sm" data-yes data-ctreply="yes" data-who="Lou">Share details</button></div></div><span class="ntime">5m</span><span class="unreaddot" role="img" aria-label="Unread"></span></div>
+      <div class="row nrow" data-kind="game" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="main"><button class="nlink" data-open="3"><b>Spot confirmed</b><span>Thu pickleball · Southport</span></button><div class="nacts"><button class="btn btn-secondary btn-sm" data-open="3">View game</button><button class="btn btn-outline btn-sm" data-nout="3">Can't make it</button></div></div><span class="ntime">2m</span><span class="unreaddot" role="img" aria-label="Unread"></span></div>
       <button class="row" data-kind="game" data-open="1" data-changed="venue" data-changedwhen="1h ago" data-imp="5"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="main"><b>Game updated</b><span>Sat social doubles · court moved from 3 to 7, enter via the Nerang Street gate</span></div><div class="end">1h</div></button>
       <button class="row" data-kind="group" data-group="Tennis Social" data-imp="5"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div><div class="main"><b>New game</b><span>Sat social doubles · 4 spots left</span></div><div class="end">3h</div></button>
     </div>
@@ -6288,7 +6288,7 @@ wallet.declineNext=false;
  [[20,24],[12,24]].forEach(([id,c])=>{const g=games.find(x=>x.id===id);if(g)g.cutoff=c;});}
 /* Demo alert: a spot opens in a full game you are waiting for (claim it, 14 Dec 2026). */
 {const g=games.find(x=>x.id===14),l=document.getElementById('nList');
- if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" role="status" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>A spot just opened</b><span>${esc(g.title)} \u00b7 first to claim it plays</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);}
+ if(g&&l)l.insertAdjacentHTML('afterbegin',`<button class="row nurgent" data-kind="game" data-open="14" data-declined="14" data-imp="1"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="main"><b>A spot just opened</b><span>${esc(g.title)} \u00b7 first to claim it plays</span></div><span class="ntime">now</span><span class="unreaddot" role="img" aria-label="Unread"></span></button>`);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-declined]');if(b)simulateDecline(+b.dataset.declined);},true);
 const takeHome=a=>a; /* the host keeps their full price */
 const payOf=g=>PAY[g.id]||(PAY[g.id]={mode:'free'});
@@ -6589,7 +6589,7 @@ function renderFollowNotes(){
   const list=document.getElementById('nList');if(!list)return;
   list.querySelectorAll('[data-kind="following"]').forEach(r=>r.remove());
   const rows=[...following].map(n=>{const g=hostGames(n)[0];if(!g)return '';
-    return `<button class="row" data-kind="following" data-open="${g.id}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} posted a game</b><span>${esc(g.title)} · ${DAYS[g.day%7]} ${g.time} · ${g.in.length}/${g.cap} going</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`;}).join('');
+    return `<button class="row" data-kind="following" data-open="${g.id}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} posted a game</b><span>${esc(g.title)} · ${DAYS[g.day%7]} ${g.time} · ${g.in.length}/${g.cap} going</span></div><span class="ntime">now</span><span class="unreaddot" role="img" aria-label="Unread"></span></button>`;}).join('');
   const urgent=list.querySelector('.nurgent');const anchor=urgent?(urgent.closest('.swipe')||urgent):null;
   anchor?anchor.insertAdjacentHTML('afterend',rows):list.insertAdjacentHTML('afterbegin',rows);
   initSwipe();sortLatest();}
@@ -6684,7 +6684,7 @@ function initTrashSwipe(){const t0=TRASH_EL.querySelector('#trashList');if(t0)[.
 const NSEEN=(()=>{try{return JSON.parse(localStorage.getItem('campa.alertsSeen')||'{}')||{};}catch(e){return {};}})();const nSeenSave=()=>{try{localStorage.setItem('campa.alertsSeen',JSON.stringify(NSEEN));}catch(e){}};
 function noteSeen(){let ch=false;document.querySelectorAll('#tab-notifications > .list [data-nkey]').forEach(x=>{const k=x.dataset.nkey,v=x.querySelector('.unreaddot')?0:1;if(NSEEN[k]!==2&&NSEEN[k]!==v){NSEEN[k]=v;ch=true;}});if(ch)nSeenSave();}
 const nKey=(...a)=>a.join('|').replace(/["<>&]/g,'');
-const nDot=(k,l)=>NSEEN[k]===1?'':`<span class="unreaddot" aria-label="${l}"></span>`;
+const nDot=(k,l)=>NSEEN[k]===1?'':`<span class="unreaddot" role="img" aria-label="${l}"></span>`;
 /* Whatever changed the list, every alert can be swiped, its actions match its state, and the badge is right. */
 function syncNotes(){initSwipe();noteSeen();
   document.querySelectorAll('#tab-notifications > .list > .swipe').forEach(w=>{if(!!w.querySelector('.unreaddot')===!!w.querySelector('.sa-del'))swipeActs(w);});
@@ -6713,7 +6713,7 @@ function initSwipeList(list){if(!list)return;
     if(b.classList.contains('sa-del')){if(row.dataset.nkey){NSEEN[row.dataset.nkey]=2;nSeenSave();}if(row.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(row.dataset.nid,true);w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
       if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',(sp?sp.textContent.split(' · ')[0]:'')+' · deletes in 30 days',tid));}
       w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
-    const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{row.insertAdjacentHTML('beforeend','<span class="unreaddot" aria-label="Unread"></span>');}
+    const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{row.insertAdjacentHTML('beforeend','<span class="unreaddot" role="img" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tab-notifications .swipe'))closeAll(null);});
 }
@@ -6770,7 +6770,7 @@ const testOk=()=>/[?&]demo\b/.test(location.search)||window.__campaIsHost===true
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)&&!isLater(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
-    :host?`<span class="rc" aria-label="${g.in.length} in, ${(g.noreply||[]).length} not replied, ${g.wait.length} waiting"><span class="rc-in">✓ ${g.in.length}</span>${(g.noreply||[]).length?`<span class="rc-mb">${g.noreply.length} no reply</span>`:''}${g.wait.length?`<span class="rc-wt">+${g.wait.length}</span>`:''}</span>`
+    :host?`<span class="rc" role="img" aria-label="${g.in.length} in, ${(g.noreply||[]).length} not replied, ${g.wait.length} waiting"><span class="rc-in">✓ ${g.in.length}</span>${(g.noreply||[]).length?`<span class="rc-mb">${g.noreply.length} no reply</span>`:''}${g.wait.length?`<span class="rc-wt">+${g.wait.length}</span>`:''}</span>`
     :myTag(g)||'';
   const done=hasEnded(g);
   return `<button class="row ygrow${done?' isdone':''}" data-open="${g.id}"><span class="dtile"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></span><span class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span></span><span class="ygr">${done?'<span class="badge-s done">Finished</span>':right}</span></button>`;}
@@ -7240,7 +7240,7 @@ const gSportLabel=g=>{const l=gSports(g).map(label);return l.length<3?l.join(' &
 const gPass=g=>(gSport==='all'||gSports(g).includes(gSport))&&(gfilt.role==='any'||g.role===gfilt.role)&&(gfilt.privacy==='any'||g.privacy===gfilt.privacy)&&gSize(g.members||0,gfilt.size)&&(!gQuery||(g.name+' '+label(g.sport)+' '+g.about+' '+((commOf(g)||{}).name||'')).toLowerCase().includes(gQuery));
 function gEmpty(){return emptyState(EI.search,'No groups found','Try another sport or search, or clear your filters.','<button class="btn btn-secondary btn-md" id="gClear">Clear search and filters</button>');}
 const unreadOf=g=>myChatKeys(g.name).reduce((a,k)=>a+(chats[k].unread||0),0);
-const ucountHTML=u=>u?`<span class="ucount" aria-label="${u} unread message${u>1?'s':''}">${u}</span>`:'';
+const ucountHTML=u=>u?`<span class="ucount" role="img" aria-label="${u} unread message${u>1?'s':''}">${u}</span>`:'';
 /* Groups you run carry a small green clipboard badge on the photo (Joseph, 6 Dec 2026, option A):
    same spot and size as the chat mute badge, same icon as "I host games" in sign-up. */
 const RUN_BADGE='<span class="runbadge" role="img" aria-label="You host this group"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>';
@@ -7626,7 +7626,7 @@ document.addEventListener('click',e=>{
   const ask=e.target.closest('[data-ctask]');if(ask){const n=ask.dataset.ctask;if(Object.values(ctReq).filter(v=>v==='sent').length>=CT_MAX_PENDING){refreshContact(n);return;}ctReq[n]='sent';refreshContact(n);toast(`Request sent. ${n} will get a notification.`);
     /* Prototype only: the host accepts a few seconds later. */
     setTimeout(()=>{if(ctReq[n]!=='sent')return;ctReq[n]='yes';refreshContact(n);toast(`${n} shared their contact details.`);
-      addNote(`<button class="row" data-kind="following" data-contact="${esc(n)}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} shared their contact details</b><span>${ctOf(n).ch.map(x=>CH_LABEL[x]).join(', ')}</span></div><span class="ntime">now</span><span class="unreaddot" aria-label="Unread"></span></button>`);},4000);return;}
+      addNote(`<button class="row" data-kind="following" data-contact="${esc(n)}"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} shared their contact details</b><span>${ctOf(n).ch.map(x=>CH_LABEL[x]).join(', ')}</span></div><span class="ntime">now</span><span class="unreaddot" role="img" aria-label="Unread"></span></button>`);},4000);return;}
   const cc=e.target.closest('[data-ctcancel]');if(cc){delete ctReq[cc.dataset.ctcancel];refreshContact(cc.dataset.ctcancel);toast('Request cancelled.');return;}
   const ra=e.target.closest('[data-ctreply]');if(ra){const row=ra.closest('.row'),yes=ra.dataset.ctreply==='yes',who=ra.dataset.who;
     row.querySelector('.nacts').remove();if(yes&&!sharedWith.includes(who))sharedWith.push(who);row.querySelector('.nlink span').textContent=yes?`You shared ${myChList()} with ${who}`:`You declined. ${who} can't ask again for 30 days.`;
@@ -8951,7 +8951,7 @@ function alertCarousel(){
   return `<div class="npv npcar">
     <span class="sr-only">Examples of the notifications you would get. Swipe to see each one.</span>
     <div class="npcdeck" id="npcTrack" role="group" tabindex="0" aria-label="Example notifications, tap to see the next one">
-      ${CARDS.map(([i,t,b,w],n)=>`<div class="npcslide" data-pos="${n}" aria-roledescription="slide" aria-label="${n+1} of ${CARDS.length}">${alertCard(i,t,b,w)}</div>`).join('')}
+      ${CARDS.map(([i,t,b,w],n)=>`<div class="npcslide" role="group" data-pos="${n}" aria-roledescription="slide" aria-label="${n+1} of ${CARDS.length}">${alertCard(i,t,b,w)}</div>`).join('')}
     </div></div>
     <div class="npcdots" aria-hidden="true">${CARDS.map((_,n)=>`<i class="${n===0?'on':''}" data-npc="${n}"></i>`).join('')}</div>`;}
 const URGENT_LIST=`<div class="onb-perm alertlist"><div><span class="pi">${FI('cal')}</span><span><b>Called off or moved</b><span>Know before you leave the house.</span></span></div><div><span class="pi">${FI('people')}</span><span><b>A spot opens</b><span>Everyone waiting hears at once. First to claim it plays.</span></span></div><div><span class="pi">${FI('clock')}</span><span><b>Delays on the day</b><span>If the start slips or a player is held up.</span></span></div><div><span class="pi">${FI('lock')}</span><span><b>Nothing else</b><span>No marketing. Chat stays quiet unless you're @mentioned.</span></span></div></div>`;
@@ -9229,14 +9229,14 @@ const HM_SV=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 /* Add a poll, Manage game (Joseph, 24 Dec 2026, option A): a dashed card until a poll is posted, and in the menu. */
 const HM_W={poll:'<path d="M4 4v16h16"/><path d="M8.5 16v-4.5"/><path d="M13 16V8"/><path d="M17.5 16v-6"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',msg:'<path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/>',gift:'<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5h14V12M12 8v11.5M12 8S10.5 4 8 4.5 7 8 12 8zm0 0s1.5-4 4-3.5S17 8 12 8z"/>',check:'<path d="M20 6 9 17l-5-5"/>',share:'<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',bank:'<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',host:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',repeat:'<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>'};
 function hmAct(attrs,ic,label,n,pri){return `<button type="button" class="hmab${pri?' pri':''}" ${attrs}><i>${HM_SV(HM_W[ic])}${n?`<em aria-hidden="true">${n}</em>`:''}</i><span>${label}${n?`<span class="vh">, ${n} waiting</span>`:''}</span></button>`;}
-function hmW2Row(attrs,ic,t,sub,right,n){return `<button type="button" class="hmw" ${attrs}><span class="ic">${HM_SV(HM_W[ic])}</span><span class="tx"><b>${t}</b><span>${sub}</span></span>${right?`<span class="rt">${right}</span>`:''}${n?`<span class="hmbdg" aria-label="${n} need you">${n}</span>`:''}</button>`;}
+function hmW2Row(attrs,ic,t,sub,right,n){return `<button type="button" class="hmw" ${attrs}><span class="ic">${HM_SV(HM_W[ic])}</span><span class="tx"><b>${t}</b><span>${sub}</span></span>${right?`<span class="rt">${right}</span>`:''}${n?`<span class="hmbdg" role="img" aria-label="${n} need you">${n}</span>`:''}</button>`;}
 function hmDash(attrs,ic,t,sub){return `<button type="button" class="hmdash" ${attrs}><span class="ic">${HM_SV(HM_W[ic])}</span><span class="tx"><b>${t}</b><span>${sub}</span></span></button>`;}
 function hmW2Top(o){const pct=o.inN?Math.round(o.paid/o.inN*100):0;
   /* V1 with H1 (Joseph Spanti, 23 Dec 2026): the ring and the money, then three stats. To check gets the Alerts dot while payments wait.
      The rows below only say what these don't. */
   /* Centred, with an icon on top and one line under the number (Joseph Spanti, 23 Dec 2026). */
   const SI={'Spots left':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>','To check':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','Waitlist':'<path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.5c0 2 4 3.5 4 5.5s-4 3.5-4 5.5V21M16 3v3.5c0 2-4 3.5-4 5.5s4 3.5 4 5.5V21"/>'};
-  const st=(l,v,sub,dot)=>`<div class="hmst"><span class="hmsti">${HM_SV(SI[l])}${dot?'<i class="hmdot" aria-label="needs you"></i>':''}</span><b>${v}</b><small>${l}</small></div>`;
+  const st=(l,v,sub,dot)=>`<div class="hmst"><span class="hmsti">${HM_SV(SI[l])}${dot?'<i class="hmdot" role="img" aria-label="needs you"></i>':''}</span><b>${v}</b><small>${l}</small></div>`;
   return `<div class="drule"></div><h2 class="dsec lhtitle">Manage game</h2>
   <p class="hmonly">${HM_SV(HM_W.lock)}Only you and your co-hosts see this</p>
   <div class="hmcard"><span class="hmring" style="--p:${pct}%" role="img" aria-label="${o.paid} of ${o.inN} players paid"><i>${o.paid}/${o.inN}</i></span>
@@ -10661,7 +10661,7 @@ const VIEWS={
       <div class="mapbox" id="mapScroll" role="group" aria-label="Map of games on the Gold Coast">
         <div class="mapinner" id="mapInner">
           <img class="mapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
-          <span class="medot" style="left:${me0[0]}%;top:${me0[1]}%" aria-label="Your area"></span>
+          <span class="medot" role="img" style="left:${me0[0]}%;top:${me0[1]}%" aria-label="Your location"></span>
           <div class="mappins" id="mapPins">${pinsHtml(list)}</div>
         </div>
       </div>
@@ -10836,7 +10836,7 @@ const VIEWS={
           const map=new G.Map(box,{center:LL(ME),zoom:12,minZoom:6,maxZoom:19,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
           class Pins extends G.OverlayView{
             onAdd(){const old=document.getElementById('mapPins');this.div=document.createElement('div');this.div.className='mapinner gpins';
-              this.div.innerHTML=`<span class="medot" data-ll="${ME.join(',')}" aria-label="Your area"></span><div class="mappins" id="mapPins">${old?old.innerHTML:''}</div>`;
+              this.div.innerHTML=`<span class="medot" role="img" data-ll="${ME.join(',')}" aria-label="Your location"></span><div class="mappins" id="mapPins">${old?old.innerHTML:''}</div>`;
               if(old)old.remove();this.getPanes().overlayMouseTarget.appendChild(this.div);
               G.OverlayView.preventMapHitsAndGesturesFrom(this.div.querySelector('#mapPins'));bindPins();}
             draw(){const pr=this.getProjection();if(!pr||!this.div)return;
@@ -11488,11 +11488,11 @@ function unreadTotal(){return msgKeys().reduce((a,k)=>a+(chats[k].muted?0:chats[
 function updateMsgBadge(){
   const n=unreadTotal(), fab=document.getElementById('chatFab');
   renderMsgs();
-  const gb=document.getElementById('gBadge');if(gb){const t=n+invites.length;gb.textContent=t;gb.classList.toggle('hidden',!t);gb.closest('button').setAttribute('aria-label',`Groups${t?', '+t+' new':''}`);}
+  const gb=document.getElementById('gBadge');if(gb){const t=n+invites.length;gb.textContent=t;gb.classList.toggle('hidden',!t);gb.closest('button').setAttribute('aria-label',`Community${t?', '+t+' new':''}`);}
   // The floating button counts what it opens: this game's thread, this group's chats, or everything.
   let f=n,lab='Messages';
-  if(fab.dataset.key){const c=chats[chatKey(fab.dataset.key)];f=(c&&c.unread)||0;lab='Game chat';}
-  else if(fab.dataset.scope){f=myChatKeys(fab.dataset.scope).reduce((a,k)=>a+(chats[k].unread||0),0);lab=fab.dataset.scope+' chat';}
+  if(fab.dataset.key){const c=chats[chatKey(fab.dataset.key)];f=(c&&c.unread)||0;lab='Chat, this game';}
+  else if(fab.dataset.scope){f=myChatKeys(fab.dataset.scope).reduce((a,k)=>a+(chats[k].unread||0),0);lab='Chat, '+fab.dataset.scope;}
   const fb=document.getElementById('fabBadge');fb.textContent=f;fb.classList.toggle('hidden',!f);
   fab.setAttribute('aria-label',`${lab}${f?', '+f+' unread':''}`);
 }
@@ -11764,7 +11764,7 @@ function calJump(k){const sc=document.getElementById('tab-calendar'),st=sc.query
    globals so the markup reads the same as it always did; the swipe uses it to draw the next one. */
 function calPane(calView,calWeek,calMonth,calSel){
   if(calView==='agenda')return '<div class="wk" role="group" aria-label="Days this week">'+DAYS.map((d,i)=>{const dt=new Date(AY,AM,AD+calWeek*7+i);const has=gamesOn(dt).length;
-      return `<button class="wd${has?' has':''}${calWeek===0&&i===TODAY?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${d} ${dt.getDate()}${has?', '+has+(has===1?' game':' games'):''}"><small>${d.slice(0,2)}</small><b>${dt.getDate()}</b><i>${calDots(gamesOn(dt))}</i></button>`;}).join('')+'</div>';
+      return `<button class="wd${has?' has':''}${calWeek===0&&i===TODAY?' today':''}" data-cd="${dayKey(dt)}" aria-pressed="${calSel===dayKey(dt)}" aria-label="${d.slice(0,2)} ${dt.getDate()}${has?', '+has+(has===1?' game':' games'):''}"><small>${d.slice(0,2)}</small><b>${dt.getDate()}</b><i>${calDots(gamesOn(dt))}</i></button>`;}).join('')+'</div>';
   const first=new Date(AY,calMonth,1), start=(first.getDay()+6)%7, days=new Date(AY,calMonth+1,0).getDate(), mName=MONTHS[first.getMonth()]+' '+first.getFullYear();
   let cells=DAYS.map(d=>`<div class="h" aria-hidden="true">${d.slice(0,2)}</div>`).join('');
   for(let i=0;i<start;i++) cells+='<span class="md out" aria-hidden="true"></span>';
@@ -11961,7 +11961,7 @@ function show(id){
 function updateNBadge(){const nb=document.getElementById('nBadge');if(!nb)return;
   const n=document.querySelectorAll('#tab-notifications > .list .row:not(.tour-eg-note) .unreaddot').length;   /* walkthrough examples never count */
   nb.textContent=n>99?'99+':n;nb.classList.toggle('hidden',!n);/* the real number, so it visibly drops as you read (20 Dec 2026) */
-  const btn=nb.closest('button');if(btn)btn.setAttribute('aria-label',`Notifications${n?', '+n+' unread':''}`);}
+  const btn=nb.closest('button');if(btn)btn.setAttribute('aria-label',`Alerts${n?', '+n+' unread':''}`);}
 (function(){document.querySelectorAll('#tab-notifications > .list').forEach(l=>new MutationObserver(syncNotes).observe(l,{childList:true,subtree:true}));updateNBadge();})();
 
 /* Move the tab pill under the current tab's icon. */
@@ -13484,7 +13484,7 @@ function obRender(){
     <p class="hint" id="obPwHint" role="status">At least 8 characters. A phrase you'll remember works well.</p>
     <div class="onb-foot">${next('Continue')}</div>`;
   if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It confirms it\u2019s you.'}</p>
-    <div class="onb-code" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
+    <div class="onb-code" role="group" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
     <div class="onb-foot">${next('Continue')}</div>`;
   if(key==='name') h=`<h1 id="onbTitle">Set up your profile</h1><p class="lead">Your name is what players see on games. Your handle is how a host invites the right you.</p>
     <button class="onb-photo" type="button" data-ob="toast" data-v="Would open your camera or photos.">${obIcon(OBI.cam)}Add photo</button>
@@ -14370,7 +14370,7 @@ function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.query
   const grp=esc(tourGroup()),gs=games.filter(x=>x.group===tourGroup()&&!x.preview&&!x.cancelled&&!x.one),g1=gs[0]||{},g2=gs[1]||g1,
     t1=esc(g1.title||'Your game'),t2=esc(g2.title||'Your game'),org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',ini=esc(String(org).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
   const I=d=>`<div class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></div>`,EG=' <em class="tegtag">Example</em>',DOT='<span class="unreaddot" aria-hidden="true"></span>';
-  const row=(cls,icon,t,b,w,extra='',dot=false)=>`<div class="row ${cls} tour-eg-note" data-ctx="${grp}" aria-label="Example alert">${icon}<div class="main"><b>${t}${EG}</b><span>${b}</span>${extra}</div><span class="ntime">${w}</span>${dot?DOT:''}</div>`;
+  const row=(cls,icon,t,b,w,extra='',dot=false)=>`<div role="group" class="row ${cls} tour-eg-note" data-ctx="${grp}" aria-label="Example alert">${icon}<div class="main"><b>${t}${EG}</b><span>${b}</span>${extra}</div><span class="ntime">${w}</span>${dot?DOT:''}</div>`;
   const acts=(a,b)=>`<div class="nacts"><span class="btn btn-secondary btn-sm">${a}</span><span class="btn btn-outline btn-sm">${b}</span></div>`;
   l.insertAdjacentHTML('afterbegin',
     row('nurgent',I('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'),'A spot opened up',`${t1}: someone dropped out. First to pay gets it.`,'2m','',true)+
@@ -14382,7 +14382,7 @@ function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.query
   sectionNotes();}
 /* Example chats for the Messages step, labelled Example and gone when the step ends (Joseph Spanti, 21 Dec 2026). */
 function tourMsgHTML(){const org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',EG='<em class="tegtag">Example</em>',
-  row=(i,n,t,w,dot)=>`<div class="row msgrow${dot?' isnew':''}" style="cursor:default" aria-label="Example message"><div class="avatar">${i}</div><div class="main"><b>${n}${EG}</b><span>${t}</span></div><span class="ntime">${agoHTML(w)}</span>${dot?'<span class="unreaddot" role="img" aria-label="Unread"></span>':''}</div>`;
+  row=(i,n,t,w,dot)=>`<div role="group" class="row msgrow${dot?' isnew':''}" style="cursor:default" aria-label="Example message"><div class="avatar">${i}</div><div class="main"><b>${n}${EG}</b><span>${t}</span></div><span class="ntime">${agoHTML(w)}</span>${dot?'<span class="unreaddot" role="img" aria-label="Unread"></span>':''}</div>`;
   return `<div class="list">${row(esc(ini(org)),esc(org),'Hi! Can you make it 15 minutes early on Sunday? We are setting up the courts together.','5m',true)}${row('OL','Olive N.','You: No worries, see you there','2h')}${row('RY','Ryan O.','Thanks, that is sorted now','1d')}</div>`;}
 function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
