@@ -8329,7 +8329,9 @@ function renderDetail(){setTimeout(fixHeads,0);
     :`<div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${(w=>w?`<button type="button" class="tag wxtag${w[2]>=50?' wet':''}" data-wx="${g.id}" aria-label="${w[2]>=50?'Rain likely. ':''}Forecast ${w[1]} degrees, ${w[0]}, ${w[2]} percent chance of rain. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w[1]}°${w[2]>=50?' · '+w[2]+'% rain':''}${INFO_I}</button>`:'')(wxOf(g))}</span></div>`}
     <h1 class="dtitle">${esc(g.title)}</h1>
     <p class="dsum">${[label(g.sport),vibeName(vibeOf(g)),bandText(g),g.format?esc(g.format):'',g.cancelled?'':`<b class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</b>`].filter(Boolean).map(x=>`<span class="dsi">${x}</span>`).join('')}</p>
-    ${g.one?'':(()=>{const o=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
+    ${g.one?'':(()=>{/* A TEST game's host who is signed in reads "Hosted by you" with their own photo, not their name twice (Joseph Spanti, 24 Dec 2026). */
+      const meFirst=String(window.__campaSignedIn&&me.name||'').split(' ')[0].toLowerCase(),isMe=g.test&&g.poster&&meFirst&&String(g.poster).split(' ')[0].toLowerCase()===meFirst;
+      const o=isMe?'You':g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
       if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
         return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
@@ -14542,7 +14544,12 @@ function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=s
   return g;}
 /* A pop-up opened for a step: it slides in, so place the highlight again as it settles, and close it when the step is left. */
 let tourSheetOn=false;
-function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;try{open();}catch(e){}tourSheetOn=true;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
+/* The highlight waits until the pop-up has finished sliding up, then moves once, instead of chasing it up the screen.
+   The pop-up's close button isn't focused, so it doesn't show a focus ring during the walkthrough (Joseph Spanti, 24 Dec 2026). */
+let tourHold=0;
+function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;tourHold=performance.now()+400;try{open();}catch(e){}tourSheetOn=true;
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#sharePop,#sheet,.sheet'))a.blur();},60);
+  for(let ms=420;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
 function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.getBoundingClientRect().width>0);if(!el)return undefined;return sel;}
 /* Example messages for the game chat step, marked Example and gone when the step ends, like the Messages step (24 Dec 2026). */
 let tourChatKey=null;
@@ -14640,8 +14647,11 @@ const TOUR_STEPS=[
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
    b:'Every game, day by day, with yours first. Turn on calendar sync and the games you are in appear on your phone too.',
    cta:'Next',
-   /* Opens on the week of the next game, not an empty week (21 Dec 2026). */
-   before(){stack=[];const g=games.filter(x=>!x.preview&&!x.cancelled&&!isPast(x)&&!isLater(x)).sort((a,b)=>dkey(a)-dkey(b))[0];if(g){calWeek=g.week||0;calSel=null;}goTab('calendar');}},
+   /* Opens on the fullest week ahead, even if it isn't this week, and puts its first game at the top, so the
+      calendar never looks empty behind the card (Joseph Spanti, 24 Dec 2026, replaces the next game's week). */
+   before(){stack=[];const n=w=>calGames().filter(g=>(g.week||0)===w&&!isPast(g)).length;let best=0;for(let w=0;w<=8;w++)if(n(w)>n(best))best=w;
+     calWeek=best;calSel=null;goTab('calendar');
+     tourAfter(250,()=>{const c=document.querySelector('#calList .calcard');let h=c&&c.previousElementSibling;while(h&&!h.matches('.dayhead'))h=h.previousElementSibling;if(h)calJump(h.dataset.dayk);});}},
   /* Paying and dropping out (updated 20 Dec 2026): each game sets which ways to pay it takes.
      Update the Paying card again when PayID moves to PayTo. */
   {sel:'#rsvpBar', t:'Paying for a game',
@@ -14833,6 +14843,7 @@ function tourGo(i){
   [150,400,800].forEach(ms=>setTimeout(()=>{if(tourAt===i)tourPlace();},ms));
 }
 function tourPlace(){
+  if(performance.now()<tourHold)return;
   if(tourAt<0)return;
   const st=TOUR()[tourAt], mask=document.getElementById('tourMask'),
         ring=document.getElementById('tourRing'), card=document.getElementById('tourCard');
@@ -14855,6 +14866,10 @@ function tourPlace(){
   if(st.selTo){const e2=typeof st.selTo==='function'?st.selTo():[...document.querySelectorAll(st.selTo)].find(n=>n.getBoundingClientRect().width>0);
     if(e2){const b=e2.getBoundingClientRect(),l=Math.min(vr.left,b.left),t=Math.min(vr.top,b.top);vr={left:l,top:t,width:Math.max(vr.right,b.right)-l,height:Math.max(vr.bottom,b.bottom)-t,right:Math.max(vr.right,b.right),bottom:Math.max(vr.bottom,b.bottom)};}}
   /* Frame-relative, not viewport-relative. */
+  /* A list row draws only its bottom line, so the line above it belongs to the row before. Reach up to that line too,
+     so the space above and below the row's lines is the same (Joseph Spanti, 24 Dec 2026). */
+  if(!st.selTo){const cs=getComputedStyle(el),bb=parseFloat(cs.borderBottomWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,pv=el.previousElementSibling;
+    if(bb&&!bt&&pv&&(parseFloat(getComputedStyle(pv).borderBottomWidth)||0)){vr={left:vr.left,top:vr.top-bb,width:vr.width,height:vr.height+bb,right:vr.right,bottom:vr.bottom};}}
   const r={left:vr.left-fb.left,top:vr.top-fb.top,width:vr.width,height:vr.height};
   let x=Math.max(0,r.left-pad), y=Math.max(0,r.top-pad),
         w=Math.min(W-x,r.width+pad*2), hh=Math.min(H-y,r.height+pad*2);

@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b236 · 24 Dec 2026
+
+- Walkthrough: when a pop-up opens (Manage game, Payments and the rest), the highlight waits until it has slid up and then moves once, instead of chasing it, and its close button no longer shows a green focus ring.
+- Walkthrough: the Calendar step opens on the fullest week ahead (11 to 17 Jan) with its first game at the top, instead of an empty week.
+- Walkthrough: a lit Settings row has the same space above its top line as below its bottom line.
+- TEST games: a host who is signed in reads "Hosted by you" with their own photo, so Cameron no longer sees "Hosted by Cameron and you".
 ## trial-b235 · 24 Dec 2026
 
 - Host walkthrough: in "Everything in the three dots", the finger taps the ⋮ button first, then the Manage game list opens, so it's clear where the list comes from.
