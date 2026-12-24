@@ -4,7 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-## trial-b229 · 24 Dec 2026
+## trial-b230 · 24 Dec 2026
 
 - BOTH: accessibility (WCAG 2.2): the bottom bar reads out Alerts and Community; Calendar days and the chat button are read out with the words they show; unread dots, counts and the "needs you" dot are read out; the two urgent Alerts rows read out their title. Nothing looks different.
 
