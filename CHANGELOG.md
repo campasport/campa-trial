@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b231 · 24 Dec 2026
+
+- TRIAL: a long Manage game menu stops halfway through a row, fades at the bottom and shows an "N more" chip that scrolls down.
+
 ## trial-b230 · 24 Dec 2026
 
 - BOTH: accessibility (WCAG 2.2): the bottom bar reads out Alerts and Community; Calendar days and the chat button are read out with the words they show; unread dots, counts and the "needs you" dot are read out; the two urgent Alerts rows read out their title. Nothing looks different.

@@ -1664,6 +1664,8 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .grules[open] summary::after{transform:rotate(-135deg)}
 .grules summary span{font-weight:400;color:var(--text-quaternary)}
 .grules[open] .rules{margin-top:8px}
+#shareBody.mmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}#shareBody.mmore.mmend{-webkit-mask-image:none;mask-image:none}
+.mmchip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;display:flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border:1px solid var(--border-secondary);border-radius:999px;background:var(--bg-primary);box-shadow:0 2px 8px rgba(2,30,24,.08);font:inherit;font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer}.mmchip[hidden]{display:none}
 .sheetopt.danger{color:var(--alert)}.sheetopt svg{flex:0 0 auto}
 /* Built like the Going tag, a soft fill inside a visible outline, so the two read as a
    pair. Deliberately not green: Host is a role, and green in this app means a
@@ -12766,7 +12768,7 @@ function setAreaLabel(a){const n=document.getElementById('setArea');if(n)n.textC
    8 Dec 2026) and the header space went to search. */
 document.getElementById('filtPop').addEventListener('click',e=>{if(e.target.closest('[data-area]')){closeFilt();push({type:'location'});}});
 document.getElementById('setAreaBtn').addEventListener('click',()=>push({type:'location'}));
-function closeShare(){shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
+function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
   const pop=document.getElementById('sharePop');pop.classList.add('hidden');
   pop.classList.remove('pop-split','pop-scrolls');
   const f=document.getElementById('shareFoot');f.innerHTML='';f.classList.add('hidden');
@@ -14844,6 +14846,19 @@ function openGamePhotos(g){
    The live code says what that is; everyone else keeps the menu they had. */
 /* A host's game menu: game actions first, then the same parts as the host area, with the same names and icons. */
 function HM_MENU(g,o={}){return [['share','Share game'],!g.cancelled&&['edit','Edit game'],o.dup!==false&&['dup','Duplicate game'],!g.cancelled&&['msg','Message all players'],o.poll&&!g.cancelled&&['poll',g.poll?'Edit poll':'Add a poll'],['players','Players'],['pay','Payments'],!g.cancelled&&['credit','Give credit'],['drop','Drop-outs'],['hosts','Hosts'],!g.cancelled&&['cancel','Cancel game',true]].filter(Boolean);}
+/* A long Manage game menu shows there is more (Joseph Spanti, 24 Dec 2026, option C): the sheet stops halfway through a row,
+   the bottom fades, and an "N more" chip scrolls down when tapped. It goes once you scroll, and comes back at the top. */
+function menuMore(){const b=document.getElementById('shareBody'),pop=document.getElementById('sharePop');
+  b.classList.remove('mmore');b.style.removeProperty('max-height');pop.querySelector('.mmchip')?.remove();
+  requestAnimationFrame(()=>{const rows=[...b.querySelectorAll('.sheetopt')];if(rows.length<2||b.scrollHeight<=b.clientHeight+2)return;
+    const top=b.getBoundingClientRect().top,room=b.clientHeight;let cut=room;
+    const ys=rows.map(r=>{const rr=r.getBoundingClientRect();return [rr.top-top+b.scrollTop,rr.height];});for(let i=0;i<ys.length;i++){const [y0,h]=ys[i];if(y0+h>room){let c=y0+h*0.5;if(c>room&&i>0)c=ys[i-1][0]+ys[i-1][1]*0.5;cut=Math.max(c,48);break;}}
+    b.style.maxHeight=Math.round(cut)+'px';b.classList.add('mmore');
+    const hidden=()=>rows.filter(r=>r.getBoundingClientRect().top+r.offsetHeight*0.5>b.getBoundingClientRect().bottom).length;
+    const chip=document.createElement('button');chip.type='button';chip.className='mmchip';
+    const paint=()=>{const n=hidden(),end=b.scrollTop+b.clientHeight>=b.scrollHeight-2;chip.innerHTML='<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+n+' more';chip.hidden=b.scrollTop>8||!n;b.classList.toggle('mmend',end);};
+    chip.onclick=()=>{b.scrollTo({top:b.scrollHeight,behavior:'smooth'});haptic('tap');};
+    pop.appendChild(chip);paint();b.addEventListener('scroll',paint,{passive:true});});}
 function openGameMenu(){const g=current;if(!g)return;shareOpener=document.activeElement;const host=isHost(g),liveM=window.CampaLive&&CampaLive.hostMenu?CampaLive.hostMenu(g):null;
   /* TEST ONLY games show the same host menu as a live game, matching the host area (Joseph Spanti, 23 Dec 2026). */
   const testM=!liveM&&host&&g.test?HM_MENU(g,{poll:true}):null,M=liveM||testM,HMK={msg:'msg',players:'ppl',pay:'pay',credit:'credit',drop:'drop',hosts:'hosts'};
@@ -14866,7 +14881,8 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
       else if(k==='photos')openGamePhotos(g);
       else if(k==='dup')push({type:'create-game',edit:Object.assign({},g,{id:undefined,in:[],maybe:[],wait:[],hosts:(g.hosts||[]).map(h=>Object.assign({},h))}),dKnow:knowOf(g),dupOf:g.id,groupname:g.group});
       else{orgTool(g,k);const p=document.getElementById('otPanel');if(p&&p.innerHTML.trim())p.scrollIntoView({behavior:'smooth',block:'center'});}},280);});
-  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});}
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});
+  if(M)menuMore();}
 document.getElementById('gameMenuBtn').addEventListener('click',openGameMenu);
 
 /* Every notification gets a chevron. Rows with a decision (accept or decline) open a pop-up; the rest go to the related screen. */
