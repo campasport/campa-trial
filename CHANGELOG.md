@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b238 · 24 Dec 2026
+
+- TRIAL: every payment goes through Campa. Bank transfer straight to the host is off on the January games (in Supabase, live straight away), and the sandbox and walkthrough now show Apple Pay or Google Pay and Card, with the service fee.
+
 ## trial-b237 · 24 Dec 2026
 
 - Campa admin: Joseph can manage every TRIAL game without being shown as a host. His Manage game says "Campa admin · Hosts and players don't see you", and Settings has a Campa admin box to turn his alerts on or off for each game.
