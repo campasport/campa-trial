@@ -204,6 +204,10 @@ window.addEventListener("load", function () {
       host ? db.rpc("host_game_genders", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       /* The poll. Errors (no polls tables yet) mean no polls on live games, so nothing breaks before the SQL is run. */
       db.rpc("game_poll", { p_game: gid }).then((r) => r, () => ({ error: true })),
+      /* Profile photos of everyone in the game, and a cover from the host's phone (Joseph Spanti, 25 Dec 2026).
+         Never holds the game up more than 1.5 seconds, and does nothing before the photos SQL has run. */
+      window.CampaPhotos ? CampaPhotos.learn((bk || []).map((b) => ({ id: b.user_id, name: nameOf(b) }))
+        .concat(hl.map((x) => ({ id: x.user_id, name: nameOf({ user_id: x.user_id, profiles: x }) }))), [g.cover_photo]).catch(() => {}) : null,
     ]);
     return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true }, hb: hbR && !hbR.error && Array.isArray(hbR.data) ? hbR.data : null };
   }
@@ -248,6 +252,10 @@ window.addEventListener("load", function () {
         ag.photos = ps.length ? ps : null; ag.photo = null; ag.img = null;
       }
     }
+    /* A cover the host picked from their phone (Joseph Spanti, 25 Dec 2026). Shows in place of Campa's photos while it's set. */
+    ag._coverPath = g.cover_photo || null;
+    { const cu = g.cover_photo && window.CampaPhotos ? CampaPhotos.url(g.cover_photo) : null;
+      if (cu) { ag.photos = [{ src: cu }]; ag.photo = null; ag.img = null; ag._coverUrl = cu; } else ag._coverUrl = null; }
     /* The date and time come from the server, so a moved or repeated game shows its real day.
        The app's calendar counts days from this week's Monday (real date, 17 Dec 2026). */
     if (g.starts_at) {
@@ -1899,6 +1907,8 @@ window.addEventListener("load", function () {
   };
   /* Saving Edit game: the main fields, then How the night runs, then Finishes, level, vibe and cover. If the last
      step isn't in the database yet, everything else still saves and the host is told. */
+  /* Only Campa's own photos (img/ev) go in a game's details; the database refuses anything else. */
+  const campaOnly = (ps) => ps.filter((p) => /^img\/ev\//.test(noIll(p.src || ""))).map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
   function saveEdit(f, inNow, anyPaid) {
     const ag = egAg() || {};
     const moved = new Date(f.startsAt).getTime() !== new Date(row.starts_at).getTime();
@@ -1909,7 +1919,14 @@ window.addEventListener("load", function () {
     if (f.dur >= 15 && f.dur <= 720 && f.dur !== (ag.dur || 90)) det.dur = f.dur;
     if (f.level && f.level !== ag.level) det.level = String(f.level).slice(0, 60);
     if (/^[a-z]{2,20}$/.test(f.vibe || "") && f.vibe !== (typeof vibeOf === "function" ? vibeOf(ag) : ag.vibe)) det.vibe = f.vibe;
-    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    /* A cover from the host's phone goes in its own box (games.cover_photo, 25 Dec 2026); Campa's own photos stay in details. */
+    const ph0 = f.photos && f.photos[0];
+    let cover; // undefined: unchanged, null: take the phone cover off, object: a new phone photo
+    if (f.photos) {
+      if (ph0 && /^(data|blob):/.test(ph0.src || "")) cover = ph0;
+      else if (!(ph0 && ag._coverUrl && ph0.src === ag._coverUrl) && ag._coverPath) cover = null;
+      det.photos = campaOnly(f.photos);
+    }
     const go = async () => {
       const done = busy("Saving"); let later = false;
       try {
@@ -1919,6 +1936,7 @@ window.addEventListener("load", function () {
           const r3 = await db.rpc("host_set_details", { p_game: GID, p_details: det });
           if (r3.error) { if (r3.error.code === "PGRST202" || /host_set_details/.test(r3.error.message || "")) later = true; else throw r3.error; }
         }
+        if (cover !== undefined && window.CampaPhotos) { try { await CampaPhotos.saveCover(GID, cover); } catch (e) { later = true; } }
         await sync();
         toast(later ? "Saved. Finishes, level and cover will save soon: try again later." : moved ? "Saved. Everyone booked in has been told the new time." : "Saved.", later ? "warn" : undefined);
         if (stack.length && stack[stack.length - 1].type === "editgame") { stack.pop(); route(); }
@@ -1956,7 +1974,12 @@ window.addEventListener("load", function () {
   async function postCopy(src, hosts, f) {
     let nightLater = false;
     const det = { place: { name: f.place.name.slice(0, 120), street: f.place.street.slice(0, 120), area: f.place.area.slice(0, 120) }, level: f.level, vibe: f.vibe, dur: f.dur };
-    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    if (f.photos) det.photos = campaOnly(f.photos);
+    /* The copy keeps a phone cover: a new one from this phone, or the same file if it's in this host's own folder (25 Dec 2026). */
+    const ph0 = f.photos && f.photos[0], srcAg = games.find((x) => x.id === APP_ID) || {};
+    const cover = ph0 && /^(data|blob):/.test(ph0.src || "") ? ph0
+      : ph0 && srcAg._coverUrl && ph0.src === srcAg._coverUrl && who && String(srcAg._coverPath || "").indexOf(who.id + "/") === 0 ? srcAg._coverPath : undefined;
+    let coverLater = false;
     try {
       const app = await wait("Posting your game", async () => {
         const { data, error } = await db.rpc("host_duplicate_game", { p_game: src.id, p_title: f.title, p_starts_at: f.startsAt, p_capacity: f.cap,
@@ -1966,6 +1989,12 @@ window.addEventListener("load", function () {
         const r = Array.isArray(data) ? data[0] : data;
         /* How the night runs goes on the new game in a second step. If it fails the game is still posted, and the host can set it in Edit game. */
         if (f.night) { const r2 = await db.rpc("host_set_night", { p_game: r.id, p_night: f.night }); if (!r2.error) r.details = Object.assign({}, r.details || {}, { night: f.night }); else nightLater = true; }
+        if (cover !== undefined && window.CampaPhotos) {
+          try {
+            if (typeof cover === "string") { const r4 = await db.rpc("host_set_cover", { p_game: r.id, p_path: cover }); if (r4.error) throw r4.error; }
+            else await CampaPhotos.saveCover(r.id, cover);
+          } catch (e) { coverLater = true; }
+        }
         const d = (await fetchGame(r.id).catch(() => null)) || { g: r, bk: [], hl: hosts, host: true, payee: r.payee_id || r.host_id };
         await waitForSync();
         addCopy(r); switchTo(r.app_no); applyGame(d);
@@ -1973,7 +2002,7 @@ window.addEventListener("load", function () {
       });
       renderHome(); try { renderPeople(); } catch (x) {}
       stack.pop(); push({ type: "game", id: app });
-      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : "Game posted. Share it to your group.", nightLater ? "warn" : undefined);
+      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : coverLater ? "Game posted. The cover from your phone didn't save: add it in Edit game." : "Game posted. Share it to your group.", nightLater || coverLater ? "warn" : undefined);
       setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
     } catch (e) { toast(word(e), "warn"); }
   }
@@ -2283,6 +2312,7 @@ window.addEventListener("load", function () {
       dmOwner = me; dmReady = true;
       const by = {};
       data.slice().reverse().forEach((m) => { const mine = m.sender_id === me, o = mine ? m.recipient_id : m.sender_id; (by[o] = by[o] || { rows: [], name: dmName(mine ? m.recipient : m.sender) }).rows.push(m); });
+      if (window.CampaPhotos) await CampaPhotos.learn(Object.keys(by).map((o) => ({ id: o, name: by[o].name })));
       const open = dmOpenKey(); let redraw = false;
       Object.keys(by).forEach((o) => {
         if (blockedBy.has(o)) { delete chats["dm-" + o]; return; }
