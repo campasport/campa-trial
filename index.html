@@ -3399,7 +3399,12 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 .newtag{position:absolute;top:-8px;right:8px;background:var(--green-700);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 8px;border-radius:99px;box-shadow:0 0 0 2px #fff;pointer-events:none}
 .plrgap{display:flex;align-items:center;justify-content:center;height:44px;box-sizing:border-box;border:1.5px dashed rgba(25,69,61,.45);border-radius:10px;background:rgba(255,255,255,.45);font-size:13px;font-weight:600;color:var(--green-800)}
 .plr-slot{border-radius:10px}
-.bench{margin-top:14px;border:1.5px dashed var(--border-primary);border-radius:12px;background:#fff;padding:10px 12px 12px}
+.bench{margin-top:14px;border:1px solid var(--border-secondary);border-radius:12px;background:#fff;padding:10px 12px 12px}
+.benchhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.benchhd .benchnil{padding:0;flex:none}
+.benchslot{display:flex;align-items:center;gap:8px;width:calc(50% - 4px);height:44px;box-sizing:border-box;padding:0 10px;border:1.5px dashed var(--grey-300,#A9ADAB);border-radius:10px;background:#fff;color:var(--text-tertiary);font-size:13px;font-weight:600}
+.benchslot .bsi{width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--grey-300,#A9ADAB);display:grid;place-items:center;flex:none}
+.benchslot .bsi svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.benchrow.zover .benchslot{border-color:var(--action);color:var(--action)}
 .bench .courtlab{margin:0 0 10px;font-size:13px;color:var(--text-secondary)}
 .benchrow{gap:10px 8px;min-height:44px;padding:0;border:0;border-radius:10px;background:none}
 .benchrow .plr{width:calc(50% - 4px);flex:none;min-width:0;border:1px solid var(--border-secondary)}
@@ -9524,10 +9529,12 @@ function teamsHTML(g){
       moreHtml='';}
     const bn=(pl.bench||[])[ri]||[];
     /* Players can't move anyone, so an empty bench (a drop zone for hosts) isn't shown to them (Joseph, 18 Dec 2026). */
+    /* In Edit courts an empty dotted card the size of a player shows you can drop someone here,
+       and stays after anyone already sitting out (Joseph, 24 Dec 2026, option A). */
     if(bn.length||ed)html+=`<div class="bench${bn.length?'':' empty'}">
-        <p class="courtlab">Sitting out this round${bn.length>1?', in order':''}</p>
-        <div class="benchrow" data-zone="1" data-ri="${ri}" data-ci="-1" data-sd="BENCH">${
-          bn.length?bn.map(n=>chip(n,ri,-1,'BENCH')).join(''):'<span class="benchnil">Everybody is on</span>'}</div>
+        <div class="benchhd"><p class="courtlab">Sitting out this round${bn.length>1?', in order':''}</p>${bn.length?'':'<span class="benchnil">Everybody is on</span>'}</div>
+        <div class="benchrow" data-zone="1" data-ri="${ri}" data-ci="-1" data-sd="BENCH">${bn.map(n=>chip(n,ri,-1,'BENCH')).join('')}${
+          ed?'<span class="benchslot"><span class="bsi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>Drag here</span>':''}</div>
       </div>`;
   });
   const un=unevenNote(); if(un) html+=`<p class="rule uneven">${un}</p>`;

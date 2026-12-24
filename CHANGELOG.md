@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b218 · 24 Dec 2026
+
+- BOTH: in Edit courts, Sitting out ends with an empty dotted Drag here card the size of a player, so it's clear you can drop someone there.
+
 ## trial-b217 · 24 Dec 2026
 
 - TRIAL: the walkthrough has its own Groups screen after Messages, with Social Tennis Gold Coast lit: open it for members, every night it runs and the group chat.
