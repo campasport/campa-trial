@@ -1908,12 +1908,9 @@ window.addEventListener("load", function () {
         <div class="lhcard" style="margin-top:0">${payRow || skRows("Loading hosts", 1)}</div>${warn}
         <h2 class="sec" style="margin-top:22px">Hosts</h2>
         <div class="lhcard" style="margin-top:0">${rows || skRows("Loading hosts", 2)}</div>
-        ${hmDash('id="hsAdd"', "host", "Add a co-host", "They can manage players and payments")}
-        <div id="hsBox" hidden>
-          <label class="field" style="margin-top:16px"><span>Add a co-host</span><input id="hsQ" type="search" autocomplete="off" placeholder="Search by name" maxlength="40"></label>
-          <div id="hsRes"></div>
-          <p class="hint" style="margin-top:10px">They need to have signed up to Campa.</p>
-        </div>`,
+        <h2 class="sec" style="margin-top:22px">Add a co-host</h2>
+        <label class="search" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="hsQ" type="search" autocomplete="off" placeholder="Search by name" aria-label="Search everyone on Campa by name" maxlength="40"></label>
+        <div id="hsRes"></div>`,
       after() {
         const ed = document.getElementById("ptEdit");
         if (ed) ed.onclick = () => {
@@ -1939,14 +1936,29 @@ window.addEventListener("load", function () {
               if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
             }, true) }], k);
         });
-        const add = document.getElementById("hsAdd"), box = document.getElementById("hsBox");
-        add.onclick = () => { add.hidden = true; box.hidden = false; document.getElementById("hsQ").focus(); };
+        /* Add a co-host (option B, Joseph 24 Dec 2026): a search field, then up to three of this
+           game's players in dotted rows with + Add. Typing searches everyone on Campa. */
         const q = document.getElementById("hsQ"), res = document.getElementById("hsRes");
+        const isHost = (u) => u === row.host_id || hostsList.some((h) => h.user_id === u);
+        const dot = (ppl, sub) => ppl.map((x) => `<div class="hsrow"><span class="lhav">${esc((x.f || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.n)}</b><span>${esc(sub)}</span></div><button type="button" class="btn btn-outline btn-sm hsadd" data-add="${x.id}" data-n="${esc(x.n)}" aria-label="Add ${esc(x.n)} as a co-host">+ Add</button></div>`).join("");
+        const wire = () => res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+          confirmBox(`Make ${esc(b.dataset.n)} a co-host?`, `They'll be able to manage ${esc(row.title)}'s players and payments.`, "Make co-host", () => {
+            q.value = "";
+            hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
+          });
+        });
+        const sugg = () => {
+          const ppl = going().filter((b) => b.user_id && !isHost(b.user_id) && !(who && b.user_id === who.id)).slice(0, 3)
+            .map((b) => ({ id: b.user_id, f: (b.profiles || {}).first_name, n: nameOf(b) }));
+          res.innerHTML = ppl.length ? `<h3 class="hsl">Playing in this game</h3>${dot(ppl, "Playing")}` : '<p class="hint" style="margin-top:10px">Players in this game show here. Anyone else on Campa, search by name.</p>';
+          wire();
+        };
+        sugg();
         let tm = 0, seq = 0;
         q.oninput = () => {
           clearTimeout(tm);
           const v = q.value.trim();
-          if (v.length < 2) { seq++; res.innerHTML = ""; return; }
+          if (v.length < 2) { seq++; sugg(); return; }
           tm = setTimeout(async () => {
             const my = ++seq;
             res.innerHTML = skRows("Searching", 2);
@@ -1954,16 +1966,9 @@ window.addEventListener("load", function () {
             try { const q2 = await db.rpc("find_people", { p_query: v }); data = q2.data; bad = q2.error; } catch (e) { bad = e; }
             if (my !== seq) return;
             if (bad) { res.innerHTML = `<p class="hint">${esc(word(bad))}</p>`; return; }
-            const ppl = (data || []).filter((x) => !hostsList.some((h) => h.user_id === x.user_id));
-            res.innerHTML = ppl.length
-              ? `<div class="lhcard">${ppl.map((x) => `<button type="button" class="lhset" data-add="${x.user_id}" data-n="${esc(`${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim())}"><span class="lhav">${esc((x.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.first_name)} ${esc(x.last_initial ? x.last_initial + "." : "")}</b><span>Add as co-host</span></div><span class="lhplus" aria-hidden="true">+</span></button>`).join("")}</div>`
-              : '<p class="hint">No one found. Ask them to sign up first.</p>';
-            res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
-              confirmBox(`Make ${esc(b.dataset.n)} a co-host?`, `They'll be able to manage ${esc(row.title)}'s players and payments.`, "Make co-host", () => {
-                q.value = ""; res.innerHTML = "";
-                hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
-              });
-            });
+            const ppl = (data || []).filter((x) => !isHost(x.user_id)).map((x) => ({ id: x.user_id, f: x.first_name, n: `${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim() }));
+            res.innerHTML = ppl.length ? `<h3 class="hsl">On Campa</h3>${dot(ppl, "Add as co-host")}` : '<p class="hint" style="margin-top:10px">No one found. Ask them to sign up first.</p>';
+            wire();
           }, 250);
         };
       },
