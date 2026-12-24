@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: Get paid and Payments show what you get from each player, with one box for card, Apple Pay and Google Pay and one for PayID (option A).
 ## trial-b240 · 24 Dec 2026
 
 - TRIAL: bank transfer is back on the January games, straight to the host's PayID with no fee, while card, Apple Pay and Google Pay go through Campa. The sandbox and walkthrough match again (undoes trial-b238, Joseph).
