@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b237 · 24 Dec 2026
+
+- Campa admin: Joseph can manage every TRIAL game without being shown as a host. His Manage game says "Campa admin · Hosts and players don't see you", and Settings has a Campa admin box to turn his alerts on or off for each game.
+- Admin alerts: copies of host alerts show which game and date they're about, and who they went to.
+- Hosted by: game pages show the real hosts, main host first. Until they sign up, Sundays read "Hosted by Cameron and James Deacon".
+
 ## trial-b236 · 24 Dec 2026
 
 - Walkthrough: when a pop-up opens (Manage game, Payments and the rest), the highlight waits until it has slid up and then moves once, instead of chasing it, and its close button no longer shows a green focus ring.
