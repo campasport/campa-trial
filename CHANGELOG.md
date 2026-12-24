@@ -4,9 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-## trial-b213 · 24 Dec 2026
-
 - TRIAL: the walkthrough has its own Groups screen after Messages, with Social Tennis Gold Coast lit: open it for members, every night it runs and the group chat.
+
+## trial-b216 · 24 Dec 2026
+
+- BOTH: the court net line is dark green again, so it's clear which side of the court each player is on.
 
 ## trial-b215 · 24 Dec 2026
 
