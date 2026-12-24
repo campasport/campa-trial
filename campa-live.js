@@ -249,6 +249,9 @@ window.addEventListener("load", function () {
     if (hp) hostFirst = safe(hp.first_name) || hostFirst;
     window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
     ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
+    /* Send note to host messages the host who made the game (24 Dec 2026). */
+    const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id);
+    ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
     if (isHostLive) { playerRows = d.pl || []; credList = d.cl || []; }

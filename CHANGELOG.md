@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b213 · 24 Dec 2026
+
+- TRIAL: in Your game, Let the host know starts with Send note to host, which opens a private message to the host, just the two of you.
+- BOTH: the Get game alerts bar's words are semibold instead of bold, so the Turn on button leads.
+
 ## trial-b212 · 24 Dec 2026
 
 - TRIAL: Manage game, Give someone credit opens a list of everyone in the game, A to Z, with search at 10 or more. Tapping a name opens Give [name] credit. Live and TEST games, from the dashed card and the three-dot menu.

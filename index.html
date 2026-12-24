@@ -902,7 +902,7 @@ nav.tabs .ico{position:relative}
 .alertbar{position:sticky;z-index:6;display:flex;align-items:center;gap:12px;margin:-16px -16px 16px;padding:10px 8px 10px 16px;background:var(--grey-50);color:var(--text-primary);box-shadow:0 8px 12px -8px rgba(16,24,40,.16)}
 .alertbar .abico{width:32px;height:32px;border-radius:50%;background:var(--bg-brand-solid);color:var(--text-on-brand);display:flex;align-items:center;justify-content:center;flex:none}
 .alertbar .abico svg{width:18px;height:18px}
-.alertbar .abtx{flex:1;min-width:0;font-weight:700;font-size:var(--text-md,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertbar .abtx{flex:1;min-width:0;font-weight:600;font-size:var(--text-md,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alertbar .cpx{flex:none;background:none;border:0;padding:8px;color:var(--text-secondary);cursor:pointer;border-radius:50%}
 #screen-game .detail-head:has(+ .alertbar){box-shadow:none}
 /* Cancelled: a soft red strip joined to the bottom of the top bar, like Test only, so it stays in
@@ -7680,7 +7680,7 @@ const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.leng
 const GEAR={tennis:'racquet',badminton:'racquet',padel:'padel racket',pickleball:'paddle'};
 /* Running late uses a stopwatch, so it isn't confused with the clock on the game's time row
    (Joseph, 7 Dec 2026). */
-const NOTE_IC={late:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',borrow:'<circle cx="14.5" cy="9.5" r="6.5"/><path d="M9.9 14.1 3 21"/><path d="M11.5 9.5h6M14.5 6.5v6"/>'/* racquet, not a ball (Joseph, 15 Dec 2026) */,spare:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const NOTE_IC={host:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',late:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',borrow:'<circle cx="14.5" cy="9.5" r="6.5"/><path d="M9.9 14.1 3 21"/><path d="M11.5 9.5h6M14.5 6.5v6"/>'/* racquet, not a ball (Joseph, 15 Dec 2026) */,spare:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M18 6 6 18M6 6l12 12"/>'};
 function nightNotes(g){const gear=GEAR[g.sport];const sent=g.sentNotes||{};
   /* A sent note can be taken back with Undo (Joseph, 15 Dec 2026). */
   const row=(k,label)=>{const done=sent[k];const ic=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${NOTE_IC[k]}</svg>`;
@@ -7689,7 +7689,7 @@ function nightNotes(g){const gear=GEAR[g.sport];const sent=g.sentNotes||{};
   /* Running late joins the other things you tell the host, instead of sitting on its
      own under the title. One place to say anything about tonight (Joseph, 8 Dec 2026). */
   return `<div class="nnotes"><p class="nlab">Let the host know</p>
-    ${row('late','I am running late')}${gear?row('borrow',`I need to borrow a ${gear}`)+row('spare',`I can bring a spare ${gear}`):''}</div>`;}
+    ${row('host','Send note to host')}${row('late','I am running late')}${gear?row('borrow',`I need to borrow a ${gear}`)+row('spare',`I can bring a spare ${gear}`):''}</div>`;}
 /* Two urgent notes, side by side under the title while you're playing (Joseph, 7 Dec 2026).
    Same rule as the old Your game rows: players who are in, not hosts, until the game ends. */
 function quickNotes(g){
@@ -7742,7 +7742,13 @@ function inlineDrop(go){
   document.getElementById('rcNo').onclick=undo;
   document.getElementById('rcYes').onclick=()=>{bar.classList.remove('rconfirm');go();};
   document.getElementById('rcNo').focus({preventScroll:true});}
+/* Send note to host opens a private message to the game's host, just the two of you
+   (Joseph, 24 Dec 2026). Live games message the real host; sample games keep it in the app. */
+function noteHost(g){const h=g._hostDm;
+  if(h&&h.id){if(window.__campaDmGame)window.__campaDmGame(h.id,h.gid);openMsgPop('dm-'+h.id,h.name);return;}
+  const n=g.lead||(groups.find(x=>x.name===g.group)||{}).organiser||'Host';openMsgPop('dm-host-'+g.id,n);}
 function sendNote(g,k){
+  if(k==='host'){noteHost(g);return;}
   g.sentNotes=g.sentNotes||{};if(g.sentNotes[k])return;
   if(k==='out'){reply._from='top';reply('out');return;}
   const gear=GEAR[g.sport]||'racquet';
