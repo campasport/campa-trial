@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Host walkthrough: the drag step is called "Or hold and drag a player" and says to press a player until they turn green, then drag.
 ## trial-b234 · 24 Dec 2026
 
 - TRIAL: polls on the live games. Hosts get the dashed Add a poll card and Add a poll (or Edit poll) in the ⋮ menu, players with a spot vote, and it all saves in Supabase. The polls SQL was run on 24 Dec 2026.
