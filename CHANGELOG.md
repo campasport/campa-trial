@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b247 · 25 Dec 2026
+
+- TRIAL: Community, People shows Following, then Your groups, then Recommended (people at your level you haven't played with). Each row has a Follow button that becomes a light green Following with a tick, with Undo; Unfollow is also in the three-dot menu. Following tells nobody (Supabase follows table).
+
 ## trial-b246 · 25 Dec 2026
 
 - TRIAL: photo buttons open your phone's own photos, never Campa's pretend camera roll. The round photo's camera opens a Profile photo sheet (Choose a photo, Remove photo), then a round move and zoom, and it's saved to your account with Undo; the banner and sign-up's Add photo save too, and a live game's cover from the host's phone is saved (option B). Your photo shows wherever your name shows, to people signed in (option A). Needs "Campa TRIAL photos 25 Dec 2026.sql" (Supabase).
