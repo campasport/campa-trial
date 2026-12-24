@@ -4,7 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-## trial-b247 · 25 Dec 2026
+## trial-b248 · 25 Dec 2026 (the trial-b247 tag marks this change before b245 and b246 were merged in; it never went live)
 
 - TRIAL: Community, People shows Following, then Your groups, then Recommended (people at your level you haven't played with). Each row has a Follow button that becomes a light green Following with a tick, with Undo; Unfollow is also in the three-dot menu. Following tells nobody (Supabase follows table).
 
