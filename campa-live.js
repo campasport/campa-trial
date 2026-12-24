@@ -207,6 +207,7 @@ window.addEventListener("load", function () {
     const mine = list.find((b) => who && b.user_id === who.id);
     const wasHost = !!ag.liveHost;
     ag.liveHost = !!d.host; // kept per game, so a host still sees their own later games (21 Dec 2026)
+    if (wasHost !== ag.liveHost && typeof window.trialWelcome === "function") { try { window.trialWelcome(); } catch (e) {} } // a host's welcome alert shows their own night (24 Dec 2026)
     if (wasHost !== ag.liveHost && typeof renderNeedsYou === "function") { try { renderNeedsYou(); if (typeof updateNBadge === "function") updateNBadge(); } catch (e) {} } // host alerts are drawn before we know who hosts (21 Dec 2026)
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
@@ -2332,6 +2333,7 @@ window.addEventListener("load", function () {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
     courts: "Courts are out", spot_filled: "Your spot was taken", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
+    host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "You're getting paid",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };

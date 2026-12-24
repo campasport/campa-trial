@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b222 · 24 Dec 2026
+
+- A new host's first alerts fit them: the sign-up alert says "made you a host of" (titled You're a host), and the New game alert shows a host their own night, so Cameron sees Wednesday 13 Jan instead of Sunday. Players still see Sunday.
+
 ## trial-b221 · 24 Dec 2026
 
 - Cameron's first live Wednesday is now Wed 13 Jan, after Sunday 10 Jan. Wed 6 is hidden (not deleted, and its weekly repeat is off), the preview nights move to the week of 11 to 15 Jan, and the Wednesday test game and its questionnaire picture say Wed 13 Jan.

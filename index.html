@@ -14117,8 +14117,15 @@ VIEWS.oneinv=function(){
      The demo set (other groups, payments, contact requests, the bin) goes; what stays is the
      one thing a new member of the group would get: Sunday's game has been posted. */
   document.querySelectorAll('#tab-notifications > .list > *, #trashList > *').forEach(w=>w.remove());
-  {const g=games.find(x=>x.id===TRIAL_GAME);if(g&&typeof addNote==='function'){const left=Math.max(0,g.cap-g.in.length);
-    addNote(`<button class="row" data-kind="game" data-open="${g.id}" data-ctx="${esc(g.group)}" data-imp="3"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="main"><b>New game in ${esc(g.group)}</b><span>${esc(g.title)} · ${DAYS[g.day%7]} ${g.time} · ${left} spots left</span></div><div class="end">1h</div></button>`);}}
+  /* A host sees their own night here, not Sunday's (Joseph Spanti, 24 Dec 2026): Cameron gets Wednesday 13 Jan.
+     Drawn again once sign-in shows which live games someone hosts. Players still get Sunday. */
+  window.trialWelcome=function(){const l=document.getElementById('nList');if(!l||typeof addNote!=='function')return;
+    const g=games.find(x=>x.liveHost&&!x.test&&!x.preview&&!x.cancelled&&!isLater(x))||games.find(x=>x.id===TRIAL_GAME);if(!g)return;
+    const old=l.querySelector('[data-welcome]');if(old){if(old.dataset.open===String(g.id))return;(old.closest('.swipe')||old).remove();}
+    const left=Math.max(0,g.cap-g.in.length);
+    addNote(`<button class="row" data-welcome="1" data-kind="game" data-open="${g.id}" data-ctx="${esc(g.group)}" data-imp="3"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="main"><b>New game in ${esc(g.group)}</b><span>${esc(g.title)} · ${DAYS[g.day%7]} ${g.time} · ${left} spots left</span></div><div class="end">1h</div></button>`);
+    if(old&&typeof decorateNotes==='function')decorateNotes();};   /* the photo and the spoken time, as on first draw */
+  window.trialWelcome();
 if(typeof applyNoteFilter==='function')applyNoteFilter();updateNBadge();})();
 VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.filter(g=>g.organiser==='You');
   const filled=hs.reduce((a,g)=>a+g.in.length,0),cap=hs.reduce((a,g)=>a+g.cap,0);
