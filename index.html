@@ -8122,6 +8122,48 @@ const AI_OPS={
   together(g,plan,op){const [,x,y]=op;
     plan.rounds.forEach((cs,ri)=>{const a=rFind(plan,ri,x),b=rFind(plan,ri,y);if(!a||!b||(a.ci===b.ci&&a.sd===b.sd))return;const mate=cs[a.ci][a.sd].find(n=>n!==x);if(mate)rSwap(plan,ri,y,mate);});
     return `${x} and ${y} are partners every round`;}};
+/* More ways to sort, said in plain words (Joseph Spanti, 24 Dec 2026, option C). Ages, how often people play, where they
+   live and who's friends are for the game's hosts only, used only to sort, and never shown. Sample details for the demo. */
+const AI_SUBURBS=['Hope Island','Coomera','Helensvale','Southport','Labrador','Ashmore','Surfers Paradise','Broadbeach','Mermaid Waters','Robina','Varsity Lakes','Burleigh Waters','Palm Beach','Currumbin','Coolangatta'];
+const AI_FRIENDS=[['Mia','Liam'],['Ava','Lou'],['Kai','Grace'],['Sam','Priya'],['Tom','Ella'],['Jack','Chloe'],['Finn','Maya'],['Noah','Zoe'],['Ben','Ruby'],['Luke','Tess'],['Ryan','Nina'],['Sean','Olivia']];
+const aiH=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),aiFirst=n=>String(n).split(' ')[0];
+const ageOf=n=>n==='You'?41:19+aiH(aiFirst(n)+'a')%44,gamesOf=n=>n==='You'?24:aiH(aiFirst(n)+'g')%40,suburbOf=n=>AI_SUBURBS[aiH(aiFirst(n)+'s')%AI_SUBURBS.length];
+/* TRIAL: live games only know level and gender; TEST games have sample details. */
+const aiHas=(g,k)=>!!(g&&g.test)||k==='gender'||k==='level';
+const AI_KEYS={
+  gender:{v:n=>({w:0,m:2}[genOf(n)]??1),has:n=>!!genOf(n),say:'women together and men together',none:'gender'},
+  age:{v:n=>ageOf(n)??999,has:n=>ageOf(n)!=null,say:'closest ages on each court',none:'age'},
+  regulars:{v:n=>-(gamesOf(n)??-1),has:n=>gamesOf(n)!=null,say:'regulars together and newer players together',none:'games'},
+  near:{v:n=>{const i=AI_SUBURBS.indexOf(suburbOf(n));return i<0?99:i;},has:n=>!!suburbOf(n),say:'people who live near each other on the same court',none:'suburb'},
+  level:{v:n=>-lvlOf(n),has:()=>true,say:'close in level',none:'level'}};
+const AI_MISS=ks=>{const w={age:'ages',regulars:'how often people play',near:'where people live',friends:"who's friends or plays together"},l=[...new Set(ks)].map(k=>w[k]);
+  return `${l.join(' and ').replace(/^./,c=>c.toUpperCase())} ${l.length>1?"aren't":"isn't"} saved in the trial yet, so I left ${l.length>1?'them':'it'} out`;};
+Object.assign(AI_OPS,{
+  group(g,plan,op){const ks=op[1].includes('level')?op[1]:[...op[1],'level'];let note='';
+    plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n).sort((a,b)=>{for(const k of ks){const d=AI_KEYS[k].v(a)-AI_KEYS[k].v(b);if(d)return d;}return 0;});let at=0;
+      cs.forEach(c=>{const size=c.A.length+c.B.length,na=c.A.length,grp=ns.slice(at,at+size);at+=size;c.A=[];c.B=[];
+        if(na*2===size)grp.forEach((n,idx)=>((Math.floor(idx/2)%2===(idx%2))?c.A:c.B).push(n));else{c.A=grp.slice(0,na);c.B=grp.slice(na);}});
+      if(ri===0){const extra=[];
+        if(ks.includes('gender')){const mix=cs.map((c,ci)=>new Set([...c.A,...c.B].map(genOf).filter(Boolean)).size>1?courtName(g,ci):null).filter(Boolean);if(mix.length)extra.push(`${mix.join(' and ')} ${mix.length===1?'has':'have'} women and men, because the numbers don't split evenly`);}
+        ks.filter(k=>k!=='level').forEach(k=>{const un=ns.filter(n=>!AI_KEYS[k].has(n)).length;if(un)extra.push(`${un} with no ${AI_KEYS[k].none} saved fill${un===1?'s':''} the gaps`);});
+        const t=ks.map(k=>AI_KEYS[k].say).join(', then ');note=t.charAt(0).toUpperCase()+t.slice(1)+(extra.length?'. '+extra.join('. '):'');}});
+    return note;},
+  spread(g,plan,op){const k=op[1],v=AI_KEYS[k].v;
+    plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n).sort((a,b)=>v(a)-v(b)),nc=cs.length,bk=cs.map(()=>[]),cap=cs.map(c=>c.A.length+c.B.length);
+      let ci=0,dir=1;const step=()=>{ci+=dir;if(ci>=nc){ci=nc-1;dir=-1;}else if(ci<0){ci=0;dir=1;}};
+      ns.forEach(n=>{let guard=0;while(bk[ci].length>=cap[ci]&&guard++<nc*2)step();bk[ci].push(n);step();});
+      cs.forEach((c,j)=>{const grp=bk[j],na=c.A.length;if(grp.length===4&&na===2){c.A=[grp[0],grp[3]];c.B=[grp[1],grp[2]];}else{c.A=grp.slice(0,na);c.B=grp.slice(na);}});});
+    return k==='age'?'Ages mixed on every court':'Each newer player partners a regular';},
+  friends(g,plan){const done=[];
+    plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n),used=new Set();
+      AI_FRIENDS.forEach(([a,b])=>{const x=ns.find(n=>aiFirst(n)===a),y=ns.find(n=>aiFirst(n)===b);if(!x||!y||used.has(x)||used.has(y))return;used.add(x);used.add(y);
+        const p=rFind(plan,ri,x),q=rFind(plan,ri,y);if(p&&q&&!(p.ci===q.ci&&p.sd===q.sd)){const mate=cs[p.ci][p.sd].find(n=>n!==x);if(mate)rSwap(plan,ri,y,mate);}
+        if(ri===0)done.push(aiFirst(x)+' and '+aiFirst(y));});});
+    return done.length?`Friends partner up: ${done.slice(0,4).join(', ')}${done.length>4?`, and ${done.length-4} more pair${done.length-4===1?'':'s'}`:''}`:"I don't know of any friends in this game yet, so nobody moved for that";},
+  newfaces(g,plan){let n=0;
+    plan.rounds.forEach((cs,ri)=>{AI_FRIENDS.forEach(([a,b])=>{const sl=rSlots(plan,ri),x=sl.find(s=>aiFirst(s.n)===a),y=sl.find(s=>aiFirst(s.n)===b);if(!x||!y)return;
+      const p=rFind(plan,ri,x.n),q=rFind(plan,ri,y.n);if(!p||!q||p.ci!==q.ci)return;const c=nearLv(rSlots(plan,ri).filter(s=>s.ci!==p.ci),y.n);if(c){rSwap(plan,ri,y.n,c.n);if(ri===0)n++;}});});
+    return n?`People who often play together are on different courts (${n} pair${n===1?'':'s'} split)`:'Nobody here often plays together, so everyone already meets new faces';}});
 function aiAsk(text){const g=current;if(!g||!teamPlan)return;const t=' '+text.toLowerCase()+' ';
   const roster=[...new Set(teamPlan.rounds.flat().flatMap(c=>[...c.A,...c.B]).concat((teamPlan.bench||[]).flat()))];
   const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),first=n=>n.split(' ')[0].toLowerCase();
@@ -8137,11 +8179,27 @@ function aiAsk(text){const g=current;if(!g||!teamPlan)return;const t=' '+text.to
   const fem=/\b(girls?|women|woman|ladies|lady|females?|gals)\b/.test(t),mal=/\b(boys?|men|man|guys|gents|males?|blokes)\b/.test(t);
   if(/\bmixed\b|boy[- ]girl|girl[- ]boy|man and (a )?woman|woman and (a )?man|guy and (a )?girl|girl and (a )?guy/.test(t))ops.push(['mixed']);
   else if((fem||mal)&&(fem&&mal||/together|separate|apart|own court|same court|split|each other|against|\bvs\b/.test(t)))ops.push(['gender']);
+  /* Any mix, in the order the host says it (Joseph Spanti, 24 Dec 2026, option C). */
+  const at=re=>{const m=t.match(re);return m?m.index:-1;},want={},missing=[];
+  if(ops.some(o=>o[0]==='gender'))want.gender=at(/\b(girls?|women|woman|ladies|lady|females?|gals|boys?|men|man|guys|gents|males?|blokes)\b/);
+  if(ops.some(o=>o[0]==='level'))want.level=at(/\blevel|\bbalanc|\beven\b/);
+  const mixAge=/mix(ed)? (of )?ages|range of ages|different ages|spread (out )?(the )?ages|ages mixed/.test(t);
+  if(!mixAge&&/\b(ages?|aged|older|younger)\b/.test(t))want.age=at(/\b(ages?|aged|older|younger)\b/);
+  const reg=/\bregulars?\b|newcomers?|first[- ]timers?|how often|experienced|veterans?/;
+  const newbies=reg.test(t)&&/\b(with|alongside|look after|help|mentor|partner)/.test(t)&&/newcomers?|first[- ]timers?|new (people|players)|newer/.test(t);
+  if(reg.test(t)&&!newbies)want.regulars=at(reg);
+  if(/\b(live|lives|living) (near|close)|nearby|near each other|neighbou?rs?|suburbs?|car ?pool|lifts?\b|same area|close to each other/.test(t))want.near=at(/\blive|\blives|\bliving|nearby|\bnear\b|neighbou?r|suburb|car ?pool|\blifts?\b|same area|close to each other/);
+  const keys=Object.keys(want).sort((x,y)=>want[x]-want[y]).filter(k=>{if(aiHas(g,k))return true;missing.push(k);return false;});
+  if(keys.some(k=>k!=='level'&&k!=='gender')||(keys.includes('gender')&&keys.includes('level'))){for(let i=ops.length-1;i>=0;i--)if(ops[i][0]==='gender'||ops[i][0]==='level')ops.splice(i,1);ops.unshift(['group',keys]);}
+  if(newbies||mixAge){const k=newbies?'regulars':'age';if(aiHas(g,k)){for(let i=ops.length-1;i>=0;i--)if(ops[i][0]==='beginners')ops.splice(i,1);ops.unshift(['spread',k]);}else missing.push(k);}
+  const fr=/\bfriends?\b|\bmates\b|buddies|\bpals\b/.test(t)&&!/new faces/.test(t),nf=/new faces|fresh faces|haven'?t played|not played|never played|meet (new|different)|strangers/.test(t);
+  if(fr||nf){if(aiHas(g,'friends')){if(fr)ops.push(['friends']);if(nf)ops.push(['newfaces']);}else missing.push('friends');}
   if(ops.some(o=>o[0]==='gender'||o[0]==='mixed')&&!roster.some(n=>genOf(n))){aiThread.push({me:text});aiThread.push({title:"I don't know anyone's gender in this game yet",items:[],note:"Players who chose woman or man when they signed up are sorted by it. Nobody in this game has, so nothing changed."});drawThread();return;}
   aiThread.push({me:text});
-  if(!ops.length){const cp=/couple/.test(t);aiThread.push({title:cp?"I don't know who the couples are yet":"I couldn't work out what to change",items:[],note:cp?'Tell me who, for example "keep Mia and Liam together".':'Try a quick option, or name the players, for example "keep Mia and Liam apart".'});drawThread();return;}
+  if(!ops.length&&missing.length){aiThread.push({title:"I can't sort by that in the trial yet",items:[AI_MISS(missing)],note:'Level and women and men work now. Try "women together" or "match by level".'});drawThread();return;}
+  if(!ops.length){const cp=/couple/.test(t);aiThread.push({title:cp?"I don't know who the couples are yet":"I couldn't work out what to change",items:[],note:cp?'Tell me who, for example "keep Mia and Liam together".':'Try level, women and men, mixed doubles, similar ages, regulars, who lives nearby, friends or new faces, or name players, for example "keep Mia and Liam apart". You can mix them.'});drawThread();return;}
   const before=JSON.stringify(teamPlan),plan=JSON.parse(before),items=[];
-  ops.forEach(op=>{const r=AI_OPS[op[0]](g,plan,op);if(r)items.push(r);});
+  ops.forEach(op=>{const r=AI_OPS[op[0]](g,plan,op);if(r)items.push(r);});if(missing.length)items.push(AI_MISS(missing));
   const pos=p=>{const m={};p.rounds.forEach((cs,ri)=>{cs.forEach((c,ci)=>['A','B'].forEach(sd=>c[sd].forEach(n=>m[n+'|'+ri]=ci+sd)));((p.bench||[])[ri]||[]).forEach(n=>m[n+'|'+ri]='bench');});return m;};
   const a=pos(teamPlan),b=pos(plan),moved=Object.keys(b).filter(k=>a[k]!==b[k]);
   if(!moved.length){aiThread.push({title:'The courts already fit that',items,note:'Nothing needed to change.'});drawThread();return;}
@@ -11144,7 +11202,7 @@ const VIEWS={
       <div class="askcampa hidden" id="ecAiBox">
       <div class="asug" role="group" aria-label="Quick options">${AI_CHIPS.map(c=>`<button type="button" data-aichip="${c}">${c}</button>`).join('')}</div>
       <div class="athread hidden" id="aiThread" tabindex="0" role="log" aria-live="polite" aria-label="Campa's suggestions"></div>
-      <form class="ainp" id="aiForm" autocomplete="off"><input type="text" id="aiText" maxlength="160" placeholder='e.g. "Keep Mia and Liam apart"' aria-label="Ask Campa"><button type="submit" aria-label="Send">${SEND_I}</button></form></div>
+      <form class="ainp" id="aiForm" autocomplete="off"><input type="text" id="aiText" maxlength="160" placeholder='e.g. "Women together, by age"' aria-label="Ask Campa"><button type="submit" aria-label="Send">${SEND_I}</button></form></div>
       <div id="editTeams"></div>
       <div class="vfoot ecfoot"><button type="button" class="btn btn-secondary" id="ecCancel">Cancel</button><button type="button" class="btn btn-primary" id="ecSave">Save ${noun}</button></div>`,
       after(){ensurePlan(g);

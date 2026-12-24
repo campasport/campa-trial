@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b229 · 24 Dec 2026
+
+- BOTH: Ask Campa understands any mix you type, in the order you say it: level, women and men, mixed doubles, similar or mixed ages, regulars or newcomers with regulars, who lives near each other, friends and new faces.
+
 ## trial-b228 · 24 Dec 2026
 
 - BOTH: stacked logo on the opening screen has the globe over the middle of the M, not the middle of the whole word.
