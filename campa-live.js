@@ -1454,7 +1454,7 @@ window.addEventListener("load", function () {
       ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
       ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
       ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
-      ${credList.length ? "" : hmDash('data-hm="credit"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
+      ${credList.length ? "" : hmDash('data-hm="give"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
       ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
       ${hmTail(o)}
       ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
@@ -1484,7 +1484,10 @@ window.addEventListener("load", function () {
         </div><p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays.</p>`],
       drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
     };
-    const openHost = (k, f) => { const s = SHEETS[k]; if (!s) return; const [t, h] = s(); hmSheet(k, t, h, bind);
+    /* Give someone credit: pick a player, then Give [name] credit (Joseph Spanti, 24 Dec 2026). */
+    const openGive = () => hmGivePick(going.filter((b) => !who || b.user_id !== who.id).map((b) => ({ id: b.user_id, name: b._n, face: `<span class="lhav">${ini(b._n)}</span>`,
+      sub: `${money(row.price_cents / 100)} · ${b.paid ? "Paid" : b.pay_method === "payid" ? "To check" : "Paying"}` })), (r) => giveCreditTo(r.id, r.name));
+    const openHost = (k, f) => { if (k === "give") return openGive(); const s = SHEETS[k]; if (!s) return; const [t, h] = s(); hmSheet(k, t, h, bind);
       if (f) { const c = document.querySelector(`#shareBody [data-hmf="${f}"]`); if (c) c.click(); } };
     L.hostOpen = openHost;
     /* Everything here works the same on the page and in a pop-up. */
@@ -1502,6 +1505,7 @@ window.addEventListener("load", function () {
       root.querySelectorAll("[data-lkeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => y.id === x.dataset.lkeb)));
       root.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
       root.querySelectorAll("[data-hmgo]").forEach((x) => x.onclick = () => openHost("players", x.dataset.hmgo));
+      root.querySelectorAll("[data-hmgive]").forEach((x) => x.onclick = openGive);
     }
     bind(sec);
     sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm, x.dataset.hmfil));
@@ -1854,7 +1858,8 @@ window.addEventListener("load", function () {
     else if (k === "cancel") cancelGame();
     else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
-    else if (["pay", "credit", "drop"].includes(k) && L.hostOpen) L.hostOpen(k);
+    else if (k === "credit" && L.hostOpen) L.hostOpen("give");
+    else if (["pay", "drop"].includes(k) && L.hostOpen) L.hostOpen(k);
     else if (k === "dup") {
       const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
       push({ type: "create-game", dupOf: g.id, groupname: g.group, dKnow: knowOf(g),

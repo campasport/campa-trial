@@ -9024,7 +9024,7 @@ function hostPayments(g){const m=hmDemo(g);
   ${hmW2Row('data-hm="pay"','bank','Payments',`${m.venue?'PayID':'Card'} · paid to you`)}
   ${hmW2Row('data-hm="drop"','undo','Drop-outs',`${pol}, up to 24 hours before`)}
   ${hmW2Row('data-hm="hosts"','host','Hosts',esc(hl))}
-  ${hmDash('data-hm="credit"','gift','Give someone credit','Nobody has Campa credit yet')}
+  ${hmDash('data-hm="give"','gift','Give someone credit','Nobody has Campa credit yet')}
   ${hn.length>1?'':hmDash('data-hm="hosts"','host','Add a co-host','They can confirm payments and edit the game')}
   ${hmTail(o)}
   ${g.cancelled?'':'<button type="button" class="hmcx" data-hmcancel>Cancel this game</button>'}</div>`;}
@@ -9044,6 +9044,8 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
     ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:hold.st(n)||(ok?'paid':'check'),name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${!ok&&late?'<em class="ptag bad">Not received</em>':''}`,
         btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+  else if(k==='give'){hmGivePick([...m.check,...m.paid].filter(n=>n!=='You').map(n=>({name:n,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${m.paid.includes(n)?'Paid':'To check'}`})),
+      r=>creditSheet({name:r.name,price:m.each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${String(r.name).replace(/\.$/,'')}. They'll get an alert.`),50);}}));return;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   else if(k==='pay'){t='Payments';h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>${m.venue?'PayID':'Card payments'}</b><span>${m.venue?'Players send it to your PayID':'On · paid out Mondays'}</span></div></div></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
@@ -9051,6 +9053,7 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   hmSheet(k,t,h,b=>{b.querySelectorAll('[data-markpaid]').forEach(x=>x.onclick=()=>hmDemoPaid(g,x.dataset.markpaid));
     b.querySelectorAll('[data-unmark]').forEach(x=>x.onclick=()=>hmDemoUnmark(g,x.dataset.unmark));
     b.querySelectorAll('[data-hmgo]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'players',x.dataset.hmgo));
+    b.querySelectorAll('[data-hmgive]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'give'));
     b.querySelectorAll('[data-hmpol]').forEach(x=>x.onclick=()=>{g._pol=x.dataset.hmpol;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});});
   if(f){const c=document.querySelector(`#shareBody [data-hmf="${f}"]`);if(c)c.click();}}
 /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
@@ -9117,7 +9120,14 @@ function hmFrac(done,total){return `<b class="hmfrac" aria-label="${done} of ${t
 function hmPolicy(sel,attr,hrs,none){const W={credit:'Campa credit for a future game',refund:'Their money back',choice:'They pick credit or a refund'};
   return `<p class="hmlead">Players who drop out up to ${hrs} hours before the game get:</p><div class="hmseg" role="group" aria-label="What they get">${[['credit','Credit'],['refund','Refund'],['choice','Their choice']].map(([k,l])=>`<button type="button" ${attr}="${k}" aria-pressed="${sel===k}">${l}</button>`).join('')}</div>
   <p class="hint">${sel?W[sel]+'.':none}</p><p class="hint">Later than ${hrs} hours, they only get the game price back if someone from the waitlist takes the spot.</p>`;}
-function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgo="all">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
+/* Give someone credit opens a list of everyone in the game, A to Z, with search once there are 10 or more. Tapping a name
+   opens Give [name] credit (Joseph Spanti, 24 Dec 2026, 4 taps down to 2). rows: [{name, sub, face}]. */
+function hmGivePick(rows,onPick){rows=rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const h=`<p class="hmlead">Who gets credit? They get an alert with the amount and your message.</p>
+    ${rows.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${rows.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
+    ${rows.length?`<div class="hmbox hmlist">${rows.map((r,i)=>hmPlayer({st:'all',name:r.name,open:`data-gpk="${i}"`,face:r.face,sub:r.sub})).join('')}</div><p class="hmnone hidden">No one matches.</p>`:'<p class="hmnone">Nobody is in this game yet.</p>'}`;
+  hmSheet('give','Give credit',h,b=>b.querySelectorAll('[data-gpk]').forEach(x=>x.onclick=()=>{const r=rows[+x.dataset.gpk];closeShare();setTimeout(()=>onPick(r),280);}));}
+function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgive="1">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
 /* Waiting opens the waitlist, in order, under the same tiles (Joseph Spanti, 24 Dec 2026). In shows only people who are in. */
 function wlOrd(n){return n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));}
 function hmTotals(xs){return `<div class="hmtot" role="group" aria-label="Show">${xs.map(([n,l,k])=>k?`<button type="button" class="hmt" data-hmf="${k}" aria-pressed="${k==='all'}"><b>${n}</b><small>${l}</small></button>`:`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`;}
@@ -14685,7 +14695,8 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
       else if(liveM)CampaLive.hostDo(k,g);
       else if(testM&&k==='msg')hmMessageAll(g.id);
-      else if(testM&&['players','pay','credit','drop'].includes(k))hmDemoSheet(g,k);
+      else if(testM&&k==='credit')hmDemoSheet(g,'give');
+      else if(testM&&['players','pay','drop'].includes(k))hmDemoSheet(g,k);
       else if(testM&&k==='hosts')toast('Hosts are set up on the real games.');
       else if(k==='group')push({type:'group',name:g.group});
       else if(k==='report')openReport('game',null,null,{game:g.id});
