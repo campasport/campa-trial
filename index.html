@@ -4150,6 +4150,7 @@ h1,h2,h3,h4,.lead,.radios label,.sheet-head h2,.month,.detail-head .title,.badge
 .paidundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 /* ===== 7 Dec 2026: Get paid, round prices, polls, replies close, edit courts, hosting stats ===== */
+.gpw{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}.gpw b{font-weight:700;color:var(--text-strong)}.gpw span{font-size:var(--text-sm);color:var(--text-secondary)}
 .feelines{border:1px solid var(--border-secondary);border-radius:var(--radius-xl);padding:8px 16px;margin:0 0 8px;background:var(--bg-primary)}
 .feelines>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:var(--text-sm);color:var(--text-secondary)}
 .feelines>div b{font-weight:600;color:var(--text-primary);text-align:right}
@@ -6300,6 +6301,13 @@ const FEE=0; // players pay exactly the price the host sets; nothing is added at
    of it. Players paying in the app add one service fee, worked out exactly as the live pay sheet does (svcFee in
    campa-live.js), e.g. $1.10 on $12. PayID stays at the host's price. Campa's percentage is never stated. */
 const svcFee=a=>a>0?Math.round(a*6.65+30)/100:0;
+/* What a host gets from each player, one box for each way to pay (Joseph Spanti, 25 Dec 2026, option A). */
+const payWays=a=>{const R=(x,y,c)=>`<div${c?` class="${c}"`:''}><span>${x}</span><b>${y}</b></div>`;
+  return `<h2 class="sec">What you get from each player</h2><p class="hint" style="margin:-4px 0 12px">At your price of ${money(a)}. You keep all of it, whichever way they pay.</p>
+  <p class="gpw"><b>Card, Apple Pay or Google Pay</b><span>Through Campa · paid out Mondays</span></p>
+  <div class="feelines">${R('Your price',money2(a))}${R('Service fee, paid by the player on top','+'+money2(svcFee(a)))}${R('Player pays',money2(a+svcFee(a)))}${R('You get',money2(a),'t')}</div>
+  <p class="gpw" style="margin-top:16px"><b>Bank transfer (PayID)</b><span>Straight to your bank · no fee</span></p>
+  <div class="feelines">${R('Your price',money2(a))}${R('Service fee','None')}${R('Player pays',money2(a))}${R('You get',money2(a),'t')}</div>`;};
 const feeLines=a=>`<div class="feelines"><div><span>Your price</span><b>${money2(a)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money2(svcFee(a))}</b></div><div><span>Player pays in the app</span><b>${money2(a+svcFee(a))}</b></div><div class="t"><span>You get</span><b>${money2(a)}</b></div></div>`;
 /* Get paid (Joseph, 7 Dec 2026): how this host is paid. In-app payouts go through Stripe, which
    checks identity; PayID is for bank transfers. The defaults set what a new game starts with;
@@ -8072,8 +8080,7 @@ function hubHTML(){const gp=wallet.gp,hosted=games.filter(isHost).filter(g=>payO
   const lp=window.LIVE_PAYOUT||{},st=lp.st||'none',set=st==='on'||st==='checking',pid=lp.payid||(gp.payid&&gp.payid.value)||'';
   const how=[set?'Card payments':'',pid?'Bank transfer':''].filter(Boolean).join(' and ')||'Not set up';
   return `<div class="walletcard"><span>Card payments</span><b>${st==='on'?'On':st==='checking'?'Checking':'Not set up'}</b><small>${st==='on'?'Paid out every Monday to your bank':st==='checking'?'Stripe is checking your details, usually within minutes':'Set up Get paid to take cards, Apple Pay and Google Pay'}</small></div>
-  <h2 class="sec">What you get from a $15 game</h2>
-  ${feeLines(15)}
+  ${payWays(15)}
   <h2 class="sec">Bank transfers to confirm${pend.length?` <span class="tdot">${pend.length}</span>`:''}</h2>
   ${pend.length?`<div class="list">${pend.map(([g,n])=>`<div class="row" style="cursor:default"><div class="avatar">${ini(n)}${face(n)}</div><div class="main"><b>${esc(n)} · ${money(dueOf(g))}</b><span>${esc(g.title)} · says they've sent it</span></div><button type="button" class="btn btn-secondary btn-sm" data-hubpaid="${g.id}|${esc(n)}">Mark paid</button></div>`).join('')}</div>`:`<p class="hint">Nothing to confirm. Transfers players say they've sent show here.</p>`}
   <h2 class="sec">Your paid games</h2>
@@ -10701,7 +10708,10 @@ const VIEWS={
             ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
             :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
     const cardsHtml=list=>list.length?list.map(mapCard).join(''):`<div class="mcard empty">${emptyState(EI.search,'No games match','Try another search, clear your filters or zoom out.')}</div>`;
-    const list=games.filter(gameMatches);
+    /* The walkthrough's map is the same for hosts and players: the picture that comes with the app, which
+       shows at once, and only the games everyone can see, never the hosts' TEST games (Joseph Spanti, 25 Dec 2026). */
+    const tourStill=!!window.__tourStill;
+    const list=games.filter(gameMatches).filter(g=>!(tourStill&&g.test));
     /* Map header copied from MAIN (Joseph Spanti, 18 Dec 2026): close, title and filters only; no search bar. */
     return {title:'Games near you',action:`<button type="button" class="icon-btn hfilt" id="mfiltBtn" aria-label="Sort and filter" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="mfiltBadge"></span></button>`,html:`
       <div class="mapchips" id="mapChips" role="group" aria-label="Filter the map by sport"></div>
@@ -10709,14 +10719,14 @@ const VIEWS={
       <div class="mapskel" id="mapSkel" role="status" aria-label="Loading the map"><i class="sk msk-bg"></i><i class="sk msk-pin" style="left:46%;top:30%"></i><i class="sk msk-pin" style="left:30%;top:52%"></i><i class="sk msk-pin" style="left:58%;top:66%"></i><span class="msk-dot"></span></div>
       <div class="mapbox" id="mapScroll" role="group" aria-label="Map of games on the Gold Coast">
         <div class="mapinner" id="mapInner">
-          <img class="mapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
+          <img class="mapimg" src="${tourStill?'img/map.webp':AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
           <span class="medot" role="img" style="left:${me0[0]}%;top:${me0[1]}%" aria-label="Your location"></span>
           <div class="mappins" id="mapPins">${pinsHtml(list)}</div>
         </div>
       </div>
       <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button></div>
       <button class="maploc" id="recentre" aria-label="Back to your area"><svg class="i sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
-      <span class="osm"${GMAP_KEY?' hidden':''}>&copy; OpenStreetMap contributors</span>
+      <span class="osm"${GMAP_KEY&&!tourStill?' hidden':''}>&copy; OpenStreetMap contributors</span>
       <div class="mapcards hidden" id="mapCards" aria-label="Games at the selected venue">
         <div class="mcdismiss"><button type="button" class="mcclose" data-mcclose id="mapCardsClose"></button></div>
         <div class="mctrack" id="mapCardsTrack"></div>
@@ -14683,11 +14693,18 @@ const TOUR_STEPS=[
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
    b:'Every game, day by day, with yours first. Turn on calendar sync and the games you are in appear on your phone too.',
    cta:'Next',
-   /* Opens on the fullest week ahead, even if it isn't this week, and puts its first game at the top, so the
-      calendar never looks empty behind the card (Joseph Spanti, 24 Dec 2026, replaces the next game's week). */
-   before(){stack=[];const n=w=>calGames().filter(g=>(g.week||0)===w&&!isPast(g)).length;let best=0;for(let w=0;w<=8;w++)if(n(w)>n(best))best=w;
+   /* Opens on the fullest week that has a real game and puts that game at the top, never a Preview only
+      night (Joseph Spanti, 25 Dec 2026). With no real game ahead, the fullest week, so it never looks empty. */
+   before(){stack=[];const real=g=>!g.preview&&!g.test&&!g.cancelled&&!isPast(g);
+     const n=w=>calGames().filter(g=>(g.week||0)===w&&!isPast(g)).length;let best=0;for(let w=0;w<=8;w++)if(n(w)>n(best))best=w;
+     const hasReal=w=>calGames().some(g=>(g.week||0)===w&&real(g));let bestR=-1;for(let w=0;w<=8;w++)if(hasReal(w)&&(bestR<0||n(w)>n(bestR)))bestR=w;if(bestR>=0)best=bestR;
      calWeek=best;calSel=null;goTab('calendar');
-     tourAfter(250,()=>{const c=document.querySelector('#calList .calcard');let h=c&&c.previousElementSibling;while(h&&!h.matches('.dayhead'))h=h.previousElementSibling;if(h)calJump(h.dataset.dayk);});}},
+     /* Jumps again a moment later: the calendar's first draw puts the list back at the top, and the title
+        above the week strip shrinks once the list scrolls. */
+     const jump=()=>{const cs=[...document.querySelectorAll('#calList .calcard')];
+       const c=cs.find(x=>{const o=x.querySelector('[data-open]');const g=o&&games.find(y=>String(y.id)===o.dataset.open);return g&&real(g);})||cs[0];
+       let h=c&&c.previousElementSibling;while(h&&!h.matches('.dayhead'))h=h.previousElementSibling;if(h)calJump(h.dataset.dayk);};
+     tourAfter(250,jump);tourAfter(700,jump);tourAfter(1300,jump);}},
   /* Paying and dropping out (updated 20 Dec 2026): each game sets which ways to pay it takes.
      Update the Paying card again when PayID moves to PayTo. */
   {sel:'#rsvpBar', t:'Paying for a game',
@@ -14833,7 +14850,7 @@ function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();to
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tourPlace);visualViewport.removeEventListener('scroll',tourPlace);}}
-function tourStart(){clearOverlays();tourAt=-1;document.getElementById('tour').classList.remove('hidden');
+function tourStart(){clearOverlays();try{new Image().src='img/map.webp';}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}
@@ -15406,8 +15423,8 @@ function holdHome(){
 <script>
 /* Pop-ups float at the top, 8px below the status bar, over the header, for the few seconds they show
    (Joseph Spanti, 23 Dec 2026, option B; they were at the bottom and pushed Chat and Map up). Nothing
-   else moves for them. Swipe up or to either side, or tap, to close. While a finger is on one it stays
-   put; let go short of the line and it springs back. */
+   else moves for them. Swipe up, or tap, to close: it only moves up and down, never sideways (Joseph
+   Spanti, 25 Dec 2026). While a finger is on one it stays put; let go short of the line and it springs back. */
 (function(){
   const t=document.getElementById('toast');if(!t||typeof toast!=='function')return;
   const st=document.createElement('style');
@@ -15428,10 +15445,10 @@ function holdHome(){
     clearTimeout(t._h);t.style.transition='none';t.classList.add('dragging');try{t.setPointerCapture(e.pointerId);}catch(_){}});
   t.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
     const y=dy<0?dy:dy*.25; /* resists being pulled down */
-    t.style.transform=`translate(${dx}px,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/240,Math.max(0,-dy)/80)));});
+    t.style.transform=`translate(0,${y}px)`;t.style.opacity=String(Math.max(.2,1-Math.max(0,-dy)/80));});
   const end=()=>{if(!down)return;down=false;t.classList.remove('dragging');
     if(!moved){close(0,-60);return;}
-    if(dy<-20)close(dx,-120);else if(Math.abs(dx)>80)close(dx>0?480:-480,0);
+    if(dy<-20)close(0,-120);
     else{t.style.transition='transform .2s ease-out,opacity .2s ease-out';t.style.transform='';t.style.opacity='';
       clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}};
   t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);

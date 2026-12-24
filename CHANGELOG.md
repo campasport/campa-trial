@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b241 · 25 Dec 2026
+
+- TRIAL: Get paid and Payments show what you get from each player, with one box for card, Apple Pay and Google Pay and one for PayID (option A).
+- The walkthrough's map is a picture that comes with the app, so it shows straight away, and hosts and players see the same map and pins.
+- The walkthrough's Calendar opens on a real game, never a Preview only night.
+- Pop-up messages at the top only move up when you swipe them, never sideways.
+
 ## trial-b240 · 24 Dec 2026
 
 - TRIAL: bank transfer is back on the January games, straight to the host's PayID with no fee, while card, Apple Pay and Google Pay go through Campa. The sandbox and walkthrough match again (undoes trial-b238, Joseph).

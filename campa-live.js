@@ -2095,9 +2095,7 @@ window.addEventListener("load", function () {
       title: "Get paid",
       html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
         ${st === "on" || st === "checking" ? `<h2 class="sec">Card payments</h2><div class="list">${rowsOn.map(([k, t, d]) => `<button type="button" class="row" data-gps="${k}"><div class="main"><b>${t}</b><span>${d}</span></div></button>`).join("")}</div>` : ""}
-        <h2 class="sec">What you get from a ${money(price / 100)} spot</h2>
-        <div class="feelines"><div><span>Your price</span><b>${(typeof money2 === "function" ? money2 : money)(price / 100)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${(typeof money2 === "function" ? money2 : money)(svcFee(price) / 100)}</b></div><div><span>Player pays in the app</span><b>${(typeof money2 === "function" ? money2 : money)((price + svcFee(price)) / 100)}</b></div><div class="t"><span>You get</span><b>${(typeof money2 === "function" ? money2 : money)(price / 100)}</b></div></div>
-        <p class="hint" style="margin-top:8px">The service fee covers Campa and the card costs, so you keep your full price. Players paying by PayID pay your price only, straight to you.</p>
+        ${payWays(price / 100)}
         <h2 class="sec">Bank transfer (PayID)</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
         <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
