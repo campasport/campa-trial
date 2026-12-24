@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b214 · 24 Dec 2026
+
+- BOTH: the net line down the middle of each court card is mid green instead of dark green, so the players stand out.
+
 ## trial-b213 · 24 Dec 2026
 
 - TRIAL: in Your game, Let the host know starts with Send note to host, which opens a private message to the host, just the two of you.
