@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b240 · 24 Dec 2026
+
+- TRIAL: bank transfer is back on the January games, straight to the host's PayID with no fee, while card, Apple Pay and Google Pay go through Campa. The sandbox and walkthrough match again (undoes trial-b238, Joseph).
+
 ## trial-b239 · 24 Dec 2026
 
 - BOTH: Add a sport has "Not sure? Answer three questions" under the levels, the same three questions as sign-up. Use picks the level and fills "How long have you played?" from the first answer (option B).

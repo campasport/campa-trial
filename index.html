@@ -7150,8 +7150,7 @@ const TRIAL_GAME=8;
   {const sh=Math.round((WEEK0-new Date(2026,11,14))/6048e5);if(sh)games.forEach(g=>{g.week=(g.week||0)-sh;});}   /* keep each game on its real date (17 Dec 2026) */
   [[3001,15],[3002,15],[TRIAL_GAME,15],[9,15],[2001,12],[2002,8],[2003,15],[2006,15],[2004,15],[2005,12],[2021,12],[2022,8],[2024,15],[2025,12]].forEach(([id,amt])=>{PAY[id]={mode:'venue',amt,pending:[]};});
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
-  /* Every payment goes through Campa: no bank transfer straight to the host on the live games (Joseph Spanti, 24 Dec 2026). */
-  [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:false,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
+  [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh is open to join in this trial; the other nights show what a full week looks like.';
@@ -14509,9 +14508,9 @@ const tourPaySheet=openPay;
 const tourPayGame=()=>games.find(x=>!isPast(x)&&!x.cancelled&&!x.preview&&!x.one&&!isHost(x)&&x.mine!=='in'&&payOf(x).mode!=='free'&&x.in.length<x.cap&&!isSched(x));
 let tourPaid=false;
 /* Shows every way to pay for the example only, then the game's own settings go straight back. */
-function tourPayOpen(g){const was=PAY[g.id];let lp=false;try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:false,paid:[],pending:[]};demoLivePay.pick=null;tourPaySheet(g);
-    /* The demo's pay sheet is laid out as the live one (24 Dec 2026): it picks Card, as bank transfer is off now that every payment goes through Campa. */
-    lp=!!document.getElementById('lpGo');if(lp&&demoLivePay.pick)demoLivePay.pick('card');}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
+function tourPayOpen(g){const was=PAY[g.id];let lp=false;try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};demoLivePay.pick=null;tourPaySheet(g);
+    /* The demo's pay sheet is laid out as the live one (24 Dec 2026): it picks Bank transfer itself and keeps its own wording. */
+    lp=!!document.getElementById('lpGo');if(lp&&demoLivePay.pick)demoLivePay.pick('payid');}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
   if(lp)return;
   /* Same fee and drop-out wording as the real pay pop-up. */
   /* The walkthrough picks Bank transfer, which has no service fee while it goes straight to the host's PayID,
@@ -14701,7 +14700,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
   {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, keepScroll:true, t:'Choose how to pay',
-   b:'Pay with Apple Pay, Google Pay or a card. Every way to pay goes to Campa, with the same small service fee.',
+   b:'Pick whichever way the game takes. Bank transfer to the host\u2019s PayID has no service fee.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);
      /* The step before scrolls the sheet down to the total; start this one at the top, so all four ways to pay fit under the card on a small phone (24 Dec 2026). */
