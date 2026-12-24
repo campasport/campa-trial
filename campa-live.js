@@ -113,6 +113,7 @@ window.addEventListener("load", function () {
     return WORDS[k || (/fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic")];
   };
 
+  let adminMe = null, adminFor = null;
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
   /* Polls on live games (Joseph, 24 Dec 2026). Off until the polls SQL has been run in Supabase. */
@@ -156,15 +157,22 @@ window.addEventListener("load", function () {
     const { data } = await db.auth.getSession();
     who = data && data.session && data.session.user;
     if (!who) { const { data: u } = await db.auth.getUser(); who = u && u.user; }
+    /* Campa admin (Joseph Spanti, 24 Dec 2026, option A): asked once per account. An admin can manage every game
+       but is never shown as a host. */
+    if (who && adminFor !== who.id) {
+      const r = await db.rpc("campa_admin_me").then((x) => x, () => ({ error: true }));
+      if (!r.error) { adminFor = who.id; adminMe = r.data && r.data.admin ? r.data : null; window.campaAdmin = adminMe; drawAdminBox(); }
+    }
     return who;
   }
   async function fetchGame(gid, _again) {
-    const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR] = await Promise.all([
+    const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR, hbR] = await Promise.all([
       db.from("games").select("*").eq("id", gid).maybeSingle(),
       db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", gid).order("created_at"),
       db.rpc("game_host_list", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.rpc("my_game_credit", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: undefined })),
+      db.rpc("game_hosted_by", { p_game: gid }).then((r) => r, () => ({ data: null })),
     ]);
     if (ge || be || !g) return null;
     /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
@@ -184,7 +192,7 @@ window.addEventListener("load", function () {
       return fetchGame(gid, true);
     }
     const hl = (hlR && !hlR.error && hlR.data) || [];
-    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id);
+    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe;
     const payee = g.payee_id || g.host_id;
     const [hpR, grR, plR, ntR, clR, gnR, poR] = await Promise.all([
       db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
@@ -197,7 +205,7 @@ window.addEventListener("load", function () {
       /* The poll. Errors (no polls tables yet) mean no polls on live games, so nothing breaks before the SQL is run. */
       db.rpc("game_poll", { p_game: gid }).then((r) => r, () => ({ error: true })),
     ]);
-    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true } };
+    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true }, hb: hbR && !hbR.error && Array.isArray(hbR.data) ? hbR.data : null };
   }
   function applyGame(d) {
     const g = d.g;
@@ -264,6 +272,15 @@ window.addEventListener("load", function () {
     ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
     /* Send note to host messages the host who made the game (24 Dec 2026). */
     const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id);
+    /* Hosted by: the real hosts, main host first, never the Campa admin (24 Dec 2026). Until a host has signed up,
+       the names written into the app stay. A name the app knows ("Cameron", "James Deacon") keeps its photo. */
+    ag._admin = !!adminMe;
+    if (d.hb && d.hb.length) {
+      const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
+      const nm = (h) => { const f = safe(h.f), l = safe(h.l).slice(0, 1).toUpperCase(); const k = known.find((n) => { const [a, b] = n.split(" "); return a === f && (!b || !l || b[0] === l); }); return k || (l ? `${f} ${l}.` : f) || "Host"; };
+      const names = [...new Set(d.hb.map(nm))];
+      ag.poster = names[0]; ag.hosts = names.slice(1).map((n) => ({ n, st: "yes" }));
+    }
     ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
@@ -2118,6 +2135,58 @@ window.addEventListener("load", function () {
       },
     };
   };
+  /* Campa admin (Joseph Spanti, 24 Dec 2026, option A). A host alert copied to the admin says which game it's about,
+     so the nights can be told apart, and who it went to. */
+  function adminLine(app, to) {
+    const g = app != null && games.find((x) => x.id === app);
+    const when = g && typeof dateLabel === "function" && Number.isInteger(g.week) ? dateLabel(g.week * 7 + g.day) : "";
+    return `<span class="nfor">${esc([g ? g.title : "", when].filter(Boolean).join(" · ") || "A TRIAL game")}<small> · for ${esc(safe(to))}</small></span>`;
+  }
+  /* Settings › Campa admin: only the admin sees it. Alerts on or off, and which games. */
+  const ADM_IC = '<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>';
+  const admGames = () => LIVE.map((e) => games.find((x) => x.id === e.app) && { gid: e.gid, g: games.find((x) => x.id === e.app) }).filter((x) => x && !x.g.cancelled);
+  function admSub() {
+    const m = (adminMe && adminMe.muted) || [], all = admGames(), on = all.filter((x) => !m.includes(x.gid)).length;
+    return on === all.length ? "All TRIAL games" : on ? `${on} of ${all.length} games` : "No games";
+  }
+  async function admSave(alerts, muted) {
+    const r = await db.rpc("campa_admin_set", { p_alerts: alerts, p_muted: muted }).then((x) => x, () => ({ error: true }));
+    if (r.error || !r.data) { toast("That didn't save. Check your connection and try again.", "warn"); return false; }
+    adminMe = r.data; window.campaAdmin = adminMe; return true;
+  }
+  function drawAdminBox() {
+    const tab = document.getElementById("tab-settings"), old = document.getElementById("adminSet");
+    if (!adminMe) { if (old) old.remove(); return; }
+    if (!tab) return;
+    const box = old || document.createElement("div");
+    box.id = "adminSet";
+    box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
+      <div class="toggle">${ADM_IC}<span>Admin alerts<small>Every host alert for every TRIAL game</small></span><button type="button" class="switch" role="switch" id="admAlerts" aria-label="Admin alerts" aria-checked="${adminMe.alerts !== false}"></button></div>
+      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Games<small id="admSub">${esc(admSub())}</small></span><button type="button" class="btn btn-secondary btn-sm" id="admGames">Edit</button></div>
+      <p class="admnote">Only you see this. Hosts and players never see you as a host.</p></div>`;
+    if (!old) { const first = tab.querySelector(".set-group"); if (first) first.parentNode.insertBefore(box, first); else tab.appendChild(box); }
+    const sw = box.querySelector("#admAlerts");
+    sw.onclick = async () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on));
+      if (!(await admSave(on, null))) sw.setAttribute("aria-checked", String(!on)); else toast(on ? "Admin alerts on" : "Admin alerts off"); };
+    box.querySelector("#admGames").onclick = openAdminGames;
+  }
+  function openAdminGames() {
+    const pop = document.getElementById("sharePop"); if (!pop) return;
+    if (pop.classList.contains("hidden")) shareOpener = document.activeElement;
+    shareBackTo(null);
+    const m = (adminMe && adminMe.muted) || [];
+    document.getElementById("shareTitle").textContent = "Admin alerts";
+    document.getElementById("shareBody").innerHTML = `<p class="admnote" style="margin:0 0 10px">Alerts come for the games switched on.</p><div class="set-group">${admGames().map(({ gid, g }) =>
+      `<div class="toggle"><span>${esc(g.title)}<small>${esc(typeof dateLabel === "function" && Number.isInteger(g.week) ? dateLabel(g.week * 7 + g.day) : "")}</small></span><button type="button" class="switch" role="switch" data-admg="${esc(gid)}" aria-label="${esc(g.title)}" aria-checked="${!m.includes(gid)}"></button></div>`).join("")}</div>`;
+    document.getElementById("shareBg").classList.remove("hidden"); pop.classList.remove("hidden");
+    document.querySelectorAll("#shareBody [data-admg]").forEach((sw) => { sw.onclick = async () => {
+      const on = sw.getAttribute("aria-checked") !== "true", cur = (adminMe && adminMe.muted) || [];
+      const next = on ? cur.filter((x) => x !== sw.dataset.admg) : [...new Set([...cur, sw.dataset.admg])];
+      sw.setAttribute("aria-checked", String(on));
+      if (!(await admSave(null, next))) sw.setAttribute("aria-checked", String(!on));
+      const sub = document.getElementById("admSub"); if (sub) sub.textContent = admSub();
+    }; });
+  }
   // Kept for older callers: opens Get paid.
   function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
@@ -2430,7 +2499,7 @@ window.addEventListener("load", function () {
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
