@@ -23,8 +23,8 @@ window.CAMPA_CONFIG = {
   trialGames: [
     { gid: "c4a9f2d0-5e6b-4d3a-9b1e-20dec2026051", app: 8 },      // Sun 10 Jan, GCA Tennis
     { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270117", app: 9 },      // Sun 17 Jan, GCA Tennis
-    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270106", app: 2003 },   // Wed 6 Jan, Miami
-    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270113", app: 2006 },   // Wed 13 Jan, Miami
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270106", app: 2003 },   // Wed 6 Jan, Miami (hidden: first Wednesday is 13 Jan)
+    { gid: "c4a9f2d0-5e6b-4d3a-9b1e-000000270113", app: 2006 },   // Wed 13 Jan, Miami (the live Wednesday)
   ],
   // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
   // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
