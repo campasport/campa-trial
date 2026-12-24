@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b227 · 24 Dec 2026
+
+- BOTH: the message bar (toast) is always 8px under the top bar, on every screen and over pop-ups, never under the Test only, Cancelled or Get game alerts strip.
+
 ## trial-b226 · 24 Dec 2026
 
 - BOTH: Get game alerts is smaller: the label is 14px like the message bar, and Turn on is a 30px button like the small Follow buttons.

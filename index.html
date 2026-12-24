@@ -6444,8 +6444,10 @@ function toastTop(t){try{const ph=t.offsetParent||t.parentElement,box=ph.getBoun
       if((ps==='sticky'||ps==='fixed')&&h>30&&h<240){bar=e;break;}}
     if(bar)break;}
   if(!bar){t.style.removeProperty('--tbar');return;}
-  let b=bar.getBoundingClientRect().bottom;const nx=bar.nextElementSibling;
-  if(nx&&nx.matches('.alertbar')&&nx.getClientRects().length){const r=nx.getBoundingClientRect();if(r.top<=b+1)b=Math.max(b,r.bottom);}
+  /* Always 8px under the top bar itself (Back, title, menu), in every screen and over any pop-up. Strips pinned under it
+     (Test only, Cancelled, Get game alerts) are covered for the few seconds it shows (Joseph Spanti, 24 Dec 2026). */
+  const row=[...bar.children].filter(c=>c.getClientRects().length&&!c.matches('.testbar,.cxbar,.alertbar,[class*="strip"]'));
+  let b=row.length?Math.max(...row.map(c=>c.getBoundingClientRect().bottom)):bar.getBoundingClientRect().bottom;
   t.style.setProperty('--tbar',Math.max(0,Math.round(b-box.top))+'px');}catch(_){}}
 function toast(m,kind){const t=document.getElementById('toast');t.classList.toggle('warn',kind==='warn');t.innerHTML='<span class="ticon"><svg class="i sm" viewBox="0 0 24 24">'+(kind==='warn'?'<path d="M18 6 6 18M6 6l12 12"/>':'<path d="M20 6 9 17l-5-5"/>')+'</svg></span><span class="tmsg"></span><button type="button" class="tx" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';t.querySelector('.tmsg').textContent=m;
   /* The X closes it from the keyboard too; a tap is handled with the swipe, which slides it away (Joseph Spanti, 23 Dec 2026). */
