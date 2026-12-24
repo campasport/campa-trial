@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Calendar: preview nights say PREVIEW ONLY across their photo, as on Home (TEST ONLY too, if test games ever show there).
+- BOTH: 1 on 1 games show the person's round photo with a thin grey outline wherever a game has a small picture (Calendar, Previous games, Messages, Alerts), since they have no cover photo.
 - BOTH: in Edit courts, Ask Campa understands "women together, men together" (girls, boys, ladies, guys too) and "mixed doubles", using the gender people gave at sign-up, for that game's hosts only. The gender wording in Your profile and sign-up now says it also helps hosts arrange courts. Live games need "Campa TRIAL host court genders 24 Dec 2026.sql"; the TEST games work without it.
 - TRIAL: Settings, Your profile shows Add a sport, as in MAIN: every sport is a box, your sports first, light green with a tick. Signed in, each sport and level saves to your account, and saving Tennis also updates the level hosts sort courts by. Tennis can't be removed. Needs "Campa TRIAL your sports 24 Dec 2026.sql" run first.
 
