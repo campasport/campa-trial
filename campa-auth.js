@@ -39,7 +39,7 @@
     under_age: "You need to be 18 or older to use Campa.",
     dob_locked: "Your date of birth is already saved and can't be changed.",
     bad_level: "Pick a level from the list.",
-    host_has_games: "You run or get paid for upcoming games. Ask Joseph to hand them over to another host, then try again.",
+    host_has_games: "You run or get paid for upcoming games. Ask Campa to hand them over to another host, then try again.",
     paid_upcoming: "You've paid for an upcoming game. Drop out of it first so your credit or refund is sorted, then come back.",
     bad_gender: "Pick one of the options, or skip it.",
     terms_missing: "Agree to the terms to carry on.",
@@ -131,6 +131,13 @@
       return data || {};
     },
     async signOut() { await db.auth.signOut(); },
+    /* Campa credit in cents, for the Delete account warning (25 Dec 2026). Needs
+       "Campa TRIAL delete account keeps records 25 Dec 2026.sql"; null until that has run. */
+    async creditTotal() {
+      const { data, error } = await db.rpc("my_credit_total");
+      if (error) return null;
+      return typeof data === "number" ? data : 0;
+    },
     /* Delete account (17 Dec 2026): removes the sign-in and everything tied to it. */
     async deleteAccount() {
       const { error } = await db.rpc("delete_my_account");
@@ -349,6 +356,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (after0) after0.apply(this, arguments);
       if (!CampaAuth.live) return;
       const go = document.getElementById("delGo"); if (!go) return;
+      /* Credit warning with the real amount, and the kept-records line only once the database keeps them. */
+      const kept = document.getElementById("delKept"); if (kept) kept.hidden = true;
+      CampaAuth.creditTotal().then((c) => {
+        if (c === null) return;
+        if (kept) kept.hidden = false;
+        const box = document.getElementById("delCredit"), amt = document.getElementById("delCreditAmt");
+        if (box && amt) { amt.textContent = money2(c / 100); box.hidden = !(c > 0); }
+      }, () => {});
       go.onclick = () => confirmBox("Delete your account?",
         "This removes your profile, bookings, credit and alerts for good. It cannot be undone.",
         "Delete my account", async () => {

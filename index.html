@@ -11490,6 +11490,7 @@ const VIEWS={
       <div class="toggle" style="padding:8px 0 16px"><span>Show next to my level</span><button type="button" class="switch" role="switch" aria-checked="${me.showLevel}" aria-label="Show ratings next to my level" id="showLvl"></button></div>
       <div class="vfoot"><button class="btn btn-primary btn-block">Save</button></div><i class="vsent" aria-hidden="true"></i></form>`,
       after(){document.getElementById('ratForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);me.utr=f.get('utr').trim();me.showLevel=document.getElementById('showLvl').getAttribute('aria-checked')==='true';toast('Ratings saved.');pop();};}};},
+  /* Credit warning and kept payment records on Delete account (Joseph Spanti, 25 Dec 2026, option A). */
   /* Account deletion. Required by Apple and Google for any app that creates accounts,
      and it has to actually delete, not deactivate. Groups you own are handed over first,
      otherwise deleting an account would silently strand everyone in them. */
@@ -11498,17 +11499,20 @@ const VIEWS={
     return {title:'Delete account',html:`
       <div class="delwarn"><b>This cannot be undone</b>
         <p>Deleting your account removes it for good. You will not be able to sign back in, and nothing can be restored.</p></div>
+      <div class="delblock" id="delCredit"${creditTotal()>0?'':' hidden'}><b>You have <span id="delCreditAmt">${money2(creditTotal())}</span> Campa credit</b>
+        <p>Deleting your account loses it for good. Spend it on a game first if you can.</p></div>
       <p style="margin:0 0 8px;font-weight:700;color:var(--text-strong)">What gets deleted</p>
       <ul class="dellist">
-        <li>Your profile, photo, level and linked ratings</li>
-        <li>Your RSVPs and your game history</li>
+        <li>Your profile, photo and level</li>
+        <li>Your spots in games and your game history</li>
         <li>Messages you sent, and any photos you uploaded</li>
-        <li>Your notification settings and saved cards</li>
+        <li>Your alerts and alert settings</li>
       </ul>
       <p style="margin:0 0 8px;font-weight:700;color:var(--text-strong)">What stays</p>
       <ul class="dellist">
         <li>Games you hosted stay on the calendar for the people who played them, with your name removed</li>
         <li>Anything another person wrote about a game is theirs and stays</li>
+        <li id="delKept">A record of each payment and refund, without your profile, kept for 5 years because tax law requires it</li>
       </ul>
       ${owned.length?`<div class="delblock"><b>Hand over your ${owned.length===1?'group':'groups'} first</b>
         <p>You host ${owned.map(g=>'<b style="display:inline">'+esc(g.name)+'</b>').join(' and ')}. Make someone else a host, or delete the ${owned.length===1?'group':'groups'}, so nobody is left without one.</p>
