@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- BOTH: stacked logo on the opening screen has the globe over the middle of the M, not the middle of the whole word.
 ## trial-b227 · 24 Dec 2026
 
 - BOTH: the message bar (toast) is always 8px under the top bar, on every screen and over pop-ups, never under the Test only, Cancelled or Get game alerts strip.
