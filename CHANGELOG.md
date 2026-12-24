@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: Settings, Your profile shows Add a sport, as in MAIN: every sport is a box, your sports first, light green with a tick. Signed in, each sport and level saves to your account, and saving Tennis also updates the level hosts sort courts by. Tennis can't be removed. Needs "Campa TRIAL your sports 24 Dec 2026.sql" run first.
+
 ## trial-b220 · 24 Dec 2026
 
 - The host walkthrough now ends on Home at the top, like the player one: "You're all set" points at your real games, with the test games below for practice and the preview nights after them.

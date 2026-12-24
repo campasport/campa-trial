@@ -4447,6 +4447,19 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 .pkwrap .search input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important;border-radius:0!important}
 .pkwrap .pkhint:empty{display:none}
 .pkwrap .pknone{margin:8px 0 0}
+/* The sport picker's sports are boxes, the same as the filter sheet's: 52px, grey outline, icon inside, name under.
+   Picked ones come first, light green with a tick (Joseph Spanti, 24 Dec 2026, option D). Same as MAIN. */
+.pkwrap .pkrow{gap:8px!important;padding-top:8px!important;padding-bottom:6px!important}
+.pkwrap .pkrow .cat{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex:0 0 auto;font:500 12px/16px var(--body);color:var(--text-primary)!important;text-align:center;padding:0}
+.pkwrap .pkrow .cat.hidden{display:none}
+.pkwrap .pkrow .cat .ci{position:relative;width:52px;height:52px;border-radius:14px;background:var(--bg-primary)!important;border:1px solid var(--grey-200);color:var(--text-brand)!important;display:flex;align-items:center;justify-content:center;box-shadow:none!important}
+.pkwrap .pkrow .cat .ci svg.i{width:24px;height:24px;color:var(--text-brand)!important;stroke:var(--text-brand)!important}
+.pkwrap .pkrow .cat[aria-pressed="true"] .ci{background:var(--bg-brand-soft)!important;border-color:var(--green-200,#91f1da)}
+.pkwrap .pkrow .cat::after{display:none!important}
+.pkwrap .pkrow .cat .tk{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--bg-brand-solid);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg-primary)}
+.pkwrap .pkrow .cat .tk svg{width:10px;height:10px;stroke:#fff;stroke-width:3.5;fill:none}
+.pkwrap .pkrow .cat[aria-pressed="false"] .tk{display:none}
+.pkwrap .pkrow .cat:focus-visible .ci{outline:2px solid var(--focus);outline-offset:2px}
 .srow .cat[aria-pressed="true"] .ci{box-shadow:inset 0 0 0 1.5px var(--green-500)}
 .onbsearch{margin:16px 0 0}.onbsearch input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important}
 /* Alerts: square group photos get the same coloured ring as the circles, for the red
@@ -10868,7 +10881,7 @@ const VIEWS={
 
       <h2 class="sec">My sports and levels</h2>
       <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so hosts can match you to the right games.</p>'}</div>
-      ${others.length?`<div class="pkwrap pilot-hide" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:others,selected:[],attr:'data-view="sport" data-sport',hint:'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`:''}
+      ${`<div class="pkwrap" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:[...mine,...others],selected:mine,attr:'data-view="sport" data-sport',hint:mine.length?'Ticked are yours. Tap another sport to add it and set your level.':'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`}
 
       <h2 class="sec">About you</h2>
       <form id="profForm">
@@ -10994,16 +11007,19 @@ const VIEWS={
       <label class="field" style="margin-top:16px"><span>How long have you played?</span><select id="yrsSel">${opts(['Under 1 year','1 to 2 years','2 to 5 years','5 to 10 years','Over 10 years'].map(x=>[x,x]),i.years)}</select></label>
       ${extra}
       <div class="vfoot"><button class="btn btn-primary btn-block" id="sportSave">${has?'Save':'Add '+label(k)}</button></div><i class="vsent" aria-hidden="true"></i>
-      ${has?`<button class="btn btn-danger btn-block" id="sportDel">Remove ${label(k)}</button>`:''}`,
+      ${has&&k!=='tennis'?`<button class="btn btn-danger btn-block" id="sportDel">Remove ${label(k)}</button>`:''}`,
       after(){
         let lv=pick, fmt=i.format, hand=i.hand;
         document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;v.pick=lv;document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-checked',x===b));});
         document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{fmt=b.dataset.fmt;document.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
         document.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand;document.querySelectorAll('[data-hand]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-        document.getElementById('sportSave').onclick=()=>{me.levels[k]=lv;const ps=document.getElementById('posSel');
-          me.info[k]=RACKET[k]?{years:document.getElementById('yrsSel').value,format:fmt,hand}:{years:document.getElementById('yrsSel').value,pos:ps?ps.value:'Any'};
-          syncMe();toast(`${label(k)} saved as ${lvlName(lv,k)}.`);pop();};
-        const del=document.getElementById('sportDel'); if(del) del.onclick=()=>{delete me.levels[k];delete me.info[k];syncMe();toast(`${label(k)} removed.`);pop();};
+        /* Signed in, each sport saves to the account (Joseph Spanti, 24 Dec 2026). Tennis can't be removed in TRIAL. */
+        const toAcct=(level,info,el,done)=>{if(!(window.CampaAuth&&CampaAuth.live&&window.__campaSignedIn)){done();return;}
+          const w=window.__campaWait||((t,f)=>f());w('Saving',async()=>{try{await CampaAuth.setSport(k,level,info);done();}catch(e){toast((CampaAuth.WORDS&&CampaAuth.WORDS[e])||"Couldn't save that. Try again.",'warn');}},el);};
+        document.getElementById('sportSave').onclick=e=>{const ps=document.getElementById('posSel');
+          const info=RACKET[k]?{years:document.getElementById('yrsSel').value,format:fmt,hand}:{years:document.getElementById('yrsSel').value,pos:ps?ps.value:'Any'};
+          toAcct(lv,Object.assign({},info,CUSTOM_SPORTS[k]?{name:label(k)}:{}),e.currentTarget,()=>{me.levels[k]=lv;me.info[k]=info;syncMe();toast(`${label(k)} saved as ${lvlName(lv,k)}.`);pop();});};
+        const del=document.getElementById('sportDel'); if(del) del.onclick=e=>toAcct(0,null,e.currentTarget,()=>{delete me.levels[k];delete me.info[k];syncMe();toast(`${label(k)} removed.`);pop();});
       }};},
   addcard(){return {title:wallet.card?'Replace card':'Add a card',html:`<form id="cardForm" novalidate>${cardFields(false)}<div class="vfoot"><button class="btn btn-primary btn-block" type="submit">Save card</button></div><i class="vsent" aria-hidden="true"></i></form>`,
     after(){const f=document.getElementById('cardForm');cardFormat(f);f.onsubmit=e=>{e.preventDefault();const c=cardRead(f);if(!c)return;const sb=f.querySelector('[type=submit]');busy(sb,'Saving…',()=>{wallet.card=c.label;wallet.exp=c.exp;pop();toast(`${c.label} saved.`);},700);};}};},
