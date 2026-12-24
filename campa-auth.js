@@ -162,6 +162,7 @@ function applyProfile(p) {
   me.name = `${p.first_name} ${p.last_name}`.trim();
   me.first = p.first_name; me.last = p.last_name;
   me.email = p.email || me.email; me.user = p.handle;
+  { const se = document.getElementById("setEmail"); if (se && me.email) se.textContent = me.email; }
   if (p.gender) me.gender = p.gender;
   if (p.date_of_birth) me.dob = p.date_of_birth;
   if (p.tennis_level && typeof LEVELS !== "undefined") {
