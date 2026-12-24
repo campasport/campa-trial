@@ -169,7 +169,8 @@ function applyProfile(p) {
     if (i >= 0) me.levels = Object.assign({}, me.levels, { tennis: i + 1 });
   }
   /* Other sports saved to the account come in after the profile (Joseph Spanti, 24 Dec 2026). */
-  if (CampaAuth.live) CampaAuth.mySports().then(applySports).catch(() => {});
+  /* Only once the database has my_sports does Add a sport save to the account; before, it stays on the phone as it always did. */
+  if (CampaAuth.live) CampaAuth.mySports().then((l) => { window.__campaSportsDB = true; applySports(l); }).catch(() => {});
   document.querySelectorAll('[data-view="profile"].avatar,[data-view="profile"] .avatar').forEach((i) => {
     const im = i.querySelector("img"); i.textContent = myIni(); if (im) i.appendChild(im);
   });

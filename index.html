@@ -11039,7 +11039,7 @@ const VIEWS={
         document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{fmt=b.dataset.fmt;document.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
         document.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand;document.querySelectorAll('[data-hand]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
         /* Signed in, each sport saves to the account (Joseph Spanti, 24 Dec 2026). Tennis can't be removed in TRIAL. */
-        const toAcct=(level,info,el,done)=>{if(!(window.CampaAuth&&CampaAuth.live&&window.__campaSignedIn)){done();return;}
+        const toAcct=(level,info,el,done)=>{if(!(window.CampaAuth&&CampaAuth.live&&window.__campaSignedIn&&window.__campaSportsDB)){done();return;}
           const w=window.__campaWait||((t,f)=>f());w('Saving',async()=>{try{await CampaAuth.setSport(k,level,info);done();}catch(e){toast((CampaAuth.WORDS&&CampaAuth.WORDS[e])||"Couldn't save that. Try again.",'warn');}},el);};
         document.getElementById('sportSave').onclick=e=>{const ps=document.getElementById('posSel');
           const info=RACKET[k]?{years:document.getElementById('yrsSel').value,format:fmt,hand}:{years:document.getElementById('yrsSel').value,pos:ps?ps.value:'Any'};
