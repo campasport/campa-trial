@@ -1494,7 +1494,7 @@ img.ph{transition:opacity .2s}
 .gthumb.isone::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px var(--grey-300);pointer-events:none}
 .gthumb .gface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--body);color:var(--fg-brand)}
 .gthumb .gface .face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-/* Calendar: TEST ONLY and PREVIEW ONLY across the small photo too, as on Home (Joseph Spanti, 24 Dec 2026). */
+/* Calendar: TEST ONLY and PREVIEW ONLY across the small photo too, as on Home, 1 on 1 round photos included (Joseph Spanti, 24 Dec 2026). */
 .gthumb.is-test::after,.gthumb.is-prev::after{content:"TEST\A ONLY";white-space:pre;position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.03em;font-size:11px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .gthumb.is-prev::after{content:"PREVIEW\A ONLY"}
 
@@ -10026,7 +10026,7 @@ function pastRow(g){
       <span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span>
       <span class="gcs-sub"><span>${g.cancelled?'Cancelled':who}</span></span></div></button>`;
 }
-function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg${gOneCls(g)||(g.test?' is-test':g.preview?' is-prev':'')}">${gPicSm(g)}</div><div class="main"><b class="nmt">${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div></button>`;}
+function gameCardSmall(g){const t=yoursTag(g);return `<button class="row gcs" data-open="${g.id}"><div class="gthumb lg${gOneCls(g)}${g.test?' is-test':g.preview?' is-prev':''}">${gPicSm(g)}</div><div class="main"><b class="nmt">${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span class="gcs-sub">${t?`<span class="gcs-tag">${t}</span>`:''}<span>${t?priceText(g):spotsText(g)+' · '+priceText(g)}</span></span></div></button>`;}
 /* Start and finish times in 15 minute steps (Joseph Spanti, 20 Dec 2026). Lists, not time boxes, because the
    iPhone's own time picker ignores steps. The finish list stores the length in minutes, so moving the start
    keeps the length and moves the finish with it. */
@@ -11660,7 +11660,8 @@ function cfPaint(){const $=id=>document.getElementById(id);if(!$('cfSports'))ret
   const cb=$('cfiltBadge');if(cb){cb.classList.toggle('hidden',!k);cb.textContent=k||'';}
   const fb=$('cfiltBtn');if(fb)fb.setAttribute('aria-label',`Filter calendar${k?', '+k+' on':''}`);}
 function calGames(){
-  return games.filter(g=>!g.test&&!isLater(g)&&(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
+  /* TEST games show for hosts too, labelled TEST ONLY (Joseph Spanti, 24 Dec 2026); isLater hides them from players. */
+  return games.filter(g=>!isLater(g)&&(!calSp.length||calSp.includes(g.sport))&&(calShow==='all'||(calShow==='host'?isHost(g):g.mine==='in'))&&!g.cancelled);
 }
 // Sample games repeat weekly, so the month view shows a realistic schedule.
 /* Calendar dot: one per day that has games, whatever the number. Green if you're going or hosting that day, grey otherwise. */
