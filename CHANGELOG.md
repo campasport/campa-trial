@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b243 · 25 Dec 2026
+
+- TRIAL: bank transfer names the game's main host ("Cameron ticks you off") and pays their own PayID, falling back to the Paid to's (Supabase). Hosts' Get paid shows only Your PayID; card set-up stays with Campa. The Hosts pop-up warns only when no PayID is set. Sandbox, walkthrough and the organisers' questionnaire match.
+
 ## trial-b242 · 25 Dec 2026
 
 ## trial-b241 · 25 Dec 2026
