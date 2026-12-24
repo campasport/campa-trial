@@ -1768,6 +1768,8 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* The target rides above the dim under its own power, so it stays visible and tappable
    even where the measured hole does not land. */
 .tour-lift{position:relative;z-index:1210}
+/* A green button lit by the walkthrough shows its pressed shade, so it reads as something to tap (Joseph Spanti, 24 Dec 2026). */
+.tour-lift.fpill,.tour-lift.btn-primary,.tour-lift .btn-primary:not(:disabled){background:var(--action-hover);border-color:var(--action-hover)}
 /* A finger dot that acts out a tap or a drag in the Edit courts steps (Joseph Spanti, 24 Dec 2026). */
 .tour > .tourfinger{z-index:1215;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.4);border:2.5px solid #fff;box-shadow:0 2px 10px rgba(2,30,25,.35);pointer-events:none;transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),transform .15s,opacity .2s}
 .tour > .tourfinger.down{transform:scale(.78);background:rgba(255,255,255,.7)}
@@ -1815,7 +1817,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourdots{display:flex;gap:5px;margin-bottom:14px}
 .tourdots i{width:6px;height:6px;border-radius:var(--radius-full);background:var(--grey-300)}
 .tourdots i.on{width:18px;background:var(--action)}
-/* Hosts' walkthrough is long, so its progress is a bar that fills instead of 31 dots (Joseph Spanti, 24 Dec 2026). */
+/* Walkthrough progress is a bar that fills, for players and hosts alike, instead of dots (Joseph Spanti, 24 Dec 2026). */
 .tourbar{height:6px;border-radius:var(--radius-full);background:var(--grey-300);margin-bottom:14px;overflow:hidden}
 .tourbar i{display:block;height:100%;border-radius:inherit;background:var(--action);transition:width .25s ease}
 @media (prefers-reduced-motion:reduce){.tourbar i{transition:none}}
@@ -14479,8 +14481,7 @@ function tourGo(i){
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
   const N=TOUR().length,was=card.querySelector('.tourbar i'),from=was?was.style.width:null;
-  const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
-  const prog=tourOrganises()?`<div class="tourbar" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${i+1}"><i style="width:${from||Math.round((i+1)/N*100)+'%'}"></i></div>`:`<div class="tourdots" aria-hidden="true">${dots}</div>`;
+  const prog=`<div class="tourbar" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${i+1}"><i style="width:${from||Math.round((i+1)/N*100)+'%'}"></i></div>`;
   card.innerHTML=`${prog}
     <h2 id="tourTitle">${esc(st.t)}</h2>${st.html?st.html():''}<p>${esc(typeof st.b==='function'?st.b():st.b)}</p>
     ${st.tap?`<span class="tourtap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a2 2 0 1 1 4 0v6"/><path d="M12 11V4a2 2 0 1 1 4 0v7"/><path d="M16 11V6a2 2 0 1 1 4 0v9a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-1l-2-3a1.6 1.6 0 0 1 2.6-1.9L8 13"/></svg>${esc(st.tap)}</span>`:''}
