@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b244 · 25 Dec 2026
+
+- TRIAL: a new host's PayID can be added with their invite (Supabase). Players see it straight away, and it moves onto the host's own account when they sign up; Get paid then says "Added by Campa from your host invite" until they save it. Cameron's PayID moved from the admin account onto his invites. The Hosts pop-up counts an invite's PayID. Organisers' questionnaire matches.
+
 ## trial-b243 · 25 Dec 2026
 
 - TRIAL: bank transfer names the game's main host ("Cameron ticks you off") and pays their own PayID, falling back to the Paid to's (Supabase). Hosts' Get paid shows only Your PayID; card set-up stays with Campa. The Hosts pop-up warns only when no PayID is set. Sandbox, walkthrough and the organisers' questionnaire match.
