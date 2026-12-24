@@ -1815,6 +1815,10 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourdots{display:flex;gap:5px;margin-bottom:14px}
 .tourdots i{width:6px;height:6px;border-radius:var(--radius-full);background:var(--grey-300)}
 .tourdots i.on{width:18px;background:var(--action)}
+/* Hosts' walkthrough is long, so its progress is a bar that fills instead of 31 dots (Joseph Spanti, 24 Dec 2026). */
+.tourbar{height:6px;border-radius:var(--radius-full);background:var(--grey-300);margin-bottom:14px;overflow:hidden}
+.tourbar i{display:block;height:100%;border-radius:inherit;background:var(--action);transition:width .25s ease}
+@media (prefers-reduced-motion:reduce){.tourbar i{transition:none}}
 .tourtap{display:inline-flex;align-items:center;gap:7px;margin-top:14px;
   font-size:var(--text-sm);font-weight:700;color:var(--action)}
 .tourtap .i{width:17px;height:17px}
@@ -14383,6 +14387,11 @@ const TOUR_STEPS=[
    b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post.',
    cta:'Next',
    before(){tourOpenTest('#detail .dtitle');}},
+  /* First where hosts tap, then the Get paid screen itself (Joseph Spanti, 24 Dec 2026). */
+  {host:true, sel:'#tab-settings [data-view="getpaid"]', t:'Get paid is in Settings',
+   b:'Open Settings and tap Get paid to choose how players pay you.',
+   cta:'Next',
+   before(){stack=[];goTab('settings');}},
   {host:true, sel:'#screen-sub .sub-body', show:true, t:'Set up Get paid once',
    b:'Card, Apple Pay and Google Pay money is paid to your bank every Monday. Add your PayID too, so players can pay you by bank transfer. That money comes straight to you.',
    cta:'Next',
@@ -14469,8 +14478,10 @@ function tourGo(i){
   document.getElementById('payPop')?.classList.remove('tour-nofoot');
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
+  const N=TOUR().length,was=card.querySelector('.tourbar i'),from=was?was.style.width:null;
   const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
-  card.innerHTML=`<div class="tourdots" aria-hidden="true">${dots}</div>
+  const prog=tourOrganises()?`<div class="tourbar" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${i+1}"><i style="width:${from||Math.round((i+1)/N*100)+'%'}"></i></div>`:`<div class="tourdots" aria-hidden="true">${dots}</div>`;
+  card.innerHTML=`${prog}
     <h2 id="tourTitle">${esc(st.t)}</h2>${st.html?st.html():''}<p>${esc(typeof st.b==='function'?st.b():st.b)}</p>
     ${st.tap?`<span class="tourtap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a2 2 0 1 1 4 0v6"/><path d="M12 11V4a2 2 0 1 1 4 0v7"/><path d="M16 11V6a2 2 0 1 1 4 0v9a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-1l-2-3a1.6 1.6 0 0 1 2.6-1.9L8 13"/></svg>${esc(st.tap)}</span>`:''}
     <div class="tourfoot">
@@ -14497,6 +14508,7 @@ function tourGo(i){
       card.querySelector('.tourfoot').insertAdjacentHTML('beforeend',
         '<button type="button" class="btn btn-primary" id="tourNext2">Continue</button>');
       card.querySelector('#tourNext2').onclick=()=>tourGo(i+1);}}
+  {const b=card.querySelector('.tourbar i');if(b)requestAnimationFrame(()=>{b.style.width=Math.round((i+1)/N*100)+'%';});}
   requestAnimationFrame(tourPlace);
   /* Scrolling into view can land a beat later on iPhone: measure again once it settles. */
   [150,400,800].forEach(ms=>setTimeout(()=>{if(tourAt===i)tourPlace();},ms));

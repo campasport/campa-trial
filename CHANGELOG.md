@@ -5,6 +5,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## Unreleased
 
 - TRIAL: the host walkthrough starts on Home with the Wednesday TEST card lit, then opens inside the game for "Your first game is set up for you". Edit courts is now two steps that act it out on the real editor with a finger dot: tap a player, tap another and they swap, then press, drag onto someone and everyone moves along one. Each repeats while the step is open, and nothing is kept. The three-dots step opens the menu, so hosts see every action for the game in one list.
+- TRIAL: in the host walkthrough, Get paid first shows its row in Settings, where hosts tap, then the Get paid screen. Hosts' progress is a bar that fills instead of 31 dots; players keep the dots.
 
 ## trial-b211 · 24 Dec 2026
 
