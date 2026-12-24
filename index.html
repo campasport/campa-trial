@@ -8067,7 +8067,27 @@ const rSet=(plan,ri,sl,n)=>{plan.rounds[ri][sl.ci][sl.sd][sl.k]=n;};
 const rFind=(plan,ri,n)=>rSlots(plan,ri).find(x=>x.n===n);
 const rSwap=(plan,ri,x,y)=>{const a=rFind(plan,ri,x),b=rFind(plan,ri,y);if(!a||!b)return;rSet(plan,ri,a,y);rSet(plan,ri,b,x);};
 const nearLv=(cands,n)=>cands.sort((p,q)=>Math.abs(lvlOf(p.n)-lvlOf(n))-Math.abs(lvlOf(q.n)-lvlOf(n)))[0];
+/* Ask Campa: women together, men together, or mixed doubles (Joseph Spanti, 24 Dec 2026, option A). Gender comes from
+   sign-up, for that game's hosts only, and is never shown. Sample players have one so the demo works. */
+const GENDER={};
+const SAMPLE_G=(()=>{const o={};'Amelia Ava Chloe Ella Emma Grace Hannah Isla Jess Jo Kate Lily Lou Maya Mia Nina Olivia Priya Ruby Sophie Tess Zoe'.split(' ').forEach(n=>o[n]='w');
+  'Alex Ben Dan Ethan Finn Harry Jack Josh Kai Leo Liam Luke Matt Max Noah Oscar Ryan Sam Sean Tom Will'.split(' ').forEach(n=>o[n]='m');return o;})();
+const genOf=n=>{if(GENDER[n])return GENDER[n];if(n==='You')return me.gender==='woman'?'w':me.gender==='man'?'m':'';return SAMPLE_G[String(n).split(' ')[0]]||'';};
 const AI_OPS={
+  gender(g,plan){let note='';plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n),by=k=>ns.filter(n=>genOf(n)===k).sort((a,b)=>lvlOf(b)-lvlOf(a));
+      const sizes=cs.map(c=>[c.A.length,c.B.length]),order=[...by('w'),...ns.filter(n=>!genOf(n)),...by('m')];let at=0;
+      cs.forEach((c,ci)=>{const [na,nb]=sizes[ci],grp=order.slice(at,at+na+nb);at+=na+nb;c.A=[];c.B=[];
+        if(na===nb){grp.forEach((n,idx)=>((Math.floor(idx/2)%2===(idx%2))?c.A:c.B).push(n));}else{c.A=grp.slice(0,na);c.B=grp.slice(na);}});
+      if(ri===0){const mix=cs.map((c,ci)=>new Set([...c.A,...c.B].map(genOf).filter(Boolean)).size>1?courtName(g,ci):null).filter(Boolean),un=ns.filter(n=>!genOf(n)).length;
+        note=`Women together and men together, each court close in level${mix.length?`. ${mix.join(' and ')} ${mix.length===1?'has':'have'} both, because the numbers don't split evenly`:''}${un?`. ${un} player${un===1?'':'s'} with no gender saved fill${un===1?'s':''} the gaps`:''}`;}});
+    return note;},
+  mixed(g,plan){let same=0;plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n),srt=a=>a.sort((x,y)=>lvlOf(y)-lvlOf(x));
+      const w=srt(ns.filter(n=>genOf(n)==='w')),m=srt(ns.filter(n=>genOf(n)==='m')),rest=[],pairs=[];
+      while(w.length&&m.length)pairs.push([w.shift(),m.shift()]);rest.push(...w,...m,...srt(ns.filter(n=>!genOf(n))));while(rest.length)pairs.push(rest.splice(0,2));
+      const lv=p=>p.reduce((t,n)=>t+lvlOf(n),0);pairs.sort((p,q)=>lv(q)-lv(p));const flat=pairs.flat();let at=0;
+      cs.forEach(c=>{const na=c.A.length,nb=c.B.length;c.A=flat.slice(at,at+na);at+=na;c.B=flat.slice(at,at+nb);at+=nb;});
+      if(ri===0)same=pairs.filter(p=>p.length===2&&!(new Set(p.map(genOf)).size===2&&p.every(genOf))).length;});
+    return `Mixed doubles: a woman and a man on each side, courts close in level${same?`. ${same} pair${same===1?'':'s'} can't be mixed, because the numbers don't split evenly`:''}`;},
   level(g,plan){const f=planTeams(g);plan.rounds=f.rounds;plan.bench=f.bench;return 'Courts balanced by level, so every court is a close match';},
   random(g,plan){plan.rounds.forEach((cs,ri)=>{const sl=rSlots(plan,ri),ns=sl.map(x=>x.n);for(let i=ns.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ns[i],ns[j]]=[ns[j],ns[i]];}sl.forEach((x,i)=>rSet(plan,ri,x,ns[i]));});return 'Players mixed at random';},
   beginners(g,plan){let low=[];plan.rounds.forEach((cs,ri)=>{const ns=rSlots(plan,ri).map(x=>x.n).sort((a,b)=>lvlOf(b)-lvlOf(a));let at=0;
@@ -8098,6 +8118,10 @@ function aiAsk(text){const g=current;if(!g||!teamPlan)return;const t=' '+text.to
   if(named.length>=2&&/apart|separate|not with|away from|split/.test(t))ops.push(['apart',named[0],named[1]]);
   else if(named.length>=2&&/together|partner|with|pair/.test(t))ops.push(['together',named[0],named[1]]);
   if(/repeat|same partner|different partner|new partner/.test(t))ops.push(['norepeat']);
+  const fem=/\b(girls?|women|woman|ladies|lady|females?|gals)\b/.test(t),mal=/\b(boys?|men|man|guys|gents|males?|blokes)\b/.test(t);
+  if(/\bmixed\b|boy[- ]girl|girl[- ]boy|man and (a )?woman|woman and (a )?man|guy and (a )?girl|girl and (a )?guy/.test(t))ops.push(['mixed']);
+  else if((fem||mal)&&(fem&&mal||/together|separate|apart|own court|same court|split|each other|against|\bvs\b/.test(t)))ops.push(['gender']);
+  if(ops.some(o=>o[0]==='gender'||o[0]==='mixed')&&!roster.some(n=>genOf(n))){aiThread.push({me:text});aiThread.push({title:"I don't know anyone's gender in this game yet",items:[],note:"Players who chose woman or man when they signed up are sorted by it. Nobody in this game has, so nothing changed."});drawThread();return;}
   aiThread.push({me:text});
   if(!ops.length){const cp=/couple/.test(t);aiThread.push({title:cp?"I don't know who the couples are yet":"I couldn't work out what to change",items:[],note:cp?'Tell me who, for example "keep Mia and Liam together".':'Try a quick option, or name the players, for example "keep Mia and Liam apart".'});drawThread();return;}
   const before=JSON.stringify(teamPlan),plan=JSON.parse(before),items=[];
@@ -10889,7 +10913,7 @@ const VIEWS={
         <label class="field req"><span>Display name</span><input name="name" value="${esc(me.name)}" autocomplete="nickname" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
         <label class="field"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
-        <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only used to suggest women's, men's or mixed games. Never shown on your profile.</p>
+        <p class="hint" id="genderHint" style="margin:-4px 0 12px">Used to suggest women's, men's or mixed games, and to help hosts arrange courts. Never shown on your profile.</p>
         <label class="field"><span>Short bio <em class="count" id="bioCount">${me.bio.length}/140</em></span><textarea name="bio" maxlength="140">${esc(me.bio)}</textarea></label>
         <label class="field"><span>How far will you travel?</span><select name="radius">${opts([['5','Up to 5 km'],['10','Up to 10 km'],['15','Up to 15 km'],['25','Up to 25 km'],['50','Up to 50 km'],['100','Up to 100 km']],me.radius)}</select></label>
       </form>
@@ -13494,7 +13518,7 @@ function obRender(){
     ${dobWheelHtml(dob)}
     <p class="dobage${ahead||(under&&ob.dobSet)?' bad':''}" id="obDobAge" role="status">${dobNote(age,ahead,ob.dobSet,under)}</p>
     <div class="onb-foot">${next('Continue',!ok)}</div>`;}
-  if(key==='gender') h=`<h1 id="onbTitle">What's your gender?</h1><p class="lead">This is how a host fills a women's, men's or mixed game. It never shows on your profile, and you can skip it.</p>
+  if(key==='gender') h=`<h1 id="onbTitle">What's your gender?</h1><p class="lead">This is how a host fills a women's, men's or mixed game and arranges courts. It never shows on your profile, and you can skip it.</p>
     <div class="obradios" role="radiogroup" aria-labelledby="onbTitle">${GENDERS.map(([v,t],i)=>`<button type="button" class="obradio" role="radio" aria-checked="${ob.gender===v}" tabindex="${ob.gender?(ob.gender===v?0:-1):(i===0?0:-1)}" data-ob="gender" data-v="${v}"><span class="rmark" aria-hidden="true"></span><span class="rtxt"><b>${t}</b></span></button>`).join('')}</div>
     <p class="hint" style="margin:14px 0 0">You can change this any time in Settings.</p>
     <div class="onb-foot">${next('Continue')}</div>`;
