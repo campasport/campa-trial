@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b223 · 24 Dec 2026
+
+- TRIAL: Manage game on the TEST games has a dashed Add a poll card until a poll is posted, and Add a poll (or Edit poll) in the ⋮ menu.
+
 ## trial-b222 · 24 Dec 2026
 
 - A new host's first alerts fit them: the sign-up alert says "made you a host of" (titled You're a host), and the New game alert shows a host their own night, so Cameron sees Wednesday 13 Jan instead of Sunday. Players still see Sunday.
