@@ -3647,7 +3647,7 @@ h3,.dtitle,.dhero h1,.onb h1,.intro-panel h1,.intro-brand,
    like Payment pending, so the bar keeps the same height. */
 .pfnudge{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 16px;padding:14px 16px;text-align:left;font:inherit;cursor:pointer;background:var(--green-50);border:1px solid var(--green-200);border-radius:var(--radius-xl);color:inherit}
 .pfnudge.hidden{display:none}
-.pfring{flex:none;width:44px;height:44px}.pfring text{font:700 11px var(--body);fill:var(--text-strong)}
+/* Finish your profile: a thin bar under the words, not a ring (Joseph Spanti, 24 Dec 2026, option A) */.pfbar{display:block;height:6px;margin-top:8px;border-radius:999px;background:var(--green-100);overflow:hidden}.pfbar i{display:block;height:100%;border-radius:999px;background:var(--bg-brand-solid);transition:width .4s ease}
 .pftx{flex:1;min-width:0}.pftx b{display:block;font-size:var(--text-sm);color:var(--text-strong)}.pftx small{display:block;font-size:var(--text-xs);color:var(--text-secondary);margin-top:2px}
 .pfgo{flex:none;padding:8px 14px;border-radius:var(--radius-pill);background:var(--bg-primary);border:1px solid var(--green-200);font-weight:700;font-size:var(--text-sm);color:var(--fg-brand)}
 .field em.opt{font-style:normal;font-weight:400;color:var(--text-tertiary);font-size:var(--text-xs);margin-left:6px}
@@ -5195,7 +5195,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   <!-- SETTINGS -->
   <section class="screen hidden" id="tab-settings" aria-label="Settings">
     <div class="pagehead"><h1 class="page">Settings</h1></div>
-    <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pfring" id="pfRing" aria-hidden="true"></span><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small></span><span class="pfgo">Finish</span></button>
+    <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small><span class="pfbar" id="pfRing" aria-hidden="true"></span></span><span class="pfgo">Finish</span></button>
     <div class="set-group">
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Location<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email and phone<small>joe@example.com · 0491 570 110</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
@@ -11492,7 +11492,7 @@ function syncMe(){
   {const items=[!!me.area,Object.keys(me.levels).length>0,!!(me.bio&&me.bio.trim()),me.avail.length>0,!!me.gender,!!me.style];
    const done=items.filter(Boolean).length,pct=Math.round(done/items.length*100),miss=[!me.avail.length?'when you play':'',!me.gender?'gender':'',!(me.bio&&me.bio.trim())?'a short bio':''].filter(Boolean);
    const nd=document.getElementById('pfNudge');if(nd){nd.classList.toggle('hidden',!miss.length);
-    const C=113.1;document.getElementById('pfRing').innerHTML=`<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--green-100)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--bg-brand-solid)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle">${pct}%</text></svg>`;
+    document.getElementById('pfRing').innerHTML=`<i style="width:${pct}%"></i>`;
     document.getElementById('pfNudgeT').textContent=`Your profile is ${pct}% done`;
     document.getElementById('pfNudgeSub').textContent=miss.length?`Add ${miss.join(' and ')} for better game matches.`:'';
     nd.setAttribute('aria-label',`Your profile is ${pct}% done. Finish your profile`);}}

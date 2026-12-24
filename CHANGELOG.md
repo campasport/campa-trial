@@ -4,7 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b233 · 24 Dec 2026
+
 - TRIAL: the sandbox's pay sheet matches the live one: express checkout, Card and Bank transfer, with the service fee.
+- TRIAL: Finish your profile in Settings shows a thin bar under the words instead of a ring.
 
 ## trial-b232 · 24 Dec 2026
 
