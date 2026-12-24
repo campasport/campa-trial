@@ -1912,6 +1912,27 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 .vshead{margin:8px 0 0;font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)}
 .vsnote{margin:12px 0 4px!important;text-align:left!important}
 .arlabel{text-align:center;margin:0 0 6px;font-size:var(--text-md);color:var(--text-secondary)}
+/* Location field and suggestions, the same as MAIN (Joseph Spanti, 24 Dec 2026, F24). */
+.arvf{position:relative}
+.armap.fixed:not(.empty):not(.off){cursor:default;touch-action:pan-y}
+.lfield{display:flex;align-items:center;gap:8px;height:var(--field-h,48px);box-sizing:border-box;margin:0 0 12px;padding:0 6px 0 16px;border:1px solid var(--border-control);border-radius:var(--radius-xl);background:var(--bg-primary);cursor:text}
+.lfield .arpin{display:flex;color:var(--text-brand);flex:none}
+.lfield .arpin svg{width:20px;height:20px}
+.lfield input{all:unset;flex:1;min-width:0;height:100%;font:600 var(--text-md)/20px var(--body);color:var(--text-strong);text-overflow:ellipsis}
+.lfield input:focus{font-weight:400}
+.lfield input::placeholder{color:var(--text-tertiary);font-weight:400}
+.lclr{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;color:var(--text-tertiary)}
+.lclr svg{width:18px;height:18px}
+.lclr:focus-visible{outline:2px solid var(--focus)}
+.ldrop{position:absolute;left:0;right:0;top:52px;z-index:30;max-height:290px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-primary);border-radius:16px;box-shadow:0 8px 28px rgba(2,30,25,.18),0 0 0 1px rgba(2,30,25,.06);padding:4px 0}
+.ldrop .r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border-bottom:1px solid var(--line);font:400 15px/20px var(--body);color:var(--text-tertiary);white-space:nowrap;overflow:hidden}
+.ldrop .r:last-child{border-bottom:0}
+.ldrop .r .rt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ldrop .r b{font-weight:600;color:var(--text-strong)}
+.ldrop .r svg{width:20px;height:20px;color:var(--text-brand);flex:none}
+.ldrop .r.me{color:var(--text-brand);font-weight:600}
+.ldrop .r:hover,.ldrop .r.act{background:var(--bg-secondary)}
+.ldrop .none{padding:12px 16px;margin:0;font-size:14px;color:var(--text-tertiary);white-space:normal}
 /* Your area screen (Hinge style) */
 .arv .arpick{margin:4px 0 0}
 .arv .arpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -10860,68 +10881,78 @@ const VIEWS={
         const first=cards.querySelector('.mcard[data-open]');if(first)mark(first.dataset.open,false);}};
   },
   location(){
-    /* Hinge-style area: where you are, a map with your circle, one distance slider, and a
-       live count. Nothing changes until you tap the button; the cross leaves it as it was. */
-    const t={name:me.area,sub:me.areaSub||'Queensland',km:+me.radius||15};
+    /* Location works like MAIN's (Joseph Spanti, 24 Dec 2026, F24 "Yes, same as MAIN"): type the place in the field
+       with suggestions, a fixed map that zooms to fit the circle, the 5 to 100 km slider and a live count.
+       Nothing changes until Save location; the cross leaves it as it was. */
+    const KM=Array.from({length:96},(_,i)=>i+5);
+    const t={name:me.area,sub:me.areaSub||'Queensland',km:Math.max(5,Math.min(100,Math.round(+me.radius||15)))};
     const PIN='<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
     const POPULAR=['Gold Coast QLD','Brisbane QLD 4000','Sunshine Coast QLD','Sydney NSW 2000','Melbourne VIC 3000'];
     const parse=p=>{const m=p.match(/^(.*) (QLD|NSW|VIC|WA|SA|TAS|ACT|NT)(?: (\d{4}))?$/);return m?{name:m[1],sub:{QLD:'Queensland',NSW:'New South Wales',VIC:'Victoria',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory'}[m[2]]+(m[3]?' '+m[3]:'')}:{name:p,sub:''};};
-    const ki=Math.max(0,AREA_KM.indexOf(t.km));
+    const ki=Math.max(0,KM.indexOf(t.km));
     return {title:'Location',html:`<div class="arv">
-      <div class="arpick" id="arvPick"><span class="arpin">${PIN}</span><span class="arpt"><b id="arvName">${esc(t.name)}</b><small id="arvSub">${esc(t.sub)}</small></span><button type="button" class="arch" id="arvChange">Edit</button></div>
-      <div id="arvSearch" class="hidden">
-        <label class="search obsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="arvQ" type="search" placeholder="Search suburb, city or postcode" aria-label="Search suburb, city or postcode" autocomplete="off"></label>
-        <button type="button" class="arlocate" id="arvLocate">${PIN}Use my current location</button>
-        <div class="list obsugg hidden" id="arvList" role="listbox" aria-label="Places"></div>
-      </div>
-      <div class="armap" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arhint" aria-hidden="true">Drag to move</span><span class="arzoom"><button type="button" class="arzb arzloc" data-arz="loc" aria-label="Back to your area"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">No map preview for this area yet</p></div>
+      <div class="arvf"><div class="lfield" id="arvPick"><span class="arpin">${PIN}</span><input id="arvQ" type="text" placeholder="Suburb, city or postcode" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="arvDrop" aria-label="Location: type a suburb, city or postcode"><button type="button" class="lclr" id="arvClr" aria-label="Clear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="ldrop hidden" id="arvDrop" role="listbox" aria-label="Places"></div></div>
+      <div class="armap fixed" id="arvMap"><img class="armapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}><span class="arring" id="arvRing" aria-hidden="true"></span><span class="ardot" aria-hidden="true"></span><span class="arfade" aria-hidden="true"></span><p class="armapoff">No map preview for this area yet</p></div>
       <p class="arlabel" id="arvLabel" role="status"></p>
-      ${arSliderHTML('arvRange',AREA_KM,ki,'Maximum distance')}
+      ${arSliderHTML('arvRange',KM,ki,'Maximum distance')}
       <p class="sr-only" id="arvRead" role="status" aria-live="polite">Within ${t.km} kilometres</p>
       <p class="arcount" id="arvCount" aria-live="polite"></p>
-      <button type="button" class="btn btn-primary btn-block" id="arvGo">Show games</button>
+      <button type="button" class="btn btn-primary btn-block" id="arvGo">Save location</button>
     </div>`,
       after(){
         const $=id=>document.getElementById(id),map=$('arvMap'),img=map.querySelector('.armapimg'),ring=$('arvRing');
-        let ri=Math.max(0,AREA_KM.indexOf(t.km));
+        /* The map can't be moved or zoomed: it centres on the place and zooms so the circle fills most of it, as in MAIN. */
+        const ZMIN=.3,ZMAX=3,PXKM=(()=>{const a=[-28.03,153.40],b=[-28.03,153.46],[ax]=mapXY(a),[bx]=mapXY(b);return Math.abs(bx-ax)/100*MAP_W/kmBetween(a,b);})();
+        const mPaint=()=>{const bw=map.clientWidth||342,bh=map.clientHeight||262,zMin=Math.max(ZMIN,bw/MAP_W,bh/MAP_H);
+          const z=Math.max(zMin,map._z||1),p=map._o||[-18,96],cl=(v,a)=>Math.max(-a,Math.min(a,v));
+          const o=[cl(p[0],(MAP_W-bw/z)/2),cl(p[1],(MAP_H-bh/z)/2)];
+          map.querySelectorAll('.arring,.ardot').forEach(n=>n.style.translate=`${((o[0]-p[0])*z).toFixed(1)}px ${((o[1]-p[1])*z).toFixed(1)}px`);
+          img.style.translate='';img.style.transform=`translate(-50%,-50%) scale(${z.toFixed(3)}) translate(${o[0].toFixed(1)}px,${o[1].toFixed(1)}px)`;
+          if(map._km)ring.style.setProperty('--ar',Math.round(Math.min(2*map._km*PXKM*z,Math.min(bw,bh)-36))+'px');};
+        const mFit=km=>{map._km=km;const sz=Math.min(map.clientWidth||342,map.clientHeight||262)*.7;map._z=Math.max(ZMIN,Math.min(ZMAX,sz/(2*km*PXKM)));mPaint();};
+        const mCenter=ll=>{if(!ll)return;const [px,py]=mapXY(ll);map._o=[-(px-50)/100*MAP_W,-(py-50)/100*MAP_H];mPaint();};
         const count=()=>games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&inArea(g,t.name,t.km)).length;
-        const paintMap=()=>{const ll=PLACE_LL[t.name],on=onPic(ll);map.classList.toggle('off',!on);
-          if(on){const [px,py]=mapXY(ll),cl=(v,m)=>Math.max(-m,Math.min(m,v));
-            const ox=cl((50-px)/100*MAP_W,(MAP_W-(map.clientWidth||342))/2),oy=cl((50-py)/100*MAP_H,(MAP_H-(map.clientHeight||206))/2);
-            img.style.transform=`translate(-50%,-50%) translate(${ox.toFixed(0)}px,${oy.toFixed(0)}px)`;
-            img.style.translate='';
-            /* Near the picture's edge the map stops, so the pin moves off centre to stay on the right place (Joseph Spanti, 19 Dec 2026). */
-            const sx=ox-(50-px)/100*MAP_W,sy=oy-(50-py)/100*MAP_H;
-            map.querySelectorAll('.arring,.ardot').forEach(n=>n.style.translate=`${sx.toFixed(0)}px ${sy.toFixed(0)}px`);}};
-        const paint=()=>{t.km=AREA_KM[ri];{const s=$('arvRange');if(+s.value!==ri+1)s.value=ri+1;arSliderPaint(s,AREA_KM);}
-          ring.style.setProperty('--ar',(86+(190-86)*(ri/(AREA_KM.length-1))).toFixed(0)+'px');
+        const paintMap=()=>{const ll=PLACE_LL[t.name],on=onPic(ll);map.classList.toggle('off',!on);if(on){mCenter(ll);mFit(t.km);}};
+        const paint=fit=>{const ri=(+$('arvRange').value||1)-1;t.km=KM[ri];arSliderPaint($('arvRange'),KM);
+          if(fit)mFit(t.km);else{map._km=t.km;mPaint();}
           {const rd=$('arvRead'); if(rd)rd.textContent='Within '+t.km+' kilometres';}
           $('arvLabel').innerHTML=`Within <b>${t.km} km</b> of ${esc(t.name)}`;
           const n=count(),gc=onGcMap(PLACE_LL[t.name]);
           $('arvCount').innerHTML=n?`<b>${n} game${n>1?'s':''}</b> in this area`:gc?`No games within ${t.km} km. Try a bigger distance.`:`No games near ${esc(t.name)} yet. Try a bigger distance or another area.`;
-          $('arvCount').classList.toggle('none',!n);
-          $('arvGo').textContent=n?`Show ${n} game${n>1?'s':''}`:'Save location';};
-        const pick=(name,sub)=>{t.name=name;t.sub=sub;$('arvName').textContent=name;$('arvSub').textContent=sub;
-          $('arvSearch').classList.add('hidden');$('arvPick').classList.remove('hidden');$('arvQ').value='';$('arvList').classList.add('hidden');
-          haptic('tap');paintMap();paint();map.classList.remove('arpulse');void map.offsetWidth;map.classList.add('arpulse');$('arvChange').focus({preventScroll:true});};
-        map.addEventListener('armoved',e=>{t.name=e.detail.name;t.sub=e.detail.sub;$('arvName').textContent=t.name;$('arvSub').textContent=t.sub;paint();});
-        $('arvChange').onclick=()=>{$('arvPick').classList.add('hidden');$('arvSearch').classList.remove('hidden');suggest();$('arvQ').focus({preventScroll:true});};
-        $('arvLocate').onclick=()=>{pick('Burleigh Heads','Queensland 4220');toast('Using your approximate location.');};
-        const suggest=()=>{const q=$('arvQ').value.trim(),l=$('arvList');
-          const m=q?searchPlaces(q):POPULAR;
-          l.classList.remove('hidden');
-          l.innerHTML=(q?'':'<p class="arsughead">Popular</p>')+(m.length?m.map(x=>{const o=parse(x);return `<button type="button" class="row" role="option" data-arv="${esc(x)}"><div class="sicon">${PIN}</div><div class="main"><b>${esc(o.name)}</b><span>${esc(o.sub)}</span></div></button>`;}).join(''):'<p class="hint" style="padding:12px 16px;margin:0">No matches. Try a nearby suburb, city or postcode.</p>');
-          l.querySelectorAll('[data-arv]').forEach(b=>b.onclick=()=>{const o=parse(b.dataset.arv);pick(o.name,o.sub);});};
-        $('arvQ').oninput=suggest;$('arvQ').onfocus=suggest;
-        $('arvQ').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('arvSearch').classList.add('hidden');$('arvPick').classList.remove('hidden');$('arvChange').focus({preventScroll:true});}};
-        $('arvRange').addEventListener('input',e=>{ri=(+e.target.value||1)-1;paint();});
-        wireArZoom(map,AREA_KM.length,()=>ri,n=>{ri=n;paint();haptic('tap');},()=>$('arvLocate').click());
+          $('arvCount').classList.toggle('none',!n);};
+        const ST={'Queensland':'QLD','New South Wales':'NSW','Victoria':'VIC','Western Australia':'WA','South Australia':'SA','Tasmania':'TAS','Australian Capital Territory':'ACT','Northern Territory':'NT'};
+        const lab=()=>{const st=Object.keys(ST).find(k=>(t.sub||'').startsWith(k));return t.name+(st?' \u00b7 '+ST[st]:'');};
+        const inp=$('arvQ'),dd=$('arvDrop'),clr=$('arvClr');
+        const NAV='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg>';
+        let act=-1;
+        const close=()=>{dd.classList.add('hidden');dd.innerHTML='';inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');act=-1;inp.value=lab();clr.classList.remove('hidden');};
+        const pick=(name,sub)=>{t.name=name;t.sub=sub;haptic('tap');close();inp.blur();paintMap();paint();map.classList.remove('arpulse');void map.offsetWidth;map.classList.add('arpulse');};
+        const row=(x,i)=>{const r=x.match(/^(.*) (QLD|NSW|VIC|WA|SA|TAS|ACT|NT)((?: \d{4})?)$/);const nm=r?r[1]:x,tail=r?r[2]+r[3]:'';
+          return `<button type="button" class="r" role="option" id="arvo${i}" data-arv="${esc(x)}">${PIN}<span class="rt"><b>${esc(nm)}</b>${tail?` \u00b7 ${esc(tail)}`:''}</span></button>`;};
+        const suggest=()=>{const v=inp.value.trim(),q=v===lab()?'':v,r=(q?searchPlaces(q):POPULAR.filter(x=>parse(x).name!==t.name)).slice(0,q?6:4);
+          dd.innerHTML=(q?'':`<button type="button" class="r me" role="option" id="arvome" data-arvme="1">${NAV}Use my current location</button>`)+(r.length?r.map(row).join(''):'<p class="none">No matches. Try a nearby suburb, city or postcode.</p>');
+          dd.classList.remove('hidden');inp.setAttribute('aria-expanded','true');clr.classList.toggle('hidden',!inp.value);act=-1;};
+        dd.addEventListener('pointerdown',e=>e.preventDefault());
+        dd.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;if(b.dataset.arvme){pick('Burleigh Heads','Queensland 4220');toast('Using your approximate location.');return;}const o=parse(b.dataset.arv);pick(o.name,o.sub);});
+        inp.addEventListener('focus',()=>{suggest();requestAnimationFrame(()=>{if(document.activeElement===inp)inp.select();});});
+        inp.addEventListener('input',suggest);
+        inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)close();},120));
+        inp.addEventListener('keydown',e=>{const opts=[...dd.querySelectorAll('.r')];
+          if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();inp.blur();return;}
+          if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!opts.length)return;e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.classList.toggle('act',i===act));inp.setAttribute('aria-activedescendant',opts[act].id);opts[act].scrollIntoView({block:'nearest'});return;}
+          if(e.key==='Enter'){e.preventDefault();const o=opts[act>=0?act:(inp.value.trim()&&inp.value.trim()!==lab()?opts.findIndex(x=>!x.dataset.arvme):-1)];if(o)o.click();}});
+        clr.addEventListener('pointerdown',e=>e.preventDefault());
+        clr.onclick=()=>{inp.value='';inp.focus();suggest();};
+        $('arvPick').addEventListener('click',e=>{if(e.target!==inp&&!e.target.closest('.lclr'))inp.focus();});
+        inp.value=lab();
+        $('arvRange').addEventListener('input',()=>paint(true));
         $('arvGo').onclick=()=>{const n=count();me.area=t.name;me.areaSub=t.sub;me.radius=String(t.km);
           setAreaLabel(me.area);render();pop();
-          setTimeout(()=>toast(n?`Showing games within ${t.km} km of ${t.name}.`:`Area set to ${t.name}. No games there yet.`),120);};
+          setTimeout(()=>toast(n?`Showing games within ${t.km} km of ${t.name}.`:`Location set to ${t.name}. No games there yet.`),120);};
         requestAnimationFrame(()=>{paintMap();paint();});
       }};
   },
+
   share(v){
     const g=games.find(x=>x.id===v.id);if(!g)return gone();
     return {title:'Share game',html:`<p style="margin:0 0 12px"><b>${esc(g.title)}</b><br><span class="hint" style="margin:0">${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span></p>

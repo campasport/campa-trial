@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b232 · 24 Dec 2026
+
+- TRIAL: Settings, Location is now the same as MAIN: type the place with suggestions, a fixed map that fits the circle, a 5 to 100 km slider, the count, then Save location.
+
 ## trial-b231 · 24 Dec 2026
 
 - TRIAL: a long Manage game menu stops halfway through a row, fades at the bottom and shows an "N more" chip that scrolls down.
