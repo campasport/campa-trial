@@ -1714,7 +1714,7 @@ window.addEventListener("load", function () {
           await waitForSync();
           const { error } = await db.rpc("host_set_payid", { p_payid: val });
           if (error) throw error;
-          payid = null; hostAcct = { ...(hostAcct || {}), payid: val };
+          payid = null; hostAcct = { ...(hostAcct || {}), payid: val, payid_from_invite: false };
         }, el);
       } catch (e) { return word(e); }
       toast("PayID saved. Players paying by bank transfer will see it.");
@@ -2028,9 +2028,9 @@ window.addEventListener("load", function () {
     const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
     const role = (h) => h.is_creator ? "Made the game" : "Co-host";
     const pay = hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
-    /* Bank transfers use the main host's own PayID, else the Paid to's (25 Dec 2026), so warn only when neither has one. */
+    /* Bank transfers use the main host's own PayID, else a waiting host invite's, else the Paid to's (25 Dec 2026), so warn only when there is none. */
     const mainH = hostsList.find((h) => h.is_creator);
-    const noPayid = !!(pay && row && row.accepts_payid && !pay.has_payid && !(mainH && mainH.has_payid));
+    const noPayid = !!(pay && row && row.accepts_payid && !payid && !pay.has_payid && !(mainH && mainH.has_payid));
     const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
     const warn = !noPayid ? "" : pay.user_id === me
       ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
@@ -2131,6 +2131,7 @@ window.addEventListener("load", function () {
       html: `<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>
         <h2 class="sec">Your PayID</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
+        ${hostAcct && hostAcct.payid && hostAcct.payid_from_invite ? '<p class="hint" style="margin-top:8px">Added by Campa from your host invite. Check it and Edit it if it has changed.</p>' : ""}
         <p class="hint" style="margin-top:10px">Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.</p>`,
       after() {
         document.getElementById("gpPayid").onclick = () => setPayid(() => { if (stack.length && stack[stack.length - 1].type === "getpaid") route(); });

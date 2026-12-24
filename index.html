@@ -1501,7 +1501,8 @@ img.ph{transition:opacity .2s}
 .gthumb .gface .face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* Calendar: TEST ONLY and PREVIEW ONLY across the small photo too, as on Home, 1 on 1 round photos included (Joseph Spanti, 24 Dec 2026). */
 .gthumb.is-test::after,.gthumb.is-prev::after{content:"TEST\A ONLY";white-space:pre;position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;pointer-events:none;background:rgba(2,30,24,.55);border-radius:inherit;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;letter-spacing:.03em;font-size:11px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.gthumb.is-prev::after{content:"PREVIEW\A ONLY"}
+/* No words on the small square picture of a preview game: the Preview only tag beside it says it (Joseph Spanti, 25 Dec 2026). */
+.gthumb.is-prev::after{content:none;display:none}
 
 .bubble{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 .bubble.press{transform:scale(.97)}.bubble.flash{box-shadow:0 0 0 3px var(--green-300)}
@@ -5411,7 +5412,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612231700"></script>
-<script src="campa-live.js?v=202612231830"></script>
+<script src="campa-live.js?v=202612251300"></script>
 <script src="campa-photos.js?v=202612251300"></script>
 <script>
 const SPORT_ICON={

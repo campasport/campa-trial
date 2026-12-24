@@ -4,7 +4,17 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b246 · 25 Dec 2026
+
 - TRIAL: photo buttons open your phone's own photos, never Campa's pretend camera roll. The round photo's camera opens a Profile photo sheet (Choose a photo, Remove photo), then a round move and zoom, and it's saved to your account with Undo; the banner and sign-up's Add photo save too, and a live game's cover from the host's phone is saved (option B). Your photo shows wherever your name shows, to people signed in (option A). Needs "Campa TRIAL photos 25 Dec 2026.sql" (Supabase).
+
+## trial-b245 · 25 Dec 2026
+
+- Preview games' small square pictures (Calendar and lists) no longer have PREVIEW ONLY written across them; the Preview only tag beside them says it.
+
+## trial-b244 · 25 Dec 2026
+
+- TRIAL: a new host's PayID can be added with their invite (Supabase). Players see it straight away, and it moves onto the host's own account when they sign up; Get paid then says "Added by Campa from your host invite" until they save it. Cameron's PayID moved from the admin account onto his invites. The Hosts pop-up counts an invite's PayID. Organisers' questionnaire matches.
 
 ## trial-b243 · 25 Dec 2026
 
