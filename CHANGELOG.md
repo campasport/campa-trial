@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b252 · 25 Dec 2026
+
+- Venue page: the venue's logo sits inside the cover photo, bottom left, as in MAIN, instead of half over it.
+
 ## trial-b251 · 25 Dec 2026
 
 - Check in keeps one shape while hosts tick: the hint and the Rebuild button are there from the start (Rebuild greyed until enough are ticked), and a tick only changes its own row, so rows never jump and quick taps land on the right player.

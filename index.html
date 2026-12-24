@@ -32,17 +32,17 @@
 @font-face{font-family:"Inter";src:url("fonts/inter-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
 
 /* Venue page as a club (Joseph Spanti, 13 Dec 2026): cover photo across the top, the club's logo
-   half over it as a rounded square (people are round, clubs are square), then name, facts and booking. */
+   inside it as a rounded square (people are round, clubs are square), then name, facts and booking. */
 .vcover{position:relative;aspect-ratio:364/168;overflow:hidden;background:var(--bg-brand-secondary);display:flex;align-items:center;justify-content:center;color:var(--fg-brand)}
 .vcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vcover svg{width:56px;height:56px;stroke-width:1.5}
-.vlogo{position:relative;height:0;z-index:3}
-/* The venue square sits exactly half over the cover photo, like the group header (Joseph Spanti, 23 Dec 2026). */
-.vlogo .vbadge{position:absolute;left:0;top:-52px;width:72px;height:72px;border-radius:18px;overflow:hidden;background:var(--bg-brand-solid);box-shadow:0 0 0 3px var(--bg-primary),0 2px 10px rgba(2,30,24,.14);display:flex;align-items:center;justify-content:center}
-.vlogo .vbadge img{width:100%;height:100%;object-fit:cover;display:block}
-.vlogo .vbadge b{font-family:var(--display);font-size:var(--text-xl);color:var(--text-on-brand);letter-spacing:.02em}
+/* The venue's logo sits inside the cover photo, bottom left, as on MAIN's venue page (Joseph Spanti, 25 Dec 2026,
+   replaces the square half over the photo of 23 Dec). */
+.vplogo{position:absolute;left:12px;bottom:12px;z-index:3;width:52px;height:52px;border-radius:12px;border:2px solid var(--grey-200);background:var(--bg-brand-solid);box-shadow:0 1px 4px rgba(2,30,24,.22);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.vplogo img{width:100%;height:100%;object-fit:cover;display:block}
+.vplogo b{color:#fff;font:700 16px var(--display);font-variation-settings:'wdth' var(--wdth-title)}
 .vsum{margin:0 0 4px}
-.vsum .vtitle{margin:54px 0 6px!important;text-wrap:balance}
+.vsum .vtitle{margin:20px 0 6px!important;text-wrap:balance}
 .vsum .gline{text-wrap:balance}
 .vpage .pstats{margin:12px 0 4px}
 /* Venue page fact rows, as MAIN's: bold fact, grey line under it (audit F26, 25 Dec 2026). */
@@ -11081,8 +11081,7 @@ const VIEWS={
     const vhosts=new Set(vgs.flatMap(x=>[x.poster,...(x.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n)]).filter(n=>n&&n!=='You'));
     return {title:V.name,html:`
       <div class="vpage">
-      <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}</div>
-      <div class="vlogo"><span class="vbadge"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
+      <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}<span class="vplogo"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
       <div class="vsum">
         <h1 class="dtitle vtitle">${esc(V.name)}</h1>
         <p class="gline"><b>Venue</b> · ${esc(V.area)} · ${esc(V.sports.map(label).join(', '))}</p>
