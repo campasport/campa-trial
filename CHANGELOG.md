@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b212 · 24 Dec 2026
+
 - TRIAL: Manage game, Give someone credit opens a list of everyone in the game, A to Z, with search at 10 or more. Tapping a name opens Give [name] credit. Live and TEST games, from the dashed card and the three-dot menu.
 - BOTH: on the opening screen, Sport is better shared is as wide as the CAMPA wordmark at every screen size.
 - TRIAL: the host walkthrough starts on Home with the Wednesday TEST card lit, then opens inside the game for "Your first game is set up for you". Edit courts is now two steps that act it out on the real editor with a finger dot: tap a player, tap another and they swap, then press, drag onto someone and everyone moves along one. Each repeats while the step is open, and nothing is kept. The three-dots step opens the menu, so hosts see every action for the game in one list.
