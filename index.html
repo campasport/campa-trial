@@ -900,7 +900,10 @@ nav.tabs .ico{position:relative}
 .alertbar{position:sticky;z-index:6;display:flex;align-items:center;gap:12px;margin:-16px -16px 16px;padding:10px 8px 10px 16px;background:var(--grey-50);color:var(--text-primary);box-shadow:0 8px 12px -8px rgba(16,24,40,.16)}
 .alertbar .abico{width:32px;height:32px;border-radius:50%;background:var(--bg-brand-solid);color:var(--text-on-brand);display:flex;align-items:center;justify-content:center;flex:none}
 .alertbar .abico svg{width:18px;height:18px}
-.alertbar .abtx{flex:1;min-width:0;font-weight:600;font-size:var(--text-md,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertbar .abtx{flex:1;min-width:0;font-weight:600;font-size:var(--text-sm,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Smaller, like the message bar and the small Follow buttons: 14px label, 30px Turn on (Joseph Spanti, 24 Dec 2026). */
+.alertbar{padding-top:8px;padding-bottom:8px}
+.alertbar .btn{height:30px;min-height:30px;padding:0 12px;font-size:13px}
 .alertbar .cpx{flex:none;background:none;border:0;padding:8px;color:var(--text-secondary);cursor:pointer;border-radius:50%}
 #screen-game .detail-head:has(+ .alertbar){box-shadow:none}
 /* Cancelled: a soft red strip joined to the bottom of the top bar, like Test only, so it stays in
