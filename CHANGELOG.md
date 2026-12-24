@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the host walkthrough starts on Home with the Wednesday TEST card lit, then opens inside the game for "Your first game is set up for you". Edit courts is now two steps that act it out on the real editor with a finger dot: tap a player, tap another and they swap, then press, drag onto someone and everyone moves along one. Each repeats while the step is open, and nothing is kept.
+
 ## trial-b211 · 24 Dec 2026
 
 - BOTH: Manage game, Hosts is cleaner: Paid to on top with Edit and a warning when that host has no PayID, then the hosts with Remove in each row's three-dot menu, then Add a co-host: a search field with up to three of the game's players underneath in dotted rows, each with + Add, and typing searches everyone on Campa. In MAIN it's now its own page, as in TRIAL.
