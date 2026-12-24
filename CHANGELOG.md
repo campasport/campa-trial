@@ -4,6 +4,361 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b246 · 25 Dec 2026
+
+- TRIAL: photo buttons open your phone's own photos, never Campa's pretend camera roll. The round photo's camera opens a Profile photo sheet (Choose a photo, Remove photo), then a round move and zoom, and it's saved to your account with Undo; the banner and sign-up's Add photo save too, and a live game's cover from the host's phone is saved (option B). Your photo shows wherever your name shows, to people signed in (option A). Needs "Campa TRIAL photos 25 Dec 2026.sql" (Supabase).
+
+## trial-b245 · 25 Dec 2026
+
+- Preview games' small square pictures (Calendar and lists) no longer have PREVIEW ONLY written across them; the Preview only tag beside them says it.
+
+## trial-b244 · 25 Dec 2026
+
+- TRIAL: a new host's PayID can be added with their invite (Supabase). Players see it straight away, and it moves onto the host's own account when they sign up; Get paid then says "Added by Campa from your host invite" until they save it. Cameron's PayID moved from the admin account onto his invites. The Hosts pop-up counts an invite's PayID. Organisers' questionnaire matches.
+
+## trial-b243 · 25 Dec 2026
+
+- TRIAL: bank transfer names the game's main host ("Cameron ticks you off") and pays their own PayID, falling back to the Paid to's (Supabase). Hosts' Get paid shows only Your PayID; card set-up stays with Campa. The Hosts pop-up warns only when no PayID is set. Sandbox, walkthrough and the organisers' questionnaire match.
+
+## trial-b242 · 25 Dec 2026
+
+## trial-b241 · 25 Dec 2026
+
+- TRIAL: Get paid and Payments show what you get from each player, with one box for card, Apple Pay and Google Pay and one for PayID (option A).
+- The walkthrough's map is a picture that comes with the app, so it shows straight away, and hosts and players see the same map and pins.
+- The walkthrough's Calendar opens on a real game, never a Preview only night.
+- Pop-up messages at the top only move up when you swipe them, never sideways.
+
+## trial-b240 · 24 Dec 2026
+
+- TRIAL: bank transfer is back on the January games, straight to the host's PayID with no fee, while card, Apple Pay and Google Pay go through Campa. The sandbox and walkthrough match again (undoes trial-b238, Joseph).
+
+## trial-b239 · 24 Dec 2026
+
+- BOTH: Add a sport has "Not sure? Answer three questions" under the levels, the same three questions as sign-up. Use picks the level and fills "How long have you played?" from the first answer (option B).
+## trial-b238 · 24 Dec 2026
+
+- TRIAL: every payment goes through Campa. Bank transfer straight to the host is off on the January games (in Supabase, live straight away), and the sandbox and walkthrough now show Apple Pay or Google Pay and Card, with the service fee.
+
+## trial-b237 · 24 Dec 2026
+
+- Campa admin: Joseph can manage every TRIAL game without being shown as a host. His Manage game says "Campa admin · Hosts and players don't see you", and Settings has a Campa admin box to turn his alerts on or off for each game.
+- Admin alerts: copies of host alerts show which game and date they're about, and who they went to.
+- Hosted by: game pages show the real hosts, main host first. Until they sign up, Sundays read "Hosted by Cameron and James Deacon".
+
+## trial-b236 · 24 Dec 2026
+
+- Walkthrough: when a pop-up opens (Manage game, Payments and the rest), the highlight waits until it has slid up and then moves once, instead of chasing it, and its close button no longer shows a green focus ring.
+- Walkthrough: the Calendar step opens on the fullest week ahead (11 to 17 Jan) with its first game at the top, instead of an empty week.
+- Walkthrough: a lit Settings row has the same space above its top line as below its bottom line.
+- TEST games: a host who is signed in reads "Hosted by you" with their own photo, so Cameron no longer sees "Hosted by Cameron and you".
+## trial-b235 · 24 Dec 2026
+
+- Host walkthrough: in "Everything in the three dots", the finger taps the ⋮ button first, then the Manage game list opens, so it's clear where the list comes from.
+- Host walkthrough: the drag step is called "Or hold and drag a player" and says to press a player until they turn green, then drag.
+
+## trial-b234 · 24 Dec 2026
+
+- TRIAL: polls on the live games. Hosts get the dashed Add a poll card and Add a poll (or Edit poll) in the ⋮ menu, players with a spot vote, and it all saves in Supabase. The polls SQL was run on 24 Dec 2026.
+
+## trial-b233 · 24 Dec 2026
+
+- TRIAL: the sandbox's pay sheet matches the live one: express checkout, Card and Bank transfer, with the service fee.
+- TRIAL: Finish your profile in Settings shows a thin bar under the words instead of a ring.
+
+## trial-b232 · 24 Dec 2026
+
+- TRIAL: Settings, Location is now the same as MAIN: type the place with suggestions, a fixed map that fits the circle, a 5 to 100 km slider, the count, then Save location.
+
+## trial-b231 · 24 Dec 2026
+
+- TRIAL: a long Manage game menu stops halfway through a row, fades at the bottom and shows an "N more" chip that scrolls down.
+
+## trial-b230 · 24 Dec 2026
+
+- BOTH: accessibility (WCAG 2.2): the bottom bar reads out Alerts and Community; Calendar days and the chat button are read out with the words they show; unread dots, counts and the "needs you" dot are read out; the two urgent Alerts rows read out their title. Nothing looks different.
+
+## trial-b229 · 24 Dec 2026
+
+- BOTH: Ask Campa understands any mix you type, in the order you say it: level, women and men, mixed doubles, similar or mixed ages, regulars or newcomers with regulars, who lives near each other, friends and new faces.
+
+## trial-b228 · 24 Dec 2026
+
+- BOTH: stacked logo on the opening screen has the globe over the middle of the M, not the middle of the whole word.
+
+## trial-b227 · 24 Dec 2026
+
+- BOTH: the message bar (toast) is always 8px under the top bar, on every screen and over pop-ups, never under the Test only, Cancelled or Get game alerts strip.
+
+## trial-b226 · 24 Dec 2026
+
+- BOTH: Get game alerts is smaller: the label is 14px like the message bar, and Turn on is a 30px button like the small Follow buttons.
+- Calendar: preview nights say PREVIEW ONLY across their photo, as on Home, 1 on 1 round photos included. Hosts now see the TEST games in Calendar too, marked TEST ONLY; players never see them.
+- BOTH: 1 on 1 games show the person's round photo with a thin grey outline wherever a game has a small picture (Calendar, Previous games, Messages, Alerts), since they have no cover photo.
+- BOTH: in Edit courts, Ask Campa understands "women together, men together" (girls, boys, ladies, guys too) and "mixed doubles", using the gender people gave at sign-up, for that game's hosts only. The gender wording in Your profile and sign-up now says it also helps hosts arrange courts. Live games need "Campa TRIAL host court genders 24 Dec 2026.sql"; the TEST games work without it.
+- TRIAL: Settings, Your profile shows Add a sport, as in MAIN: every sport is a box, your sports first, light green with a tick. Signed in, each sport and level saves to your account, and saving Tennis also updates the level hosts sort courts by. Tennis can't be removed. Needs "Campa TRIAL your sports 24 Dec 2026.sql" run first.
+
+## trial-b225 · 24 Dec 2026
+
+- TRIAL: the old Note to the host card under Courts on live games is gone. Send note to host, in Let the host know, replaces it. Notes already saved still show to hosts.
+
+## trial-b224 · 24 Dec 2026
+
+- Cameron hosts both nights while James has a break: in the organiser questions, Cameron now also gets the Sunday test game and Sunday co-host questions.
+
+## trial-b223 · 24 Dec 2026
+
+- TRIAL: Manage game on the TEST games has a dashed Add a poll card until a poll is posted, and Add a poll (or Edit poll) in the ⋮ menu.
+
+## trial-b222 · 24 Dec 2026
+
+- A new host's first alerts fit them: the sign-up alert says "made you a host of" (titled You're a host), and the New game alert shows a host their own night, so Cameron sees Wednesday 13 Jan instead of Sunday. Players still see Sunday.
+
+## trial-b221 · 24 Dec 2026
+
+- Cameron's first live Wednesday is now Wed 13 Jan, after Sunday 10 Jan. Wed 6 is hidden (not deleted, and its weekly repeat is off), the preview nights move to the week of 11 to 15 Jan, and the Wednesday test game and its questionnaire picture say Wed 13 Jan.
+
+## trial-b220 · 24 Dec 2026
+
+- The host walkthrough now ends on Home at the top, like the player one: "You're all set" points at your real games, with the test games below for practice and the preview nights after them.
+
+## trial-b219 · 24 Dec 2026
+
+- TRIAL: the TEST games' Payments pop-up has Your PayID with Add or Edit, as live games do. Saving it changes your real PayID. Every game's Payments now says your PayID is the same for all your games.
+
+## trial-b218 · 24 Dec 2026
+
+- BOTH: in Edit courts, Sitting out ends with an empty dotted Drag here card the size of a player, so it's clear you can drop someone there.
+
+## trial-b217 · 24 Dec 2026
+
+- TRIAL: the walkthrough has its own Groups screen after Messages, with Social Tennis Gold Coast lit: open it for members, every night it runs and the group chat.
+
+## trial-b216 · 24 Dec 2026
+
+- BOTH: the court net line is dark green again, so it's clear which side of the court each player is on.
+
+## trial-b215 · 24 Dec 2026
+
+- BOTH: the court net line is white and a little thicker, matching the court lines, instead of mid green.
+
+## trial-b214 · 24 Dec 2026
+
+- BOTH: the net line down the middle of each court card is mid green instead of dark green, so the players stand out.
+
+## trial-b213 · 24 Dec 2026
+
+- TRIAL: in Your game, Let the host know starts with Send note to host, which opens a private message to the host, just the two of you.
+- BOTH: the Get game alerts bar's words are semibold instead of bold, so the Turn on button leads.
+
+## trial-b212 · 24 Dec 2026
+
+- TRIAL: Manage game, Give someone credit opens a list of everyone in the game, A to Z, with search at 10 or more. Tapping a name opens Give [name] credit. Live and TEST games, from the dashed card and the three-dot menu.
+- BOTH: on the opening screen, Sport is better shared is as wide as the CAMPA wordmark at every screen size.
+- TRIAL: the host walkthrough starts on Home with the Wednesday TEST card lit, then opens inside the game for "Your first game is set up for you". Edit courts is now two steps that act it out on the real editor with a finger dot: tap a player, tap another and they swap, then press, drag onto someone and everyone moves along one. Each repeats while the step is open, and nothing is kept. The three-dots step opens the menu, so hosts see every action for the game in one list.
+- TRIAL: in the host walkthrough, Get paid first shows its row in Settings, where hosts tap, then the Get paid screen. Walkthrough progress is a bar that fills, for players and hosts, instead of dots. A green button lit by the walkthrough (Map, Pay & play) shows a slightly darker green, so it looks tappable.
+- TRIAL: Manage game, Hosts comes up from the bottom like the other Manage rows, not as its own page. Edit on Paid to and each three-dot menu slide in with Back to Hosts.
+
+## trial-b211 · 24 Dec 2026
+
+- BOTH: Manage game, Hosts is cleaner: Paid to on top with Edit and a warning when that host has no PayID, then the hosts with Remove in each row's three-dot menu, then Add a co-host: a search field with up to three of the game's players underneath in dotted rows, each with + Add, and typing searches everyone on Campa. In MAIN it's now its own page, as in TRIAL.
+- BOTH: messages that pop up after an action (such as "Saved") stay at the top of the screen under the top bar, even with a pop-up open, instead of sitting inside the pop-up.
+- TRIAL: in Manage game, Players, the first tile says Going instead of In. It counts everyone with a spot (Paid plus To check), matching "24 of 24 going" on the game page.
+- TRIAL: on live games, hosts' See more box under Courts is now a Players by court row, in the same style as Manage game, with more room around the line above it. It opens a pop-up with each court's players: level, payment, any note, a Check in button that presses in (with Undo) and the three-dot menu, which has Remove from game.
+- TRIAL: the host walkthrough is longer. After the player steps, hosts get 13 steps on the host-only Wednesday TEST game, each showing the real screen: practice game, first game, Get paid, Manage game, checking transfers, payments and drop-outs, credit and co-host, courts by level, Edit courts, Court map, Share courts, the three dots and the game chat (with marked example messages). Hosts finish there instead of on Home; players are unchanged.
+
+## trial-b210 · 24 Dec 2026
+
+- BOTH: in the courts row, Check in replaces Post to chat. Hosts tick who has arrived, and Rebuild courts with who's here balances the courts by level from them; anyone not here sits out until they're ticked and the courts are rebuilt.
+- TRIAL: in Manage game, Players, Paid on a confirmed transfer is now a light green button with a tick, the same size as Confirm, so it's clear it can be tapped to undo. Confirm, Paid and the ⋮ menu's Mark as paid or not paid each offer Undo in the message for 5 seconds.
+
+## trial-b209 · 24 Dec 2026
+
+- BOTH: in Edit courts, a player turns light green as soon as you press it, stays green while you drag it, and fades back to white 0.2 seconds after it lands. Tapping one player then another to swap them works as before.
+
+## trial-b208 · 24 Dec 2026
+
+- TRIAL: Shan has a new, sharper profile photo and a banner of a player on a clay court.
+
+## trial-b207 · 24 Dec 2026
+
+- BOTH: small photo boxes (Calendar, lists, map cards, the pay sheet) load a 240px copy of the photo, about 25KB instead of 300KB, so they show straight away on a phone.
+- TRIAL: the walkthrough's drop-out step says what you paid comes back as Campa credit or a refund, whichever the host has set for that game.
+- TRIAL: a highlighted row in the walkthrough has the same space above its top line as below its bottom one.
+- TRIAL: the Friday Night Social Tennis preview at Miami is $15, not $12.
+
+## trial-b206 · 24 Dec 2026
+
+- TRIAL: in Manage game, Players, tap Paid on a PayID payment to mark it as not paid straight away. Rows stay in place, and in their tab, while the pop-up is open, so Confirm or Paid can be undone at once. They sort again when you close it.
+
+## trial-b205 · 24 Dec 2026
+
+- BOTH: the three circles under Collected in Manage game are the very light grey of the filled boxes, not a mid grey.
+
+## trial-b204 · 24 Dec 2026
+
+- TRIAL: the demo's pay screen shows Google Pay beside Apple Pay. The live app still shows only the phone's own wallet.
+- TRIAL: in the walkthrough, the Choose how to pay step is shorter and starts at the top of the pay screen, so all four ways to pay show under the card, even on a small phone.
+
+## trial-b203 · 24 Dec 2026
+
+- BOTH: in Manage game, the three circles under Collected (Spots left, To check, Waitlist) are light grey, so the green card leads.
+
+## trial-b202 · 24 Dec 2026
+
+- TRIAL: the walkthrough's pay screen picks Bank transfer, which has no service fee, so it shows the game price as the total. The Choose how to pay step says bank transfer has no fee.
+- TRIAL: the walkthrough's map step says the Map button shows the games as pins, instead of asking you to tap it.
+- TRIAL: the two trial-b201 changelog headings are now one.
+
+## trial-b201 · 24 Dec 2026
+
+- TRIAL: walkthrough wording. Community says People fills up once you join a game. Settings says Location, not area. The host step about posting a game now says Campa sets up the first game and hosts use Duplicate game after that. The three dots step points to Manage game for who has paid, instead of ticking off payments.
+- BOTH: Playtomic is gone everywhere: Linked ratings is UTR only.
+
+## trial-b200 · 24 Dec 2026
+
+- TRIAL: in the walkthrough, the Home tab and Pay & play highlights start at the bottom bar's top line instead of sitting above it.
+- TRIAL: the walkthrough's Open to join example has no price tag, because the price is on the card's bottom right now.
+- TRIAL: during the walkthrough only the card's buttons work. Tapping the highlighted item, such as Map, does nothing.
+- TRIAL: two links open the walkthrough straight away in the demo: ?demo&screen=tour (player) and ?demo&screen=tour-host (host).
+
+## trial-b199 · 24 Dec 2026
+
+- TRIAL: Your profile starts with your banner and round photo, each with a camera, as in MAIN, then your sports, then the rest. The separate Cover photo section is gone; the banner camera opens the same choices.
+
+## trial-b198 · 24 Dec 2026
+
+- TRIAL: on the map, preview games' cards say PREVIEW ONLY across the photo, the same way TEST ONLY games do and as they do on Home.
+
+- BOTH: on the 3D court map, "Clubhouse" now reads upright when the map zooms in to the entry, instead of looking squashed. It stays hidden on the zoomed-out venue view.
+
+## trial-b197 · 24 Dec 2026
+
+- BOTH: fields with an icon or a clear button inside only show the focus line and glow on the outer box, never on the text inside.
+
+## trial-b196 · 24 Dec 2026
+
+- Organiser questions: the bank account box no longer asks for an email. Joseph asks for it in the WhatsApp message instead.
+
+## trial-b195 · 24 Dec 2026
+
+- Organiser questions: the setup question now asks whose bank account the night's money goes into and the email they'll sign up with, in its own box. Get paid asks for PayID and card payments. Every question that sends hosts into the app has an apricot "Real, not a test" note to stay in their test game, because payments are live.
+
+## trial-b194 · 24 Dec 2026
+
+- BOTH: in Players, the Paid tag sits on the right where Confirm is, lined up with it. Not received stays as a tag after how they paid, because Confirm still shows.
+
+## trial-b193 · 24 Dec 2026
+
+- BOTH: in Players, Paid is a small green rectangle tag after how they paid, like Recommended in People. Not received is the same tag in apricot. MAIN's big Paid pill is gone (undo a transfer from the ⋮ menu).
+
+## trial-b192 · 24 Dec 2026
+
+- BOTH: Players pop-up: a little more room under the search bar. A player's ⋮ menu slides in from the right, and Back slides the list in from the left.
+- TRIAL: in Players, Waiting can be tapped and shows the waitlist in order (1st, 2nd, 3rd on the waitlist). In shows only people who are in.
+
+## trial-b191 · 24 Dec 2026
+
+- Card, Apple Pay and Google Pay now take real payments (Stripe live).
+
+## trial-b190 · 24 Dec 2026
+
+- BOTH: the game summary line keeps one swipeable line but goes back to space, dot, space between the parts instead of grey lines.
+- BOTH: Edit courts help text says what tap and drag do now: tap two to swap, drag onto someone to move everyone in between along one.
+
+## trial-b189 · 24 Dec 2026
+
+- BOTH: the line under a game's title (sport, vibe, level, spots) stays on one line you swipe across, like Hinge, with thin grey lines between the parts. It fades at the right only while there's more to see (audit F05, option B).
+
+## trial-b188 · 24 Dec 2026
+
+- TRIAL: hosts get the same 3D court map as players and MAIN, with the round's courts in green, instead of the flat map (audit F31). The host's courts hint now says players see "Courts coming soon".
+- BOTH: once the courts are shared, Share courts stays in the row as a pressed "Shared" button with a tick, instead of disappearing. Tapping it says to use Edit courts to share again. TRIAL: players read "Courts by level, shared by the host", as in MAIN.
+
+## trial-b187 · 24 Dec 2026
+
+- BOTH: courts have no outline when you're only looking; the green outline shows in Edit courts. Hosts see every court; players still see their own, then See more.
+- BOTH: in Edit courts, moved players' light green fades twice as fast.
+
+## trial-b186 · 24 Dec 2026
+
+- BOTH: "Edit photo" instead of "Change photo" (audit F32); a long PayID or email drops under its label on narrow screens (F33); the place you play from is called Location everywhere, as in the filter: Settings row, screen title, Edit location, Save location, Your profile and the sign-up step.
+- TRIAL: in the demo, Pay & play on the live Sunday and Wednesday games shows every way to pay (Apple Pay, Google Pay, card and PayID), as live does (audit F36).
+
+## trial-b185 · 24 Dec 2026
+
+- BOTH: Edit courts: players just swapped or moved flash light green, then fade back to white.
+- BOTH: map pins use the app's font (Inter) instead of Google's Roboto (audit F34).
+
+## trial-b184 · 23 Dec 2026
+
+- BOTH: Edit courts: tap a player and they turn light green, tap another and the two swap and both stay light green. Dragging a player onto someone now puts them in that spot and moves everyone in between along one, across each row and then down, instead of swapping the two.
+- TRIAL: in live games' Edit courts, the picked player and the two just swapped are light green.
+
+## trial-b183 · 23 Dec 2026
+
+- BOTH: design audit fixes Joseph answered on 23 Dec. Host instead of Organiser everywhere players read it; even space either side of the dot in "4 going · 8 spots left"; played games drop Full and the waitlist note; a host not playing a full game sees the Hosting bar, never Join waitlist; "Message all players" in every host menu; "Courts coming soon"; Hosting stats says your stats start after your first game; fee breakdowns show cents ($15.00); test games paid to Cameron and James; Get paid wording; long choices end in …; number boxes typed with no arrows; Social / Mixed / Competitive as a segmented control; distance 5 to 100 km; Your profile without Edit and Preview tabs; "Version 0.2"; sign-up code wording; terms point 2 reworded.
+
+## trial-b182 · 23 Dec 2026
+
+- BOTH: one focus style for every field you type in (form fields, code boxes, message boxes, search bars, the handle field and the New game title): a 2px green line with a soft green glow. Errors show the same in red.
+
+## trial-b181 · 23 Dec 2026
+
+- BOTH: Calendar days with no games show just the date, without "No games".
+- BOTH: game page maps use the same teardrop pin as the area maps.
+- BOTH: on sign-in and sign-up steps, Back and Continue ride on top of the iPhone keyboard.
+- BOTH: a search field at the top of a pop-up (Where is it?) no longer has its focus ring cut off.
+- TRIAL: live games' courts buttons are one row of round buttons (Edit courts, Court map, Share courts), like the TEST games; Rebuild by level shows below only after a host moves players.
+
+## trial-b180 · 23 Dec 2026
+
+- BOTH: a little more space between Collected and the amount in Manage game.
+
+## trial-b179 · 23 Dec 2026
+
+- BOTH: Manage game's three stats are centred, each with an icon on top, the number, then one line (Spots left, To check, Waitlist). To check's apricot dot sits on its icon.
+
+## trial-b178 · 23 Dec 2026
+
+- BOTH: with a pop-up open, messages like "Swapped You and Priya" show just under the pop-up's header, not partway down it.
+
+## trial-b177 · 23 Dec 2026
+
+- BOTH: Your game on a game page has a line and a "Your game" heading above the card, like Poll. The small title inside the card is gone.
+
+## trial-b176 · 23 Dec 2026
+- Manage game is simpler: the ring and the money, then three stats (Spots left, To check with an alert dot, Waitlist). The rows only say what these don't, with an apricot count when something needs you. Share game is a big button above Cancel this game. Message, Give credit and Confirm round buttons are gone: tapping Players opens the payments to check.
+- On a live game, hosts see the Courts box under Manage game, the same order as the TEST games.
+
+## trial-b175 · 23 Dec 2026
+- The Manage heading in Manage game uses the usual capital section label.
+- The Repeat every week switch shows on when it is on.
+- A player's pop-up opened from Players has a back button at the top left that returns to the list.
+
+## trial-b174 · 23 Dec 2026
+
+- BOTH: How the night runs drop-downs say "Golden point" and "15 minutes", so they fit on small phones in Safari. Things to know keeps the full wording.
+
+## trial-b173 · 23 Dec 2026
+- Manage game is a short, Wise-style summary: a card with players paid and money collected, round buttons for Message, Give credit and Confirm, a Manage list, and dashed cards for things not set up yet. Confirm opens every payment to check. The game menu lists the same parts.
+
+## trial-b172 · 23 Dec 2026
+- The court drawings in the courts box are a lighter green with a softer edge.
+
+## trial-b171 · 23 Dec 2026
+- The courts box on a game page is quiet grey instead of light green.
+
+## trial-b170 · 23 Dec 2026
+- The host's courts actions are one row of round buttons: Court map, Post to chat, and Share courts on the right.
+
+## trial-b169 · 23 Dec 2026
+- The venue logo square now sits exactly half over the cover photo, like the group header.
+
+## trial-b168 · 23 Dec 2026
+
+- TRIAL: Set a new password no longer gets stuck on "Use at least 8 characters" when the password is the one you already have. It now carries on.
+
 ## trial-b167 · 23 Dec 2026
 - Edit game on a live game opens the same page as New game, with Finishes, Level, Vibe and Cover. The group and venue stay fixed.
 

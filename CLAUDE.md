@@ -6,7 +6,7 @@ Rules for this app only. The shared rules are in `../CLAUDE.md`.
 - Live: https://app.campasport.com.au, served by GitHub Pages from `main` (root, CNAME file in the repo).
 - Sandbox (test site): https://campa-trial-dev.pages.dev shows the `dev` branch on sample data.
 - Back end: Supabase project campa-trial (ref pjpkhjuymcrnnnbaekot). The publishable key in `campa-config.js` is public by design. Secret keys never go in this repo.
-- Payments: Stripe through Supabase Edge Functions. Test mode until Joseph says live.
+- Payments: Stripe through Supabase Edge Functions. Live since trial-b191 (24 Dec 2026): real money, never test card or bank numbers.
 - Real players use this app. Test with the joseph+test accounts and Stripe test cards, never with real players' bookings.
 - Database changes go in a new dated migration file. Only one session at a time changes Supabase, and Joseph confirms each migration has run before a release that needs it.
 - Google Maps key is limited to campasport.com.au addresses, so local previews show the picture map.
@@ -32,6 +32,8 @@ Sign-in, payments and bookings:
 - From the first real game, only prepare them on their own branch and leave them for the Mac. If Joseph says it's urgent, they can go to the sandbox and then live without waiting for the Mac.
 - The sandbox runs on sample data, so it can't check real sign-in, payments or bookings. Say so.
 - Anything stored in Supabase (for example game names) needs a step Joseph runs himself. Write it out for him in the chat, and wait until he says it has run before going live. Never ask for passwords, secret keys or card details.
+
+Questionnaire (Joseph, 24 Dec 2026): `questions/` must match the app. If a change touches something it shows or names (the test game cards in `img/q`, Home's Live, Test and Preview games, Get started, Settings › Get paid, marking paid, building or sharing courts, the `?game=` links), update its pictures and words in the same change.
 
 Checking: keep it light. One quick look at what changed at 390x844 in Chrome, with the console checked for errors. Say Safari wasn't checked.
 

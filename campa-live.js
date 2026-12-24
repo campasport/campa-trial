@@ -79,6 +79,11 @@ window.addEventListener("load", function () {
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $500.",
     not_your_game: "Only the host can do that.",
+    poll_closed: "This poll has closed.",
+    poll_join_first: "Join the game to vote.",
+    poll_missing: "That poll has been removed.",
+    poll_question_missing: "Add a question.",
+    poll_options_count: "A poll needs 2 to 6 options.",
     not_unpaid: "That player has already paid, or isn't paying by PayID.",
     bad_policy: "Pick credit, refund or the player's choice.",
     too_few_spots: "There are more players in than that. Spots can't go below the number already in.",
@@ -108,9 +113,12 @@ window.addEventListener("load", function () {
     return WORDS[k || (/fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic")];
   };
 
+  let adminMe = null, adminFor = null;
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
-  let myCredit = 0, hostFirst = "the organiser", credList = [];   // credit (13 Dec 2026)
+  /* Polls on live games (Joseph, 24 Dec 2026). Off until the polls SQL has been run in Supabase. */
+  let pollsOn = false;
+  let myCredit = 0, hostFirst = "the host", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
   const inAll = {}; // everyone booked into each live game and its weekday, for the nights people play (23 Dec 2026)
@@ -150,15 +158,22 @@ window.addEventListener("load", function () {
     const { data } = await db.auth.getSession();
     who = data && data.session && data.session.user;
     if (!who) { const { data: u } = await db.auth.getUser(); who = u && u.user; }
+    /* Campa admin (Joseph Spanti, 24 Dec 2026, option A): asked once per account. An admin can manage every game
+       but is never shown as a host. */
+    if (who && adminFor !== who.id) {
+      const r = await db.rpc("campa_admin_me").then((x) => x, () => ({ error: true }));
+      if (!r.error) { adminFor = who.id; adminMe = r.data && r.data.admin ? r.data : null; window.campaAdmin = adminMe; drawAdminBox(); }
+    }
     return who;
   }
   async function fetchGame(gid, _again) {
-    const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR] = await Promise.all([
+    const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR, hbR] = await Promise.all([
       db.from("games").select("*").eq("id", gid).maybeSingle(),
       db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", gid).order("created_at"),
       db.rpc("game_host_list", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.rpc("my_game_credit", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: undefined })),
+      db.rpc("game_hosted_by", { p_game: gid }).then((r) => r, () => ({ data: null })),
     ]);
     if (ge || be || !g) return null;
     /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
@@ -178,16 +193,24 @@ window.addEventListener("load", function () {
       return fetchGame(gid, true);
     }
     const hl = (hlR && !hlR.error && hlR.data) || [];
-    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id);
+    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe;
     const payee = g.payee_id || g.host_id;
-    const [hpR, grR, plR, ntR, clR] = await Promise.all([
+    const [hpR, grR, plR, ntR, clR, gnR, poR] = await Promise.all([
       db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
       g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? Promise.resolve({ data: null }) : db.from("booking_notes").select("body").eq("game_id", gid).eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: null })),
       host ? db.rpc("host_credit_list").then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      /* Gender for Ask Campa's women together / mixed doubles, hosts only (Joseph Spanti, 24 Dec 2026). */
+      host ? db.rpc("host_game_genders", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      /* The poll. Errors (no polls tables yet) mean no polls on live games, so nothing breaks before the SQL is run. */
+      db.rpc("game_poll", { p_game: gid }).then((r) => r, () => ({ error: true })),
+      /* Profile photos of everyone in the game, and a cover from the host's phone (Joseph Spanti, 25 Dec 2026).
+         Never holds the game up more than 1.5 seconds, and does nothing before the photos SQL has run. */
+      window.CampaPhotos ? CampaPhotos.learn((bk || []).map((b) => ({ id: b.user_id, name: nameOf(b) }))
+        .concat(hl.map((x) => ({ id: x.user_id, name: nameOf({ user_id: x.user_id, profiles: x }) }))), [g.cover_photo]).catch(() => {}) : null,
     ]);
-    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data };
+    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true }, hb: hbR && !hbR.error && Array.isArray(hbR.data) ? hbR.data : null };
   }
   function applyGame(d) {
     const g = d.g;
@@ -195,6 +218,7 @@ window.addEventListener("load", function () {
     payeeId = d.payee;
     hostsList = d.hl;
     isHostLive = d.host;
+    if (typeof GENDER !== "undefined") (d.gn || []).forEach((r) => { if (r && r.user_id) GENDER[r.user_id] = r.gender === "woman" ? "w" : r.gender === "man" ? "m" : ""; });
     window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;
@@ -208,6 +232,7 @@ window.addEventListener("load", function () {
     const mine = list.find((b) => who && b.user_id === who.id);
     const wasHost = !!ag.liveHost;
     ag.liveHost = !!d.host; // kept per game, so a host still sees their own later games (21 Dec 2026)
+    if (wasHost !== ag.liveHost && typeof window.trialWelcome === "function") { try { window.trialWelcome(); } catch (e) {} } // a host's welcome alert shows their own night (24 Dec 2026)
     if (wasHost !== ag.liveHost && typeof renderNeedsYou === "function") { try { renderNeedsYou(); if (typeof updateNBadge === "function") updateNBadge(); } catch (e) {} } // host alerts are drawn before we know who hosts (21 Dec 2026)
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
@@ -228,6 +253,10 @@ window.addEventListener("load", function () {
         ag.photos = ps.length ? ps : null; ag.photo = null; ag.img = null;
       }
     }
+    /* A cover the host picked from their phone (Joseph Spanti, 25 Dec 2026). Shows in place of Campa's photos while it's set. */
+    ag._coverPath = g.cover_photo || null;
+    { const cu = g.cover_photo && window.CampaPhotos ? CampaPhotos.url(g.cover_photo) : null;
+      if (cu) { ag.photos = [{ src: cu }]; ag.photo = null; ag.img = null; ag._coverUrl = cu; } else ag._coverUrl = null; }
     /* The date and time come from the server, so a moved or repeated game shows its real day.
        The app's calendar counts days from this week's Monday (real date, 17 Dec 2026). */
     if (g.starts_at) {
@@ -250,8 +279,22 @@ window.addEventListener("load", function () {
     if (hp) hostFirst = safe(hp.first_name) || hostFirst;
     window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
     ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
+    /* Send note to host messages the host who made the game (24 Dec 2026). */
+    const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id);
+    /* Hosted by: the real hosts, main host first, never the Campa admin (24 Dec 2026). Until a host has signed up,
+       the names written into the app stay. A name the app knows ("Cameron", "James Deacon") keeps its photo. */
+    ag._admin = !!adminMe;
+    if (d.hb && d.hb.length) {
+      const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
+      const nm = (h) => { const f = safe(h.f), l = safe(h.l).slice(0, 1).toUpperCase(); const k = known.find((n) => { const [a, b] = n.split(" "); return a === f && (!b || !l || b[0] === l); }); return k || (l ? `${f} ${l}.` : f) || "Host"; };
+      const names = [...new Set(d.hb.map(nm))];
+      ag.poster = names[0]; ag.hosts = names.slice(1).map((n) => ({ n, st: "yes" }));
+    }
+    ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
+    pollsOn = !d.po.error;
+    ag.poll = pollsOn ? pollFrom(d.po.data) : null;
     if (isHostLive) { playerRows = d.pl || []; credList = d.cl || []; }
     else { myNote = d.nt ? d.nt.body : null; }
     /* Community › People: who is in this game, if it's yours (21 Dec 2026). */
@@ -529,9 +572,16 @@ window.addEventListener("load", function () {
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
   const settle = async () => { oldTo = loadNo; await refresh(true); };
+  /* Marking a transfer paid or not paid offers Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
+  async function markPaidUndo(id, to, name, el, quiet) {
+    const nm = String(name || "Their").replace(/\.$/, "");
+    const msg = quiet ? "Undone." : to ? `${nm}'s payment confirmed.` : `${nm} marked as not paid.`;
+    const ok = await act(() => db.rpc("host_mark_paid", { p_booking: id, p_paid: to }), msg, null, null, el);
+    if (ok && !quiet && typeof toastUndo === "function") toastUndo(msg, () => markPaidUndo(id, !to, name, null, true));
+  }
   async function act(call, msg, tone, label, el) {
-    try { await wait(label || "Saving", async () => { await waitForSync(); const { error } = await call(); if (error) throw error; await settle(); }, el); toast(msg, tone); }
-    catch (e) { toast(word(e), "warn"); }
+    try { await wait(label || "Saving", async () => { await waitForSync(); const { error } = await call(); if (error) throw error; await settle(); }, el); toast(msg, tone); return true; }
+    catch (e) { toast(word(e), "warn"); return false; }
   }
 
   /* The pay sheet: card through Stripe, or PayID. Uses the app's own sheet and styles. */
@@ -549,7 +599,9 @@ window.addEventListener("load", function () {
     /* The sheet draws straight away (Joseph, 15 Dec 2026): credit and the PayID are already
        loaded with the game, so nothing waits on the server here. */
     const price = row.price_cents, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot");
-    const org = hostFirst;
+    /* Bank transfer names the game's main host, as "Hosted by" does: the money goes to their PayID, and the Campa
+       admin is never shown to players (Joseph Spanti, 25 Dec 2026). */
+    const org = (g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst;
     const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
     if (row.accepts_card) loadStripe().catch(() => {});   // start early, so the card form is quicker (21 Dec 2026)
@@ -1014,6 +1066,54 @@ window.addEventListener("load", function () {
   const sameDraw = (a, b) => !!a && !!b && JSON.stringify([a.rounds, a.bench || []]) === JSON.stringify([b.rounds, b.bench || []]);
   const saveDraft = () => { try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {} };
   const agNow = () => games.find((x) => x.id === APP_ID);
+  /* The server's poll in the shape the game page draws: each option lists who picked it, "You" for your own pick.
+     When the host hides who voted, the other picks are blank stand-ins, so the totals still count right. */
+  function pollFrom(p) {
+    if (!p || !Array.isArray(p.options) || p.options.length < 2) return null;
+    const mine = new Set((p.mine || []).map(Number)), names = Array.isArray(p.names) ? p.names : null;
+    const opts = p.options.map((t, i) => {
+      const by = mine.has(i) ? ["You"] : [];
+      if (p.show && names) (names[i] || []).forEach((n) => by.push(safe(n) || "Player"));
+      else for (let k = by.length; k < (+(p.counts || [])[i] || 0); k++) by.push(`\u2063${i}.${k}`);
+      return { t: safe(t), by };
+    });
+    let closes = null;
+    if (p.closes_at) {
+      const c = new Date(p.closes_at), tz = { timeZone: "Australia/Brisbane" };
+      const wd = c.toLocaleDateString("en-AU", Object.assign({ weekday: "short" }, tz));
+      const hm = c.toLocaleTimeString("en-AU", Object.assign({ hour: "numeric", minute: "2-digit", hour12: true }, tz)).replace(/\s/g, "").toLowerCase();
+      closes = `${wd} ${hm}`;
+    }
+    return { q: safe(p.question), opts, multi: !!p.multi, show: !!p.show, closes, voters: +p.voters || 0, live: true };
+  }
+  /* 5:00pm Brisbane time (no daylight saving, so +10:00) the day before the game starts. */
+  function pollCloses() {
+    if (!row || !row.starts_at) return null;
+    const b = new Date(new Date(row.starts_at).getTime() + 10 * 36e5);
+    return new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() - 1, 7, 0)).toISOString();
+  }
+  L.pollLive = (g) => !!(g && g.id === APP_ID && loaded && pollsOn);
+  L.pollSave = async (g, f) => {
+    if (!L.pollLive(g)) return;
+    const ok = await act(() => db.rpc("host_set_poll", { p_game: GID, p_question: f.q, p_options: f.opts, p_multi: !!f.multi, p_show: !!f.show, p_closes: f.close ? pollCloses() : null }),
+      f.had ? "Poll updated." : "Poll posted. Players can vote on the game page.", undefined, f.had ? "Saving the poll" : "Posting the poll");
+    if (ok) closeShare();
+  };
+  L.pollRemove = (g) => { if (L.pollLive(g)) act(() => db.rpc("host_remove_poll", { p_game: GID }), "Poll removed.", undefined, "Removing the poll"); };
+  /* A vote shows straight away, then the server's answer replaces it. */
+  L.pollVote = async (g, i) => {
+    const P = g.poll; if (!P || !L.pollLive(g)) return;
+    const was = P.opts.some((o) => o.by.includes("You")), o = P.opts[i]; if (!o) return;
+    const had = o.by.includes("You");
+    if (!P.multi) P.opts.forEach((x) => { x.by = x.by.filter((n) => n !== "You"); });
+    if (had) o.by = o.by.filter((n) => n !== "You"); else o.by.unshift("You");
+    const now = P.opts.some((x) => x.by.includes("You")); P.voters += (now ? 1 : 0) - (was ? 1 : 0);
+    if (typeof haptic === "function") haptic("tap");
+    renderDetail();
+    try { await waitForSync(); const { error } = await db.rpc("vote_poll", { p_game: GID, p_option: i }); if (error) throw error; }
+    catch (e) { toast(word(e), "warn"); }
+    await settle();
+  };
   /* Courts open for the host by themselves once 4 are in, and the host's moves stay when someone joins or drops out
      (Joseph Spanti, 21 Dec 2026). `auto` marks a draft the host hasn't touched: that one is simply balanced again.
      Only runs on a list that has really loaded, so a dropped connection can never empty a host's courts. */
@@ -1055,6 +1155,8 @@ window.addEventListener("load", function () {
   const drawNow = () => isHostLive ? hostDraft() : (shared() ? row.court_draw : null);
   const changedSinceShare = () => shared() && !!courtDraft && !sameDraw(courtDraft, row.court_draw);
   let courtEditing = false, swapPick = null, seeRound = 0;
+  /* The two players just swapped stay light green until the next tap (Joseph Spanti, 23 Dec 2026). */
+  let swapLit = new Set();
   /* The app's own court map reads teamPlan; give it the draw in on-screen names. */
   function applyDraw(ag) {
     /* Never swap the courts out from under someone: the live game being edited, or a test game that's open. */
@@ -1070,7 +1172,7 @@ window.addEventListener("load", function () {
     const cs = (d.rounds[ri] || []), meId = who && who.id;
     /* Edit courts (MAIN 7.29): tap one player, then another in the same round, to swap them,
        including with someone sitting out. */
-    const pl = (id, ci, sd, k) => edit ? `<button type="button" class="lcpl${swapPick === `${ri}|${ci}|${sd}|${k}` ? " sel" : ""}" data-sw="${ri}|${ci}|${sd}|${k}">${esc(nmOf(id))}</button>` : esc(nmOf(id));
+    const pl = (id, ci, sd, k) => edit ? `<button type="button" class="lcpl${swapPick === `${ri}|${ci}|${sd}|${k}` ? " sel" : ""}${swapLit.has(`${ri}|${ci}|${sd}|${k}`) ? " lit" : ""}" data-sw="${ri}|${ci}|${sd}|${k}">${esc(nmOf(id))}</button>` : esc(nmOf(id));
     const side = (a, ci, sd) => (a || []).length ? (a || []).map((id, k) => pl(id, ci, sd, k)).join(edit ? "" : " & ") : "–";
     const bn = (d.bench || [])[ri] || [];
     return cs.map((c, ci) => {
@@ -1112,10 +1214,11 @@ window.addEventListener("load", function () {
     cs.forEach((c, ci) => {
       const body = `<div class="court${ci === myCi ? " mine" : ""}"><div class="courthd"><b>${esc(cname(ci))}${ci === myCi ? " · You" : ""}</b><span>Levels ${sum(c.A)} v ${sum(c.B)}</span></div>
         <div class="courtgrid">${CTL("tennis")}${side(c.A)}${side(c.B)}</div></div>`;
-      if (ci === myCi || (myCi < 0 && ci < (host ? 4 : 1))) lead += body; else more += body;
+      /* Hosts see every court (Joseph Spanti, 24 Dec 2026). Players see their own, or the first. */
+      if (host || ci === myCi || (myCi < 0 && ci < 1)) lead += body; else more += body;
     });
     h += lead;
-    if (more) { const n = cs.length - (host ? 4 : 1); const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
+    if (more) { const n = cs.length - 1; const w = n === 1 ? "court" : "courts"; h += `<details class="morecourts"><summary><span class="mcmore">See ${n} more ${w}</span><span class="mcless">Hide ${n} ${w}</span><svg class="i sm mcchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${more}</details>`; }
     const bn = (d.bench || [])[viewRound] || [];
     /* Nobody can move players here, so an empty bench isn't shown (Joseph, 18 Dec 2026). */
     if (bn.length) h += `<div class="bench"><p class="courtlab">Sitting out this round${bn.length > 1 ? ", in order" : ""}</p><div class="benchrow">${bn.length ? bn.map(chip).join("") : '<span class="benchnil">Everybody is on</span>'}</div></div>`;
@@ -1153,6 +1256,62 @@ window.addEventListener("load", function () {
     setTimeout(() => { try { renderDetail(); } catch (e) {} if (save) toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes to share." : "Saved. Share the courts when you're ready."); }, 380);
     return true;
   };
+  /* Hosts see Manage game first, then the Courts line and title with the courts box, the same order as the TEST games (Joseph Spanti, 23 Dec 2026). */
+  function courtsUnderManage() {
+    const lh = document.getElementById("liveHost"), lc = document.getElementById("liveCourts");
+    if (lh && lc && lh.parentNode === lc.parentNode && isHostLive) lh.after(lc);
+  }
+  /* Players by court (Joseph Spanti, 24 Dec 2026, option B): grouped by court for the round picked, then
+     Sitting out, then anyone going who isn't on the courts yet. Each row has the level, payment, any note,
+     a Check in button that presses in, and the three-dot menu (Remove from game is in there). */
+  function byCourtHTML() {
+    const ag = games.find((x) => x.id === APP_ID); if (ag) applyDraw(ag);
+    const d = !shared() && going().length < 4 ? null : drawNow();
+    const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
+    const rows = playerRows || [], byId = {}; rows.forEach((r) => byId[r.user_id] = r);
+    const hostIds = new Set([row.host_id, ...hostsList.map((x) => x.user_id)]);
+    const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
+    const TICK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id), host = hostIds.has(r.user_id);
+      const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID";
+      const pay = r.paid ? `Paid · ${m}` : host ? "Host" : r.pay_method === "payid" ? "To check · PayID" : `Paying · ${m}`;
+      const on = !!r.checked_in;
+      return hmPlayer({ st: "all", name: nm, open: host ? "" : `data-lckeb="${r.booking_id}"`, keb: !host,
+        face: `<span class="lhav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span>`,
+        sub: `${esc(lvName(r.tennis_level))} · <span class="nw">${pay}</span>`,
+        btn: `<button type="button" class="btn btn-sm hmok lcchk2${on ? " paidon" : ""}" data-lcchk="${r.booking_id}" data-to="${!on}" data-n="${esc(nm)}" aria-pressed="${on}" aria-label="${esc(nm)} ${on ? "is here. Tap to undo check-in" : "check in"}">${on ? TICK + "Here" : "Check in"}</button>`,
+        after: (host ? '<span class="lcgap" aria-hidden="true"></span>' : "") + (r.note ? `<p class="hmpnote">“${esc(r.note)}”</p>` : "") }); };
+    const box = (ids) => `<div class="hmbox hmlist">${ids.map(prow).join("")}</div>`;
+    let body = '<p class="hmlead">Level, payment, check-in and notes for each court. Only you and your co-hosts see this.</p>';
+    if (d && d.rounds.length) {
+      if (seeRound >= d.rounds.length) seeRound = 0;
+      const placed = new Set();
+      if (d.rounds.length > 1) body += `<div class="hmseg" role="group" aria-label="Round">${d.rounds.map((_, ri) => `<button type="button" data-seer="${ri}" aria-pressed="${ri === seeRound}">Round ${ri + 1}</button>`).join("")}</div>`;
+      (d.rounds[seeRound] || []).forEach((c, ci) => { const ids = [...(c.A || []), ...(c.B || [])]; ids.forEach((x) => placed.add(x));
+        body += `<h3 class="hmsec">Court ${ci + 1} · Round ${seeRound + 1}${rt(seeRound) ? " · " + esc(rt(seeRound)) : ""}</h3>` + box(ids); });
+      const bn = (d.bench || [])[seeRound] || []; bn.forEach((x) => placed.add(x));
+      if (bn.length) body += `<h3 class="hmsec">Sitting out</h3>` + box(bn);
+      const rest = rows.filter((r) => !placed.has(r.user_id)).map((r) => r.user_id);
+      if (rest.length) body += `<h3 class="hmsec">Not on the courts yet</h3><p class="hmlead">Joined after the courts were made.</p>` + box(rest);
+    } else body += rows.length ? box(rows.map((r) => r.user_id)) : '<p class="hmnone">Nobody is going yet.</p>';
+    return body;
+  }
+  /* Check in presses in, and the message offers Undo for 5 seconds (Undo rule, 24 Dec 2026). */
+  async function setHere(id, on, name, el, quiet) {
+    const msg = quiet ? "Undone." : on ? `${String(name || "They").replace(/\.$/, "")} checked in.` : "Check-in removed.";
+    const ok = await act(() => db.rpc("host_set_checked_in", { p_booking: id, p_on: on }), msg, undefined, "Saving", el);
+    if (ok && !quiet && typeof toastUndo === "function") toastUndo(msg, () => setHere(id, !on, name, null, true));
+  }
+  function openByCourt() {
+    const html = byCourtHTML(), cur = document.querySelector('#shareBody .hmsheet[data-hmk="bycourt"]');
+    if (cur && hmSheetOpen("bycourt") && cur.dataset.src === html) return;
+    hmSheet("bycourt", "Players by court", html, (root) => {
+      root.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; openByCourt(); });
+      root.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => setHere(x.dataset.lcchk, x.dataset.to === "true", x.dataset.n, x));
+      root.querySelectorAll("[data-lckeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => String(y.id) === x.dataset.lckeb)));
+    });
+    const n = document.querySelector('#shareBody .hmsheet[data-hmk="bycourt"]'); if (n) n.dataset.src = html;
+  }
   function courtsPanel() {
     const d0 = document.getElementById("detail"); if (!d0) return;
     const old = document.getElementById("liveCourts"); if (old) old.remove();
@@ -1166,12 +1325,12 @@ window.addEventListener("load", function () {
     const rt = (ri) => { try { return roundTime(ag, ri); } catch (e) { return ""; } };
     let h = `<div class="drule"></div><h2 class="dsec">Courts</h2>`;
     if (!isHostLive) {
-      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts not set yet</b><span>The host sets the courts once everyone’s in, close to game day. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
+      if (!sh) h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>Courts coming soon</b><span>The host is still setting the courts. You’ll get an alert with your court and who you’re playing with.</span></div></div>`;
       else {
         h += teamsBlock(d, ag, false);
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
       }
-      h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the organiser</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
+      /* The old Note to the host card is gone: Send note to host in Let the host know replaces it. Notes already saved still show to hosts (Joseph, 24 Dec 2026). */
     } else {
       const n = going().length, chg = changedSinceShare();
       const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
@@ -1181,44 +1340,30 @@ window.addEventListener("load", function () {
       if (d) h += teamsBlock(d, ag, true);
       else h += `<div class="lccard"><span class="lcic">${COURT}</span><div class="main"><b>No courts yet</b><span>${n >= 4 ? "This game is over." : `${n} of 4 players going. Courts show here once 4 are in, already sorted by level.`}</span></div></div>`;
       h += `<div class="lcbtns">`;
+      /* One row of round buttons, as on the TEST games: Edit courts, Court map, then Share on the right in the dark
+         circle until the courts are shared, and again when they change. Rebuild by level sits below only once the host
+         has moved someone (Joseph Spanti, 23 Dec 2026, option A). */
       if (d) {
-        if (!sh) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share courts</button>`;
-        else if (chg) h += `<button type="button" class="btn btn-primary btn-block" id="lcShare">Share changes</button>`;
-        h += `<div class="lcpair"><button type="button" class="btn btn-secondary" id="lcEdit">${SPARKI}Edit courts</button><button type="button" class="btn btn-secondary" id="lcMap">Court map</button></div><p class="lchint">Edit courts lets you ask Campa to rearrange them, or drag players to swap.</p>`;
-        if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild">Rebuild by level</button>`;
+        const ci = (p) => `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
+        const cb = (id, cls, p, label) => `<button type="button" class="cbb${cls}" id="${id}">${ci(p)}<span>${label}</span></button>`;
+        h += `<div class="cbrow">`
+          + cb("lcEdit", "", '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>', "Edit courts")
+          + cb("lcMap", "", '<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>', "Court map")
+          + (!sh || chg ? cb("lcShare", " pri", '<path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>', chg && sh ? "Share changes" : "Share courts") : cb("lcShared", " pri done", '<path d="M20 6 9 17l-5-5"/>', "Shared"))
+          + `</div>`;
+        if (!hasEnded(ag) && !sameDraw(d, buildDraw(false))) h += `<button type="button" class="btn btn-secondary btn-block" id="lcRebuild" style="margin-top:12px">Rebuild by level</button>`;
       }
       h += `</div>`;
-      /* See more (MAIN 7.31): grouped by court for the round picked, then Sitting out, then
-         anyone going who isn't in the courts yet. Payment pills and Check in. */
-      const rows = playerRows || [], byId = {}; rows.forEach((r) => byId[r.user_id] = r);
-      const hostIds = new Set(hostsList.map((x) => x.user_id));
-      const pill = (r) => {
-        const m = r.pay_method === "card" ? "Card" : r.pay_method === "credit" ? "Credit" : r.pay_method === "free" ? "Free" : "PayID";
-        if (r.paid) return `<span class="lcpill ok">Paid · ${m}</span>`;
-        if (hostIds.has(r.user_id)) return `<span class="lcpill grey">Host</span>`;
-        return `<span class="lcpill pend">Pending · ${m}</span>`;
-      };
-      const ini = (t) => esc(String(t || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "?");
-      const prow = (id) => { const r = byId[id]; if (!r) return ""; const nm = nmOf(id);
-        return `<div class="lcp"><span class="lcav">${ini(r.first_name ? r.first_name + (r.last_name || "") : nm)}</span><div class="main"><b>${esc(nm)}</b><span>${esc(lvName(r.tennis_level))}</span>${r.note ? `<span class="lcpnote">“${esc(r.note)}”</span>` : ""}${hostIds.has(r.user_id) || r.user_id === row.host_id ? "" : `<button type="button" class="lcrm" data-lcrm="${r.booking_id}" data-n="${esc(nm)}" data-paid="${!!r.paid}">Remove</button>`}</div><div class="lcpr">${pill(r)}<button type="button" class="lcchk${r.checked_in ? " on" : ""}" data-lcchk="${r.booking_id}" data-to="${!r.checked_in}" aria-pressed="${!!r.checked_in}">${r.checked_in ? "✓ Checked in" : "Check in"}</button></div></div>`; };
-      let body = "";
-      if (d && d.rounds.length) {
-        if (seeRound >= d.rounds.length) seeRound = 0;
-        const placed = new Set();
-        body += d.rounds.length > 1 ? `<div class="lcseg" role="group" aria-label="Round">${d.rounds.map((_, ri) => `<button type="button" data-seer="${ri}" aria-pressed="${ri === seeRound}">Round ${ri + 1}</button>`).join("")}</div>` : "";
-        (d.rounds[seeRound] || []).forEach((c, ci) => { const ids = [...(c.A || []), ...(c.B || [])]; ids.forEach((x) => placed.add(x));
-          body += `<p class="lcgh">Court ${ci + 1}<small>Round ${seeRound + 1}${rt(seeRound) ? " · " + rt(seeRound) : ""}</small></p>` + ids.map(prow).join(""); });
-        const bn = (d.bench || [])[seeRound] || []; bn.forEach((x) => placed.add(x));
-        if (bn.length) body += `<p class="lcgh">Sitting out</p>` + bn.map(prow).join("");
-        const rest = rows.filter((r) => !placed.has(r.user_id));
-        if (rest.length) body += `<p class="lcgh">Not on the courts yet<small>Joined after the courts were made</small></p>` + rest.map((r) => prow(r.user_id)).join("");
-      } else body += rows.length ? rows.map((r) => prow(r.user_id)).join("") : '<p class="lhempty">Nobody is going yet.</p>';
-      h += `<details class="lcmore" id="lcMore"${sessionStorage.getItem("lcMoreOpen") ? " open" : ""}><summary><span class="lcsum"><b>See more</b><small>Level, payment, check-in and notes. Only hosts see this.</small></span></summary>${body}</details>`;
+      /* Players by court (Joseph Spanti, 24 Dec 2026, option B, replaces the See more box): a Manage-style row
+         with no arrow that opens a pop-up, so the page stays short on a 92-player Sunday. */
+      h += hmW2Row("data-lcbyc", "users", "Players by court", "Level, payment, check-in and notes");
     }
     const sec = document.createElement("section"); sec.id = "liveCourts"; sec.innerHTML = h;
     const anchor = d0.querySelector("#seeAll") || d0.querySelector(".estate-row");
     if (anchor) anchor.after(sec); else d0.appendChild(sec);
+    courtsUnderManage();
     const $ = (id) => document.getElementById(id);
+    if ($("lcShared")) $("lcShared").onclick = () => { try { haptic("tap"); } catch (e) {} toast("Already shared. Change the courts with Edit courts to share again."); };
     if ($("lcMap")) $("lcMap").onclick = () => { applyDraw(ag); try { openCourtMap(ag, 0); } catch (e) { console.error(e); } };
     if ($("lcRebuild")) $("lcRebuild").onclick = () => { const was = JSON.stringify(courtDraft); courtDraft = Object.assign(buildDraw(false), { base: row.courts_shared_at || null, auto: !shared() }); saveDraft(); renderDetail();
       const gid = GID; toastUndo("Courts rebuilt by level.", () => { if (GID !== gid) return; courtDraft = JSON.parse(was); saveDraft(); renderDetail(); }); };
@@ -1254,28 +1399,19 @@ window.addEventListener("load", function () {
     if ($("lcEdit")) $("lcEdit").onclick = enterCourtEdit;
     sec.querySelectorAll("[data-lround]").forEach((x) => x.onclick = () => { viewRound = +x.dataset.lround; renderDetail(); });
     sec.querySelectorAll("[data-lmatch]").forEach((x) => x.onclick = () => { viewMatch = +x.dataset.lmatch; renderDetail(); });
-    if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
+    if ($("lcDone")) $("lcDone").onclick = () => { courtEditing = false; swapPick = null; swapLit = new Set(); renderDetail(); toast(changedSinceShare() ? "Saved. Players still see the old courts until you share the changes." : shared() ? "No changes." : "Saved. Share the courts when you're ready."); };
     sec.querySelectorAll("[data-sw]").forEach((x) => x.onclick = () => {
       const k = x.dataset.sw;
-      if (!swapPick) { swapPick = k; renderDetail(); return; }
+      if (!swapPick) { swapPick = k; swapLit = new Set(); renderDetail(); return; }
       if (swapPick === k) { swapPick = null; renderDetail(); return; }
+      if (swapPick.split("|")[0] === k.split("|")[0]) swapLit = new Set([swapPick, k]);
       swapPlayers(swapPick, k); swapPick = null; renderDetail();
+      /* Light green for a moment, then back to white (Joseph Spanti, 24 Dec 2026). */
+      if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 600); }
     });
-    sec.querySelectorAll("[data-seer]").forEach((x) => x.onclick = () => { seeRound = +x.dataset.seer; renderDetail(); });
-    if ($("lcNote")) $("lcNote").onclick = () => {
-      const t = prompt("Note to the organiser (only the hosts see it). Leave empty to remove it.", myNote || "");
-      if (t === null) return;
-      act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the organiser." : "Note removed.");
-    };
-    const more = $("lcMore"); if (more) more.ontoggle = () => { if (more.open) sessionStorage.setItem("lcMoreOpen", "1"); else sessionStorage.removeItem("lcMoreOpen"); };
-    /* Hosts can remove a player (Joseph, 15 Dec 2026): someone who joined and never paid, a
-       no-show, or anyone else. Paid players get it back as credit; the waitlist hears a spot opened. */
-    sec.querySelectorAll("[data-lcrm]").forEach((x) => x.onclick = () => {
-      const n = x.dataset.n, paid = x.dataset.paid === "true";
-      if (!confirm(`Remove ${n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`)) return;
-      act(() => db.rpc("host_remove_player", { p_booking: x.dataset.lcrm }), `${n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`);
-    });
-    sec.querySelectorAll("[data-lcchk]").forEach((x) => x.onclick = () => act(() => db.rpc("host_set_checked_in", { p_booking: x.dataset.lcchk, p_on: x.dataset.to === "true" }), x.dataset.to === "true" ? "Checked in." : "Check-in removed.", undefined, "Saving", x));
+    const byc = sec.querySelector("[data-lcbyc]"); if (byc) byc.onclick = openByCourt;
+    /* A Players by court pop-up that's open is redrawn with the new numbers, keeping the round and place. */
+    if (isHostLive && hmSheetOpen("bycourt")) openByCourt();
     /* Players get a notice the first time they see newly shared courts. */
     if (!isHostLive && sh) {
       const k = "campaCourtsSeen:" + GID;
@@ -1339,6 +1475,11 @@ window.addEventListener("load", function () {
        Within each, the order they joined (Joseph Spanti, 19 Dec 2026, TRIAL). */
     const payRank = (b) => b.paid ? 2 : b.pay_method === "payid" ? 0 : 1;
     const rows = going.slice().sort((a, b) => payRank(a) - payRank(b));
+    /* Players keeps each row in place while the pop-up is open, so Confirm and Paid can be undone straight away (Joseph Spanti, 24 Dec 2026). */
+    const stOf = (b) => b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
+    const heldRows = () => { if (typeof hmHold !== "function") return rows;
+      const h = hmHold("l" + GID, rows.map((b) => b.id), Object.fromEntries(rows.map((b) => [b.id, stOf(b)])));
+      return h.sort(rows, (b) => b.id).map((b) => Object.assign(b, { _fst: h.st(b.id) })); };
     const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
     const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
     const sec = document.createElement("section");
@@ -1366,70 +1507,105 @@ window.addEventListener("load", function () {
     const payee = hostsList.find((h) => h.is_payee);
     const hostsSub = hostsList.length > 1 ? `${hostsList.map(hName).join(", ")} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : "Just you. Add a co-host for when you're away.";
     const cardSub = ready ? "On · paid out Mondays" : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Being checked" : "Not set up";
-    sec.innerHTML = `<div class="drule"></div><h2 class="dsec lhtitle">Payments <small>Only you see this</small></h2>
-      <div class="lhbal">
-        <span class="lhlab">Collected for this game</span>
-        <b class="lhamt">${money(collected / 100)}</b>
-        <span class="lhmeta">${paidList.length} paid${toCheck ? ` · ${toCheck} to check` : ""} · ${left} spot${left === 1 ? "" : "s"} left</span>
-        <div class="lhbar" role="progressbar" aria-label="Players paid" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      </div>
-      <button type="button" class="lhset lhpayto" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${payee ? (payee.user_id === who.id ? "you" : esc(hName(payee))) : esc(hostFirst)}</b><span>Hosts and Paid to</span></div>${edBtn()}</button>
-      ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="lhq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
-      <div class="lhcard lhplist">
-        <div class="lhhead">Players · <span class="lhcount">${going.length}</span></div>
-        ${rows.length ? rows.map((b) => {
-          /* One row per player (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): name, then the amount in bold and how
-             they paid; on the right Confirm or a Paid tag with a tick, the same size; then a three-dot menu. */
+    /* The host area as a short summary (Joseph Spanti, 23 Dec 2026, option D): the money card, Message all players,
+       then one Settings-style box. Each row opens a pop-up with everything for that part; a player opens their own. */
+    const nm1 = (b) => String(b._n || "").replace(/\.$/, "");
+    const jobs = [];
+    refunds.forEach((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
+      jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
+        `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
+    const checking = going.filter((b) => !b.paid && b.pay_method === "payid");
+    if (checking.length) { const ns = checking.map(nm1), who2 = ns.length > 2 ? `${ns.slice(0, 2).join(", ")} and ${ns.length - 2} more` : ns.join(" and ");
+      jobs.push({ short: `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, html: hmJob(HM_I.bank, `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, `${esc(who2)} paid by PayID. Confirm once it's in your account.`,
+        `<button type="button" class="btn btn-secondary btn-sm" data-hmgo="check">Check</button>`) }); }
+    const waitN = list.filter((b) => b.status === "waitlist").length;
+    /* Needs you lists every job on its own row, refunds first, then each transfer to check (23 Dec 2026). */
+    const needRows = [
+      ...refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
+        return hmNeedRow("$", `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card" : "They asked. Send it, then mark it",
+          `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`); }),
+      ...checking.map((b) => hmNeedRow("$", `${esc(nm1(b))} paid ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)}`,
+        b.not_received_at ? `PayID · not received, spot released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)}` : "PayID · check it arrived",
+        `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>`)),
+    ];
+    const payTo = payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst;
+    const ways = [row.accepts_payid && "PayID", row.accepts_card && "card"].filter(Boolean).join(" and ") || "No way to pay chosen yet";
+    const polName = { credit: "They get Campa credit", refund: "They get a refund", choice: "Their choice of credit or a refund" }[row.dropout_policy];
+    const credTotal = credList.reduce((t, c) => t + (c.balance_cents || 0), 0);
+    const credSub = !credList.length ? "Nobody has credit to use" : credList.length === 1 ? `${esc(credList[0].first_name)} ${esc((credList[0].last_name || "").slice(0, 1))}. has ${money(credList[0].balance_cents / 100)} to use` : `${credList.length} players have ${money(credTotal / 100)} to use`;
+    const hNames = hostsList.map(hName), hostsLine = hNames.length > 1 ? hNames.slice(0, -1).join(", ") + " and " + hNames[hNames.length - 1] : "Just you";
+    /* Manage game as a Wise-style summary (Joseph Spanti, 23 Dec 2026, W2). Helpers are in index.html. */
+    const owed = going.reduce((t, b) => t + cash(b), 0), jobsN = refunds.length + checking.length;
+    const checkAmt = going.filter((b) => !b.paid && b.pay_method === "payid").reduce((t, b) => t + cash(b), 0);
+    const o = { got: collected / 100, owed: owed / 100, paid: paidList.length, inN: going.length, toCheck, checkAmt: checkAmt / 100, waitN, left, cap: row.capacity || 0, cancelled: row.cancelled };
+    /* V1 with H1 (Joseph Spanti, 23 Dec 2026): each row says only what the summary and stats don't, with an apricot count when it needs you. */
+    sec.innerHTML = `${hmW2Top(o)}
+      ${hmW2Row(`data-hm="players"${toCheck ? ' data-hmfil="check"' : ""}`, "users", "Players", hmPlayersSub(o), "", toCheck)}
+      ${hmW2Row('data-hm="pay"', "bank", "Payments", `${ways} · paid to ${esc(payTo)}`)}
+      ${hmW2Row(`data-hm="${refunds.length ? "todo" : "drop"}"`, "undo", "Drop-outs", `${polName || "Not chosen yet, they get credit"}${refunds.length ? ` · ${refunds.length} refund${refunds.length === 1 ? "" : "s"} to send` : `, up to ${row.credit_cutoff_hours || 24} hours before`}`, "", refunds.length)}
+      ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
+      ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
+      ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
+      ${credList.length ? "" : hmDash('data-hm="give"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
+      ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
+      ${pollsOn && !row.cancelled && !(agNow() || {}).poll ? hmDash('data-lhost="poll"', "poll", "Add a poll", "Ask players a quick question") : ""}
+      ${hmTail(o)}
+      ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
+    d.appendChild(sec);
+    courtsUnderManage();
+    /* The pop-ups. Each is drawn fresh from the latest data, so a refresh can redraw one that's open. */
+    const SHEETS = {
+      todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
+        : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
+      players: () => ["Players", `${hmTotals([[going.length, "Going", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
+        ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
+        ${rows.length ? `<div class="hmbox hmlist">${heldRows().map((b) => {
           const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
           const extra = b.credit_used_cents > 0 && b.pay_method !== "credit" ? ` · ${money(b.credit_used_cents / 100)} credit` : "";
-          const tag = b.pay_method === "payid"
-            ? (b.paid ? `<button type="button" class="lhbtn paid" data-lundo="${b.id}" aria-label="${esc(b._n)} paid. Tap to undo">${TK}Paid</button>`
-                      : `<button type="button" class="lhbtn conf" data-lmark="${b.id}" data-to="true">Confirm</button>`)
-            : b.paid ? `<span class="lhbtn paid">${TK}Paid</span>` : `<span class="lhbtn wait">Paying</span>`;
-          return `<div class="lhtx lhrow" data-q="${esc(String(b._n || "").toLowerCase())}"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span><b class="lhmoney">${money(row.price_cents / 100)}</b> · ${how}${extra}</span></div>
-            ${tag}${b.user_id === who.id ? "" : `<button type="button" class="lhkeb" data-lkeb="${b.id}" aria-label="More for ${esc(b._n)}">${I.kebab}</button>`}
-            ${b.not_received_at && !b.paid ? `<p class="lhnr">Not received. Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : ""}</div>`;
-        }).join("") : '<p class="lhempty">Nobody has joined yet. Payments will show here as players join.</p>'}
-        <p class="lhempty lhnone hidden">No player matches that.</p>
-      </div>
-      ${refunds.length ? `<div class="lhcard lhalert"><div class="lhhead">Refunds asked for</div>${refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0); return `<div class="lhtx"><span class="lhav">${ini(b._n)}</span><div class="main"><b>${esc(b._n)}</b><span>${b.pay_method === "card" ? "Goes back to their card" : "Send by bank transfer first"}</span></div><div class="lhright"><b>${money(amt / 100)}</b></div><button type="button" class="btn btn-primary lhmark" data-lrefund="${b.id}">${b.pay_method === "card" ? "Refund" : "Mark refunded"}</button></div>`; }).join("")}</div>` : ""}
-      ${credList.length ? `<div class="lhcard"><div class="lhhead">Campa credit</div>${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div>` : ""}
-      <div class="lhcard">
-        <div class="lhhead">Hosts and payments</div>
-        ${row.cancelled ? "" : `<button type="button" class="lhset" data-lhost="edit"><span class="lhic sm">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</span><div class="main"><b>Edit game</b><span>Name, time, spots, price and description</span></div></button>`}
+          const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
+          const word2 = !b.paid && b.pay_method === "payid" && b.not_received_at ? '<em class="ptag bad">Not received</em>' : "";
+          return hmPlayer({ st: b._fst || st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
+            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="btn btn-sm hmok paidon" data-lmark="${b.id}" data-to="false" aria-pressed="true" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">${typeof LH_TK === "string" ? LH_TK : ""}Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
+            after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
+        }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
+      credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
+        : hmCreditEmpty()],
+      pay: () => ["Payments", `<div class="hmbox">
+        <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${esc(payTo)}</b><span>Hosts and Paid to</span></div>${edBtn()}</button>
         <button type="button" class="lhset" data-lhost="card2"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>${cardSub}</span></div>${edBtn(cardSub === "Not set up" ? "Set up" : "Edit")}</button>
-        <button type="button" class="lhset" data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"><span class="lhic sm">${ico('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>')}</span><div class="main"><b>Repeat every week</b><span>${row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off. Turn on to run this game every week."}</span></div><span class="lsw" aria-hidden="true"><i></i></span></button>
-        <div class="lhset lhpol" role="group" aria-label="When someone drops out early enough"><span class="lhic sm">${I.refund}</span><div class="main"><b>When someone drops out</b><span>${row.dropout_policy ? "Early enough, before " + (row.credit_cutoff_hours || 24) + " hours" : "Not chosen yet. Until you choose, they get credit."}</span>
-          <div class="lhopts">${[["credit", "Credit"], ["refund", "Refund"], ["choice", "Their choice"]].map(([k, l]) => `<button type="button" class="lhopt" data-lpol="${k}" aria-pressed="${row.dropout_policy === k}">${l}</button>`).join("")}</div></div></div>
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
-      </div>
-      ${row.cancelled ? '<div class="lhcard"><p class="lhempty"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p></div>' : `<button type="button" class="lhcancel" data-lhost="cancel"><span class="lhic sm">${I.x}</span><div class="main"><b>Cancel this game</b><span>Everyone who paid gets it back as credit, or can ask you for a refund.</span></div></button>`}`;
-    d.appendChild(sec);
-    sec.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lmark, p_paid: x.dataset.to === "true" }), x.dataset.to === "true" ? "Marked paid." : "Unticked."));
-    sec.querySelectorAll("[data-lnr]").forEach((x) => x.onclick = () => {
-      const on = x.dataset.to === "true", b = list.find((y) => y.id === x.dataset.lnr), hrs = row.unpaid_hours || 24;
-      if (!on) return act(() => db.rpc("host_flag_not_received", { p_booking: x.dataset.lnr, p_on: false }), "Undone. They've been told their spot is safe.");
-      confirmBox("Payment not received?", `${esc(b ? b._n : "This player")} will be told you haven't received their ${money(row.price_cents / 100)}. If it still hasn't arrived in ${hrs} hours, their spot goes to the waitlist.`, "Send reminder",
-        () => act(() => db.rpc("host_flag_not_received", { p_booking: x.dataset.lnr, p_on: true }), `Reminder sent. Their spot is released in ${hrs} hours unless it arrives.`));
-    });
-    sec.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
-      const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
-      sec.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
-      act(() => db.rpc("host_set_dropout_policy", { p_game: GID, p_policy: k }), names[k]);
-    });
-    sec.querySelectorAll('[data-lhost="payid"],[data-lhost="payid2"]').forEach((x) => x.onclick = () => setPayid());
-    sec.querySelectorAll('[data-lhost="card"],[data-lhost="card2"]').forEach((x) => x.onclick = () => push({ type: "getpaid" }));
+        </div><p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
+      drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
+    };
+    /* Give someone credit: pick a player, then Give [name] credit (Joseph Spanti, 24 Dec 2026). */
+    const openGive = () => hmGivePick(going.filter((b) => !who || b.user_id !== who.id).map((b) => ({ id: b.user_id, name: b._n, face: `<span class="lhav">${ini(b._n)}</span>`,
+      sub: `${money(row.price_cents / 100)} · ${b.paid ? "Paid" : b.pay_method === "payid" ? "To check" : "Paying"}` })), (r) => giveCreditTo(r.id, r.name));
+    const openHost = (k, f) => { if (k === "give") return openGive(); const s = SHEETS[k]; if (!s) return; const [t, h] = s(); hmSheet(k, t, h, bind);
+      if (f) { const c = document.querySelector(`#shareBody [data-hmf="${f}"]`); if (c) c.click(); } };
+    L.hostOpen = openHost;
+    /* Everything here works the same on the page and in a pop-up. */
+    function bind(root) {
+      /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
+      root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => { const b = list.find((r) => String(r.id) === x.dataset.lmark); markPaidUndo(x.dataset.lmark, x.dataset.to === "true", b ? nm1(b) : "", x); });
+      root.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
+        const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
+        root.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
+        act(() => db.rpc("host_set_dropout_policy", { p_game: GID, p_policy: k }), names[k]);
+      });
+      root.querySelectorAll('[data-lhost="payid2"]').forEach((x) => x.onclick = () => { closeShare(); setPayid(); });
+      root.querySelectorAll('[data-lhost="card2"]').forEach((x) => x.onclick = () => { closeShare(); push({ type: "getpaid" }); });
+      root.querySelectorAll('[data-lhost="hosts"]').forEach((x) => x.onclick = () => openHostsSheet());
+      root.querySelectorAll("[data-lkeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => y.id === x.dataset.lkeb)));
+      root.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
+      root.querySelectorAll("[data-hmgo]").forEach((x) => x.onclick = () => openHost("players", x.dataset.hmgo));
+      root.querySelectorAll("[data-hmgive]").forEach((x) => x.onclick = openGive);
+    }
+    bind(sec);
+    sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm, x.dataset.hmfil));
+    hmShareBind(sec);
+    const ma = sec.querySelector('[data-lhost="msgall"]'); if (ma) ma.onclick = () => hmMessageAll(APP_ID);
+    const pl = sec.querySelector('[data-lhost="poll"]'); if (pl) pl.onclick = () => { const a = agNow(); if (a) openPollSheet(a); };
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
-    sec.querySelectorAll("[data-lundo]").forEach((x) => x.onclick = () => { const b = list.find((y) => y.id === x.dataset.lundo);
-      confirmBox(`Undo ${esc(b ? b._n : "this")} payment?`, "They go back to To check. Nothing is sent to them.", "Undo payment", () => act(() => db.rpc("host_mark_paid", { p_booking: x.dataset.lundo, p_paid: false }), "Unticked.")); });
-    sec.querySelectorAll("[data-lkeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => y.id === x.dataset.lkeb)));
-    const lq = sec.querySelector(".lhq");
-    if (lq) lq.oninput = () => { const t = lq.value.trim().toLowerCase(); let n = 0;
-      sec.querySelectorAll(".lhrow").forEach((r) => { const m = !t || r.dataset.q.includes(t); r.classList.toggle("hidden", !m); if (m) n++; });
-      sec.querySelector(".lhcount").textContent = t ? `${n} of ${going.length}` : String(going.length);
-      sec.querySelector(".lhnone").classList.toggle("hidden", n > 0); };
-    sec.querySelector('[data-lhost="hosts"]').onclick = () => push({ type: "hosts" });
-    const ed = sec.querySelector('[data-lhost="edit"]'); if (ed) ed.onclick = () => push({ type: "editgame" });
     const rp = sec.querySelector('[data-lhost="repeat"]');
     /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
        fades under a spinner until it's saved (Joseph, 15 Dec 2026). */
@@ -1441,7 +1617,10 @@ window.addEventListener("load", function () {
       try { await act(() => db.rpc("host_set_repeat", { p_game: GID, p_on: on }), on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off."); }
       finally { done(); if (rp.isConnected) rp.setAttribute("aria-checked", String(!!row.repeat_weekly)); }
     };
-    sec.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
+    /* A pop-up that's open is redrawn with the new numbers, keeping the host's filter, search and place. */
+    const open = document.querySelector("#shareBody .hmsheet");
+    if (open && hmSheetOpen(open.dataset.hmk) && SHEETS[open.dataset.hmk]) { const [t, h] = SHEETS[open.dataset.hmk]();
+      if (open.dataset.src !== h) { hmSheet(open.dataset.hmk, t, h, bind); const n = document.querySelector("#shareBody .hmsheet"); if (n) n.dataset.src = h; } }
   }
   /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
      the host's share comes back from the host's Stripe balance. PayID: the host sends it by
@@ -1470,11 +1649,13 @@ window.addEventListener("load", function () {
   /* The three-dot menu for one player (Joseph Spanti, 17 Dec 2026): every action that is about that player. */
   function playerMenu(b) {
     if (!b) return;
+    const back = hmBackHere((k, f) => k === "bycourt" ? openByCourt() : L.hostOpen && L.hostOpen(k, f));
     const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
     const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
     const amt = row.price_cents - (b.credit_used_cents || 0);
     const acts = [
+      b.pay_method === "payid" && !b.paid && b.status === "in" ? ["paid", "Mark as paid", "The transfer has arrived", ico('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>')] : null,
       dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
       b.user_id !== who.id ? ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')] : null,
       b.paid && !b.refunded_at && b.pay_method !== "credit" ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
@@ -1484,12 +1665,14 @@ window.addEventListener("load", function () {
       ["remove", "Remove from game", "Their spot goes to the waitlist", ico('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>'), 1],
     ].filter(Boolean);
     document.getElementById("shareTitle").textContent = b._n;
+    shareBackTo(back);
     document.getElementById("shareBody").innerHTML = `${payLine(money(row.price_cents / 100), how, st)}<div class="lhsheet">${acts.map((a) => `<button type="button" class="act${a[4] ? " red" : ""}" data-pa="${a[0]}"><span class="ic">${a[3]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join("")}</div>`;
     document.querySelectorAll("#shareBody [data-pa]").forEach((x) => x.onclick = () => { const a = x.dataset.pa; closeShare();
       if (a === "msg") { dmGame[b.user_id] = GID; openMsgPop("dm-" + b.user_id, b._n); }
+      else if (a === "paid") markPaidUndo(b.id, true, b._n);
       else if (a === "give") giveCreditTo(b.user_id, b._n);
       else if (a === "refund") doRefund(b);
-      else if (a === "unpaid") act(() => db.rpc("host_mark_paid", { p_booking: b.id, p_paid: false }), "Unticked.");
+      else if (a === "unpaid") markPaidUndo(b.id, false, b._n);
       else if (a === "nrundo") act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: false }), "Undone. They've been told their spot is safe.");
       else if (a === "nr") { const hrs = row.unpaid_hours || 24; confirmBox("Payment not received?", `${esc(b._n)} will be told you haven't received their ${money(row.price_cents / 100)}. If it still hasn't arrived in ${hrs} hours, their spot goes to the waitlist.`, "Send reminder",
           () => act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: true }), `Reminder sent. Their spot is released in ${hrs} hours unless it arrives.`)); }
@@ -1526,6 +1709,8 @@ window.addEventListener("load", function () {
       toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
     } catch (e) { toast(word(e), "warn"); }
   }
+  /* The TEST games' Payments edits the same PayID (Joseph Spanti, 24 Dec 2026). */
+  L.setPayid = (after) => setPayid(after);
   function setPayid(after) {
     payidSheet({ now: (hostAcct && hostAcct.payid) || "", save: async (val, el) => {
       try {
@@ -1533,7 +1718,7 @@ window.addEventListener("load", function () {
           await waitForSync();
           const { error } = await db.rpc("host_set_payid", { p_payid: val });
           if (error) throw error;
-          payid = null; hostAcct = { ...(hostAcct || {}), payid: val };
+          payid = null; hostAcct = { ...(hostAcct || {}), payid: val, payid_from_invite: false };
         }, el);
       } catch (e) { return word(e); }
       toast("PayID saved. Players paying by bank transfer will see it.");
@@ -1629,8 +1814,8 @@ window.addEventListener("load", function () {
   const origGetpaid = VIEWS.getpaid;
   /* Hosts (Joseph, 14 Dec 2026): co-hosts can manage players and payments, e.g. while the
      host is away, and any host can switch who players pay ("Paid to"). */
-  async function hostAct(call, msg) {
-    try { await wait("Saving", async () => { const { error } = await call(); if (error) throw error; await sync(); }); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
+  async function hostAct(call, msg, reopen) {
+    try { await wait("Saving", async () => { const { error } = await call(); if (error) throw error; await sync(); }); toast(msg); if (reopen) openHostsSheet(); else if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
     catch (e) { toast(word(e), "warn"); }
   }
   /* Edit game (Joseph, 17 Dec 2026): hosts change the name, day and time, spots, price and
@@ -1726,6 +1911,8 @@ window.addEventListener("load", function () {
   };
   /* Saving Edit game: the main fields, then How the night runs, then Finishes, level, vibe and cover. If the last
      step isn't in the database yet, everything else still saves and the host is told. */
+  /* Only Campa's own photos (img/ev) go in a game's details; the database refuses anything else. */
+  const campaOnly = (ps) => ps.filter((p) => /^img\/ev\//.test(noIll(p.src || ""))).map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
   function saveEdit(f, inNow, anyPaid) {
     const ag = egAg() || {};
     const moved = new Date(f.startsAt).getTime() !== new Date(row.starts_at).getTime();
@@ -1736,7 +1923,14 @@ window.addEventListener("load", function () {
     if (f.dur >= 15 && f.dur <= 720 && f.dur !== (ag.dur || 90)) det.dur = f.dur;
     if (f.level && f.level !== ag.level) det.level = String(f.level).slice(0, 60);
     if (/^[a-z]{2,20}$/.test(f.vibe || "") && f.vibe !== (typeof vibeOf === "function" ? vibeOf(ag) : ag.vibe)) det.vibe = f.vibe;
-    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    /* A cover from the host's phone goes in its own box (games.cover_photo, 25 Dec 2026); Campa's own photos stay in details. */
+    const ph0 = f.photos && f.photos[0];
+    let cover; // undefined: unchanged, null: take the phone cover off, object: a new phone photo
+    if (f.photos) {
+      if (ph0 && /^(data|blob):/.test(ph0.src || "")) cover = ph0;
+      else if (!(ph0 && ag._coverUrl && ph0.src === ag._coverUrl) && ag._coverPath) cover = null;
+      det.photos = campaOnly(f.photos);
+    }
     const go = async () => {
       const done = busy("Saving"); let later = false;
       try {
@@ -1746,6 +1940,7 @@ window.addEventListener("load", function () {
           const r3 = await db.rpc("host_set_details", { p_game: GID, p_details: det });
           if (r3.error) { if (r3.error.code === "PGRST202" || /host_set_details/.test(r3.error.message || "")) later = true; else throw r3.error; }
         }
+        if (cover !== undefined && window.CampaPhotos) { try { await CampaPhotos.saveCover(GID, cover); } catch (e) { later = true; } }
         await sync();
         toast(later ? "Saved. Finishes, level and cover will save soon: try again later." : moved ? "Saved. Everyone booked in has been told the new time." : "Saved.", later ? "warn" : undefined);
         if (stack.length && stack[stack.length - 1].type === "editgame") { stack.pop(); route(); }
@@ -1755,23 +1950,24 @@ window.addEventListener("load", function () {
     else go();
   }
   /* Manage game, from the three dots on a live game (Joseph Spanti, 22 Dec 2026, TRIAL): only for its hosts, and only
-     what really saves. Polls, guests, reminders, attendance and photos stay out until they do. */
+     what really saves. Guests, reminders, attendance and photos stay out until they do. Polls show once the polls SQL is in (24 Dec 2026). */
   L.hostMenu = (g) => {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
-    return [["share", "Share game"], on && ["edit", "Edit game"], ["msg", "Message players"], ["pay", "Payments"], ["players", "Player list"],
-      ["hosts", "Hosts and Paid to"], copiesOn && ["dup", "Duplicate game"], on && ["cancel", "Cancel game", true]].filter(Boolean);
+    /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
+    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn });
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
     if (k === "edit") push({ type: "editgame" });
-    else if (k === "hosts") push({ type: "hosts" });
+    else if (k === "hosts") openHostsSheet();
     else if (k === "cancel") cancelGame();
-    else if (k === "msg") { const gr = groups.find((x) => x.name === g.group); openSheet("game-" + g.id, gr && gr.member ? gr.name : null); }
-    else if (k === "pay" || k === "players") {
-      const el = document.querySelector(k === "pay" ? "#liveHost .lhtitle" : "#liveHost .lhplist"); if (!el) return;
-      el.style.scrollMarginTop = "72px"; el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    } else if (k === "dup") {
+    else if (k === "msg") hmMessageAll(APP_ID);
+    else if (k === "poll" && pollsOn) openPollSheet(g);
+    else if (k === "players" && L.hostOpen) L.hostOpen("players");
+    else if (k === "credit" && L.hostOpen) L.hostOpen("give");
+    else if (["pay", "drop"].includes(k) && L.hostOpen) L.hostOpen(k);
+    else if (k === "dup") {
       const names = hostsList.map((h) => h.user_id === who.id ? "You" : nameOf({ user_id: h.user_id, profiles: h })).sort((a, b) => (b === "You") - (a === "You"));
       push({ type: "create-game", dupOf: g.id, groupname: g.group, dKnow: knowOf(g),
         edit: Object.assign({}, g, { id: undefined, in: [], maybe: [], wait: [], hosts: undefined }),
@@ -1782,7 +1978,12 @@ window.addEventListener("load", function () {
   async function postCopy(src, hosts, f) {
     let nightLater = false;
     const det = { place: { name: f.place.name.slice(0, 120), street: f.place.street.slice(0, 120), area: f.place.area.slice(0, 120) }, level: f.level, vibe: f.vibe, dur: f.dur };
-    if (f.photos) det.photos = f.photos.map((p) => { const o = { src: noIll(p.src) }; if (+p.w > 0) { o.w = +p.w; o.px = +p.px || 0; o.py = +p.py || 0; } return o; });
+    if (f.photos) det.photos = campaOnly(f.photos);
+    /* The copy keeps a phone cover: a new one from this phone, or the same file if it's in this host's own folder (25 Dec 2026). */
+    const ph0 = f.photos && f.photos[0], srcAg = games.find((x) => x.id === APP_ID) || {};
+    const cover = ph0 && /^(data|blob):/.test(ph0.src || "") ? ph0
+      : ph0 && srcAg._coverUrl && ph0.src === srcAg._coverUrl && who && String(srcAg._coverPath || "").indexOf(who.id + "/") === 0 ? srcAg._coverPath : undefined;
+    let coverLater = false;
     try {
       const app = await wait("Posting your game", async () => {
         const { data, error } = await db.rpc("host_duplicate_game", { p_game: src.id, p_title: f.title, p_starts_at: f.startsAt, p_capacity: f.cap,
@@ -1792,6 +1993,12 @@ window.addEventListener("load", function () {
         const r = Array.isArray(data) ? data[0] : data;
         /* How the night runs goes on the new game in a second step. If it fails the game is still posted, and the host can set it in Edit game. */
         if (f.night) { const r2 = await db.rpc("host_set_night", { p_game: r.id, p_night: f.night }); if (!r2.error) r.details = Object.assign({}, r.details || {}, { night: f.night }); else nightLater = true; }
+        if (cover !== undefined && window.CampaPhotos) {
+          try {
+            if (typeof cover === "string") { const r4 = await db.rpc("host_set_cover", { p_game: r.id, p_path: cover }); if (r4.error) throw r4.error; }
+            else await CampaPhotos.saveCover(r.id, cover);
+          } catch (e) { coverLater = true; }
+        }
         const d = (await fetchGame(r.id).catch(() => null)) || { g: r, bk: [], hl: hosts, host: true, payee: r.payee_id || r.host_id };
         await waitForSync();
         addCopy(r); switchTo(r.app_no); applyGame(d);
@@ -1799,50 +2006,100 @@ window.addEventListener("load", function () {
       });
       renderHome(); try { renderPeople(); } catch (x) {}
       stack.pop(); push({ type: "game", id: app });
-      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : "Game posted. Share it to your group.", nightLater ? "warn" : undefined);
+      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : coverLater ? "Game posted. The cover from your phone didn't save: add it in Edit game." : "Game posted. Share it to your group.", nightLater || coverLater ? "warn" : undefined);
       setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
     } catch (e) { toast(word(e), "warn"); }
   }
-  VIEWS.hosts = function () {
+  /* Hosts, option A (Joseph Spanti, 24 Dec 2026, BOTH): two jobs, two sections. Paid to shows who players pay, with Edit
+     and a warning when they have no PayID; Hosts lists who can run the game, with Remove in each row's three-dot menu;
+     Add a co-host is the dashed card Manage game uses, and opens the search. */
+  /* Hosts comes up from the bottom like the other Manage rows, not as its own page (Joseph, 24 Dec 2026, BOTH).
+     Edit and the three-dot menus slide in, with Back to Hosts. */
+  function openHostsSheet(dir) {
+    const v = VIEWS.hosts({ sheet: true }), pop = document.getElementById("sharePop");
+    if (pop.classList.contains("hidden")) shareOpener = document.activeElement;
+    shareBackTo(null);
+    document.getElementById("shareTitle").textContent = "Hosts";
+    document.getElementById("shareBody").innerHTML = `<div class="lhosts" data-k="hosts">${v.html}</div>`;
+    document.getElementById("shareBg").classList.remove("hidden"); pop.classList.remove("hidden");
+    if (dir) shareSlide(dir);
+    v.after();
+  }
+  VIEWS.hosts = function (opts) {
+    const sh = !!(opts && opts.sheet);
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
-    const iAmCreator = row && row.host_id === me;
-    const rows = hostsList.map((h) => {
-      const sub = [h.is_creator ? "Made the game" : "Co-host", !h.has_payid && row.accepts_payid ? "No PayID yet" : ""].filter(Boolean).join(" · ");
-      const right = h.is_payee ? '<span class="lhpill ok">Paid to</span>' : "";
-      const btns = [
-        !h.is_payee ? `<button type="button" class="btn btn-secondary lhmark" data-payee="${h.user_id}">Make Paid to</button>` : "",
-        !h.is_creator ? `<button type="button" class="lhlink" data-rm="${h.user_id}">${h.user_id === me ? "Stop hosting" : "Remove"}</button>` : "",
-      ].join("");
-      return `<div class="lhtx"><span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(nm(h))}</b><span>${esc(sub)}</span></div>${right ? `<div class="lhright">${right}</div>` : ""}${btns ? `<div class="lhbtns">${btns}</div>` : ""}</div>`;
-    }).join("");
+    const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
+    const role = (h) => h.is_creator ? "Made the game" : "Co-host";
+    const pay = hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
+    /* Bank transfers use the main host's own PayID, else a waiting host invite's, else the Paid to's (25 Dec 2026), so warn only when there is none. */
+    const mainH = hostsList.find((h) => h.is_creator);
+    const noPayid = !!(pay && row && row.accepts_payid && !payid && !pay.has_payid && !(mainH && mainH.has_payid));
+    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
+    const warn = !noPayid ? "" : pay.user_id === me
+      ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
+      : `<div class="ptwarn">${LH_WARN}<span>${esc(nm(pay))} hasn't added a PayID yet, so players can't pay by bank transfer.</span></div>`;
+    const rows = hostsList.map((h) => `<div class="lhtx">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}</span></div>${!h.is_creator ? `<button type="button" class="lhkeb" data-hkeb="${h.user_id}" aria-haspopup="dialog" aria-label="More for ${esc(nm(h))}">${LH_I.kebab}</button>` : ""}</div>`).join("");
     return {
       title: "Hosts",
-      html: `<p class="gplead">Hosts can manage this game's players and payments, for example while you're away. Players pay the host marked <b>Paid to</b>.</p>
+      html: `<h2 class="sec" style="margin-top:0">Paid to</h2>
+        <div class="lhcard" style="margin-top:0">${payRow || skRows("Loading hosts", 1)}</div>${warn}
+        <h2 class="sec" style="margin-top:22px">Hosts</h2>
         <div class="lhcard" style="margin-top:0">${rows || skRows("Loading hosts", 2)}</div>
-        <h2 class="sec" style="margin-top:20px">Add a co-host</h2>
-        <label class="field"><span>Search by name</span><input id="hsQ" type="search" autocomplete="off" placeholder="e.g. Nicole" maxlength="40"></label>
-        <div id="hsRes"></div>
-        <p class="hint" style="margin-top:12px">They need to have signed up to Campa. Players who've already paid stay paid to whoever they paid, and hosts settle up between themselves.</p>`,
+        <h2 class="sec" style="margin-top:22px">Add a co-host</h2>
+        <label class="search" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="hsQ" type="search" autocomplete="off" placeholder="Search by name" aria-label="Search everyone on Campa by name" maxlength="40"></label>
+        <div id="hsRes"></div>`,
       after() {
-        document.querySelectorAll("[data-payee]").forEach((b) => b.onclick = () => {
-          const h = hostsList.find((x) => x.user_id === b.dataset.payee); if (!h) return;
-          if (!confirm(`Players who join from now will pay ${nm(h) === "You" ? "you" : nm(h)}${row.accepts_payid ? " by PayID" : ""}. Anyone who's already paid stays paid to who they paid. Go ahead?`)) return;
-          hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h)}.`);
-        });
-        document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => {
-          const h = hostsList.find((x) => x.user_id === b.dataset.rm); if (!h) return;
+        const ed = document.getElementById("ptEdit");
+        if (ed) ed.onclick = () => {
+          if (!sh) shareOpener = ed; document.getElementById("shareTitle").textContent = "Paid to";
+          document.getElementById("shareBody").innerHTML = `<p class="hint" style="margin:0 0 6px">Players who join from now pay this host. Anyone who's already paid stays paid to who they paid.</p>
+            <div class="lhcard ptpick" style="margin-top:0">${hostsList.map((h) => `<label class="lhset">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}${row.accepts_payid && !h.has_payid ? " · No PayID yet" : ""}</span></div><input type="radio" name="ptPick" value="${h.user_id}"${h === pay ? " checked" : ""} aria-label="Players pay ${esc(nm(h) === "You" ? "you" : nm(h))}"></label>`).join("")}</div>
+            <button type="button" class="btn btn-primary btn-block" id="ptSave" style="margin-top:16px">Save</button>`;
+          document.getElementById("ptSave").onclick = () => {
+            const v = (document.querySelector('[name="ptPick"]:checked') || {}).value; closeShare();
+            const h = hostsList.find((x) => x.user_id === v); if (!h || h === pay) { if (sh) openHostsSheet(-1); return; }
+            hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h).replace(/\.$/, "")}.`, sh);
+          };
+          document.getElementById("shareBg").classList.remove("hidden"); document.getElementById("sharePop").classList.remove("hidden");
+          if (sh) { shareBackTo(() => openHostsSheet()); shareSlide(1); }
+        };
+        const gp = document.getElementById("ptGetpaid"); if (gp) gp.onclick = () => { if (sh) closeShare(); push({ type: "getpaid" }); };
+        document.querySelectorAll("[data-hkeb]").forEach((k) => k.onclick = () => {
+          const h = hostsList.find((x) => x.user_id === k.dataset.hkeb); if (!h) return;
           const self = h.user_id === me;
-          if (!confirm(self ? `Stop hosting ${row.title}? You won't see its payments any more.` : `Remove ${nm(h)} as a co-host?${h.is_payee ? " Players will pay the person who made the game again." : ""}`)) return;
-          await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`);
-          if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+          personMenu(nm(h), [{ t: self ? "Stop hosting" : "Remove as co-host", s: self ? "You won't see this game's payments any more" : "They won't be able to manage this game", red: true,
+            ic: PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
+            go: () => confirmBox(self ? "Stop hosting?" : `Remove ${esc(nm(h))}?`, self ? `You won't see ${esc(row.title)}'s players or payments any more.` : `${esc(nm(h))} won't be able to manage ${esc(row.title)} any more.${h.is_payee ? " Players will pay the person who made the game again." : ""}`, self ? "Stop hosting" : "Remove", async () => {
+              await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`, sh && !self);
+              if (self && sh) route();
+              else if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+            }, true) }], sh ? shareOpener : k);
+          if (sh) { shareBackTo(() => openHostsSheet()); shareSlide(1); }
         });
+        /* Add a co-host (option B, Joseph 24 Dec 2026): a search field, then up to three of this
+           game's players in dotted rows with + Add. Typing searches everyone on Campa. */
         const q = document.getElementById("hsQ"), res = document.getElementById("hsRes");
+        const isHost = (u) => u === row.host_id || hostsList.some((h) => h.user_id === u);
+        const dot = (ppl, sub) => ppl.map((x) => `<div class="hsrow"><span class="lhav">${esc((x.f || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.n)}</b><span>${esc(sub)}</span></div><button type="button" class="btn btn-outline btn-sm hsadd" data-add="${x.id}" data-n="${esc(x.n)}" aria-label="Add ${esc(x.n)} as a co-host">+ Add</button></div>`).join("");
+        const wire = () => res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+          confirmBox(`Make ${esc(b.dataset.n)} a co-host?`, `They'll be able to manage ${esc(row.title)}'s players and payments.`, "Make co-host", () => {
+            q.value = "";
+            hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`, sh);
+          });
+        });
+        const sugg = () => {
+          const ppl = going().filter((b) => b.user_id && !isHost(b.user_id) && !(who && b.user_id === who.id)).slice(0, 3)
+            .map((b) => ({ id: b.user_id, f: (b.profiles || {}).first_name, n: nameOf(b) }));
+          res.innerHTML = ppl.length ? `<h3 class="hsl">Playing in this game</h3>${dot(ppl, "Playing")}` : '<p class="hint" style="margin-top:10px">Players in this game show here. Anyone else on Campa, search by name.</p>';
+          wire();
+        };
+        sugg();
         let tm = 0, seq = 0;
         q.oninput = () => {
           clearTimeout(tm);
           const v = q.value.trim();
-          if (v.length < 2) { seq++; res.innerHTML = ""; return; }
+          if (v.length < 2) { seq++; sugg(); return; }
           tm = setTimeout(async () => {
             const my = ++seq;
             res.innerHTML = skRows("Searching", 2);
@@ -1850,15 +2107,9 @@ window.addEventListener("load", function () {
             try { const q2 = await db.rpc("find_people", { p_query: v }); data = q2.data; bad = q2.error; } catch (e) { bad = e; }
             if (my !== seq) return;
             if (bad) { res.innerHTML = `<p class="hint">${esc(word(bad))}</p>`; return; }
-            const ppl = (data || []).filter((x) => !hostsList.some((h) => h.user_id === x.user_id));
-            res.innerHTML = ppl.length
-              ? `<div class="lhcard">${ppl.map((x) => `<button type="button" class="lhset" data-add="${x.user_id}" data-n="${esc(`${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim())}"><span class="lhav">${esc((x.first_name || "?").slice(0, 1).toUpperCase())}</span><div class="main"><b>${esc(x.first_name)} ${esc(x.last_initial ? x.last_initial + "." : "")}</b><span>Add as co-host</span></div><span class="lhplus" aria-hidden="true">+</span></button>`).join("")}</div>`
-              : '<p class="hint">No one found. Ask them to sign up first.</p>';
-            res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
-              if (!confirm(`Make ${b.dataset.n} a co-host of ${row.title}? They'll be able to manage its players and payments.`)) return;
-              q.value = ""; res.innerHTML = "";
-              hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
-            });
+            const ppl = (data || []).filter((x) => !isHost(x.user_id)).map((x) => ({ id: x.user_id, f: x.first_name, n: `${x.first_name} ${x.last_initial ? x.last_initial + "." : ""}`.trim() }));
+            res.innerHTML = ppl.length ? `<h3 class="hsl">On Campa</h3>${dot(ppl, "Add as co-host")}` : '<p class="hint" style="margin-top:10px">No one found. Ask them to sign up first.</p>';
+            wire();
           }, 250);
         };
       },
@@ -1877,13 +2128,24 @@ window.addEventListener("load", function () {
       : `<p class="gplead">Let players pay you by card, Apple Pay or Google Pay when they join. Money goes to your bank every Monday. Stripe, Campa's payment partner, checks your identity, as the law requires. About 5 minutes, all inside Campa.</p>
          <ul class="gptick">${[["Your legal name and date of birth", "As on your photo ID"], ["Your home address", ""], ["Your bank BSB and account number", "Where your payouts go"], ["Photo ID, only if Stripe asks", ""]].map(([a, b2]) => `<li>${TK}<span>${a}${b2 ? `<small>${b2}</small>` : ""}</span></li>`).join("")}</ul>
          <button type="button" class="btn btn-primary btn-block" id="gpSetup">${st === "started" ? "Carry on setting up" : "Set up card payments"}</button>`;
+    /* Hosts set up only their PayID: card, Apple Pay and Google Pay go through Campa, which pays hosts their share.
+       The card set-up stays for the Campa admin and anyone who has already started it (option B, Joseph Spanti, 25 Dec 2026). */
+    if (st === "none" && !adminMe) return {
+      title: "Get paid",
+      html: `<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>
+        <h2 class="sec">Your PayID</h2>
+        <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
+        ${hostAcct && hostAcct.payid && hostAcct.payid_from_invite ? '<p class="hint" style="margin-top:8px">Added by Campa from your host invite. Check it and Edit it if it has changed.</p>' : ""}
+        <p class="hint" style="margin-top:10px">Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.</p>`,
+      after() {
+        document.getElementById("gpPayid").onclick = () => setPayid(() => { if (stack.length && stack[stack.length - 1].type === "getpaid") route(); });
+      },
+    };
     return {
       title: "Get paid",
       html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
         ${st === "on" || st === "checking" ? `<h2 class="sec">Card payments</h2><div class="list">${rowsOn.map(([k, t, d]) => `<button type="button" class="row" data-gps="${k}"><div class="main"><b>${t}</b><span>${d}</span></div></button>`).join("")}</div>` : ""}
-        <h2 class="sec">What you get from a ${money(price / 100)} spot</h2>
-        <div class="feelines"><div><span>Your price</span><b>${money(price / 100)}</b></div><div><span>Service fee, paid by the player on top</span><b>+${money(svcFee(price) / 100)}</b></div><div><span>Player pays by card</span><b>${money((price + svcFee(price)) / 100)}</b></div><div class="t"><span>You get</span><b>${money(price / 100)}</b></div></div>
-        <p class="hint" style="margin-top:8px">The service fee covers Campa and the card costs, so you keep your full price. Players paying by PayID pay your price only, straight to you.</p>
+        ${payWays(price / 100)}
         <h2 class="sec">Bank transfer (PayID)</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
         <div class="gpsecure" style="margin-top:16px">${SHIELD}<span>Your bank and ID details go straight to Stripe. Campa never sees or stores them, and there's no separate Stripe login.</span></div>`,
@@ -1921,6 +2183,58 @@ window.addEventListener("load", function () {
       },
     };
   };
+  /* Campa admin (Joseph Spanti, 24 Dec 2026, option A). A host alert copied to the admin says which game it's about,
+     so the nights can be told apart, and who it went to. */
+  function adminLine(app, to) {
+    const g = app != null && games.find((x) => x.id === app);
+    const when = g && typeof dateLabel === "function" && Number.isInteger(g.week) ? dateLabel(g.week * 7 + g.day) : "";
+    return `<span class="nfor">${esc([g ? g.title : "", when].filter(Boolean).join(" · ") || "A TRIAL game")}<small> · for ${esc(safe(to))}</small></span>`;
+  }
+  /* Settings › Campa admin: only the admin sees it. Alerts on or off, and which games. */
+  const ADM_IC = '<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>';
+  const admGames = () => LIVE.map((e) => games.find((x) => x.id === e.app) && { gid: e.gid, g: games.find((x) => x.id === e.app) }).filter((x) => x && !x.g.cancelled);
+  function admSub() {
+    const m = (adminMe && adminMe.muted) || [], all = admGames(), on = all.filter((x) => !m.includes(x.gid)).length;
+    return on === all.length ? "All TRIAL games" : on ? `${on} of ${all.length} games` : "No games";
+  }
+  async function admSave(alerts, muted) {
+    const r = await db.rpc("campa_admin_set", { p_alerts: alerts, p_muted: muted }).then((x) => x, () => ({ error: true }));
+    if (r.error || !r.data) { toast("That didn't save. Check your connection and try again.", "warn"); return false; }
+    adminMe = r.data; window.campaAdmin = adminMe; return true;
+  }
+  function drawAdminBox() {
+    const tab = document.getElementById("tab-settings"), old = document.getElementById("adminSet");
+    if (!adminMe) { if (old) old.remove(); return; }
+    if (!tab) return;
+    const box = old || document.createElement("div");
+    box.id = "adminSet";
+    box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
+      <div class="toggle">${ADM_IC}<span>Admin alerts<small>Every host alert for every TRIAL game</small></span><button type="button" class="switch" role="switch" id="admAlerts" aria-label="Admin alerts" aria-checked="${adminMe.alerts !== false}"></button></div>
+      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Games<small id="admSub">${esc(admSub())}</small></span><button type="button" class="btn btn-secondary btn-sm" id="admGames">Edit</button></div>
+      <p class="admnote">Only you see this. Hosts and players never see you as a host.</p></div>`;
+    if (!old) { const first = tab.querySelector(".set-group"); if (first) first.parentNode.insertBefore(box, first); else tab.appendChild(box); }
+    const sw = box.querySelector("#admAlerts");
+    sw.onclick = async () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on));
+      if (!(await admSave(on, null))) sw.setAttribute("aria-checked", String(!on)); else toast(on ? "Admin alerts on" : "Admin alerts off"); };
+    box.querySelector("#admGames").onclick = openAdminGames;
+  }
+  function openAdminGames() {
+    const pop = document.getElementById("sharePop"); if (!pop) return;
+    if (pop.classList.contains("hidden")) shareOpener = document.activeElement;
+    shareBackTo(null);
+    const m = (adminMe && adminMe.muted) || [];
+    document.getElementById("shareTitle").textContent = "Admin alerts";
+    document.getElementById("shareBody").innerHTML = `<p class="admnote" style="margin:0 0 10px">Alerts come for the games switched on.</p><div class="set-group">${admGames().map(({ gid, g }) =>
+      `<div class="toggle"><span>${esc(g.title)}<small>${esc(typeof dateLabel === "function" && Number.isInteger(g.week) ? dateLabel(g.week * 7 + g.day) : "")}</small></span><button type="button" class="switch" role="switch" data-admg="${esc(gid)}" aria-label="${esc(g.title)}" aria-checked="${!m.includes(gid)}"></button></div>`).join("")}</div>`;
+    document.getElementById("shareBg").classList.remove("hidden"); pop.classList.remove("hidden");
+    document.querySelectorAll("#shareBody [data-admg]").forEach((sw) => { sw.onclick = async () => {
+      const on = sw.getAttribute("aria-checked") !== "true", cur = (adminMe && adminMe.muted) || [];
+      const next = on ? cur.filter((x) => x !== sw.dataset.admg) : [...new Set([...cur, sw.dataset.admg])];
+      sw.setAttribute("aria-checked", String(on));
+      if (!(await admSave(null, next))) sw.setAttribute("aria-checked", String(!on));
+      const sub = document.getElementById("admSub"); if (sub) sub.textContent = admSub();
+    }; });
+  }
   // Kept for older callers: opens Get paid.
   function openOnboarding() { closePay(); push({ type: "getpaid" }); }
 
@@ -2038,6 +2352,7 @@ window.addEventListener("load", function () {
       dmOwner = me; dmReady = true;
       const by = {};
       data.slice().reverse().forEach((m) => { const mine = m.sender_id === me, o = mine ? m.recipient_id : m.sender_id; (by[o] = by[o] || { rows: [], name: dmName(mine ? m.recipient : m.sender) }).rows.push(m); });
+      if (window.CampaPhotos) await CampaPhotos.learn(Object.keys(by).map((o) => ({ id: o, name: by[o].name })));
       const open = dmOpenKey(); let redraw = false;
       Object.keys(by).forEach((o) => {
         if (blockedBy.has(o)) { delete chats["dm-" + o]; return; }
@@ -2232,6 +2547,7 @@ window.addEventListener("load", function () {
     not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
     courts: "Courts are out", spot_filled: "Your spot was taken", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
+    host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "You're getting paid",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -2268,7 +2584,7 @@ window.addEventListener("load", function () {
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;

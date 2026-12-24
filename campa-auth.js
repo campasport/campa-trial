@@ -52,8 +52,10 @@
     if (!e) return "generic";
     const c = String(e.code || ""), m = String(e.message || "").toLowerCase();
     if (/invalid_credentials/.test(c) || /invalid login credentials/.test(m)) return "bad_login";
-    if (/weak_password/.test(c) || /password should be/.test(m)) return "weak_password";
+    /* Same password first: Supabase's "New password should be different from the old password" also contains
+       "password should be", so it was read as too short and the Set a new password screen got stuck (23 Dec 2026). */
     if (/same_password/.test(c) || /different from the old/.test(m)) return "same_password";
+    if (/weak_password/.test(c) || /password should be at least|password is known/.test(m)) return "weak_password";
     if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
     if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
     if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
@@ -117,6 +119,17 @@
       if (error) throw rpcErr(error);
       return data;
     },
+    /* Your sports and levels (Joseph Spanti, 24 Dec 2026). Needs "Campa TRIAL your sports 24 Dec 2026.sql". */
+    async mySports() {
+      const { data, error } = await db.rpc("my_sports");
+      if (error) throw rpcErr(error);
+      return data || {};
+    },
+    async setSport(sport, level, info) {
+      const { data, error } = await db.rpc("set_my_sport", { p_sport: sport, p_level: level, p_info: info || null });
+      if (error) throw rpcErr(error);
+      return data || {};
+    },
     async signOut() { await db.auth.signOut(); },
     /* Delete account (17 Dec 2026): removes the sign-in and everything tied to it. */
     async deleteAccount() {
@@ -155,9 +168,25 @@ function applyProfile(p) {
     const i = LEVELS.indexOf(p.tennis_level);
     if (i >= 0) me.levels = Object.assign({}, me.levels, { tennis: i + 1 });
   }
+  /* Other sports saved to the account come in after the profile (Joseph Spanti, 24 Dec 2026). */
+  /* Only once the database has my_sports does Add a sport save to the account; before, it stays on the phone as it always did. */
+  if (CampaAuth.live) CampaAuth.mySports().then((l) => { window.__campaSportsDB = true; applySports(l); }).catch(() => {});
   document.querySelectorAll('[data-view="profile"].avatar,[data-view="profile"] .avatar').forEach((i) => {
     const im = i.querySelector("img"); i.textContent = myIni(); if (im) i.appendChild(im);
   });
+}
+
+function applySports(list) {
+  if (!list || typeof list !== "object") return;
+  Object.entries(list).forEach(([k, v]) => {
+    if (!v || !(v.l >= 1 && v.l <= 5)) return;
+    const info = Object.assign({}, v.i || {});
+    if (/^c_/.test(k) && info.name && typeof addCustomSport === "function") addCustomSport(info.name);
+    delete info.name;
+    me.levels[k] = v.l; if (Object.keys(info).length) me.info[k] = info;
+  });
+  if (typeof syncMe === "function") syncMe();
+  if (typeof stack !== "undefined" && stack.length && stack[stack.length - 1].type === "profile" && typeof route === "function") route();
 }
 
 function obIntoApp(p, welcome) {
