@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b216 · 24 Dec 2026
+
+- BOTH: the court net line is dark green again, so it's clear which side of the court each player is on.
+
 ## trial-b215 · 24 Dec 2026
 
 - BOTH: the court net line is white and a little thicker, matching the court lines, instead of mid green.
