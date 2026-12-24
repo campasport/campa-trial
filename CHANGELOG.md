@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Host walkthrough: in "Everything in the three dots", the finger taps the ⋮ button first, then the Manage game list opens, so it's clear where the list comes from.
 - Host walkthrough: the drag step is called "Or hold and drag a player" and says to press a player until they turn green, then drag.
 ## trial-b234 · 24 Dec 2026
 
