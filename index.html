@@ -8018,13 +8018,17 @@ function openMsgHost(g){const h=(groups.find(x=>x.name===g.group)||{}).organiser
    The host writes the question and options. Players in the game vote on the game page;
    anyone else sees the results and is told to join to vote. */
 const X_I='<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-function pollHTML(g){const P=g.poll;if(!P)return '';const can=g.mine==='in'||isHost(g);const tot=new Set(P.opts.flatMap(o=>o.by)).size;
-  return `<h2 class="dsec">Poll</h2><div class="poll"><div class="pq"><b>${esc(P.q)}</b><small>From ${isHost(g)?'you':'the host'}${P.closes?' · Closes '+esc(P.closes):''}${can?(P.multi?' · Pick any':' · Tap to change your vote'):''}</small></div>
+/* Live games' hosts are marked liveHost rather than listed as hosts on the phone. */
+const pHost=g=>isHost(g)||!!g.liveHost;
+function pollHTML(g){const P=g.poll;if(!P)return '';const can=g.mine==='in'||pHost(g);const tot=P.live?P.voters:new Set(P.opts.flatMap(o=>o.by)).size;
+  return `<h2 class="dsec">Poll</h2><div class="poll"><div class="pq"><b>${esc(P.q)}</b><small>From ${pHost(g)?'you':'the host'}${P.closes?' · Closes '+esc(P.closes):''}${can?(P.multi?' · Pick any':' · Tap to change your vote'):''}</small></div>
   <div role="${P.multi?'group':'radiogroup'}" aria-label="${esc(P.q)}">${P.opts.map((o,i)=>{const on=o.by.includes('You'),pct=tot?Math.round(o.by.length/tot*100):0;
     return `<button type="button" class="popt${on?' on':''}" data-poll="${i}" role="${P.multi?'checkbox':'radio'}" aria-checked="${on}"${can?'':' aria-disabled="true"'}><span class="pfill" style="width:${pct}%"></span><span class="prd${P.multi?' sq':''}" aria-hidden="true"></span><span class="pt">${esc(o.t)}</span>${P.show&&o.by.length?`<span class="pav" aria-hidden="true">${o.by.slice(0,3).map(n=>`<span class="avatar">${ini(n)}${face(n)}</span>`).join('')}</span>`:''}<span class="pn">${o.by.length}<span class="sr-only"> vote${o.by.length===1?'':'s'}</span></span></button>`;}).join('')}</div>
-  <p class="hint pfoot">${tot} of ${g.in.length} voted.${P.show?' Everyone in the game can see who voted for what.':' Only the totals are shown.'}${can?'':' Join the game to vote.'}</p>
-  ${isHost(g)?`<div class="pacts"><button type="button" class="link" data-pollx="edit">Edit poll</button><button type="button" class="link" data-pollx="del">Remove poll</button></div>`:''}</div>`;}
-function votePoll(g,i){const P=g.poll;if(!P)return;const o=P.opts[i],had=o.by.includes('You');
+  <p class="hint pfoot">${tot} of ${Math.max(g.in.length,tot)} voted.${P.show?' Everyone in the game can see who voted for what.':' Only the totals are shown.'}${can?'':' Join the game to vote.'}</p>
+  ${pHost(g)?`<div class="pacts"><button type="button" class="link" data-pollx="edit">Edit poll</button><button type="button" class="link" data-pollx="del">Remove poll</button></div>`:''}</div>`;}
+/* Live games save polls and votes in Supabase (Joseph, 24 Dec 2026); sample and TEST games keep them on the phone. */
+const pollLive=g=>!!(window.CampaLive&&CampaLive.pollLive&&CampaLive.pollLive(g));
+function votePoll(g,i){const P=g.poll;if(!P)return;if(pollLive(g)){CampaLive.pollVote(g,i);return;}const o=P.opts[i],had=o.by.includes('You');
   if(!P.multi)P.opts.forEach(x=>x.by=x.by.filter(n=>n!=='You'));
   if(had)o.by=o.by.filter(n=>n!=='You');else o.by.push('You');haptic('tap');renderDetail();}
 function openPollSheet(g){shareOpener=document.activeElement;const P=g.poll;const opts=P?P.opts.map(o=>o.t):["Yes, I'm in",'Maybe',"Can't tonight"];
@@ -8044,6 +8048,7 @@ function openPollSheet(g){shareOpener=document.activeElement;const P=g.poll;cons
   document.getElementById('pPost').onclick=()=>{const q=document.getElementById('pQ').value.trim();const ts=[...box.querySelectorAll('[data-popt]')].map(x=>x.value.trim()).filter(Boolean);
     if(!q){toast('Add a question.');return;}if(ts.length<2){toast('Add at least 2 options.');return;}
     const on=id=>document.getElementById(id).getAttribute('aria-checked')==='true';const old=P?P.opts:[];
+    if(pollLive(g)){CampaLive.pollSave(g,{q,opts:ts,multi:on('pMulti'),show:on('pShow'),close:on('pClose'),had:!!P});return;}
     g.poll={q,opts:ts.map(t=>({t,by:((old.find(o=>o.t===t)||{}).by||[]).slice()})),multi:on('pMulti'),show:on('pShow'),closes:on('pClose')?`${DAYS[(g.day+6)%7]} 5:00pm`:null};
     ensureChat('game-'+g.id).msgs.push({who:'You',text:`Poll: ${q} Vote on the game page.`});
     closeShare();renderDetail();toast(P?'Poll updated.':'Poll posted. Players can vote on the game page.');};
@@ -8372,7 +8377,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Courts open for the host by themselves (Joseph Spanti, 21 Dec 2026), with Edit courts. */
   if(courtsOpen(g)&&document.getElementById('teams'))buildTeams();
   document.querySelectorAll('#detail [data-poll]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true'){toast('Join the game to vote.');return;}votePoll(g,+b.dataset.poll);});
-  document.querySelectorAll('#detail [data-pollx]').forEach(b=>b.onclick=()=>{if(b.dataset.pollx==='edit')openPollSheet(g);else confirmBox('Remove this poll?','The question and everyone\'s votes are deleted.','Remove poll',()=>{g.poll=null;renderDetail();toast('Poll removed.');},true);});
+  document.querySelectorAll('#detail [data-pollx]').forEach(b=>b.onclick=()=>{if(b.dataset.pollx==='edit')openPollSheet(g);else confirmBox('Remove this poll?','The question and everyone\'s votes are deleted.','Remove poll',()=>{if(pollLive(g)){CampaLive.pollRemove(g);return;}g.poll=null;renderDetail();toast('Poll removed.');},true);});
   const tdd=document.getElementById('teamsDD'); if(tdd) tdd.addEventListener('toggle',()=>{if(tdd.open)buildTeams();});
   document.querySelectorAll('[data-ot]').forEach(b=>b.addEventListener('click',()=>orgTool(g,b.dataset.ot)));
   const pi=document.getElementById('payInfo'); if(pi) pi.addEventListener('click',()=>openPay(g,'info'));

@@ -79,6 +79,11 @@ window.addEventListener("load", function () {
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $500.",
     not_your_game: "Only the host can do that.",
+    poll_closed: "This poll has closed.",
+    poll_join_first: "Join the game to vote.",
+    poll_missing: "That poll has been removed.",
+    poll_question_missing: "Add a question.",
+    poll_options_count: "A poll needs 2 to 6 options.",
     not_unpaid: "That player has already paid, or isn't paying by PayID.",
     bad_policy: "Pick credit, refund or the player's choice.",
     too_few_spots: "There are more players in than that. Spots can't go below the number already in.",
@@ -110,6 +115,8 @@ window.addEventListener("load", function () {
 
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
+  /* Polls on live games (Joseph, 24 Dec 2026). Off until the polls SQL has been run in Supabase. */
+  let pollsOn = false;
   let myCredit = 0, hostFirst = "the host", credList = [];   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
@@ -179,7 +186,7 @@ window.addEventListener("load", function () {
     const hl = (hlR && !hlR.error && hlR.data) || [];
     const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id);
     const payee = g.payee_id || g.host_id;
-    const [hpR, grR, plR, ntR, clR, gnR] = await Promise.all([
+    const [hpR, grR, plR, ntR, clR, gnR, poR] = await Promise.all([
       db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
       g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
@@ -187,8 +194,10 @@ window.addEventListener("load", function () {
       host ? db.rpc("host_credit_list").then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       /* Gender for Ask Campa's women together / mixed doubles, hosts only (Joseph Spanti, 24 Dec 2026). */
       host ? db.rpc("host_game_genders", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      /* The poll. Errors (no polls tables yet) mean no polls on live games, so nothing breaks before the SQL is run. */
+      db.rpc("game_poll", { p_game: gid }).then((r) => r, () => ({ error: true })),
     ]);
-    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data };
+    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true } };
   }
   function applyGame(d) {
     const g = d.g;
@@ -258,6 +267,8 @@ window.addEventListener("load", function () {
     ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
+    pollsOn = !d.po.error;
+    ag.poll = pollsOn ? pollFrom(d.po.data) : null;
     if (isHostLive) { playerRows = d.pl || []; credList = d.cl || []; }
     else { myNote = d.nt ? d.nt.body : null; }
     /* Community › People: who is in this game, if it's yours (21 Dec 2026). */
@@ -1024,6 +1035,54 @@ window.addEventListener("load", function () {
   const sameDraw = (a, b) => !!a && !!b && JSON.stringify([a.rounds, a.bench || []]) === JSON.stringify([b.rounds, b.bench || []]);
   const saveDraft = () => { try { localStorage.setItem(draftKey(), JSON.stringify(courtDraft)); } catch (e) {} };
   const agNow = () => games.find((x) => x.id === APP_ID);
+  /* The server's poll in the shape the game page draws: each option lists who picked it, "You" for your own pick.
+     When the host hides who voted, the other picks are blank stand-ins, so the totals still count right. */
+  function pollFrom(p) {
+    if (!p || !Array.isArray(p.options) || p.options.length < 2) return null;
+    const mine = new Set((p.mine || []).map(Number)), names = Array.isArray(p.names) ? p.names : null;
+    const opts = p.options.map((t, i) => {
+      const by = mine.has(i) ? ["You"] : [];
+      if (p.show && names) (names[i] || []).forEach((n) => by.push(safe(n) || "Player"));
+      else for (let k = by.length; k < (+(p.counts || [])[i] || 0); k++) by.push(`\u2063${i}.${k}`);
+      return { t: safe(t), by };
+    });
+    let closes = null;
+    if (p.closes_at) {
+      const c = new Date(p.closes_at), tz = { timeZone: "Australia/Brisbane" };
+      const wd = c.toLocaleDateString("en-AU", Object.assign({ weekday: "short" }, tz));
+      const hm = c.toLocaleTimeString("en-AU", Object.assign({ hour: "numeric", minute: "2-digit", hour12: true }, tz)).replace(/\s/g, "").toLowerCase();
+      closes = `${wd} ${hm}`;
+    }
+    return { q: safe(p.question), opts, multi: !!p.multi, show: !!p.show, closes, voters: +p.voters || 0, live: true };
+  }
+  /* 5:00pm Brisbane time (no daylight saving, so +10:00) the day before the game starts. */
+  function pollCloses() {
+    if (!row || !row.starts_at) return null;
+    const b = new Date(new Date(row.starts_at).getTime() + 10 * 36e5);
+    return new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() - 1, 7, 0)).toISOString();
+  }
+  L.pollLive = (g) => !!(g && g.id === APP_ID && loaded && pollsOn);
+  L.pollSave = async (g, f) => {
+    if (!L.pollLive(g)) return;
+    const ok = await act(() => db.rpc("host_set_poll", { p_game: GID, p_question: f.q, p_options: f.opts, p_multi: !!f.multi, p_show: !!f.show, p_closes: f.close ? pollCloses() : null }),
+      f.had ? "Poll updated." : "Poll posted. Players can vote on the game page.", undefined, f.had ? "Saving the poll" : "Posting the poll");
+    if (ok) closeShare();
+  };
+  L.pollRemove = (g) => { if (L.pollLive(g)) act(() => db.rpc("host_remove_poll", { p_game: GID }), "Poll removed.", undefined, "Removing the poll"); };
+  /* A vote shows straight away, then the server's answer replaces it. */
+  L.pollVote = async (g, i) => {
+    const P = g.poll; if (!P || !L.pollLive(g)) return;
+    const was = P.opts.some((o) => o.by.includes("You")), o = P.opts[i]; if (!o) return;
+    const had = o.by.includes("You");
+    if (!P.multi) P.opts.forEach((x) => { x.by = x.by.filter((n) => n !== "You"); });
+    if (had) o.by = o.by.filter((n) => n !== "You"); else o.by.unshift("You");
+    const now = P.opts.some((x) => x.by.includes("You")); P.voters += (now ? 1 : 0) - (was ? 1 : 0);
+    if (typeof haptic === "function") haptic("tap");
+    renderDetail();
+    try { await waitForSync(); const { error } = await db.rpc("vote_poll", { p_game: GID, p_option: i }); if (error) throw error; }
+    catch (e) { toast(word(e), "warn"); }
+    await settle();
+  };
   /* Courts open for the host by themselves once 4 are in, and the host's moves stay when someone joins or drops out
      (Joseph Spanti, 21 Dec 2026). `auto` marks a draft the host hasn't touched: that one is simply balanced again.
      Only runs on a list that has really loaded, so a dropped connection can never empty a host's courts. */
@@ -1458,6 +1517,7 @@ window.addEventListener("load", function () {
       ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
       ${credList.length ? "" : hmDash('data-hm="give"', "gift", "Give someone credit", "Nobody has Campa credit yet")}
       ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
+      ${pollsOn && !row.cancelled && !(agNow() || {}).poll ? hmDash('data-lhost="poll"', "poll", "Add a poll", "Ask players a quick question") : ""}
       ${hmTail(o)}
       ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
     d.appendChild(sec);
@@ -1513,6 +1573,7 @@ window.addEventListener("load", function () {
     sec.querySelectorAll("[data-hm]:not([data-lhost])").forEach((x) => x.onclick = () => openHost(x.dataset.hm, x.dataset.hmfil));
     hmShareBind(sec);
     const ma = sec.querySelector('[data-lhost="msgall"]'); if (ma) ma.onclick = () => hmMessageAll(APP_ID);
+    const pl = sec.querySelector('[data-lhost="poll"]'); if (pl) pl.onclick = () => { const a = agNow(); if (a) openPollSheet(a); };
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     const rp = sec.querySelector('[data-lhost="repeat"]');
     /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
@@ -1848,12 +1909,12 @@ window.addEventListener("load", function () {
     else go();
   }
   /* Manage game, from the three dots on a live game (Joseph Spanti, 22 Dec 2026, TRIAL): only for its hosts, and only
-     what really saves. Polls, guests, reminders, attendance and photos stay out until they do. */
+     what really saves. Guests, reminders, attendance and photos stay out until they do. Polls show once the polls SQL is in (24 Dec 2026). */
   L.hostMenu = (g) => {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
     /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
-    return HM_MENU({ cancelled: !on }, { dup: copiesOn });
+    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn });
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
@@ -1861,6 +1922,7 @@ window.addEventListener("load", function () {
     else if (k === "hosts") openHostsSheet();
     else if (k === "cancel") cancelGame();
     else if (k === "msg") hmMessageAll(APP_ID);
+    else if (k === "poll" && pollsOn) openPollSheet(g);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
     else if (k === "credit" && L.hostOpen) L.hostOpen("give");
     else if (["pay", "drop"].includes(k) && L.hostOpen) L.hostOpen(k);
