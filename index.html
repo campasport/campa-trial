@@ -9060,13 +9060,16 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   else if(k==='give'){hmGivePick([...m.check,...m.paid].filter(n=>n!=='You').map(n=>({name:n,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${m.paid.includes(n)?'Paid':'To check'}`})),
       r=>creditSheet({name:r.name,price:m.each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${String(r.name).replace(/\.$/,'')}. They'll get an alert.`),50);}}));return;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
-  else if(k==='pay'){t='Payments';h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>${m.venue?'PayID':'Card payments'}</b><span>${m.venue?'Players send it to your PayID':'On · paid out Mondays'}</span></div></div></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays.</p>`;}
+  /* Payments in the TEST games matches a live game's, with Your PayID and Edit. The PayID is the host's own, for all
+     their games, so editing it here is real, not test (Joseph Spanti, 24 Dec 2026). */
+  else if(k==='pay'){t='Payments';const pid=tourPayidNow();h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>Card payments</b><span>On · paid out Mondays</span></div></div><button type="button" class="lhset" data-hmpayid="1"><span class="lhic sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><div class="main"><b>Your PayID</b><span class="mono">${pid?esc(pid):'Not set'}</span></div>${edBtn(pid?'Edit':'Add')}</button></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
   else return;
   hmSheet(k,t,h,b=>{b.querySelectorAll('[data-markpaid]').forEach(x=>x.onclick=()=>hmDemoPaid(g,x.dataset.markpaid));
     b.querySelectorAll('[data-unmark]').forEach(x=>x.onclick=()=>hmDemoUnmark(g,x.dataset.unmark));
     b.querySelectorAll('[data-hmgo]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'players',x.dataset.hmgo));
     b.querySelectorAll('[data-hmgive]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'give'));
+    b.querySelectorAll('[data-hmpayid]').forEach(x=>x.onclick=()=>{closeShare();setTimeout(()=>hmEditPayid(g),280);});
     b.querySelectorAll('[data-hmpol]').forEach(x=>x.onclick=()=>{g._pol=x.dataset.hmpol;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});});
   if(f){const c=document.querySelector(`#shareBody [data-hmf="${f}"]`);if(c)c.click();}}
 /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
@@ -9140,6 +9143,10 @@ function hmGivePick(rows,onPick){rows=rows.slice().sort((a,b)=>String(a.name).lo
     ${rows.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${rows.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
     ${rows.length?`<div class="hmbox hmlist">${rows.map((r,i)=>hmPlayer({st:'all',name:r.name,open:`data-gpk="${i}"`,face:r.face,sub:r.sub})).join('')}</div><p class="hmnone hidden">No one matches.</p>`:'<p class="hmnone">Nobody is in this game yet.</p>'}`;
   hmSheet('give','Give credit',h,b=>b.querySelectorAll('[data-gpk]').forEach(x=>x.onclick=()=>{const r=rows[+x.dataset.gpk];closeShare();setTimeout(()=>onPick(r),280);}));}
+/* The host's PayID: the live one when signed in, else the demo's Get paid one. */
+function tourPayidNow(){const lp=window.LIVE_PAYOUT||{};return lp.payid||(wallet.gp.payid&&wallet.gp.payid.value)||'';}
+function hmEditPayid(g){const L=window.CampaLive||{};if(window.__campaLiveOn&&typeof L.setPayid==='function'){L.setPayid(()=>hmDemoSheet(g,'pay'));return;}
+  payidSheet({now:tourPayidNow(),save:v=>{wallet.gp.payid=Object.assign({type:'mobile',name:''},wallet.gp.payid||{},{value:v});toast('PayID saved. Players paying by bank transfer will see it.');setTimeout(()=>hmDemoSheet(g,'pay'),300);}});}
 function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgive="1">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
 /* Waiting opens the waitlist, in order, under the same tiles (Joseph Spanti, 24 Dec 2026). In shows only people who are in. */
 function wlOrd(n){return n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));}

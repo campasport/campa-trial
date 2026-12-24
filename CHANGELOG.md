@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b219 · 24 Dec 2026
+
+- TRIAL: the TEST games' Payments pop-up has Your PayID with Add or Edit, as live games do. Saving it changes your real PayID. Every game's Payments now says your PayID is the same for all your games.
+
 ## trial-b218 · 24 Dec 2026
 
 - BOTH: in Edit courts, Sitting out ends with an empty dotted Drag here card the size of a player, so it's clear you can drop someone there.
