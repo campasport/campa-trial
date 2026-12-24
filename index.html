@@ -1860,6 +1860,9 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 .lvgres{width:64px;height:64px;border-radius:50%;background:var(--green-50);display:flex;
   align-items:center;justify-content:center;color:var(--action);margin:8px 0 18px}
 .lvgres .i{width:32px;height:32px;stroke-width:2.5}
+.lvqh{margin:0 0 6px;font-family:var(--display);font-variation-settings:'wdth' 75;font-weight:700;font-size:var(--text-2xl);line-height:1.15;color:var(--text-strong)}
+.lvqfoot{display:flex;gap:12px}.lvqfoot .btn{flex:1;min-width:0}.lvqfoot .btn .i{width:18px;height:18px}
+.lvqskip{display:block;margin:14px auto 0;background:none;border:0;padding:8px;font:600 var(--text-sm)/1.3 var(--body);color:var(--action);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lvgfine{font-size:var(--text-xs);color:var(--text-tertiary);line-height:1.5;margin:14px 0 0}
 .ygrow.isdone .dtile{opacity:.55}
 .ygrow.isdone .main b{color:var(--text-secondary)}
@@ -10134,6 +10137,17 @@ const lenText=m=>{const h=Math.floor(m/60),q=m%60;return !h?`${q} min`:q===30?`$
 function startOpts(sel){const a=[];for(let m=300;m<1440;m+=15)a.push(m);const s=min24(sel);if(!a.includes(s)){a.push(s);a.sort((x,y)=>x-y);}return opts(a.map(m=>[t24(m),t12(m)]),sel);}
 function finishOpts(start,len){const a=[];for(let m=30;m<=360;m+=15)a.push(m);if(!a.includes(+len)){a.push(+len);a.sort((x,y)=>x-y);}const s=min24(start);return opts(a.map(m=>[m,t12(s+m)]),len);}/* just the time, no length in brackets (Joseph, 22 Dec 2026) */
 document.addEventListener('change',e=>{if(e.target.id!=='gfStart')return;const f=document.getElementById('gfFinish');if(f)f.innerHTML=finishOpts(e.target.value,+f.value);});
+/* The three level questions, shared by sign-up and Add a sport (Joseph Spanti, 24 Dec 2026, option B). The first answer
+   also fills "How long have you played?" on the sport page. */
+const LVG_Q=[
+      ['How long have you been playing?',
+        ['I have just picked it up','On and off for a year or so','A few years, fairly regularly','Many years, week in week out']],
+      ['How do your games usually go?',
+        ['I am still learning to keep a rally going','I can keep an easy rally going','I rally comfortably and place my shots','I play points tactically and hold up under pressure']],
+      ['Have you played organised competition?',
+        ['Never','Social comp or club social','Club competition or pennant','District, state or higher, now or in the past']]];
+const LVG_YEARS=['Under 1 year','1 to 2 years','2 to 5 years','5 to 10 years'];
+const lvgLevel=ans=>Math.min(LEVELS.length,Math.floor(ans.reduce((a,b)=>a+b,0)/2)+1);
 function opts(arr,sel){return arr.map(([v,l])=>`<option value="${esc(v)}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');}
 
 const VIEWS={
@@ -11138,6 +11152,7 @@ const VIEWS={
       after(){const e=document.getElementById('ccEdit');if(e)e.onclick=()=>push({type:'newcomm',id:c.id});}};},
   sport(v){
     const k=v.sport, has=k in me.levels, cur=has?me.levels[k]:(v.suggest||3.0), i=Object.assign({years:'1 to 2 years',format:'Doubles',hand:'Right',pos:'Any'},me.info[k]||{});
+    if(v.yrs)i.years=v.yrs;
     if(v.suggest) {v.pick=v.suggest;}
     const pick=v.pick||cur;
     const extra=RACKET[k]
@@ -11151,6 +11166,7 @@ const VIEWS={
       <!-- Level check entry point removed 16 Nov 2026 at Joseph's request: the four-question
            check still exists as a view below, but it has not been designed or validated,
            so nothing links to it. Parked in docs/product/ideas.md. -->
+      <button type="button" class="lvguide" id="lvgOpen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Not sure? Answer three questions</button>
       <p class="hint" style="margin:12px 0 0">Self-assessed. Hosts can adjust your level for their group.</p>
       <label class="field" style="margin-top:16px"><span>How long have you played?</span><select id="yrsSel">${opts(['Under 1 year','1 to 2 years','2 to 5 years','5 to 10 years','Over 10 years'].map(x=>[x,x]),i.years)}</select></label>
       ${extra}
@@ -11158,6 +11174,8 @@ const VIEWS={
       ${has&&k!=='tennis'?`<button class="btn btn-danger btn-block" id="sportDel">Remove ${label(k)}</button>`:''}`,
       after(){
         let lv=pick, fmt=i.format, hand=i.hand;
+        {const o=document.getElementById('lvgOpen');if(o)o.onclick=()=>{v.yrsNow=document.getElementById('yrsSel').value;push({type:'lvquiz',sport:k,q:0,ans:[],back:v});};}
+        if(v.yrsNow&&!v.yrs){const ys=document.getElementById('yrsSel');if(ys)ys.value=v.yrsNow;}
         document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;v.pick=lv;document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-checked',x===b));});
         document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{fmt=b.dataset.fmt;document.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
         document.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand;document.querySelectorAll('[data-hand]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
@@ -11169,6 +11187,27 @@ const VIEWS={
           toAcct(lv,Object.assign({},info,CUSTOM_SPORTS[k]?{name:label(k)}:{}),e.currentTarget,()=>{me.levels[k]=lv;me.info[k]=info;syncMe();toast(`${label(k)} saved as ${lvlName(lv,k)}.`);pop();});};
         const del=document.getElementById('sportDel'); if(del) del.onclick=e=>toAcct(0,null,e.currentTarget,()=>{delete me.levels[k];delete me.info[k];syncMe();toast(`${label(k)} removed.`);pop();});
       }};},
+  /* Not sure? Answer three questions, from Add a sport: the sign-up questions, then Use sets the level and the years (24 Dec 2026). */
+  lvquiz(v){const k=v.sport,Q=LVG_Q,BK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+    if(v.q<Q.length){const [t,os]=Q[v.q];
+      return {title:label(k)+' level',html:`<p class="lvgstep">Question ${v.q+1} of ${Q.length}</p><h2 class="lvqh">${esc(t)}</h2>
+        <p class="hint" style="margin:0 0 16px">For ${esc(label(k))}. There is no wrong answer, it only sets your starting point.</p>
+        <div class="obradios" role="radiogroup" aria-label="${esc(t)}">${os.map((x,n)=>`<button type="button" class="obradio" role="radio" data-lq="${n}" aria-checked="${v.ans[v.q]===n}"><span class="rmark" aria-hidden="true"></span><span class="rtxt"><b>${esc(x)}</b></span></button>`).join('')}</div>
+        <div class="vfoot lvqfoot"><button type="button" class="btn btn-secondary" id="lqBack">${BK}Back</button><button type="button" class="btn btn-primary" id="lqNext"${v.ans[v.q]===undefined?' disabled':''}>Continue</button></div>
+        <button type="button" class="lvqskip" id="lqQuit">Set it myself instead</button>`,
+        after(){document.querySelectorAll('[data-lq]').forEach(b=>b.onclick=()=>{v.ans[v.q]=+b.dataset.lq;route();});
+          document.getElementById('lqBack').onclick=()=>{if(v.q>0){v.q--;route();}else pop();};
+          document.getElementById('lqNext').onclick=()=>{if(v.ans[v.q]!==undefined){v.q++;route();}};
+          document.getElementById('lqQuit').onclick=()=>pop();}};}
+    const lv=lvgLevel(v.ans),nm=lvlName(lv,k);
+    return {title:label(k)+' level',html:`<div class="lvgres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></div>
+      <h2 class="lvqh">That puts you at ${esc(nm)}</h2><p class="hint" style="margin:0">${esc(lvlDesc(lv,k))}</p>
+      <p class="lvgfine">This is a starting point, not a rating. Your host can adjust it for their group, and you can change it any time.</p>
+      <div class="vfoot"><button type="button" class="btn btn-primary btn-block" id="lqUse">Use ${esc(nm)}</button><button type="button" class="btn btn-secondary btn-block" id="lqRedo" style="margin-top:10px">Answer again</button></div>
+      <button type="button" class="lvqskip" id="lqQuit">Set it myself instead</button>`,
+      after(){document.getElementById('lqRedo').onclick=()=>{v.q=0;v.ans=[];route();};
+        document.getElementById('lqQuit').onclick=()=>pop();
+        document.getElementById('lqUse').onclick=()=>{if(v.back){v.back.pick=lv;v.back.yrs=LVG_YEARS[v.ans[0]]||null;}pop();setTimeout(()=>toast(`${nm} picked. Check it, then save.`),350);};}};},
   addcard(){return {title:wallet.card?'Replace card':'Add a card',html:`<form id="cardForm" novalidate>${cardFields(false)}<div class="vfoot"><button class="btn btn-primary btn-block" type="submit">Save card</button></div><i class="vsent" aria-hidden="true"></i></form>`,
     after(){const f=document.getElementById('cardForm');cardFormat(f);f.onsubmit=e=>{e.preventDefault();const c=cardRead(f);if(!c)return;const sb=f.querySelector('[type=submit]');busy(sb,'Saving…',()=>{wallet.card=c.label;wallet.exp=c.exp;pop();toast(`${c.label} saved.`);},700);};}};},
   host(v){const n=v.host,h=HOSTS[n]||{area:'Gold Coast',role:'Organiser'},gr=hostGroups(n),gs=hostGames(n),hin=[...new Set(gs.map(x=>x.group))].map(x=>groups.find(y=>y.name===x)).filter(Boolean);
@@ -13673,13 +13712,7 @@ function obRender(){
      levels. It is a starting point, not a rating: the host can still adjust it
      for their group, and the player can override the answer on the last screen. */
   if(key==='level'&&ob.lvg){const G=ob.lvg,k=G.k;
-    const Q=[
-      ['How long have you been playing?',
-        ['I have just picked it up','On and off for a year or so','A few years, fairly regularly','Many years, week in week out']],
-      ['How do your games usually go?',
-        ['I am still learning to keep a rally going','I can keep an easy rally going','I rally comfortably and place my shots','I play points tactically and hold up under pressure']],
-      ['Have you played organised competition?',
-        ['Never','Social comp or club social','Club competition or pennant','District, state or higher, now or in the past']]];
+    const Q=LVG_Q;
     if(G.q<Q.length){const [title,opts]=Q[G.q];
       h=`<p class="lvgstep">Question ${G.q+1} of ${Q.length}</p>
       <h1 id="onbTitle">${title}</h1>
