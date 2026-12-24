@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- BOTH: Add a sport has "Not sure? Answer three questions" under the levels, the same three questions as sign-up. Use picks the level and fills "How long have you played?" from the first answer (option B).
 ## trial-b238 · 24 Dec 2026
 
 - TRIAL: every payment goes through Campa. Bank transfer straight to the host is off on the January games (in Supabase, live straight away), and the sandbox and walkthrough now show Apple Pay or Google Pay and Card, with the service fee.
