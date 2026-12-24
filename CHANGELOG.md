@@ -9,6 +9,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - BOTH: in Edit courts, Ask Campa understands "women together, men together" (girls, boys, ladies, guys too) and "mixed doubles", using the gender people gave at sign-up, for that game's hosts only. The gender wording in Your profile and sign-up now says it also helps hosts arrange courts. Live games need "Campa TRIAL host court genders 24 Dec 2026.sql"; the TEST games work without it.
 - TRIAL: Settings, Your profile shows Add a sport, as in MAIN: every sport is a box, your sports first, light green with a tick. Signed in, each sport and level saves to your account, and saving Tennis also updates the level hosts sort courts by. Tennis can't be removed. Needs "Campa TRIAL your sports 24 Dec 2026.sql" run first.
 
+## trial-b225 · 24 Dec 2026
+
+- TRIAL: the old Note to the host card under Courts on live games is gone. Send note to host, in Let the host know, replaces it. Notes already saved still show to hosts.
+
 ## trial-b224 · 24 Dec 2026
 
 - Cameron hosts both nights while James has a break: in the organiser questions, Cameron now also gets the Sunday test game and Sunday co-host questions.
