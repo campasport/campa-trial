@@ -45,7 +45,15 @@
 .vsum .vtitle{margin:54px 0 6px!important;text-wrap:balance}
 .vsum .gline{text-wrap:balance}
 .vpage .pstats{margin:12px 0 4px}
-.vpage .meta-row{margin-top:12px;text-wrap:balance}
+/* Venue page fact rows, as MAIN's: bold fact, grey line under it (audit F26, 25 Dec 2026). */
+.vpage .vinfo{margin:20px 0 4px}
+.vpage .vinfo .irow{display:flex;gap:16px;align-items:flex-start;width:100%;margin:0 0 18px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative}
+.vpage .vinfo .irow:last-child{margin-bottom:0}
+.vpage .vinfo .irow::after{content:"";position:absolute;inset:-9px 0}
+.vpage .vinfo .di{width:20px;height:20px;flex:0 0 auto;stroke:var(--text-primary);stroke-width:1.6}
+.vpage .vinfo .it{flex:1;min-width:0}
+.vpage .vinfo .it b{display:block;font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.vpage .vinfo .it span{display:block;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
 .vpage .vacts{margin-top:20px;display:flex;flex-direction:column;gap:12px}
 .vpage .vacts .btn{margin:0}
 
@@ -6271,9 +6279,7 @@ function venueInfo(g){
   const sp=sports.includes(g.sport)?g.sport:sports[0];
   const cover=look.cover||(g.img?'img/ev/'+g.img+'.webp':'')||(PHOTO[sp]&&PHOTO[sp].srcs[0])||'';
   const street=vo.street&&!/^Venue agreed/.test(vo.street)?vo.street:area+', Gold Coast QLD';
-  let stats='';
-  if(v){const r=v.rate[sp];stats=`<div class="pstats"><div><b>${v.courts}</b><span>${v.courts===1?'Court':'Courts'}</span></div><div><b>${r?money(r):'Free'}</b><span>${r?'Per hour':'Public court'}</span></div><div><b>${v.km} km</b><span>Away</span></div></div>`;}
-  return {name:vo.name,area,street,sports,sp,cover,alt:look.alt||'',logo:look.logo||'',logoBg:look.logoBg||'',mono:venueMono(vo.name),stats};
+  return {name:vo.name,area,street,sports,sp,cover,alt:look.alt||'',logo:look.logo||'',logoBg:look.logoBg||'',mono:venueMono(vo.name)};
 }
 const SLOTS=['6:00am','7:00am','8:00am','9:00am','10:00am','4:00pm','5:00pm','6:00pm','7:00pm','8:00pm'];
 const slotTaken=(v,day,slot,court)=>{const i=SLOTS.indexOf(slot);return ((v.id.charCodeAt(1)*7+day*13+i*7+court*11+i*i)%5)<2;};
@@ -11066,24 +11072,32 @@ const VIEWS={
       <button class="sheetopt" data-act="Would open WhatsApp with the invite.">WhatsApp</button>
       <button class="sheetopt" data-act="Would open Messages with the invite.">Messages</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};},
-  venue(v){const vg=v&&/^g\d+$/.test(v.venue||'')?games.find(x=>x.id===+v.venue.slice(1)):null;const g=vg||current||games[0];const V=venueInfo(g);return {title:'Venue',html:`
+  venue(v){const vg=v&&/^g\d+$/.test(v.venue||'')?games.find(x=>x.id===+v.venue.slice(1)):null;const g=vg||current||games[0];const V=venueInfo(g);
+    /* Venue page leads as MAIN's does (audit F26, Joseph Spanti, 25 Dec 2026): "Venue · area · sports", then three numbers
+       that are real, counted from this venue's games on Campa (no preview, TEST, hidden or cancelled games), then
+       MAIN's fact rows. The top bar waits for the name to scroll under it. No rating or "Hosting since" until they're real. */
+    const vgs=games.filter(x=>!x.preview&&!x.test&&!x.cancelled&&!isLater(x)&&!isSched(x)&&venueInfo(x).name===V.name);
+    const vbooked=vgs.reduce((a,x)=>a+((x.in||[]).length),0);
+    const vhosts=new Set(vgs.flatMap(x=>[x.poster,...(x.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n)]).filter(n=>n&&n!=='You'));
+    return {title:V.name,html:`
       <div class="vpage">
       <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}</div>
       <div class="vlogo"><span class="vbadge"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
       <div class="vsum">
         <h1 class="dtitle vtitle">${esc(V.name)}</h1>
-        <p class="gline"><b>${esc(V.sports.map(label).join(' & '))}</b> · ${esc(V.area)}</p>
+        <p class="gline"><b>Venue</b> · ${esc(V.area)} · ${esc(V.sports.map(label).join(', '))}</p>
       </div>
-      ${V.stats}
-      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${esc(V.street)}</div>
-      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Bookings through the venue's own site</div>
+      <div class="pstats"><div><b>${vgs.length}</b><span>${vgs.length===1?'Game':'Games'} on Campa</span></div><div><b>${vbooked}</b><span>Players booked</span></div><div><b>${vhosts.size}</b><span>${vhosts.size===1?'Host':'Hosts'}</span></div></div>
+      <div class="vinfo">
+        <button type="button" class="irow" id="dir" aria-label="${esc(V.street)}. Directions"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span class="it"><b>${esc(V.street)}</b><span>Directions</span></span></button>
+        <button type="button" class="irow" id="ext2" aria-label="Bookings through the venue's own site. Courts are booked with ${esc(V.name)}, not in Campa"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="it"><b>Bookings through the venue's own site</b><span>Courts are booked with ${esc(V.name)}, not in Campa</span></span></button>
+      </div>
       <div class="vacts">
       <button class="btn btn-primary btn-block" id="ext">Book on the venue's site</button>
-      <button class="btn btn-secondary btn-block" id="dir">Open in Maps</button>
       </div>
       </div>
       `,
-      after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>toast('Would open Maps with directions.');}};},
+      after(){const ext=()=>toast('Would open the venue booking site in your browser.');document.getElementById('ext').onclick=ext;document.getElementById('ext2').onclick=ext;document.getElementById('dir').onclick=()=>toast('Would open Maps with directions.');}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
       <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the host moves a game you will need to add it again. You will also see the change in Alerts.</p>
       <button class="btn btn-primary btn-block" id="icsGo"${n?'':' disabled aria-disabled="true"'}>${n?`Add ${n} game${n>1?'s':''} to my calendar`:'No games to add yet'}</button>
