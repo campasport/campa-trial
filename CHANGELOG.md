@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b217 · 24 Dec 2026
+
 - TRIAL: the walkthrough has its own Groups screen after Messages, with Social Tennis Gold Coast lit: open it for members, every night it runs and the group chat.
 
 ## trial-b216 · 24 Dec 2026
