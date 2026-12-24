@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b211 · 24 Dec 2026
+
 - BOTH: Manage game, Hosts is cleaner: Paid to on top with Edit and a warning when that host has no PayID, then the hosts with Remove in each row's three-dot menu, then Add a co-host: a search field with up to three of the game's players underneath in dotted rows, each with + Add, and typing searches everyone on Campa. In MAIN it's now its own page, as in TRIAL.
 - BOTH: messages that pop up after an action (such as "Saved") stay at the top of the screen under the top bar, even with a pop-up open, instead of sitting inside the pop-up.
 - TRIAL: in Manage game, Players, the first tile says Going instead of In. It counts everyone with a spot (Paid plus To check), matching "24 of 24 going" on the game page.
