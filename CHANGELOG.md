@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b245 · 25 Dec 2026
+
+- Preview games' small square pictures (Calendar and lists) no longer have PREVIEW ONLY written across them; the Preview only tag beside them says it.
+
 ## trial-b244 · 25 Dec 2026
 
 - TRIAL: a new host's PayID can be added with their invite (Supabase). Players see it straight away, and it moves onto the host's own account when they sign up; Get paid then says "Added by Campa from your host invite" until they save it. Cameron's PayID moved from the admin account onto his invites. The Hosts pop-up counts an invite's PayID. Organisers' questionnaire matches.
