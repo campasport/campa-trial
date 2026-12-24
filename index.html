@@ -11236,7 +11236,7 @@ const VIEWS={
       <h2 class="sec">${gr.length?`Groups ${esc(n)} runs`:`Groups ${esc(n)} hosts in`}</h2>
       <div class="list">${(gr.length?gr:hin).map(g=>`<button class="row" ${g.invite?'data-go="groups"':`data-group="${esc(g.name)}"`}><div class="gthumb lg${gOneCls(g)}">${gPicSm(g)}</div><div class="main"><b class="nmt">${esc(g.name)}</b><span>${mem(g.members)} · ${g.privacy}</span></div></button>`).join('')}</div>
       <div style="height:16px"></div>`};},
-  getpaid(v){const st=v.step||'choose',gp=wallet.gp;v.m=v.m||(gp.defApp?'app':'bank');
+  getpaid(v){/* Hosts set up only their PayID: card money goes through Campa, which pays hosts their share (option B, Joseph Spanti, 25 Dec 2026). */const st=v.step||'payid',gp=wallet.gp;v.m=v.m||(gp.defApp?'app':'bank');
     const bar=`<div class="gpsteps" aria-hidden="true"><i class="on"></i><i class="${st!=='choose'?'on':''}"></i><i></i></div>`;
     if(st==='choose')return {title:'Get paid',html:`${bar}<p class="gplead">Choose how players pay you for your games. This is your usual choice: each game can change it, and can offer both.</p>
       <div class="gpchoices" role="radiogroup" aria-label="How you get paid">
@@ -11257,12 +11257,13 @@ const VIEWS={
     /* PayID */
     v.pt=v.pt||(gp.payid&&gp.payid.type)||'mobile';const PT={mobile:['Mobile PayID','0491 570 156','tel'],email:['Email PayID','you@example.com','email'],abn:['ABN PayID','12 345 678 901','text']}[v.pt];
     const val=gp.payid&&gp.payid.type===v.pt?gp.payid.value:'',nm=gp.payid?gp.payid.name:'';
-    return {title:'Get paid',html:`${bar}<h2 class="sec" style="margin-top:4px">Your PayID</h2>
+    return {title:'Get paid',html:`${v.step?bar:'<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>'}<h2 class="sec" style="margin-top:4px">Your PayID</h2>
       <div class="gpseg" role="radiogroup" aria-label="PayID type">${[['mobile','Mobile'],['email','Email'],['abn','ABN']].map(([k,l])=>`<button type="button" role="radio" data-pt="${k}" aria-checked="${v.pt===k}">${l}</button>`).join('')}</div>
       <label class="field"><span>${PT[0]}</span><input id="gpVal" type="${PT[2]}" inputmode="${v.pt==='mobile'?'tel':v.pt==='abn'?'numeric':'email'}" placeholder="${PT[1]}" value="${esc(val)}" autocomplete="off"></label>
       <label class="field"><span>Name on the account</span><input id="gpName" type="text" placeholder="As your bank shows it" value="${esc(nm)}" autocomplete="off"><small class="hint">Must match the name your bank shows when someone looks up this PayID.</small></label>
       <div class="gppreview" id="gpPrev"></div>
       <div class="set-group" style="margin:0 0 16px"><div class="toggle"><span>Remind people who haven't paid<small>2 hours before the game</small></span><button type="button" class="switch" role="switch" id="gpRemind" aria-checked="${gp.remind}" aria-label="Remind people who haven't paid"></button></div></div>
+      ${v.step?'':'<p class="hint" style="margin:0 0 16px">Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.</p>'}
       <div class="vfoot gpfoot"><button type="button" class="btn btn-primary btn-block" id="gpSave">Save PayID</button></div>`,
       after(){const vi=document.getElementById('gpVal'),ni=document.getElementById('gpName'),pv=document.getElementById('gpPrev');
         const prev=()=>{pv.innerHTML=`Players will see<br><b>Pay ${esc(ni.value.trim()||'your name')} · PayID ${esc(vi.value.trim()||PT[1])}</b><br>Reference: <b>THU-MIXER-MIA</b>, so you can match each payment`;};
@@ -12627,7 +12628,7 @@ function demoLivePay(g,p){
   /* All sums in cents, with the live sheet's own fee formula. */
   const fee=c=>c>0?Math.round(c*0.0665+30):0,m=c=>money(c/100);
   const price=Math.round(dueOf(g)*100),myCredit=Math.round(creditFor(g)*100);
-  const grp=groups.find(x=>x.name===g.group)||{},orgFull=grp.organiser||'',org=g._payee||g.poster||(orgFull==='You'?'Joseph':String(orgFull).split(' ')[0])||'the host';
+  const grp=groups.find(x=>x.name===g.group)||{},orgFull=grp.organiser||'',org=(g.poster&&String(g.poster).split(' ')[0])||g._payee||(orgFull==='You'?'Joseph':String(orgFull).split(' ')[0])||'the host';
   const r0=refOf(g),cut=r0.hrs||24;
   const t=document.getElementById('payTitle'),b=document.getElementById('payBody'),f=document.getElementById('payFoot');
   t.textContent='Join and pay';
@@ -14764,7 +14765,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   {host:true, sel:'#screen-sub .sub-body', show:true, t:'Set up Get paid once',
-   b:'Card, Apple Pay and Google Pay money is paid to your bank every Monday. Add your PayID too, so players can pay you by bank transfer. That money comes straight to you.',
+   b:'Add your PayID, so players can pay you by bank transfer. That money comes straight to you. Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.',
    cta:'Next',
    before(){stack=[];goTab('settings');push({type:'getpaid'});}},
   {host:true, sel:'#detail .hmcard', selTo:'#detail .hmstats', t:'Manage game at a glance',

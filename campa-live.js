@@ -587,7 +587,9 @@ window.addEventListener("load", function () {
     /* The sheet draws straight away (Joseph, 15 Dec 2026): credit and the PayID are already
        loaded with the game, so nothing waits on the server here. */
     const price = row.price_cents, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot");
-    const org = hostFirst;
+    /* Bank transfer names the game's main host, as "Hosted by" does: the money goes to their PayID, and the Campa
+       admin is never shown to players (Joseph Spanti, 25 Dec 2026). */
+    const org = (g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst;
     const cut = row.credit_cutoff_hours || 24;
     t.textContent = "Join and pay";
     if (row.accepts_card) loadStripe().catch(() => {});   // start early, so the card form is quicker (21 Dec 2026)
@@ -1997,7 +1999,9 @@ window.addEventListener("load", function () {
     const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
     const role = (h) => h.is_creator ? "Made the game" : "Co-host";
     const pay = hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
-    const noPayid = !!(pay && row && row.accepts_payid && !pay.has_payid);
+    /* Bank transfers use the main host's own PayID, else the Paid to's (25 Dec 2026), so warn only when neither has one. */
+    const mainH = hostsList.find((h) => h.is_creator);
+    const noPayid = !!(pay && row && row.accepts_payid && !pay.has_payid && !(mainH && mainH.has_payid));
     const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
     const warn = !noPayid ? "" : pay.user_id === me
       ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
@@ -2091,6 +2095,18 @@ window.addEventListener("load", function () {
       : `<p class="gplead">Let players pay you by card, Apple Pay or Google Pay when they join. Money goes to your bank every Monday. Stripe, Campa's payment partner, checks your identity, as the law requires. About 5 minutes, all inside Campa.</p>
          <ul class="gptick">${[["Your legal name and date of birth", "As on your photo ID"], ["Your home address", ""], ["Your bank BSB and account number", "Where your payouts go"], ["Photo ID, only if Stripe asks", ""]].map(([a, b2]) => `<li>${TK}<span>${a}${b2 ? `<small>${b2}</small>` : ""}</span></li>`).join("")}</ul>
          <button type="button" class="btn btn-primary btn-block" id="gpSetup">${st === "started" ? "Carry on setting up" : "Set up card payments"}</button>`;
+    /* Hosts set up only their PayID: card, Apple Pay and Google Pay go through Campa, which pays hosts their share.
+       The card set-up stays for the Campa admin and anyone who has already started it (option B, Joseph Spanti, 25 Dec 2026). */
+    if (st === "none" && !adminMe) return {
+      title: "Get paid",
+      html: `<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>
+        <h2 class="sec">Your PayID</h2>
+        <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
+        <p class="hint" style="margin-top:10px">Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.</p>`,
+      after() {
+        document.getElementById("gpPayid").onclick = () => setPayid(() => { if (stack.length && stack[stack.length - 1].type === "getpaid") route(); });
+      },
+    };
     return {
       title: "Get paid",
       html: `${st !== "none" ? '<div id="gpBanner" class="gpbanner"></div>' : ""}${top}
