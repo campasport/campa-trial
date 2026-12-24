@@ -14729,8 +14729,8 @@ const TOUR_STEPS=[
    b:'Tap a player and they turn light green. Tap another and the two swap places. Undo steps back a move.',
    cta:'Next',
    before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});tourDemoSwap();}},
-  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Or drag a player',
-   b:'Press and hold a player, then drag them onto someone. Everyone in between moves along one. Balanced by level puts everyone back in order, and Save keeps your changes.',
+  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Or hold and drag a player',
+   b:'Press a player for a moment until they turn green, then drag them onto someone. Everyone in between moves along one. Balanced by level puts everyone back in order, and Save keeps your changes.',
    cta:'Next',
    before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});tourDemoDrag();}},
   {host:true, get sel(){return tourSheetSel('#shareBody');}, lite:true, keepScroll:true, t:'Court map',
@@ -14745,7 +14745,10 @@ const TOUR_STEPS=[
   {host:true, get sel(){return tourSheetSel('#shareBody [data-gmo]')?'#sharePop':'#gameMenuBtn';}, lite:true, keepScroll:true, t:'Everything in the three dots',
    b:'Every action for your game, in one list, under the three dots at the top right.',
    cta:'Next',
-   before(){tourOpenTest();tourSheet(openGameMenu);}},
+   /* The finger taps the three dots first, so it's clear where the list comes from (Joseph Spanti, 24 Dec 2026). */
+   before(){tourOpenTest();tourAfter(900,()=>{const b=document.getElementById('gameMenuBtn');if(!b){tourSheet(openGameMenu);return;}const [x,y]=tourMid(b);
+     tourFinger(x,y+60);tourAfter(150,()=>tourFinger(x,y));tourAfter(1000,()=>tourFinger(x,y,'down'));
+     tourAfter(1300,()=>{tourFinger(x,y);tourSheet(()=>{document.querySelectorAll('.tourfinger').forEach(n=>n.remove());openGameMenu();});});});}},
   {host:true, get sel(){return tourSheetSel('#sheet .bubble');}, selTo:()=>[...document.querySelectorAll('#sheet .bubble')].pop(), lite:true, keepScroll:true, t:'Talk to everyone in the game',
    b:'Each game has its own chat. Type @ and a name to alert one person. Only hosts can use @everyone, which alerts everybody in the chat.',
    cta:'Next',
