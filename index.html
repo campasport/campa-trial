@@ -1768,6 +1768,13 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 /* The target rides above the dim under its own power, so it stays visible and tappable
    even where the measured hole does not land. */
 .tour-lift{position:relative;z-index:1210}
+/* A green button lit by the walkthrough shows its pressed shade, so it reads as something to tap (Joseph Spanti, 24 Dec 2026). */
+.tour-lift.fpill,.tour-lift.btn-primary,.tour-lift .btn-primary:not(:disabled){background:var(--action-hover);border-color:var(--action-hover)}
+/* A finger dot that acts out a tap or a drag in the Edit courts steps (Joseph Spanti, 24 Dec 2026). */
+.tour > .tourfinger{z-index:1215;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.4);border:2.5px solid #fff;box-shadow:0 2px 10px rgba(2,30,25,.35);pointer-events:none;transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),transform .15s,opacity .2s}
+.tour > .tourfinger.down{transform:scale(.78);background:rgba(255,255,255,.7)}
+.tour > .tourfinger.drag{transition:transform .15s,opacity .2s}
+@media (prefers-reduced-motion:reduce){.tour > .tourfinger{transition:none}}
 /* The floating Chat button would sit over the highlight, and the walkthrough doesn't use it (24 Dec 2026). */
 .phone:has(#tour:not(.hidden)) #chatFab{visibility:hidden}
 #payPop.tour-nofoot #payFoot{display:none}
@@ -1810,6 +1817,10 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .tourdots{display:flex;gap:5px;margin-bottom:14px}
 .tourdots i{width:6px;height:6px;border-radius:var(--radius-full);background:var(--grey-300)}
 .tourdots i.on{width:18px;background:var(--action)}
+/* Walkthrough progress is a bar that fills, for players and hosts alike, instead of dots (Joseph Spanti, 24 Dec 2026). */
+.tourbar{height:6px;border-radius:var(--radius-full);background:var(--grey-300);margin-bottom:14px;overflow:hidden}
+.tourbar i{display:block;height:100%;border-radius:inherit;background:var(--action);transition:width .25s ease}
+@media (prefers-reduced-motion:reduce){.tourbar i{transition:none}}
 .tourtap{display:inline-flex;align-items:center;gap:7px;margin-top:14px;
   font-size:var(--text-sm);font-weight:700;color:var(--action)}
 .tourtap .i{width:17px;height:17px}
@@ -3745,6 +3756,8 @@ nav.tabs.mini{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!import
 .splash-logo{position:relative;flex:none;width:167px;width:min(211px,22.4cqh + 10.8px);height:auto;display:block;overflow:visible}
 .splash-logo .spm{transform-box:fill-box;transform-origin:center}
 .splash-line{position:relative;margin:24px 0 0;max-width:280px;font-size:var(--text-md);line-height:var(--lh-md,24px)}
+/* The tagline is as wide as the CAMPA wordmark at every size: its size follows the logo's width (Joseph Spanti, 24 Dec 2026). */
+#splash .splash-line{font-size:15.7px;font-size:max(12px,calc(min(211px,22.4cqh + 10.8px) * .094))}
 @container splash (max-height:568px){.splash-line{margin-top:14px;font-size:14px}}
 .splash-load{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;font-size:14px;line-height:20px;font-weight:500}
 .splash-load i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;vertical-align:1px}
@@ -9013,7 +9026,7 @@ function hostPayments(g){const m=hmDemo(g);
   ${hmW2Row('data-hm="pay"','bank','Payments',`${m.venue?'PayID':'Card'} · paid to you`)}
   ${hmW2Row('data-hm="drop"','undo','Drop-outs',`${pol}, up to 24 hours before`)}
   ${hmW2Row('data-hm="hosts"','host','Hosts',esc(hl))}
-  ${hmDash('data-hm="credit"','gift','Give someone credit','Nobody has Campa credit yet')}
+  ${hmDash('data-hm="give"','gift','Give someone credit','Nobody has Campa credit yet')}
   ${hn.length>1?'':hmDash('data-hm="hosts"','host','Add a co-host','They can confirm payments and edit the game')}
   ${hmTail(o)}
   ${g.cancelled?'':'<button type="button" class="hmcx" data-hmcancel>Cancel this game</button>'}</div>`;}
@@ -9033,6 +9046,8 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
     ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:hold.st(n)||(ok?'paid':'check'),name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${!ok&&late?'<em class="ptag bad">Not received</em>':''}`,
         btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+  else if(k==='give'){hmGivePick([...m.check,...m.paid].filter(n=>n!=='You').map(n=>({name:n,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${m.paid.includes(n)?'Paid':'To check'}`})),
+      r=>creditSheet({name:r.name,price:m.each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${String(r.name).replace(/\.$/,'')}. They'll get an alert.`),50);}}));return;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   else if(k==='pay'){t='Payments';h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>${m.venue?'PayID':'Card payments'}</b><span>${m.venue?'Players send it to your PayID':'On · paid out Mondays'}</span></div></div></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
@@ -9040,6 +9055,7 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   hmSheet(k,t,h,b=>{b.querySelectorAll('[data-markpaid]').forEach(x=>x.onclick=()=>hmDemoPaid(g,x.dataset.markpaid));
     b.querySelectorAll('[data-unmark]').forEach(x=>x.onclick=()=>hmDemoUnmark(g,x.dataset.unmark));
     b.querySelectorAll('[data-hmgo]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'players',x.dataset.hmgo));
+    b.querySelectorAll('[data-hmgive]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'give'));
     b.querySelectorAll('[data-hmpol]').forEach(x=>x.onclick=()=>{g._pol=x.dataset.hmpol;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});});
   if(f){const c=document.querySelector(`#shareBody [data-hmf="${f}"]`);if(c)c.click();}}
 /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
@@ -9106,7 +9122,14 @@ function hmFrac(done,total){return `<b class="hmfrac" aria-label="${done} of ${t
 function hmPolicy(sel,attr,hrs,none){const W={credit:'Campa credit for a future game',refund:'Their money back',choice:'They pick credit or a refund'};
   return `<p class="hmlead">Players who drop out up to ${hrs} hours before the game get:</p><div class="hmseg" role="group" aria-label="What they get">${[['credit','Credit'],['refund','Refund'],['choice','Their choice']].map(([k,l])=>`<button type="button" ${attr}="${k}" aria-pressed="${sel===k}">${l}</button>`).join('')}</div>
   <p class="hint">${sel?W[sel]+'.':none}</p><p class="hint">Later than ${hrs} hours, they only get the game price back if someone from the waitlist takes the spot.</p>`;}
-function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgo="all">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
+/* Give someone credit opens a list of everyone in the game, A to Z, with search once there are 10 or more. Tapping a name
+   opens Give [name] credit (Joseph Spanti, 24 Dec 2026, 4 taps down to 2). rows: [{name, sub, face}]. */
+function hmGivePick(rows,onPick){rows=rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const h=`<p class="hmlead">Who gets credit? They get an alert with the amount and your message.</p>
+    ${rows.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${rows.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
+    ${rows.length?`<div class="hmbox hmlist">${rows.map((r,i)=>hmPlayer({st:'all',name:r.name,open:`data-gpk="${i}"`,face:r.face,sub:r.sub})).join('')}</div><p class="hmnone hidden">No one matches.</p>`:'<p class="hmnone">Nobody is in this game yet.</p>'}`;
+  hmSheet('give','Give credit',h,b=>b.querySelectorAll('[data-gpk]').forEach(x=>x.onclick=()=>{const r=rows[+x.dataset.gpk];closeShare();setTimeout(()=>onPick(r),280);}));}
+function hmCreditEmpty(){return `<div class="hmempty"><span class="ic" aria-hidden="true">${LH_I.give}</span><p>Nobody has credit to use yet.</p><button type="button" class="btn btn-secondary btn-sm" data-hmgive="1">Give someone credit</button><small>Pick them in Players, then Give credit.</small></div>`;}
 /* Waiting opens the waitlist, in order, under the same tiles (Joseph Spanti, 24 Dec 2026). In shows only people who are in. */
 function wlOrd(n){return n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));}
 function hmTotals(xs){return `<div class="hmtot" role="group" aria-label="Show">${xs.map(([n,l,k])=>k?`<button type="button" class="hmt" data-hmf="${k}" aria-pressed="${k==='all'}"><b>${n}</b><small>${l}</small></button>`:`<div><b>${n}</b><small>${l}</small></div>`).join('')}</div>`;}
@@ -14238,7 +14261,41 @@ function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=
   c.msgs.push({who:org,text:'@everyone Courts are up for Wednesday. Have a look at yours before you come.',eg:true},
     {who:'Maya P.',text:'Running 10 minutes late, sorry!',eg:true},
     {who:'You',text:'No worries Maya, see you soon',eg:true});}
-function tourSheetShut(){if(teamEdit)try{leaveCourtEdit(false);}catch(e){}
+/* The Edit courts steps act out a tap swap and a drag with the real editor, over and over while the step is open.
+   Leaving the step throws the changes away, as the TEST game saves nothing (Joseph Spanti, 24 Dec 2026). */
+let tourDemoT=[];
+function tourDemoStop(){tourDemoT.forEach(clearTimeout);tourDemoT=[];document.querySelectorAll('.tourfinger').forEach(n=>n.remove());}
+function tourAfter(ms,fn){const at=tourAt;tourDemoT.push(setTimeout(()=>{if(tourAt===at)try{fn();}catch(e){}},ms));}
+function tourFinger(x,y,cls){const t=document.getElementById('tour');if(!t)return;let f=t.querySelector('.tourfinger');
+  if(!f){f=document.createElement('div');f.className='tourfinger';f.setAttribute('aria-hidden','true');t.appendChild(f);}
+  const r=t.getBoundingClientRect();f.className='tourfinger'+(cls?' '+cls:'');f.style.left=(x-r.left)+'px';f.style.top=(y-r.top)+'px';}
+const tourChips=()=>[...document.querySelectorAll('#editTeams .plr[data-ri="'+teamRound+'"]')];
+const tourMid=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+function tourDemoSwap(){
+  const go=()=>{const c=tourChips();if(c.length<4)return;const [ax,ay]=tourMid(c[0]),[bx,by]=tourMid(c[3]);
+    tourFinger(ax,ay+40);
+    tourAfter(150,()=>tourFinger(ax,ay));
+    tourAfter(800,()=>{tourFinger(ax,ay,'down');tourChips()[0].click();});
+    tourAfter(1050,()=>tourFinger(ax,ay));
+    tourAfter(1500,()=>tourFinger(bx,by));
+    tourAfter(2200,()=>{tourFinger(bx,by,'down');tourChips()[3].click();});
+    tourAfter(2450,()=>tourFinger(bx,by+40));
+    tourAfter(4200,()=>{const u=document.querySelector('#editTeams #teamUndo');if(u)u.click();});
+    tourAfter(5200,go);};
+  tourAfter(700,go);}
+function tourDemoDrag(){
+  const go=()=>{const c=tourChips();if(c.length<4)return;const el=c[0],[ax,ay]=tourMid(el),[bx,by]=tourMid(c[3]);
+    tourFinger(ax,ay+40);
+    tourAfter(150,()=>tourFinger(ax,ay));
+    tourAfter(800,()=>{tourFinger(ax,ay,'down drag');if(el.onpointerdown)el.onpointerdown({button:0,clientX:ax,clientY:ay,pointerId:1,preventDefault(){}});});
+    const N=24;for(let k=1;k<=N;k++)tourAfter(1150+k*40,()=>{const x=ax+(bx-ax)*k/N,y=ay+(by-ay)*k/N;tourFinger(x,y,'down drag');
+      window.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,bubbles:true,cancelable:true}));});
+    tourAfter(1150+N*40+350,()=>{window.dispatchEvent(new PointerEvent('pointerup',{clientX:bx,clientY:by,bubbles:true}));tourFinger(bx,by,'drag');});
+    tourAfter(1150+N*40+650,()=>tourFinger(bx,by+40));
+    tourAfter(1150+N*40+2400,()=>{const u=document.querySelector('#editTeams #teamUndo');if(u)u.click();});
+    tourAfter(1150+N*40+3400,go);};
+  tourAfter(700,go);}
+function tourSheetShut(){tourDemoStop();if(teamEdit)try{leaveCourtEdit(false);}catch(e){}
   if(tourChatKey){const c=chats[tourChatKey];if(c)c.msgs=c.msgs.filter(m=>!m.eg);tourChatKey=null;}
   if(!tourSheetOn)return;tourSheetOn=false;
   try{if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();}catch(e){}
@@ -14329,15 +14386,26 @@ const TOUR_STEPS=[
   /* The host part is longer and teaches running a night on the host-only Wednesday TEST game, which has sample players,
      transfers to check, a waitlist and courts, so every step shows the real screen. Hosts finish here, not on Home
      (Joseph Spanti, 24 Dec 2026). */
-  {host:true, sel:'.testbar', t:'Practise on your test game',
-   b:'As a host you also get two TEST games with sample players, shown only to hosts. Try anything in them: confirm payments, move players, share courts. Nothing is saved and players never see them. The next steps use this one.',
+  /* Starts on Home with the Wednesday TEST card lit, so hosts see where it lives, rather than already inside it
+     (Joseph Spanti, 24 Dec 2026). */
+  {host:true, get sel(){const g=tourTestGame();return g?`#h-games .ecard.is-test[data-open="${g.id}"]`:'#h-games .ecard.is-test';}, t:'Practise on your test game',
+   b:'As a host you also get two TEST games with sample players, here on Home under Test games. Try anything in them: confirm payments, move players, share courts. Nothing is saved and players never see them. The next steps use this one.',
    cta:'Next',
-   before(){tourOpenTest();}},
+   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
+     /* Home goes back to the top as it opens, so bring the card up once it has. */
+     const at=tourAt;[250,600].forEach(ms=>setTimeout(()=>{if(tourAt!==at)return;const el=tourEl(TOUR()[at]);if(!el)return;
+       const r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-280)el.scrollIntoView({block:'start'});tourPlace();},ms));}},
   /* TRIAL hosts don't post games from scratch: Campa sets up the first one and hosts duplicate it (Joseph Spanti, 24 Dec 2026). */
-  {host:true, demoOnly:true, t:'Your first game is set up for you',
+  /* Opens inside the TEST game the step before lit up on Home, so the order feels natural (Joseph Spanti, 24 Dec 2026). */
+  {host:true, demoOnly:true, sel:'#detail .dtitle', selTo:'#detail .orgline', t:'Your first game is set up for you',
    b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post.',
    cta:'Next',
-   before(){stack=[];goTab('home');}},
+   before(){tourOpenTest('#detail .dtitle');}},
+  /* First where hosts tap, then the Get paid screen itself (Joseph Spanti, 24 Dec 2026). */
+  {host:true, sel:'#tab-settings [data-view="getpaid"]', t:'Get paid is in Settings',
+   b:'Open Settings and tap Get paid to choose how players pay you.',
+   cta:'Next',
+   before(){stack=[];goTab('settings');}},
   {host:true, sel:'#screen-sub .sub-body', show:true, t:'Set up Get paid once',
    b:'Card, Apple Pay and Google Pay money is paid to your bank every Monday. Add your PayID too, so players can pay you by bank transfer. That money comes straight to you.',
    cta:'Next',
@@ -14362,10 +14430,15 @@ const TOUR_STEPS=[
    b:'Once 4 players are in, Campa puts everyone on courts by level. Only you and your co-hosts see them until you share them.',
    cta:'Next',
    before(){tourOpenTest('#detail #teams .teamtop');}},
-  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Edit courts',
-   b:'Tap a player, then another, and the two swap. Or drag a player onto someone and everyone moves along one. Balanced by level puts them back in order, Undo steps back a move, and Save keeps it.',
+  /* Edit courts is acted out in two steps: tap to swap, then drag (Joseph Spanti, 24 Dec 2026). */
+  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Edit courts: tap two players to swap',
+   b:'Tap a player and they turn light green. Tap another and the two swap places. Undo steps back a move.',
    cta:'Next',
-   before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});}},
+   before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});tourDemoSwap();}},
+  {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Or drag a player',
+   b:'Press and hold a player, then drag them onto someone. Everyone in between moves along one. Balanced by level puts everyone back in order, and Save keeps your changes.',
+   cta:'Next',
+   before(){const g=tourOpenTest();if(!g)return;teamEdit=false;teamLit=new Set();teamPick=null;push({type:'editcourts'});tourDemoDrag();}},
   {host:true, get sel(){return tourSheetSel('#shareBody');}, lite:true, keepScroll:true, t:'Court map',
    b:'The venue as players see it, with this round\u2019s courts in green, so you can point people to their court on the night.',
    cta:'Next',
@@ -14374,10 +14447,11 @@ const TOUR_STEPS=[
    b:'When the courts look right, Share courts sends them to everyone playing and the button stays as Shared. Until then players see Courts coming soon. Change them later and only the players whose court changed get an alert.',
    cta:'Next',
    before(){tourOpenTest('#detail #teams .cbrow');}},
-  {host:true, sel:'#gameMenuBtn', t:'Run the game from the three dots',
-   b:'Tap the three dots on your game to share it, edit it, duplicate it for next week, message players, change who players pay, or cancel it.',
+  /* Opens the three dots so hosts see every action for the game in one list (Joseph Spanti, 24 Dec 2026). */
+  {host:true, get sel(){return tourSheetSel('#shareBody [data-gmo]')?'#sharePop':'#gameMenuBtn';}, lite:true, keepScroll:true, t:'Everything in the three dots',
+   b:'Every action for your game, in one list, under the three dots at the top right.',
    cta:'Next',
-   before(){tourOpenTest();}},
+   before(){tourOpenTest();tourSheet(openGameMenu);}},
   {host:true, get sel(){return tourSheetSel('#sheet .bubble');}, selTo:()=>[...document.querySelectorAll('#sheet .bubble')].pop(), lite:true, keepScroll:true, t:'Talk to everyone in the game',
    b:'Each game has its own chat. Type @ and a name to alert one person. Only hosts can use @everyone, which alerts everybody in the chat.',
    cta:'Done',
@@ -14418,8 +14492,9 @@ function tourGo(i){
   document.getElementById('payPop')?.classList.remove('tour-nofoot');
   if(st.before)try{st.before();}catch(e){}
   const card=document.getElementById('tourCard');
-  const dots=TOUR().map((_,n)=>`<i class="${n===i?'on':''}"></i>`).join('');
-  card.innerHTML=`<div class="tourdots" aria-hidden="true">${dots}</div>
+  const N=TOUR().length,was=card.querySelector('.tourbar i'),from=was?was.style.width:null;
+  const prog=`<div class="tourbar" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${i+1}"><i style="width:${from||Math.round((i+1)/N*100)+'%'}"></i></div>`;
+  card.innerHTML=`${prog}
     <h2 id="tourTitle">${esc(st.t)}</h2>${st.html?st.html():''}<p>${esc(typeof st.b==='function'?st.b():st.b)}</p>
     ${st.tap?`<span class="tourtap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a2 2 0 1 1 4 0v6"/><path d="M12 11V4a2 2 0 1 1 4 0v7"/><path d="M16 11V6a2 2 0 1 1 4 0v9a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-1l-2-3a1.6 1.6 0 0 1 2.6-1.9L8 13"/></svg>${esc(st.tap)}</span>`:''}
     <div class="tourfoot">
@@ -14446,6 +14521,7 @@ function tourGo(i){
       card.querySelector('.tourfoot').insertAdjacentHTML('beforeend',
         '<button type="button" class="btn btn-primary" id="tourNext2">Continue</button>');
       card.querySelector('#tourNext2').onclick=()=>tourGo(i+1);}}
+  {const b=card.querySelector('.tourbar i');if(b)requestAnimationFrame(()=>{b.style.width=Math.round((i+1)/N*100)+'%';});}
   requestAnimationFrame(tourPlace);
   /* Scrolling into view can land a beat later on iPhone: measure again once it settles. */
   [150,400,800].forEach(ms=>setTimeout(()=>{if(tourAt===i)tourPlace();},ms));
@@ -14621,7 +14697,8 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
       else if(liveM)CampaLive.hostDo(k,g);
       else if(testM&&k==='msg')hmMessageAll(g.id);
-      else if(testM&&['players','pay','credit','drop'].includes(k))hmDemoSheet(g,k);
+      else if(testM&&k==='credit')hmDemoSheet(g,'give');
+      else if(testM&&['players','pay','drop'].includes(k))hmDemoSheet(g,k);
       else if(testM&&k==='hosts')toast('Hosts are set up on the real games.');
       else if(k==='group')push({type:'group',name:g.group});
       else if(k==='report')openReport('game',null,null,{game:g.id});

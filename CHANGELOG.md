@@ -4,6 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b212 · 24 Dec 2026
+
+- TRIAL: Manage game, Give someone credit opens a list of everyone in the game, A to Z, with search at 10 or more. Tapping a name opens Give [name] credit. Live and TEST games, from the dashed card and the three-dot menu.
+- BOTH: on the opening screen, Sport is better shared is as wide as the CAMPA wordmark at every screen size.
+- TRIAL: the host walkthrough starts on Home with the Wednesday TEST card lit, then opens inside the game for "Your first game is set up for you". Edit courts is now two steps that act it out on the real editor with a finger dot: tap a player, tap another and they swap, then press, drag onto someone and everyone moves along one. Each repeats while the step is open, and nothing is kept. The three-dots step opens the menu, so hosts see every action for the game in one list.
+- TRIAL: in the host walkthrough, Get paid first shows its row in Settings, where hosts tap, then the Get paid screen. Walkthrough progress is a bar that fills, for players and hosts, instead of dots. A green button lit by the walkthrough (Map, Pay & play) shows a slightly darker green, so it looks tappable.
+- TRIAL: Manage game, Hosts comes up from the bottom like the other Manage rows, not as its own page. Edit on Paid to and each three-dot menu slide in with Back to Hosts.
+
 ## trial-b211 · 24 Dec 2026
 
 - BOTH: Manage game, Hosts is cleaner: Paid to on top with Edit and a warning when that host has no PayID, then the hosts with Remove in each row's three-dot menu, then Add a co-host: a search field with up to three of the game's players underneath in dotted rows, each with + Add, and typing searches everyone on Campa. In MAIN it's now its own page, as in TRIAL.
