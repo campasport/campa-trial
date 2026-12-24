@@ -14349,6 +14349,11 @@ const TOUR_STEPS=[
    b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-msg');tourMsgEg=true;renderMsgs();}},
+  /* Groups gets its own screen: games live inside groups (Joseph Spanti, 24 Dec 2026). People and Invites stay in the Community step. */
+  {get sel(){return document.querySelector('#groupList [data-group]')?'#groupList [data-group]':'#tab-groups .ttabs [data-pane="g-mine"]';}, show:true, t:'Groups is where games live',
+   b:()=>'Open '+tourGroup()+' to see its members, every night it runs and the group chat. Any group you join shows here, with its games inside it.',
+   cta:'Next',
+   before(){stack=[];goTab('groups');commTab('g-mine');renderGroups();}},
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
    b:'Every game, day by day, with yours first. Turn on calendar sync and the games you are in appear on your phone too.',
    cta:'Next',
