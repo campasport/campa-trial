@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b250 · 25 Dec 2026
+
+- TRIAL: buttons that went nowhere now work. A venue's Open in Maps opens Getting there, Privacy and blocking's Delete account opens the real Delete account page, preview games' open spots are no longer a join button, and Settings shows your own email instead of a made-up one.
+
 ## trial-b249 · 25 Dec 2026
 
 - TRIAL: phones load the new People code (trial-b248 kept the old campa-live.js version number, so browsers used their saved copy).

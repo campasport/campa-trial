@@ -5212,7 +5212,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small><span class="pfbar" id="pfRing" aria-hidden="true"></span></span><span class="pfgo">Finish</span></button>
     <div class="set-group">
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Location<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email and phone<small>joe@example.com · 0491 570 110</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
+      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email<small id="setEmail">joe@example.com</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
     </div>
     <div class="set-group">
       <div class="toggle" id="setAlertRow"></div>
@@ -5413,7 +5413,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="campa-auth.js?v=202612231700"></script>
+<script src="campa-auth.js?v=202612252130"></script>
 <script src="campa-live.js?v=202612252000"></script>
 <script src="campa-photos.js?v=202612251300"></script>
 <script>
@@ -8306,7 +8306,7 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
    is gone because the seats already show everyone; "2 waiting" opens the waitlist. */
 function seatsHTML(g,ranked){
   const open=Math.max(0,g.cap-g.in.length),full=!g.cancelled&&open===0;
-  const canJoin=!g.cancelled&&!isPast(g)&&!isHost(g)&&!g.mine;
+  const canJoin=!g.cancelled&&!g.preview&&!isPast(g)&&!isHost(g)&&!g.mine;
   const first=n=>n==='You'?'You':String(n).split(' ')[0];
   /* Big games (more than 10 spots, Joseph Spanti, 19 Dec 2026): at most 2 rows. Up to 8
      players, a "+N More" circle, then one dashed "N open" circle that joins. */
@@ -11051,7 +11051,7 @@ const VIEWS={
       </div>
       </div>
       `,
-      after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>toast('Would open Maps with directions.');}};},
+      after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>openDirections(g);}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
       <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the host moves a game you will need to add it again. You will also see the change in Alerts.</p>
       <button class="btn btn-primary btn-block" id="icsGo"${n?'':' disabled aria-disabled="true"'}>${n?`Add ${n} game${n>1?'s':''} to my calendar`:'No games to add yet'}</button>
@@ -11565,7 +11565,7 @@ const VIEWS={
       <button class="btn btn-danger btn-block" id="del">Delete account</button>`,
       after(){
         document.getElementById('dl').onclick=()=>toast('We would email you a copy of your data.');
-        document.getElementById('del').onclick=()=>toast('Would ask you to confirm. Nothing deleted in this prototype.');}};},
+        document.getElementById('del').onclick=()=>push({type:'deleteacct'});}};},
   help(){return {title:'Help and feedback',html:`<div class="list">
       ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Host guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div></button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="Feedback form would open.">Send feedback</button>`,
