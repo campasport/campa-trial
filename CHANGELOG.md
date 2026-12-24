@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b225 · 24 Dec 2026
+
+- TRIAL: the old Note to the host card under Courts on live games is gone. Send note to host, in Let the host know, replaces it. Notes already saved still show to hosts.
+
 ## trial-b224 · 24 Dec 2026
 
 - Cameron hosts both nights while James has a break: in the organiser questions, Cameron now also gets the Sunday test game and Sunday co-host questions.

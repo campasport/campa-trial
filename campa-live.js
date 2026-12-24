@@ -1237,7 +1237,7 @@ window.addEventListener("load", function () {
         h += teamsBlock(d, ag, false);
         h += `<button type="button" class="btn btn-secondary btn-block" id="lcMap" style="margin-top:12px">Court map</button>`;
       }
-      h += `<button type="button" class="lcnote" id="lcNote"><span class="main"><b>Note to the host</b><span>${myNote ? esc(myNote) : "Running late, bringing a friend, an injury? Only the hosts see it."}</span></span><span class="link">${myNote ? "Edit" : "Add"}</span></button>`;
+      /* The old Note to the host card is gone: Send note to host in Let the host know replaces it. Notes already saved still show to hosts (Joseph, 24 Dec 2026). */
     } else {
       const n = going().length, chg = changedSinceShare();
       const TICK = ico('<path d="M20 6 9 17l-5-5"/>');
@@ -1317,11 +1317,6 @@ window.addEventListener("load", function () {
       if (swapLit.size) { const was = swapLit; setTimeout(() => { if (swapLit !== was) return; swapLit = new Set(); document.querySelectorAll("#liveCourts .lcpl.lit").forEach((x) => { x.classList.add("litfade"); x.classList.remove("lit"); }); }, 600); }
     });
     const byc = sec.querySelector("[data-lcbyc]"); if (byc) byc.onclick = openByCourt;
-    if ($("lcNote")) $("lcNote").onclick = () => {
-      const t = prompt("Note to the host (only the hosts see it). Leave empty to remove it.", myNote || "");
-      if (t === null) return;
-      act(() => db.rpc("set_my_note", { p_game: GID, p_body: t }), t.trim() ? "Note sent to the host." : "Note removed.");
-    };
     /* A Players by court pop-up that's open is redrawn with the new numbers, keeping the round and place. */
     if (isHostLive && hmSheetOpen("bycourt")) openByCourt();
     /* Players get a notice the first time they see newly shared courts. */
