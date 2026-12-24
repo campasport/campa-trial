@@ -4,10 +4,23 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-## trial-b250 · 25 Dec 2026
+## trial-b252 · 25 Dec 2026
 
 - TRIAL: photo buttons. Your profile photo's sheet has Take a photo (the camera, straight away) and Choose a photo, and sign-up's Add photo has the same two. The banner keeps Choose a photo and Free stock photo. In the App Store and Google Play apps Choose a photo opens the phone's photos straight away.
-- TRIAL: buttons that went nowhere now work. A venue's Open in Maps opens Getting there, Privacy and blocking's Delete account opens the real Delete account page, preview games' open spots are no longer a join button, and Settings shows your own email instead of a made-up one.
+- TRIAL: buttons that went nowhere now work. A venue's Directions opens Getting there instead of a "Would open Maps" message, Privacy and blocking's Delete account opens the real Delete account page, preview games' open spots are no longer a join button, and Settings shows your own email instead of a made-up one.
+
+## trial-b251 · 25 Dec 2026
+
+- Check in keeps one shape while hosts tick: the hint and the Rebuild button are there from the start (Rebuild greyed until enough are ticked), and a tick only changes its own row, so rows never jump and quick taps land on the right player.
+- The floating Chat button steps out of the way while you scroll down a game, and comes back when you scroll up or reach the end.
+- Safari no longer turns phone numbers into blue links.
+- TEST games: Manage game's Hosts and Payments now match the page ("Cameron and you", "PayID · paid to Cameron", Players pay Cameron, card payments through Campa).
+- Live games: hosts other than the Campa admin see Card payments as "Through Campa · paid out Mondays", with no Set up button.
+- Walkthrough: the highlight no longer draws over the top bar on small phones, Share courts highlights its buttons, "See what you pay" highlights the fee and total, example chat times are in order, and Next always responds while a step is animating.
+
+## trial-b250 · 25 Dec 2026
+
+- Venue page as in MAIN: "Venue · Burleigh Waters · Tennis", three real numbers (games on Campa, players booked, hosts), the address with Directions and how bookings work as fact rows. Directions replaces the Open in Maps button, and the top bar waits for the name (BOTH, audit F26).
 
 ## trial-b249 · 25 Dec 2026
 

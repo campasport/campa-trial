@@ -4,6 +4,7 @@
 <script>/* Always use the secure address: payments only work over https (13 Dec 2026). */if(location.protocol==="http:"&&/campasport\.com\.au$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,7 +45,15 @@
 .vsum .vtitle{margin:54px 0 6px!important;text-wrap:balance}
 .vsum .gline{text-wrap:balance}
 .vpage .pstats{margin:12px 0 4px}
-.vpage .meta-row{margin-top:12px;text-wrap:balance}
+/* Venue page fact rows, as MAIN's: bold fact, grey line under it (audit F26, 25 Dec 2026). */
+.vpage .vinfo{margin:20px 0 4px}
+.vpage .vinfo .irow{display:flex;gap:16px;align-items:flex-start;width:100%;margin:0 0 18px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative}
+.vpage .vinfo .irow:last-child{margin-bottom:0}
+.vpage .vinfo .irow::after{content:"";position:absolute;inset:-9px 0}
+.vpage .vinfo .di{width:20px;height:20px;flex:0 0 auto;stroke:var(--text-primary);stroke-width:1.6}
+.vpage .vinfo .it{flex:1;min-width:0}
+.vpage .vinfo .it b{display:block;font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.vpage .vinfo .it span{display:block;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
 .vpage .vacts{margin-top:20px;display:flex;flex-direction:column;gap:12px}
 .vpage .vacts .btn{margin:0}
 
@@ -1794,6 +1803,11 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 @media (prefers-reduced-motion:reduce){.tour > .tourfinger{transition:none}}
 /* The floating Chat button would sit over the highlight, and the walkthrough doesn't use it (24 Dec 2026). */
 .phone:has(#tour:not(.hidden)) #chatFab{visibility:hidden}
+/* The Chat pill steps out of the way while you scroll down, so it never sits on a row you're about to tap, and comes back
+   when you scroll up, stop near the end, or open another page (Safari checks, 25 Dec 2026, tracker #50). */
+#chatFab{transition:opacity .2s ease,translate .2s ease}
+#chatFab.tuck{opacity:0;translate:0 24px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#chatFab{transition:none}}
 #payPop.tour-nofoot #payFoot{display:none}
 /* The floating Map pill is positioned absolutely; keep it there while it is lifted. */
 .fpill.tour-lift{position:absolute}
@@ -3435,7 +3449,7 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 .cirow{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--border-secondary,#EAECEC)}
 .cirow .avatar{width:36px;height:36px;font-size:12px;flex:none}.cirow .pn{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cibtn{min-width:84px;gap:4px}.cibtn svg{width:16px;height:16px}
-.cihint{margin:12px 0 14px}
+.cihint{margin:12px 0 14px;min-height:calc(2 * 1.5em)}
 .plr.picked{background:#fff;color:var(--text-primary);box-shadow:0 0 0 2.5px var(--green-500)}.plr.picked i{color:var(--text-tertiary)}
 /* Picked and just-moved players are light green, like a player making room during a drag (Joseph Spanti, 23 Dec 2026). */
 .plr.picked,.plr.lit,.plr.grab{background:var(--bg-brand-secondary);color:var(--fg-brand);box-shadow:0 2px 6px rgba(2,30,25,.2)}.plr.picked i,.plr.lit i,.plr.grab i{color:var(--fg-brand)}
@@ -5414,7 +5428,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612252130"></script>
-<script src="campa-live.js?v=202612252000"></script>
+<script src="campa-live.js?v=202612252200"></script>
 <script src="campa-photos.js?v=202612252230"></script>
 <script>
 const SPORT_ICON={
@@ -6267,9 +6281,7 @@ function venueInfo(g){
   const sp=sports.includes(g.sport)?g.sport:sports[0];
   const cover=look.cover||(g.img?'img/ev/'+g.img+'.webp':'')||(PHOTO[sp]&&PHOTO[sp].srcs[0])||'';
   const street=vo.street&&!/^Venue agreed/.test(vo.street)?vo.street:area+', Gold Coast QLD';
-  let stats='';
-  if(v){const r=v.rate[sp];stats=`<div class="pstats"><div><b>${v.courts}</b><span>${v.courts===1?'Court':'Courts'}</span></div><div><b>${r?money(r):'Free'}</b><span>${r?'Per hour':'Public court'}</span></div><div><b>${v.km} km</b><span>Away</span></div></div>`;}
-  return {name:vo.name,area,street,sports,sp,cover,alt:look.alt||'',logo:look.logo||'',logoBg:look.logoBg||'',mono:venueMono(vo.name),stats};
+  return {name:vo.name,area,street,sports,sp,cover,alt:look.alt||'',logo:look.logo||'',logoBg:look.logoBg||'',mono:venueMono(vo.name)};
 }
 const SLOTS=['6:00am','7:00am','8:00am','9:00am','10:00am','4:00pm','5:00pm','6:00pm','7:00pm','8:00pm'];
 const slotTaken=(v,day,slot,court)=>{const i=SLOTS.indexOf(slot);return ((v.id.charCodeAt(1)*7+day*13+i*7+court*11+i*i)%5)<2;};
@@ -8554,7 +8566,13 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
   fab.style.bottom=off+'px';const mb=document.getElementById('mapBtn');if(mb)mb.style.bottom=off+'px';
   document.querySelectorAll('.screen').forEach(x=>x.style.paddingBottom='');
   const sc=document.querySelector('.screen:not(.hidden)');const pill=!fab.classList.contains('hidden')||(mb&&!mb.classList.contains('hidden'));if(sc&&pill)sc.style.paddingBottom=(off+48+20)+'px';}
-window.addEventListener('resize',()=>requestAnimationFrame(placeFab));window.addEventListener('load',()=>requestAnimationFrame(placeFab));
+window.addEventListener('resize',()=>requestAnimationFrame(placeFab));
+(()=>{let lastY=new WeakMap();
+  document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('screen'))return;
+    const fab=document.getElementById('chatFab');if(!fab||fab.classList.contains('hidden'))return;
+    const y=sc.scrollTop,was=lastY.has(sc)?lastY.get(sc):y,d=y-was;lastY.set(sc,y);
+    const nearEnd=sc.scrollHeight-sc.clientHeight-y<40;
+    if(nearEnd||y<40||d<-6)fab.classList.remove('tuck');else if(d>6)fab.classList.add('tuck');},{capture:true,passive:true});})();window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
   const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
   const amt=paid?money(dueOf(g)):'Free';
@@ -9216,15 +9234,23 @@ function cancelGame(g,reason,note){
   p.paid=[];p.pending=[];
   render();
 }
+/* A TEST game's hosts and who players pay, read the same way as the page's "Hosted by" and "Paid to" lines, so
+   Manage game never disagrees with the page above it (Safari checks, 25 Dec 2026). Main host first. */
+function testHosts(g){const meFirst=String(window.__campaSignedIn&&me.name||'').split(' ')[0].toLowerCase();
+  const isMe=n=>!!(n&&meFirst&&String(n).split(' ')[0].toLowerCase()===meFirst);
+  const lead=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||'',o=lead&&!isMe(lead)?lead:'You';
+  const names=[o,...(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.st!=='pending'&&h.n).filter(n=>n&&n!==o)];
+  const payee=g._payee&&!isMe(g._payee)?payToLabel(g):'you';
+  return {names:[...new Set(names)],payee};}
 function hostPayments(g){const m=hmDemo(g);
   /* The same summary as a live game (Joseph Spanti, 23 Dec 2026, V1 with H1), on the game's own sample players. */
-  const per=m.venue?m.each:takeHome(m.each),hn=['You',...(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.n).filter(h=>h&&h!=='You')].slice(0,3);
-  const hl=hn.length>1?hn.slice(0,-1).join(', ')+' and '+hn[hn.length-1]:'Just you';
+  const per=m.venue?m.each:takeHome(m.each),th=testHosts(g),hn=th.names.slice(0,3);
+  const hv=hn.map((n,i)=>i&&n==='You'?'you':n),hl=hv.length>1?hv.slice(0,-1).join(', ')+' and '+hv[hv.length-1]:'Just you';
   const o={got:m.got,owed:m.payers.length*per,paid:m.paid.length,inN:m.payers.length,toCheck:m.check.length,checkAmt:m.check.length*per,waitN:(g.wait||[]).length,left:m.left,cap:g.cap,cancelled:g.cancelled};
   const pol={credit:'Campa credit',refund:'A refund',choice:'Their choice'}[g._pol||'choice'];
   return `<div data-hmdemo>${hmW2Top(o)}
   ${hmW2Row(`data-hm="players"${o.toCheck?' data-hmfil="check"':''}`,'users','Players',hmPlayersSub(o),'',o.toCheck)}
-  ${hmW2Row('data-hm="pay"','bank','Payments',`${m.venue?'PayID':'Card'} · paid to you`)}
+  ${hmW2Row('data-hm="pay"','bank','Payments',`${m.venue?'PayID':'Card'} · paid to ${esc(th.payee)}`)}
   ${hmW2Row('data-hm="drop"','undo','Drop-outs',`${pol}, up to 24 hours before`)}
   ${hmW2Row('data-hm="hosts"','host','Hosts',esc(hl))}
   ${hmDash('data-hm="give"','gift','Give someone credit','Nobody has Campa credit yet')}
@@ -9253,7 +9279,7 @@ function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   /* Payments in the TEST games matches a live game's, with Your PayID and Edit. The PayID is the host's own, for all
      their games, so editing it here is real, not test (Joseph Spanti, 24 Dec 2026). */
-  else if(k==='pay'){t='Payments';const pid=tourPayidNow();h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay you</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>Card payments</b><span>On · paid out Mondays</span></div></div><button type="button" class="lhset" data-hmpayid="1"><span class="lhic sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><div class="main"><b>Your PayID</b><span class="mono">${pid?esc(pid):'Not set'}</span></div>${edBtn(pid?'Edit':'Add')}</button></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`;}
+  else if(k==='pay'){t='Payments';const pid=tourPayidNow();h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay ${esc(testHosts(g).payee)}</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>Card payments</b><span>Through Campa · paid out Mondays</span></div></div><button type="button" class="lhset" data-hmpayid="1"><span class="lhic sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><div class="main"><b>Your PayID</b><span class="mono">${pid?esc(pid):'Not set'}</span></div>${edBtn(pid?'Edit':'Add')}</button></div><p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`;}
   else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
   else return;
   hmSheet(k,t,h,b=>{b.querySelectorAll('[data-markpaid]').forEach(x=>x.onclick=()=>hmDemoPaid(g,x.dataset.markpaid));
@@ -9819,21 +9845,33 @@ function openCheckIn(g){shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Check in';
   paintCheckIn(g);
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');}
-function paintCheckIn(g){const here=hereOf(g),n=g.in.length,per=courtsPer(g),nn=RACKET[g.sport]?'courts':g.sport==='golf'?'groups':'teams';
-  const list=[...g.in].sort((a,b)=>(b==='You')-(a==='You')||a.localeCompare(b));const left=n-here.size;
-  const body=document.getElementById('shareBody');const top=body.querySelector('.cilist');const keep=top?top.scrollTop:0;
-  body.innerHTML=`<div class="cisum"><b>${here.size} of ${n} here</b><span>${left?`${left} to come`:'Everyone is here'}</span></div>
-    <div class="cilist">${list.map(p=>{const on=here.has(p);return `<div class="cirow">${courtFace(p)}<span class="pn">${esc(p)}</span><button type="button" class="btn btn-outline btn-sm cibtn" data-here="${esc(p)}" aria-pressed="${on}" aria-label="${esc(p)} is here">${on?'<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Here':'Here'}</button></div>`;}).join('')}</div>
-    ${here.size&&left?(here.size>=per?`<p class="hint cihint">Anyone not here sits out. Tick them when they arrive, then rebuild again.</p><button type="button" class="btn btn-primary btn-block" id="ciRebuild">Rebuild ${nn} with who's here</button>`
-      :`<p class="hint cihint">Tick at least ${per} players to rebuild the ${nn}.</p>`)
-      :`<p class="hint cihint">${here.size?`Everyone is here. The ${nn} stay as they are.`:`Tick players as they arrive. Ticking someone doesn't tell them anything.`}</p>`}`;
-  const nl=body.querySelector('.cilist');if(nl)nl.scrollTop=keep;
-  body.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{const p=b.dataset.here;here.has(p)?here.delete(p):here.add(p);haptic('tap');paintCheckIn(g);paintTeams();
-    const nb=document.querySelector(`#shareBody [data-here="${CSS.escape(p)}"]`);if(nb)nb.focus({preventScroll:true});});
-  const rb=document.getElementById('ciRebuild');
-  if(rb)rb.onclick=()=>{const was=JSON.stringify(teamPlan),out=g.in.filter(p=>!here.has(p));
+/* The pop-up keeps one shape while the host ticks (Safari checks, 25 Dec 2026): the hint and the Rebuild button are there
+   from the start, and a tick only changes that row, the count, the hint and whether Rebuild can be tapped, so rows never
+   move under a finger and quick taps aren't lost to a redraw. */
+function ciNames(g){return RACKET[g.sport]?'courts':g.sport==='golf'?'groups':'teams';}
+function paintCheckIn(g){const here=hereOf(g),nn=ciNames(g);
+  const list=[...g.in].sort((a,b)=>(b==='You')-(a==='You')||a.localeCompare(b));
+  const body=document.getElementById('shareBody');
+  body.innerHTML=`<div class="cisum"><b id="ciCount"></b><span id="ciLeft"></span></div>
+    <div class="cilist">${list.map(p=>`<div class="cirow">${courtFace(p)}<span class="pn">${esc(p)}</span><button type="button" class="btn btn-outline btn-sm cibtn" data-here="${esc(p)}" aria-label="${esc(p)} is here"></button></div>`).join('')}</div>
+    <p class="hint cihint" id="ciHint" aria-live="polite"></p><button type="button" class="btn btn-primary btn-block" id="ciRebuild">Rebuild ${nn} with who's here</button>`;
+  body.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{const p=b.dataset.here;here.has(p)?here.delete(p):here.add(p);haptic('tap');ciSync(g);paintTeams();});
+  document.getElementById('ciRebuild').onclick=()=>{const per=courtsPer(g);if(here.size<per||here.size>=g.in.length)return;
+    const was=JSON.stringify(teamPlan);
     teamPlan=levelPlan(g);teamPick=null;teamLit=new Set();closeShare();paintTeams();
     toastUndo(`${nn[0].toUpperCase()+nn.slice(1)} rebuilt with the ${here.size} here.`,()=>{teamPlan=JSON.parse(was);paintTeams();});};
+  ciSync(g);
+}
+function ciSync(g){const here=hereOf(g),n=g.in.length,per=courtsPer(g),nn=ciNames(g),left=n-here.size;
+  const q=id=>document.getElementById(id);if(!q('ciHint'))return;
+  q('ciCount').textContent=`${here.size} of ${n} here`;q('ciLeft').textContent=left?`${left} to come`:'Everyone is here';
+  q('ciHint').textContent=!here.size?"Tick players as they arrive. Ticking someone doesn't tell them anything."
+    :!left?`Everyone is here. The ${nn} stay as they are.`
+    :here.size<per?`Tick at least ${per} players to rebuild the ${nn}.`
+    :'Anyone not here sits out. Tick them when they arrive, then rebuild again.';
+  q('ciRebuild').disabled=!(here.size>=per&&left>0);
+  document.querySelectorAll('#shareBody [data-here]').forEach(b=>{const on=here.has(b.dataset.here);if(b.getAttribute('aria-pressed')===String(on))return;
+    b.setAttribute('aria-pressed',on);b.innerHTML=on?'<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Here':'Here';});
 }
 function openCourtNames(g){shareOpener=document.activeElement;const n=Math.max(...teamPlan.rounds.map(r=>r.length),(VENUES.find(x=>x.area===g.venue)||{}).courts||0,1);
   document.getElementById('shareTitle').textContent=RACKET[g.sport]?'Court names':'Names';
@@ -11036,24 +11074,32 @@ const VIEWS={
       <button class="sheetopt" data-act="Would open WhatsApp with the invite.">WhatsApp</button>
       <button class="sheetopt" data-act="Would open Messages with the invite.">Messages</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};},
-  venue(v){const vg=v&&/^g\d+$/.test(v.venue||'')?games.find(x=>x.id===+v.venue.slice(1)):null;const g=vg||current||games[0];const V=venueInfo(g);return {title:'Venue',html:`
+  venue(v){const vg=v&&/^g\d+$/.test(v.venue||'')?games.find(x=>x.id===+v.venue.slice(1)):null;const g=vg||current||games[0];const V=venueInfo(g);
+    /* Venue page leads as MAIN's does (audit F26, Joseph Spanti, 25 Dec 2026): "Venue · area · sports", then three numbers
+       that are real, counted from this venue's games on Campa (no preview, TEST, hidden or cancelled games), then
+       MAIN's fact rows. The top bar waits for the name to scroll under it. No rating or "Hosting since" until they're real. */
+    const vgs=games.filter(x=>!x.preview&&!x.test&&!x.cancelled&&!isLater(x)&&!isSched(x)&&venueInfo(x).name===V.name);
+    const vbooked=vgs.reduce((a,x)=>a+((x.in||[]).length),0);
+    const vhosts=new Set(vgs.flatMap(x=>[x.poster,...(x.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n)]).filter(n=>n&&n!=='You'));
+    return {title:V.name,html:`
       <div class="vpage">
       <div class="vcover hero-bleed">${ico(V.sp)}${V.cover?`<img src="${V.cover}" alt="${esc(V.alt)}" onerror="this.remove()">`:''}</div>
       <div class="vlogo"><span class="vbadge"${V.logoBg?` style="background:${V.logoBg}"`:''}>${V.logo?`<img src="${V.logo}" alt="${esc(V.name)} logo">`:`<b aria-hidden="true">${V.mono}</b>`}</span></div>
       <div class="vsum">
         <h1 class="dtitle vtitle">${esc(V.name)}</h1>
-        <p class="gline"><b>${esc(V.sports.map(label).join(' & '))}</b> · ${esc(V.area)}</p>
+        <p class="gline"><b>Venue</b> · ${esc(V.area)} · ${esc(V.sports.map(label).join(', '))}</p>
       </div>
-      ${V.stats}
-      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${esc(V.street)}</div>
-      <div class="meta-row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Bookings through the venue's own site</div>
+      <div class="pstats"><div><b>${vgs.length}</b><span>${vgs.length===1?'Game':'Games'} on Campa</span></div><div><b>${vbooked}</b><span>Players booked</span></div><div><b>${vhosts.size}</b><span>${vhosts.size===1?'Host':'Hosts'}</span></div></div>
+      <div class="vinfo">
+        <button type="button" class="irow" id="dir" aria-label="${esc(V.street)}. Directions"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span class="it"><b>${esc(V.street)}</b><span>Directions</span></span></button>
+        <button type="button" class="irow" id="ext2" aria-label="Bookings through the venue's own site. Courts are booked with ${esc(V.name)}, not in Campa"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="it"><b>Bookings through the venue's own site</b><span>Courts are booked with ${esc(V.name)}, not in Campa</span></span></button>
+      </div>
       <div class="vacts">
       <button class="btn btn-primary btn-block" id="ext">Book on the venue's site</button>
-      <button class="btn btn-secondary btn-block" id="dir">Open in Maps</button>
       </div>
       </div>
       `,
-      after(){document.getElementById('ext').onclick=()=>toast('Would open the venue booking site in your browser.');document.getElementById('dir').onclick=()=>openDirections(g);}};},
+      after(){const ext=()=>toast('Would open the venue booking site in your browser.');document.getElementById('ext').onclick=ext;document.getElementById('ext2').onclick=ext;document.getElementById('dir').onclick=()=>openDirections(g);}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
       <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the host moves a game you will need to add it again. You will also see the change in Alerts.</p>
       <button class="btn btn-primary btn-block" id="icsGo"${n?'':' disabled aria-disabled="true"'}>${n?`Add ${n} game${n>1?'s':''} to my calendar`:'No games to add yet'}</button>
@@ -12085,7 +12131,7 @@ function show(id){
   document.getElementById('rsvpBar').classList.toggle('hidden',!inGame||(current&&current.cancelled));
   document.getElementById('mapBtn').classList.toggle('hidden',id!=='tab-home'||document.getElementById('h-games').classList.contains('hidden'));
   const top=stack.length?stack[stack.length-1]:null, onGroup=id==='screen-sub'&&top&&top.type==='group'&&(g0=>g0&&(g0.member||g0.privacy!=='Private'))(groups.find(g=>g.name===top.name));
-  const fab=document.getElementById('chatFab'); fab.classList.toggle('hidden',!(onGroup||(inGame&&current&&chatAccess('game-'+current.id)!=='none'))); fab.classList.toggle('low',!!onGroup); fab.classList.toggle('ongame',inGame);placeFab();requestAnimationFrame(placeFab);
+  const fab=document.getElementById('chatFab'); fab.classList.toggle('hidden',!(onGroup||(inGame&&current&&chatAccess('game-'+current.id)!=='none'))); fab.classList.toggle('low',!!onGroup); fab.classList.toggle('ongame',inGame);fab.classList.remove('tuck');placeFab();requestAnimationFrame(placeFab);
   fab.dataset.key=inGame&&current?'game-'+current.id:'';
   fab.dataset.scope=onGroup?top.name:'';
   updateMsgBadge();
@@ -14653,9 +14699,11 @@ function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>
 /* Example messages for the game chat step, marked Example and gone when the step ends, like the Messages step (24 Dec 2026). */
 let tourChatKey=null;
 function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.n).find(n=>n&&n!=='You')||'Cameron';tourChatKey='game-'+g.id;
-  c.msgs.push({who:org,text:'@everyone Courts are up for Wednesday. Have a look at yours before you come.',eg:true},
-    {who:'Maya P.',text:'Running 10 minutes late, sorry!',eg:true},
-    {who:'You',text:'No worries Maya, see you soon',eg:true});}
+  /* Times count back from now, oldest first, so they always read in order (Safari checks, 25 Dec 2026). */
+  const t=Date.now(),ago=m=>t-m*60000;
+  c.msgs.push({who:org,text:'@everyone Courts are up for Wednesday. Have a look at yours before you come.',eg:true,ts:ago(42)},
+    {who:'Maya P.',text:'Running 10 minutes late, sorry!',eg:true,ts:ago(9)},
+    {who:'You',text:'No worries Maya, see you soon',eg:true,ts:ago(2)});}
 /* The Edit courts steps act out a tap swap and a drag with the real editor, over and over while the step is open.
    Leaving the step throws the changes away, as the TEST game saves nothing (Joseph Spanti, 24 Dec 2026). */
 let tourDemoT=[];
@@ -14765,7 +14813,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
   /* The whole pay sheet first, with what you pay outlined, then how to pay (Joseph Spanti, 21 Dec 2026). */
-  {get sel(){/* the demo's live-style sheet shows the sum in #lpSum (card) or the transfer box (Bank transfer) */for(const k of ['payLines','lpSum','lpPayid']){const m=document.getElementById(k);if(m&&m.offsetParent&&!m.hidden&&!m.classList.contains('hidden'))return '#'+k;}return undefined;}, lite:true, t:'See what you pay',
+  {get sel(){/* the demo's live-style sheet shows the sum in #lpSum (card) or the transfer box (Bank transfer) *//* the fee and total sit under the Pay button (#lpWal) when the card form is folded away (Safari checks, 25 Dec 2026) */for(const k of ['payLines','lpSum','lpWal','lpPayid']){const m=document.getElementById(k);if(m&&m.offsetParent&&!m.hidden&&!m.classList.contains('hidden'))return '#'+k;}return undefined;}, lite:true, t:'See what you pay',
    b:'The pay screen shows the game, any service fee and the total before you pay anything.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
@@ -14853,7 +14901,7 @@ const TOUR_STEPS=[
    b:'The venue as players see it, with this round\u2019s courts in green, so you can point people to their court on the night.',
    cta:'Next',
    before(){const g=tourOpenTest('#detail #teams .courtsend');if(g)tourSheet(()=>openCourtMap(g,0));}},
-  {host:true, sel:'#detail #teams .courtsend', selTo:'#detail #teams .cbrow', t:'Share courts',
+  {host:true, sel:'#detail #teams .cbrow', t:'Share courts',/* just the buttons: the box with its text didn't fit under the top bar on a small phone (25 Dec 2026) */
    b:'When the courts look right, Share courts sends them to everyone playing and the button stays as Shared. Until then players see Courts coming soon. Change them later and only the players whose court changed get an alert.',
    cta:'Next',
    before(){tourOpenTest('#detail #teams .cbrow');}},
@@ -14898,7 +14946,7 @@ let tourAt=-1, tourTapTarget=null;
 function tourEl(st){ if(!st||!st.sel)return null;
   return [...document.querySelectorAll(st.sel)].find(n=>n.getBoundingClientRect().width>0)||null; }
 function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
-  document.querySelectorAll('.tour-lift').forEach(n=>n.classList.remove('tour-lift'));
+  document.querySelectorAll('.tour-lift').forEach(n=>{n.style.clipPath='';n.classList.remove('tour-lift');});
   document.getElementById('tour').classList.add('hidden');
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
@@ -14925,7 +14973,12 @@ function tourGo(i){
       ${st.cta?`<button type="button" class="btn btn-primary" id="tourNext">${esc(st.cta)}</button>`:''}
     </div>`;
   card.querySelector('#tourSkip').onclick=()=>{tourEnd();toast('Tour skipped. It is in Settings if you want it later.');};
-  const nx=card.querySelector('#tourNext'); if(nx)nx.onclick=()=>{tourGo(i+1);if(st.finish&&i+1>=TOUR().length)st.finish();};
+  /* Next answers on the finger lifting as well as on the click, once, so a tap still counts while a step's own animation
+     is clicking things on the page, where Safari sometimes dropped the click (Safari checks, 25 Dec 2026). */
+  const nx=card.querySelector('#tourNext'); if(nx){let done=false;const next=()=>{if(done||tourAt!==i)return;done=true;tourGo(i+1);if(st.finish&&i+1>=TOUR().length)st.finish();};
+    /* the click that follows a finger lift must not land on the next step's Next, which is drawn in the same place */
+    nx.onclick=()=>{if(performance.now()<(window.__tourLiftAt||0)+700)return;next();};
+    nx.onpointerup=e=>{if(e.pointerType!=='mouse'&&e.isPrimary){window.__tourLiftAt=performance.now();next();}};}
   /* Back: return to a clean Home first, then let the earlier step set itself up again. */
   const bk=card.querySelector('#tourBack'); if(bk)bk.onclick=()=>{stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGo(i-1);};
   /* A step that asks for a tap waits for the real control, not a Next button. */
@@ -14957,7 +15010,7 @@ function tourPlace(){
   const frame=document.getElementById('tour').offsetParent||document.querySelector('.phone');
   const fb=frame.getBoundingClientRect(), W=fb.width, H=fb.height;
   const el=tourEl(st);
-  document.querySelectorAll('.tour-lift').forEach(n=>{if(n!==el)n.classList.remove('tour-lift');});
+  document.querySelectorAll('.tour-lift').forEach(n=>{n.style.clipPath='';if(n!==el)n.classList.remove('tour-lift');});
   if(el)el.classList.add('tour-lift');
   if(!el){
     const noTarget=!st.sel;            /* a plain card step dims everything on purpose */
@@ -14990,6 +15043,13 @@ function tourPlace(){
   /* A tab or the Pay & play bar sits on the bottom bar: the highlight starts at the bar's top line, never above it (Joseph Spanti, 24 Dec 2026). */
   const bar=el.closest('#tabs')||el.closest('#rsvpBar');
   if(bar){const bt=bar.getBoundingClientRect().top-fb.top,bot=y+hh;if(y<bt){y=bt;hh=Math.max(0,bot-y);}}   /* a little room either side of the name (21 Dec 2026) */
+  /* The page's own top bar (the title, the Test only strip) stays on top, as when you scroll: the highlight starts under it
+     and the part of the target behind it is hidden, so on a small phone nothing is drawn over the title (Safari checks, 25 Dec 2026). */
+  {const scr=el.closest('.screen');let cb=0;
+   if(scr)scr.querySelectorAll('*').forEach(n=>{if(n.contains(el)||el.contains(n))return;const ps=getComputedStyle(n).position;if(ps!=='sticky'&&ps!=='fixed')return;
+     const b=n.getBoundingClientRect();if(b.height&&b.top-fb.top<H*0.15&&b.bottom-fb.top<H*0.5)cb=Math.max(cb,b.bottom-fb.top);});
+   if(cb&&y<cb){const bot=y+hh;y=cb;hh=Math.max(0,bot-y);
+     const cut=cb+fb.top-el.getBoundingClientRect().top;if(cut>0)el.style.clipPath=`inset(${cut}px -40px -40px -40px)`;}}
   if(r.width>W*0.6){const cw=Math.min(W-32,400),cx0=(W-cw)/2;if(cw>w){x=cx0;w=cw;}}
   panels[0].classList.remove('dim');
   panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${y}px`;
