@@ -14960,7 +14960,9 @@ function tourGo(i){
   /* Next answers on the finger lifting as well as on the click, once, so a tap still counts while a step's own animation
      is clicking things on the page, where Safari sometimes dropped the click (Safari checks, 25 Dec 2026). */
   const nx=card.querySelector('#tourNext'); if(nx){let done=false;const next=()=>{if(done||tourAt!==i)return;done=true;tourGo(i+1);if(st.finish&&i+1>=TOUR().length)st.finish();};
-    nx.onclick=next;nx.onpointerup=e=>{if(e.pointerType!=='mouse'&&e.isPrimary)next();};}
+    /* the click that follows a finger lift must not land on the next step's Next, which is drawn in the same place */
+    nx.onclick=()=>{if(performance.now()<(window.__tourLiftAt||0)+700)return;next();};
+    nx.onpointerup=e=>{if(e.pointerType!=='mouse'&&e.isPrimary){window.__tourLiftAt=performance.now();next();}};}
   /* Back: return to a clean Home first, then let the earlier step set itself up again. */
   const bk=card.querySelector('#tourBack'); if(bk)bk.onclick=()=>{stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGo(i-1);};
   /* A step that asks for a tap waits for the real control, not a Next button. */
