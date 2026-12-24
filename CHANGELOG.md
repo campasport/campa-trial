@@ -6,6 +6,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b250 · 25 Dec 2026
 
+- TRIAL: photo buttons. Your profile photo's sheet has Take a photo (the camera, straight away) and Choose a photo, and sign-up's Add photo has the same two. The banner keeps Choose a photo and Free stock photo. In the App Store and Google Play apps Choose a photo opens the phone's photos straight away.
 - TRIAL: buttons that went nowhere now work. A venue's Open in Maps opens Getting there, Privacy and blocking's Delete account opens the real Delete account page, preview games' open spots are no longer a join button, and Settings shows your own email instead of a made-up one.
 
 ## trial-b249 · 25 Dec 2026

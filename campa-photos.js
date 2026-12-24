@@ -18,15 +18,28 @@
   const own = (p) => !!p && !/^img\//.test(p);
   const missing = (e) => !!e && (e.code === "PGRST202" || e.code === "42703" || /set_my_photo|host_set_cover|photo|bucket/i.test(e.message || ""));
 
-  /* 1. The phone's own photo picker. iPhone shows Photo Library, Take Photo and Choose File; Android shows its own. */
+  /* 1. The phone's camera or its own photos (Joseph, 25 Dec 2026: Campa's sheet first, then straight in).
+     source "camera" opens the camera straight away (the front one for your own photo). source "photos" opens
+     the phone's photos: in the App Store and Google Play apps straight away (window.CampaPhone.pickPhotos);
+     on the website Android goes straight in too, and iPhone shows its small menu first, because Safari
+     never lets a website open the photos directly. */
   let input = null;
-  function pickFiles(multiple, cb) {
+  function pickFiles(o, cb) {
+    o = o || {};
+    const app = window.CampaPhone && CampaPhone.pickPhotos;
+    if (app) {
+      app({ source: o.source, front: !!o.front, max: o.max || 1 })
+        .then((fs) => { if (fs && fs.length) cb(fs); })
+        .catch(() => toast(o.source === "camera" ? "Campa couldn't open your camera. Check Campa is allowed in your phone's Settings." : "Campa couldn't open your photos. Try again.", "warn"));
+      return;
+    }
     if (!input) {
       input = document.createElement("input");
       input.type = "file"; input.accept = "image/*"; input.hidden = true; input.setAttribute("aria-hidden", "true");
       document.body.appendChild(input);
     }
-    input.multiple = !!multiple; input.value = "";
+    if (o.source === "camera") input.setAttribute("capture", o.front ? "user" : "environment"); else input.removeAttribute("capture");
+    input.multiple = (o.max || 1) > 1 && o.source !== "camera"; input.value = "";
     input.onchange = () => { const fs = [...(input.files || [])]; input.value = ""; if (fs.length) cb(fs); };
     input.click();
   }
@@ -46,10 +59,11 @@
       im.src = u;
     });
   }
-  /* choose({ shape: "circle" | "banner", max }, done): pick, then move and zoom, then done(list of { src, w, px, py }). */
+  /* choose({ shape: "circle" | "banner", max, source: "camera" | "photos", front }, done): pick, then move and
+     zoom, then done(list of { src, w, px, py }). */
   function choose(o, done) {
     o = o || {};
-    pickFiles((o.max || 1) > 1, async (fs) => {
+    pickFiles(o, async (fs) => {
       try {
         const list = await Promise.all(fs.slice(0, o.max || 1).map(readFile));
         openCrop(list, (l) => done && done(l), 0, { round: o.shape === "circle" });
@@ -235,8 +249,8 @@
 
   /* 6. Sign-up's Add photo: kept on the phone until the account is saved, then saved with it. */
   let signupPic = null;
-  async function signupPick() {
-    choose({ shape: "circle" }, async (l) => {
+  async function signupPick(source) {
+    choose({ shape: "circle", source: source || "photos", front: source === "camera" }, async (l) => {
       try {
         signupPic = await face(l[0]);
         if (typeof ob === "object") ob.photoUrl = signupPic.url;
@@ -272,7 +286,30 @@
   window.CampaPhotos = { choose, setPhoto, setBanner, clear, saveCover, learn, url, sign, loadMine, signupPick, afterSignup,
     has: (k) => !!mine[k], get ready() { return ready; } };
 
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#obPhoto")) { e.preventDefault(); signupPick(); } });
+  /* Sign-up's Add photo opens the same two choices as your profile photo: Take a photo or Choose a photo. */
+  function photoSheet(title, intro, rows, opener) {
+    shareOpener = opener || document.activeElement;
+    document.getElementById("shareTitle").textContent = title;
+    if (typeof shareBackTo === "function") shareBackTo(null);
+    document.getElementById("shareBody").innerHTML = `<p class="hint" style="margin:0 0 12px">${intro}</p><div class="list">` +
+      rows.map((r) => `<button type="button" class="row" data-obp="${r.key}"><div class="main"><b>${r.title}</b><span>${r.sub}</span></div></button>`).join("") + "</div>";
+    document.getElementById("shareBg").classList.remove("hidden");
+    const p = document.getElementById("sharePop"); p.classList.remove("hidden"); p.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest) return;
+    const ob = e.target.closest("#obPhoto");
+    if (ob) {
+      e.preventDefault();
+      photoSheet("Your photo", "Players see it next to your name.", [
+        { key: "camera", title: "Take a photo", sub: "With your camera" },
+        { key: "photos", title: ob.classList.contains("has") ? "Choose another photo" : "Choose a photo", sub: "From your photos" },
+      ], ob);
+      return;
+    }
+    const r = e.target.closest("[data-obp]");
+    if (r) { if (typeof closeShare === "function") closeShare(); signupPick(r.dataset.obp); }
+  });
 
   /* Hooks into the sign-in code (campa-auth.js, loaded just before), which calls these by name. */
   wrapDelete();

@@ -5415,7 +5415,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="campa-auth.js?v=202612252130"></script>
 <script src="campa-live.js?v=202612252000"></script>
-<script src="campa-photos.js?v=202612251300"></script>
+<script src="campa-photos.js?v=202612252230"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -6185,7 +6185,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pfc]');if(
   const redraw=msg=>{const w=document.getElementById('pfCover');if(w)w.innerHTML=pfCoverHTML();const bn=document.getElementById('pfEdBan');if(bn)bn.innerHTML=pfBanHTML();const pv=document.getElementById('pf-view');if(pv)pv.innerHTML=profilePreview();if(msg)toast(msg);};
   /* Saved to your account, with Undo for 5 seconds (Joseph, 25 Dec 2026). */
   if(k==='reset'){CampaPhotos.clear('banner');return;}
-  if(k==='photo'){CampaPhotos.choose({shape:'banner'},l=>{if(l&&l[0])CampaPhotos.setBanner(l[0]);});return;}
+  if(k==='photo'){CampaPhotos.choose({shape:'banner',source:'photos'},l=>{if(l&&l[0])CampaPhotos.setBanner(l[0]);});return;}
   openStock(Object.keys(me.levels)[0]||'tennis',0,n=>{const [kind,file]=String(n).split(':');CampaPhotos.setBanner((kind==='ph'?'img/ev/':'img/ill/')+file+'.webp');});});
 const PF_CAM='<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>';
 function pfBanHTML(){const k=Object.keys(me.levels)[0]||'tennis';
@@ -6199,20 +6199,22 @@ function pfBanHTML(){const k=Object.keys(me.levels)[0]||'tennis';
 document.addEventListener('click',e=>{if(!e.target.closest('[data-pfcam="cover"]'))return;const k=Object.keys(me.levels)[0]||'tennis';
   shareOpener=document.activeElement;document.getElementById('shareTitle').textContent='Banner photo';shareBackTo(null);
   document.getElementById('shareBody').innerHTML=`<p class="hint" style="margin:0 0 12px">It sits behind your name at the top of your profile.</p><div class="list">
-    <button type="button" class="row" data-pfc="photo"><div class="main"><b>${me.cover?'Choose another photo':'Choose a photo'}</b><span>From your phone</span></div></button>
+    <button type="button" class="row" data-pfc="photo"><div class="main"><b>${me.cover?'Choose another photo':'Choose a photo'}</b><span>From your photos</span></div></button>
     <button type="button" class="row" data-pfc="stock"><div class="main"><b>Free stock photo</b><span>${label(k)} photos you can use</span></div></button>
     ${me.cover?`<button type="button" class="row" data-pfc="reset"><div class="main"><b>Use my ${label(k).toLowerCase()} photo</b><span>The one Campa shows by default</span></div></button>`:''}</div>`;
   document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});});
-/* The camera on your round photo opens a small Campa sheet first, like the banner's (Joseph, 25 Dec 2026, option B). */
+/* The camera on your round photo opens a small Campa sheet first: Take a photo, then Choose a photo, which opens the
+   phone's photos straight away in the apps. The banner has Choose a photo and Free stock photo, no camera (Joseph, 25 Dec 2026). */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-pfcam="face"]'))return;const has=!!FACE_SRC[me.name];
   shareOpener=document.activeElement;document.getElementById('shareTitle').textContent='Profile photo';shareBackTo(null);
   document.getElementById('shareBody').innerHTML=`<p class="hint" style="margin:0 0 12px">Players see it next to your name.</p><div class="list">
-    <button type="button" class="row" data-pff="pick"><div class="main"><b>${has?'Choose another photo':'Choose a photo'}</b><span>From your phone</span></div></button>
+    <button type="button" class="row" data-pff="camera"><div class="main"><b>Take a photo</b><span>With your camera</span></div></button>
+    <button type="button" class="row" data-pff="pick"><div class="main"><b>${has?'Choose another photo':'Choose a photo'}</b><span>From your photos</span></div></button>
     ${has?'<button type="button" class="row" data-pff="remove"><div class="main"><b style="color:var(--alert)">Remove photo</b><span>Show your initials instead</span></div></button>':''}</div>`;
   document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pff]');if(!b)return;closeShare();
   if(b.dataset.pff==='remove'){CampaPhotos.clear('photo');return;}
-  CampaPhotos.choose({shape:'circle'},l=>{if(l&&l[0])CampaPhotos.setPhoto(l[0]);});});
+  const cam=b.dataset.pff==='camera';CampaPhotos.choose({shape:'circle',source:cam?'camera':'photos',front:cam},l=>{if(l&&l[0])CampaPhotos.setPhoto(l[0]);});});
 function profilePreview(){
   const ks=Object.keys(me.levels);
   return `<p class="hint" style="margin:8px 0 12px">This is how hosts and players in your groups see you.</p>
