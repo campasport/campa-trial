@@ -2329,8 +2329,7 @@ window.addEventListener("load", function () {
     try { const { error } = await db.rpc("set_follow", { p_user: id, p_on: !!on }); if (error) throw error; }
     catch (e) { toast(word(e), "warn"); return false; }
     if (on) follows.add(id); else follows.delete(id);
-    toast(on ? `You're following ${name}.` : `You've unfollowed ${name}.`);
-    return true;
+    return true; // the page says so, with Undo
   };
   window.__campaDmGame = (id, gid) => { dmGame[id] = gid; };
   window.__campaDmReady = () => dmReady;
