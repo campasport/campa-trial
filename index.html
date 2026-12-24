@@ -14544,7 +14544,12 @@ function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=s
   return g;}
 /* A pop-up opened for a step: it slides in, so place the highlight again as it settles, and close it when the step is left. */
 let tourSheetOn=false;
-function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;try{open();}catch(e){}tourSheetOn=true;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
+/* The highlight waits until the pop-up has finished sliding up, then moves once, instead of chasing it up the screen.
+   The pop-up's close button isn't focused, so it doesn't show a focus ring during the walkthrough (Joseph Spanti, 24 Dec 2026). */
+let tourHold=0;
+function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;tourHold=performance.now()+400;try{open();}catch(e){}tourSheetOn=true;
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#sharePop,#sheet,.sheet'))a.blur();},60);
+  for(let ms=420;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
 function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.getBoundingClientRect().width>0);if(!el)return undefined;return sel;}
 /* Example messages for the game chat step, marked Example and gone when the step ends, like the Messages step (24 Dec 2026). */
 let tourChatKey=null;
@@ -14838,6 +14843,7 @@ function tourGo(i){
   [150,400,800].forEach(ms=>setTimeout(()=>{if(tourAt===i)tourPlace();},ms));
 }
 function tourPlace(){
+  if(performance.now()<tourHold)return;
   if(tourAt<0)return;
   const st=TOUR()[tourAt], mask=document.getElementById('tourMask'),
         ring=document.getElementById('tourRing'), card=document.getElementById('tourCard');
