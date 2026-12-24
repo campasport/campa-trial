@@ -1498,7 +1498,7 @@ window.addEventListener("load", function () {
       });
       root.querySelectorAll('[data-lhost="payid2"]').forEach((x) => x.onclick = () => { closeShare(); setPayid(); });
       root.querySelectorAll('[data-lhost="card2"]').forEach((x) => x.onclick = () => { closeShare(); push({ type: "getpaid" }); });
-      root.querySelectorAll('[data-lhost="hosts"]').forEach((x) => x.onclick = () => { if (root.id === "shareBody") closeShare(); push({ type: "hosts" }); });
+      root.querySelectorAll('[data-lhost="hosts"]').forEach((x) => x.onclick = () => openHostsSheet());
       root.querySelectorAll("[data-lkeb]").forEach((x) => x.onclick = () => playerMenu(list.find((y) => y.id === x.dataset.lkeb)));
       root.querySelectorAll("[data-lrefund]").forEach((x) => x.onclick = () => doRefund(list.find((b) => b.id === x.dataset.lrefund)));
       root.querySelectorAll("[data-hmgo]").forEach((x) => x.onclick = () => openHost("players", x.dataset.hmgo));
@@ -1714,8 +1714,8 @@ window.addEventListener("load", function () {
   const origGetpaid = VIEWS.getpaid;
   /* Hosts (Joseph, 14 Dec 2026): co-hosts can manage players and payments, e.g. while the
      host is away, and any host can switch who players pay ("Paid to"). */
-  async function hostAct(call, msg) {
-    try { await wait("Saving", async () => { const { error } = await call(); if (error) throw error; await sync(); }); toast(msg); if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
+  async function hostAct(call, msg, reopen) {
+    try { await wait("Saving", async () => { const { error } = await call(); if (error) throw error; await sync(); }); toast(msg); if (reopen) openHostsSheet(); else if (stack.length && stack[stack.length - 1].type === "hosts") route(); }
     catch (e) { toast(word(e), "warn"); }
   }
   /* Edit game (Joseph, 17 Dec 2026): hosts change the name, day and time, spots, price and
@@ -1850,7 +1850,7 @@ window.addEventListener("load", function () {
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
     if (k === "edit") push({ type: "editgame" });
-    else if (k === "hosts") push({ type: "hosts" });
+    else if (k === "hosts") openHostsSheet();
     else if (k === "cancel") cancelGame();
     else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
@@ -1890,7 +1890,20 @@ window.addEventListener("load", function () {
   /* Hosts, option A (Joseph Spanti, 24 Dec 2026, BOTH): two jobs, two sections. Paid to shows who players pay, with Edit
      and a warning when they have no PayID; Hosts lists who can run the game, with Remove in each row's three-dot menu;
      Add a co-host is the dashed card Manage game uses, and opens the search. */
-  VIEWS.hosts = function () {
+  /* Hosts comes up from the bottom like the other Manage rows, not as its own page (Joseph, 24 Dec 2026, BOTH).
+     Edit and the three-dot menus slide in, with Back to Hosts. */
+  function openHostsSheet(dir) {
+    const v = VIEWS.hosts({ sheet: true }), pop = document.getElementById("sharePop");
+    if (pop.classList.contains("hidden")) shareOpener = document.activeElement;
+    shareBackTo(null);
+    document.getElementById("shareTitle").textContent = "Hosts";
+    document.getElementById("shareBody").innerHTML = `<div class="lhosts" data-k="hosts">${v.html}</div>`;
+    document.getElementById("shareBg").classList.remove("hidden"); pop.classList.remove("hidden");
+    if (dir) shareSlide(dir);
+    v.after();
+  }
+  VIEWS.hosts = function (opts) {
+    const sh = !!(opts && opts.sheet);
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
     const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
@@ -1914,27 +1927,30 @@ window.addEventListener("load", function () {
       after() {
         const ed = document.getElementById("ptEdit");
         if (ed) ed.onclick = () => {
-          shareOpener = ed; document.getElementById("shareTitle").textContent = "Paid to";
+          if (!sh) shareOpener = ed; document.getElementById("shareTitle").textContent = "Paid to";
           document.getElementById("shareBody").innerHTML = `<p class="hint" style="margin:0 0 6px">Players who join from now pay this host. Anyone who's already paid stays paid to who they paid.</p>
             <div class="lhcard ptpick" style="margin-top:0">${hostsList.map((h) => `<label class="lhset">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}${row.accepts_payid && !h.has_payid ? " · No PayID yet" : ""}</span></div><input type="radio" name="ptPick" value="${h.user_id}"${h === pay ? " checked" : ""} aria-label="Players pay ${esc(nm(h) === "You" ? "you" : nm(h))}"></label>`).join("")}</div>
             <button type="button" class="btn btn-primary btn-block" id="ptSave" style="margin-top:16px">Save</button>`;
           document.getElementById("ptSave").onclick = () => {
             const v = (document.querySelector('[name="ptPick"]:checked') || {}).value; closeShare();
-            const h = hostsList.find((x) => x.user_id === v); if (!h || h === pay) return;
-            hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h).replace(/\.$/, "")}.`);
+            const h = hostsList.find((x) => x.user_id === v); if (!h || h === pay) { if (sh) openHostsSheet(-1); return; }
+            hostAct(() => db.rpc("host_set_payee", { p_game: GID, p_user: h.user_id }), `Players now pay ${nm(h) === "You" ? "you" : nm(h).replace(/\.$/, "")}.`, sh);
           };
           document.getElementById("shareBg").classList.remove("hidden"); document.getElementById("sharePop").classList.remove("hidden");
+          if (sh) { shareBackTo(() => openHostsSheet()); shareSlide(1); }
         };
-        const gp = document.getElementById("ptGetpaid"); if (gp) gp.onclick = () => push({ type: "getpaid" });
+        const gp = document.getElementById("ptGetpaid"); if (gp) gp.onclick = () => { if (sh) closeShare(); push({ type: "getpaid" }); };
         document.querySelectorAll("[data-hkeb]").forEach((k) => k.onclick = () => {
           const h = hostsList.find((x) => x.user_id === k.dataset.hkeb); if (!h) return;
           const self = h.user_id === me;
           personMenu(nm(h), [{ t: self ? "Stop hosting" : "Remove as co-host", s: self ? "You won't see this game's payments any more" : "They won't be able to manage this game", red: true,
             ic: PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
             go: () => confirmBox(self ? "Stop hosting?" : `Remove ${esc(nm(h))}?`, self ? `You won't see ${esc(row.title)}'s players or payments any more.` : `${esc(nm(h))} won't be able to manage ${esc(row.title)} any more.${h.is_payee ? " Players will pay the person who made the game again." : ""}`, self ? "Stop hosting" : "Remove", async () => {
-              await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`);
-              if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
-            }, true) }], k);
+              await hostAct(() => db.rpc("host_remove_cohost", { p_game: GID, p_user: h.user_id }), self ? "You've stopped hosting this game." : `${nm(h)} removed.`, sh && !self);
+              if (self && sh) route();
+              else if (self && stack.length && stack[stack.length - 1].type === "hosts") { stack.pop(); route(); }
+            }, true) }], sh ? shareOpener : k);
+          if (sh) { shareBackTo(() => openHostsSheet()); shareSlide(1); }
         });
         /* Add a co-host (option B, Joseph 24 Dec 2026): a search field, then up to three of this
            game's players in dotted rows with + Add. Typing searches everyone on Campa. */
@@ -1944,7 +1960,7 @@ window.addEventListener("load", function () {
         const wire = () => res.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
           confirmBox(`Make ${esc(b.dataset.n)} a co-host?`, `They'll be able to manage ${esc(row.title)}'s players and payments.`, "Make co-host", () => {
             q.value = "";
-            hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`);
+            hostAct(() => db.rpc("host_add_cohost", { p_game: GID, p_user: b.dataset.add }), `${b.dataset.n} is now a co-host.`, sh);
           });
         });
         const sugg = () => {
