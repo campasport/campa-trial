@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- TRIAL: the sandbox's pay sheet matches the live one: express checkout, Card and Bank transfer, with the service fee.
+
 ## trial-b232 · 24 Dec 2026
 
 - TRIAL: Settings, Location is now the same as MAIN: type the place with suggestions, a fixed map that fits the circle, a 5 to 100 km slider, the count, then Save location.

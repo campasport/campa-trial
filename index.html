@@ -1167,6 +1167,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .lpor::before,.lpor::after{content:"";flex:1;height:1px;background:var(--border-secondary)}
 .lpor[hidden]{display:none}
 /* One-tap wallet at the top of Join and pay (option B, 23 Dec 2026). */
+/* The demo's stand-in for Stripe's Apple Pay or Google Pay button: black, 48px, the same shape (24 Dec 2026). */
+.lpdemowal{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:48px;border:0;border-radius:12px;background:#000;color:#fff;font:inherit;font-size:20px;font-weight:600;letter-spacing:-.01em;cursor:pointer}.lpdemowal svg{width:22px;height:22px}.lpdemowal:disabled{opacity:.7;cursor:default}
 .lpwal{margin:16px 0 0}.lpwal[hidden]{display:none}.lpwalnote{text-align:center;margin:8px 0 0}#lpQuickLoad{position:relative;z-index:1;background:var(--bg-primary)}
 .lpcard{min-height:160px;margin:0 0 12px;position:relative}
 .lpexpress{position:relative}.lpskw{height:48px;border-radius:24px}
@@ -12486,6 +12488,9 @@ function openPay(g,mode){
       <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':esc(org)+' confirms'} it. If it is not confirmed within 24 hours, the spot opens up and everyone waiting is told.</p>`;
     document.getElementById('payGo').onclick=e=>{const pb=e.currentTarget;busy(pb,'Holding your spot…',()=>{p.pending=[...(p.pending||[]),'You'];if(!g.in.includes('You'))g.in.push('You');g.wait=g.wait.filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';btnDone(pb,'Spot held',()=>{closePay();render();toast(`Spot held. ${org} will confirm your transfer.`);});},700);};
     show2();return;}
+  /* The demo and the sandbox show the live pay sheet (Joseph Spanti, 24 Dec 2026): express checkout, Card and Bank transfer,
+     with the service fee. Signed in, campa-live.js draws the real one, so this only runs when sign-in isn't live. */
+  if(!(window.CampaAuth&&CampaAuth.live)&&!pass){demoLivePay(g,p);return;}
   const total=dueOf(g)+FEE;
   t.textContent='Join and pay';
   b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span>Spot held while you pay</span></div></div>
@@ -12550,6 +12555,103 @@ function openPay(g,mode){
     toast(r.usePass?`You're going. ${pass.left} passes left.`:`Paid. You're going. Receipt sent to your email.`);});});};
   show2();
   function show2(){document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});}
+}
+/* Join and pay in the demo and the sandbox, laid out and added up as campa-live.js's openLivePay does it (Joseph Spanti,
+   24 Dec 2026): Apple Pay or Google Pay first, then Card and Bank transfer, with one service fee on top of card, Apple Pay
+   and Google Pay ($1.30 on a $15 game). Bank transfer is the host's price only. Campa credit is a switch, on to start with.
+   Nothing here calls Stripe or Supabase: the wallet button, the card form and the transfer only change the demo's own data.
+   The live sheet shows the phone's own wallet only, and none on a computer; here a computer shows Apple Pay, so it can be seen. */
+const DEMO_APPLE_I='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8C7 7.4 5.6 8.3 4.8 9.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.3-.9-2.3-3.7ZM14.2 5.8c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3Z"/></svg>';
+const DEMO_GOOGLE_I='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6Z"/></svg>';
+const DEMO_CARD_I='<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>';
+function demoLivePay(g,p){
+  /* All sums in cents, with the live sheet's own fee formula. */
+  const fee=c=>c>0?Math.round(c*0.0665+30):0,m=c=>money(c/100);
+  const price=Math.round(dueOf(g)*100),myCredit=Math.round(creditFor(g)*100);
+  const grp=groups.find(x=>x.name===g.group)||{},orgFull=grp.organiser||'',org=g._payee||g.poster||(orgFull==='You'?'Joseph':String(orgFull).split(' ')[0])||'the host';
+  const r0=refOf(g),cut=r0.hrs||24;
+  const t=document.getElementById('payTitle'),b=document.getElementById('payBody'),f=document.getElementById('payFoot');
+  t.textContent='Join and pay';
+  const wal=price>0?(/Android/i.test(navigator.userAgent||'')?'google':'apple'):null,walName=wal==='google'?'Google Pay':'Apple Pay';
+  const methods=[['card','Card','Visa, Mastercard or Amex. You\u2019re in as soon as it goes through.']];
+  if(p.bank)methods.push(['payid','Bank transfer (PayID)',`Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
+  const fullCr=price>0&&myCredit>=price;
+  let pm=fullCr||wal?null:methods[0][0],useCredit=myCredit>0;
+  const rest=()=>Math.max(0,price-(useCredit?Math.min(myCredit,price):0));
+  const pid=(org==='Joseph'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
+  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} \u00b7 ${esc(g.venue)}</span><span>${m(price)} a spot</span></div></div>
+    ${myCredit>0?`<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my Campa credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>`:''}
+    <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal?`<div id="lpWal" class="lpwal"><div class="lpexpress"><button type="button" class="lpdemowal" id="lpDemoWal" aria-label="Pay with ${walName}">${wal==='apple'?DEMO_APPLE_I:DEMO_GOOGLE_I}<span>Pay</span></button></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>`:''}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k,l,s2])=>`<button type="button" role="radio" data-lpm="${k}" aria-checked="${k===pm}"><span class="pmic">${k==='card'?DEMO_CARD_I:'<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join('')}</div>
+    <div class="lpsum" id="lpSum" hidden></div>
+    <div id="lpPayid" class="hidden"></div></div>`;
+  f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint" id="lpDrop"></p>`;
+  f.classList.remove('hidden');
+  document.getElementById('payPop').classList.add('pop-split');
+  const go=document.getElementById('lpGo');
+  const draw=()=>{const r=rest(),covered=r===0;
+    const dl=document.getElementById('lpDrop');
+    if(dl){const pol=r0.as,onFee=!(useCredit&&covered)&&pm!=='payid',head=`Can't make it? Drop out at least ${cut} hours before and `,late=hoursUntil(g)<cut;
+      dl.textContent=pol==='none'?'No refunds if you drop out. If the game is cancelled, everyone is refunded in full.'
+        :late?(r0.late==='fill'?`It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.`+(onFee?' The service fee isn\u2019t refunded.':''):`It starts in less than ${cut} hours, so if you drop out your money doesn\u2019t come back.`)
+        :(useCredit&&covered)||(pol!=='card'&&pol!=='choice')?head+'what you paid comes back as Campa credit.'
+        :pol==='card'?head+`${org} refunds the game price.`+(onFee?' The service fee isn\u2019t refunded.':'')
+        :head+'choose Campa credit or a refund of the game price.';}
+    const cr=document.getElementById('lpCredit');
+    if(cr){cr.setAttribute('aria-checked',String(useCredit));
+      document.getElementById('lpCreditSub').textContent=useCredit?(covered?`${m(Math.min(myCredit,price))} of your ${m(myCredit)} covers this game`:`${m(myCredit)} off, ${m(r)} left to pay`):`You have ${m(myCredit)}. Turn on to use it.`;}
+    document.getElementById('lpMethods').hidden=price===0;
+    const rh=document.getElementById('lpRestHead');rh.hidden=!useCredit||price===0;
+    rh.textContent=covered?'Or pay another way and keep your credit':`Pay the other ${m(r)} with`;
+    b.querySelectorAll('[data-lpm]').forEach(y=>y.setAttribute('aria-checked',y.dataset.lpm===pm));
+    const box=document.getElementById('lpPayid');box.classList.toggle('hidden',covered||pm!=='payid');
+    if(wal){const wb=covered?price:r,wf=fee(wb);
+      document.getElementById('lpWalNote').textContent=covered?`${m(wb+wf)} in total (${m(wb)} plus a ${m(wf)} service fee). Your credit stays for later.`:`${m(wb+wf)} in total (${m(wb)} plus a ${m(wf)} service fee). You're in straight away.`;
+      document.getElementById('lpWalOr').hidden=covered;}
+    const base=covered?price:r;
+    b.querySelectorAll('[data-lamt]').forEach(y=>{y.textContent=m(y.dataset.lamt==='card'?base+fee(base):base);});
+    const sum=document.getElementById('lpSum');sum.hidden=covered||pm!=='card';
+    if(!sum.hidden)sum.innerHTML=`<div><span>Game</span><b>${m(price)}</b></div>${useCredit&&r<price?`<div><span>Paid with Campa credit</span><b>${m(price-r)}</b></div>`:''}<div><span>Service fee</span><b>${m(fee(r))}</b></div><div class="tot"><span>Total</span><b>${m(r+fee(r))}</b></div>${p.bank?'<p>Paying by PayID instead has no service fee.</p>':''}`;
+    go.textContent=covered?'Join with credit':!pm?'Choose a way to pay':pm==='payid'?`I've sent ${m(r)}`:`Pay ${m(r+fee(r))} and join`;
+    go.disabled=!covered&&!pm;
+    if(!covered&&pm==='payid'){const ref=`${(typeof me!=='undefined'&&me.first)||''} ${(typeof me!=='undefined'&&me.last)||''}`.trim()||(typeof me!=='undefined'&&me.name)||'Your name';
+      box.innerHTML=`<div class="bankbox payidbox"><div><span>Amount</span><b>${m(r)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-lcopy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
+        <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. You're on the list straight away, marked unpaid until ${esc(org)} confirms.</p>`;
+      box.querySelectorAll('[data-lcopy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.lcopy);}catch(e){}x.classList.add('done');toast('PayID copied.');});}};
+  /* What joining does to the demo's own data. paidC is what came off the card or wallet, credC what came off credit. */
+  const joinIn=(how,paid,paidC,credC)=>{
+    if(credC>0)wallet.credits[g.group]=Math.max(0,Math.round((creditFor(g)-credC/100)*100)/100);
+    if(paidC+credC>0)wallet.history.unshift({t:g.title,a:-(paidC+credC)/100,d:'Today'});
+    p.how=how;if(paid)p.paid=[...(p.paid||[]).filter(n=>n!=='You'),'You'];else p.pending=[...(p.pending||[]).filter(n=>n!=='You'),'You'];
+    if(!g.in.includes('You'))g.in.push('You');g.wait=(g.wait||[]).filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';g.chargeFailed=false;};
+  const done=(btn,label,msg)=>btnDone(btn,label,()=>{closePay();render();try{replyFx('in');}catch(e){}toast(msg);});
+  b.querySelectorAll('[data-lpm]').forEach(x=>x.onclick=()=>{pm=x.dataset.lpm;if(fullCr)useCredit=false;draw();if(pm==='payid'){const bx=document.getElementById('lpPayid');if(bx&&!bx.classList.contains('hidden'))bx.scrollIntoView({block:'nearest',behavior:'smooth'});}});
+  const crb=document.getElementById('lpCredit');if(crb)crb.onclick=()=>{useCredit=!useCredit;if(fullCr)pm=useCredit?null:methods[0][0];draw();};
+  /* The walkthrough picks a way to pay on its locked example without scrolling the sheet. */
+  demoLivePay.pick=k=>{if(!methods.some(x=>x[0]===k))return false;pm=k;if(fullCr)useCredit=false;draw();return true;};
+  /* The wallet button: the phone's sheet would open here. With the credit covering the game it pays the full price and the credit is kept. */
+  const wb=document.getElementById('lpDemoWal');
+  if(wb)wb.onclick=()=>{const covered=rest()===0,base=covered?price:rest(),cred=covered?0:price-base;
+    wb.disabled=true;go.disabled=true;busy(go,'Confirming your spot\u2026',()=>{joinIn('card',true,base+fee(base),cred);done(go,'Paid',"Paid. You're going. Your receipt is in your email.");},900);};
+  go.onclick=()=>{const r=rest(),covered=r===0;
+    if(covered){busy(go,'Joining\u2026',()=>{joinIn('credit',true,0,price);done(go,"You're in","You're in, paid with credit.");},700);return;}
+    if(pm==='card'){demoCardStep(g,p,{base:r,fee:fee(r),cred:price-r,join:joinIn,done,back:()=>demoLivePay(g,p)});return;}
+    busy(go,'Holding your spot\u2026',()=>{joinIn('payid',false,0,price-r);done(go,'Spot held',`You're in. ${org} will tick you off when your transfer lands.`);},700);};
+  draw();
+  document.getElementById('payBg').classList.remove('hidden');
+  const pop=document.getElementById('payPop');pop.classList.remove('hidden');pop.focus({preventScroll:true});
+}
+/* The card step, as the live sheet's second screen: the amount with its fee, Other ways to pay, then the card boxes. */
+function demoCardStep(g,p,o){
+  const b=document.getElementById('payBody'),f=document.getElementById('payFoot'),amt=o.base+o.fee;
+  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} \u00b7 ${esc(g.venue)}</span><span>${money(amt/100)}${o.fee?` including ${money(o.fee/100)} service fee`:''}${o.cred>0?`, after ${money(o.cred/100)} credit`:''}</span></div></div>
+    <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
+    <div id="lpCard" class="lpcard">${cardFields(false).replace(/<p class="fhint secure">[\s\S]*?<\/p>/,'')}</div>
+    <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
+  f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo">Pay ${money(amt/100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
+  const card=document.getElementById('lpCard');cardFormat(card);
+  document.getElementById('lpBack').onclick=o.back;
+  const go=document.getElementById('lpGo');
+  go.onclick=()=>{if(!cardRead(card))return;busy(go,'Paying\u2026',()=>{o.join('card',true,amt,o.cred);o.done(go,'Paid',"Paid. You're going. Your receipt is in your email.");},900);};
 }
 function openBooking(ven,sp,day,court,dur,time,price){
   payOpener=document.activeElement;
@@ -14363,7 +14465,10 @@ const tourPaySheet=openPay;
 const tourPayGame=()=>games.find(x=>!isPast(x)&&!x.cancelled&&!x.preview&&!x.one&&!isHost(x)&&x.mine!=='in'&&payOf(x).mode!=='free'&&x.in.length<x.cap&&!isSched(x));
 let tourPaid=false;
 /* Shows every way to pay for the example only, then the game's own settings go straight back. */
-function tourPayOpen(g){const was=PAY[g.id];try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};tourPaySheet(g);}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
+function tourPayOpen(g){const was=PAY[g.id];let lp=false;try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};demoLivePay.pick=null;tourPaySheet(g);
+    /* The demo's pay sheet is laid out as the live one (24 Dec 2026): it picks Bank transfer itself and keeps its own wording. */
+    lp=!!document.getElementById('lpGo');if(lp&&demoLivePay.pick)demoLivePay.pick('payid');}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
+  if(lp)return;
   /* Same fee and drop-out wording as the real pay pop-up. */
   /* The walkthrough picks Bank transfer, which has no service fee while it goes straight to the host's PayID,
      so a first look at paying doesn't worry anyone about fees (Joseph Spanti, 24 Dec 2026). Once PayTo replaces it,
@@ -14539,7 +14644,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
   /* The whole pay sheet first, with what you pay outlined, then how to pay (Joseph Spanti, 21 Dec 2026). */
-  {get sel(){const m=document.getElementById('payLines');return m&&m.offsetParent?'#payLines':undefined;}, lite:true, t:'See what you pay',
+  {get sel(){/* the demo's live-style sheet shows the sum in #lpSum (card) or the transfer box (Bank transfer) */for(const k of ['payLines','lpSum','lpPayid']){const m=document.getElementById(k);if(m&&m.offsetParent&&!m.hidden&&!m.classList.contains('hidden'))return '#'+k;}return undefined;}, lite:true, t:'See what you pay',
    b:'The pay screen shows the game, any service fee and the total before you pay anything.',
    cta:'Next',
    before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
