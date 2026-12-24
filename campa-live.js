@@ -179,14 +179,16 @@ window.addEventListener("load", function () {
     const hl = (hlR && !hlR.error && hlR.data) || [];
     const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id);
     const payee = g.payee_id || g.host_id;
-    const [hpR, grR, plR, ntR, clR] = await Promise.all([
+    const [hpR, grR, plR, ntR, clR, gnR] = await Promise.all([
       db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
       g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? Promise.resolve({ data: null }) : db.from("booking_notes").select("body").eq("game_id", gid).eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: null })),
       host ? db.rpc("host_credit_list").then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      /* Gender for Ask Campa's women together / mixed doubles, hosts only (Joseph Spanti, 24 Dec 2026). */
+      host ? db.rpc("host_game_genders", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
     ]);
-    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data };
+    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data };
   }
   function applyGame(d) {
     const g = d.g;
@@ -194,6 +196,7 @@ window.addEventListener("load", function () {
     payeeId = d.payee;
     hostsList = d.hl;
     isHostLive = d.host;
+    if (typeof GENDER !== "undefined") (d.gn || []).forEach((r) => { if (r && r.user_id) GENDER[r.user_id] = r.gender === "woman" ? "w" : r.gender === "man" ? "m" : ""; });
     window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;

@@ -119,6 +119,17 @@
       if (error) throw rpcErr(error);
       return data;
     },
+    /* Your sports and levels (Joseph Spanti, 24 Dec 2026). Needs "Campa TRIAL your sports 24 Dec 2026.sql". */
+    async mySports() {
+      const { data, error } = await db.rpc("my_sports");
+      if (error) throw rpcErr(error);
+      return data || {};
+    },
+    async setSport(sport, level, info) {
+      const { data, error } = await db.rpc("set_my_sport", { p_sport: sport, p_level: level, p_info: info || null });
+      if (error) throw rpcErr(error);
+      return data || {};
+    },
     async signOut() { await db.auth.signOut(); },
     /* Delete account (17 Dec 2026): removes the sign-in and everything tied to it. */
     async deleteAccount() {
@@ -157,9 +168,25 @@ function applyProfile(p) {
     const i = LEVELS.indexOf(p.tennis_level);
     if (i >= 0) me.levels = Object.assign({}, me.levels, { tennis: i + 1 });
   }
+  /* Other sports saved to the account come in after the profile (Joseph Spanti, 24 Dec 2026). */
+  /* Only once the database has my_sports does Add a sport save to the account; before, it stays on the phone as it always did. */
+  if (CampaAuth.live) CampaAuth.mySports().then((l) => { window.__campaSportsDB = true; applySports(l); }).catch(() => {});
   document.querySelectorAll('[data-view="profile"].avatar,[data-view="profile"] .avatar').forEach((i) => {
     const im = i.querySelector("img"); i.textContent = myIni(); if (im) i.appendChild(im);
   });
+}
+
+function applySports(list) {
+  if (!list || typeof list !== "object") return;
+  Object.entries(list).forEach(([k, v]) => {
+    if (!v || !(v.l >= 1 && v.l <= 5)) return;
+    const info = Object.assign({}, v.i || {});
+    if (/^c_/.test(k) && info.name && typeof addCustomSport === "function") addCustomSport(info.name);
+    delete info.name;
+    me.levels[k] = v.l; if (Object.keys(info).length) me.info[k] = info;
+  });
+  if (typeof syncMe === "function") syncMe();
+  if (typeof stack !== "undefined" && stack.length && stack[stack.length - 1].type === "profile" && typeof route === "function") route();
 }
 
 function obIntoApp(p, welcome) {
