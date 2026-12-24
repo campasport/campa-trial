@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b252 · 25 Dec 2026
+
+- TRIAL: photo buttons. Your profile photo's sheet has Take a photo (the camera, straight away) and Choose a photo, and sign-up's Add photo has the same two. The banner keeps Choose a photo and Free stock photo. In the App Store and Google Play apps Choose a photo opens the phone's photos straight away.
+- TRIAL: buttons that went nowhere now work. A venue's Directions opens Getting there instead of a "Would open Maps" message, Privacy and blocking's Delete account opens the real Delete account page, preview games' open spots are no longer a join button, and Settings shows your own email instead of a made-up one.
+
 ## trial-b251 · 25 Dec 2026
 
 - Check in keeps one shape while hosts tick: the hint and the Rebuild button are there from the start (Rebuild greyed until enough are ticked), and a tick only changes its own row, so rows never jump and quick taps land on the right player.
