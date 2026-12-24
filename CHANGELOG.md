@@ -6,8 +6,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b234 · 24 Dec 2026
 
-- TRIAL: polls on the live games. Hosts get the dashed Add a poll card and Add a poll (or Edit poll) in the ⋮ menu, players with a spot vote, and it all saves in Supabase. It stays hidden until Campa TRIAL polls 24 Dec 2026.sql has been run.
-- Calendar: preview nights say PREVIEW ONLY across their photo, as on Home (TEST ONLY too, if test games ever show there).
+- TRIAL: polls on the live games. Hosts get the dashed Add a poll card and Add a poll (or Edit poll) in the ⋮ menu, players with a spot vote, and it all saves in Supabase. The polls SQL was run on 24 Dec 2026.
 
 ## trial-b233 · 24 Dec 2026
 
