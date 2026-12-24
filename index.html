@@ -14479,8 +14479,17 @@ const TOUR_STEPS=[
    before(){tourOpenTest();tourSheet(openGameMenu);}},
   {host:true, get sel(){return tourSheetSel('#sheet .bubble');}, selTo:()=>[...document.querySelectorAll('#sheet .bubble')].pop(), lite:true, keepScroll:true, t:'Talk to everyone in the game',
    b:'Each game has its own chat. Type @ and a name to alert one person. Only hosts can use @everyone, which alerts everybody in the chat.',
-   cta:'Done',
+   cta:'Next',
    before(){const g=tourOpenTest();if(g)tourSheet(()=>{tourChatEg(g);openSheet('game-'+g.id);});}},
+  /* Hosts finish on Home at the top too: their real games first, the test games below for practice,
+     then the preview nights (Joseph Spanti, 24 Dec 2026). */
+  {host:true, get sel(){return document.querySelector('#h-games .ecard:not(.is-test)')?'#h-games .ecard:not(.is-test)':undefined;},
+   selTo:()=>{const ids=games.filter(g=>!g.preview&&!g.test&&!g.cancelled&&!isPast(g)).map(g=>String(g.id));return [...document.querySelectorAll('#h-games .ecard:not(.is-test)')].filter(e=>ids.includes(e.dataset.open)).pop();},
+   t:"You're all set",
+   b:'Your real games are at the top. The test games stay below for practice, and the preview nights show the rest of the week.',
+   cta:'Done',
+   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
+     document.querySelectorAll('#screen-home *').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});scrollTo(0,0);}},
   {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, player:true, t:"You're all set",
    b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
    cta:'Done',

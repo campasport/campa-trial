@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b220 · 24 Dec 2026
+
+- The host walkthrough now ends on Home at the top, like the player one: "You're all set" points at your real games, with the test games below for practice and the preview nights after them.
+
 ## trial-b219 · 24 Dec 2026
 
 - TRIAL: the TEST games' Payments pop-up has Your PayID with Add or Edit, as live games do. Saving it changes your real PayID. Every game's Payments now says your PayID is the same for all your games.
