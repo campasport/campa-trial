@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b242 · 25 Dec 2026
+
 ## trial-b241 · 25 Dec 2026
 
 - TRIAL: Get paid and Payments show what you get from each player, with one box for card, Apple Pay and Google Pay and one for PayID (option A).
