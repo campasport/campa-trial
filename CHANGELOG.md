@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b250 · 25 Dec 2026
+
 - Venue page as in MAIN: "Venue · Burleigh Waters · Tennis", three real numbers (games on Campa, players booked, hosts), the address with Directions and how bookings work as fact rows. Directions replaces the Open in Maps button, and the top bar waits for the name (BOTH, audit F26).
 
 ## trial-b249 · 25 Dec 2026
