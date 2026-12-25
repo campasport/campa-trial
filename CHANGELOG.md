@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b256 · 25 Dec 2026
+
+- Settings › Privacy policy and terms opens the privacy policy and terms (still marked Draft), with the out-of-date parts fixed: card payments go to Campa, photos are stored, gender only helps hosts sort courts.
+- Privacy and blocking › Download my data opens a short sheet, and Email my data opens your email app to ask Campa for a copy.
+- Venue pages no longer show "Book on the venue's site" or the venue bookings row, which went nowhere.
+
 ## trial-b255 · 25 Dec 2026
 
 - Manage game › Payments: a new row, "You get $15 from each player · Whichever way they pay", that folds open to the same two boxes as Get paid (card through Campa, and bank transfer to your PayID). On live games and the TEST games (option C).

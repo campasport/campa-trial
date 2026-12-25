@@ -54,8 +54,6 @@
 .vpage .vinfo .it{flex:1;min-width:0}
 .vpage .vinfo .it b{display:block;font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary)}
 .vpage .vinfo .it span{display:block;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
-.vpage .vacts{margin-top:20px;display:flex;flex-direction:column;gap:12px}
-.vpage .vacts .btn{margin:0}
 
 .orgname.hostname{display:inline;padding:0;font:inherit;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;background:none;border:0;cursor:pointer}
 .pwshow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-secondary);margin:4px 0 0;min-height:44px}.pwshow input{width:20px;height:20px;accent-color:var(--green-700,#287D6B)}
@@ -1049,6 +1047,8 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 #docBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 #docBody h3{font-family:var(--display);font-size:var(--text-md);margin:18px 0 6px;color:var(--text-strong)}
 #docBody h3:first-of-type{margin-top:8px}
+#docBody h2{font-family:var(--brand-face);font-variation-settings:'wdth' var(--wdth-title);font-size:20px;line-height:1.3;font-weight:700;margin:24px 0 2px;color:var(--text-strong)}
+#docBody h2:first-of-type{margin-top:8px}
 #docBody p{margin:0 0 10px;font-size:var(--text-sm);line-height:1.55;color:var(--text-secondary)}
 .docnote{background:var(--apricot-50);border:1px solid var(--apricot-300);border-radius:var(--radius-xl);
   padding:10px 12px;margin:0 0 14px!important;color:var(--apricot-900)!important}
@@ -5251,7 +5251,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span></button>
       <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A short tour of where things live</small></span></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span></button>
       <button class="toggle" data-view="help" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help and feedback<small>Questions, problems and ideas</small></span></button>
-      <button class="toggle" data-act="Would show the privacy policy and terms." style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span></button>
+      <button class="toggle" onclick="openDoc('all')" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span></button>
     </div>
     <button class="btn btn-ghost btn-block" data-signout>Sign out</button>
     <p class="hint" style="text-align:center;margin-top:8px">Version 0.2</p>
@@ -11103,14 +11103,10 @@ const VIEWS={
       <div class="pstats"><div><b>${vgs.length}</b><span>${vgs.length===1?'Game':'Games'} on Campa</span></div><div><b>${vbooked}</b><span>Players booked</span></div><div><b>${vhosts.size}</b><span>${vhosts.size===1?'Host':'Hosts'}</span></div></div>
       <div class="vinfo">
         <button type="button" class="irow" id="dir" aria-label="${esc(V.street)}. Directions"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span class="it"><b>${esc(V.street)}</b><span>Directions</span></span></button>
-        <button type="button" class="irow" id="ext2" aria-label="Bookings through the venue's own site. Courts are booked with ${esc(V.name)}, not in Campa"><svg class="i di" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="it"><b>Bookings through the venue's own site</b><span>Courts are booked with ${esc(V.name)}, not in Campa</span></span></button>
-      </div>
-      <div class="vacts">
-      <button class="btn btn-primary btn-block" id="ext">Book on the venue's site</button>
       </div>
       </div>
       `,
-      after(){const ext=()=>toast('Would open the venue booking site in your browser.');document.getElementById('ext').onclick=ext;document.getElementById('ext2').onclick=ext;document.getElementById('dir').onclick=()=>openDirections(g);}};},
+      after(){document.getElementById('dir').onclick=()=>openDirections(g);}};},
   calfeed(){const n=myCalGames().length;return {title:'Add to your calendar',html:`<p style="font-size:var(--text-sm);margin:0 0 12px">This puts the games you are in straight into the calendar on your phone, with a reminder the day before and another two hours before the game.</p>
       <p style="font-size:var(--text-sm);margin:0 0 16px">It is a snapshot, not a live link, so if the host moves a game you will need to add it again. You will also see the change in Alerts.</p>
       <button class="btn btn-primary btn-block" id="icsGo"${n?'':' disabled aria-disabled="true"'}>${n?`Add ${n} game${n>1?'s':''} to my calendar`:'No games to add yet'}</button>
@@ -11627,13 +11623,24 @@ const VIEWS={
       <button class="btn btn-secondary btn-block" id="dl">Download my data</button>
       <button class="btn btn-danger btn-block" id="del">Delete account</button>`,
       after(){
-        document.getElementById('dl').onclick=()=>toast('We would email you a copy of your data.');
+        document.getElementById('dl').onclick=e=>dataCopySheet(e.currentTarget);
         document.getElementById('del').onclick=()=>push({type:'deleteacct'});}};},
   help(){return {title:'Help and feedback',html:`<div class="list">
       ${['How replies and the waitlist work','How teams are built','Sharing games to WhatsApp','Host guide'].map(t=>`<button class="row" data-act="Help article: ${t}"><div class="main"><b>${t}</b></div></button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="Feedback form would open.">Send feedback</button>`,
       after(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));}};}
 };
+/* Download my data (Joseph, 25 Dec 2026, option A): a short sheet says what Campa holds, then Email my data opens
+   the phone's email app to Campa with the request filled in. Campa replies with the copy. Nothing personal goes in the link:
+   the email comes from the player's own address. */
+function dataCopySheet(opener){
+  shareOpener=opener||document.activeElement;document.getElementById('shareTitle').textContent='A copy of your data';shareBackTo(null);
+  const q='subject='+encodeURIComponent('A copy of my Campa data')+'&body='+encodeURIComponent('Hi Campa,\n\nPlease send me a copy of the data you hold about me.\n\nThanks');
+  document.getElementById('shareBody').innerHTML=`<p class="hint" style="margin:0 0 12px">Campa emails you a copy of what it holds about you: your profile, games, payments, credit and the messages you sent.</p>
+    <p class="hint" style="margin:0 0 16px">Send it from the email on your Campa account, so we know it's you.</p>
+    <a class="btn btn-primary btn-block" id="dlEmail" style="text-decoration:none" href="mailto:hello@campasport.com.au?${q}">Email my data</a>`;
+  document.getElementById('dlEmail').onclick=()=>setTimeout(closeShare,300);
+  document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});}
 function syncMe(){
   const lv=Object.entries(me.levels).map(([k,v])=>`${label(k)} ${lvlName(v)}`).slice(0,2).join(', ');
   document.getElementById('setName').textContent=me.name;
@@ -12980,20 +12987,22 @@ const DOCS={
     <h3>Behaviour</h3>
     <p>Treat people the way you would on court. No harassment, no abuse, no discrimination. We can suspend or remove an account that does not.</p>
     <h3>Paying</h3>
-    <p>Where a host charges for a game, you are paying that host, not us. Refunds follow the rule the host set when they posted the game, and it is shown before you pay.</p>
+    <p>Card, Apple Pay and Google Pay go to Campa, and Campa pays the host. A bank transfer (PayID) goes straight to the host. The service fee and the host's drop-out rule are shown before you pay.</p>
     <h3>Your account</h3>
-    <p>You can delete your account at any time, and your profile and messages go with it.</p>
+    <p>You can delete your account at any time, and your profile, photos and messages go with it. A record of payments, refunds and credit is kept, without your profile, for tax and legal reasons.</p>
     <h3>Changes</h3>
     <p>If we change these terms in a way that matters, we will tell you in the app before it takes effect.</p>`},
   privacy:{title:'Privacy Policy',body:`
     <h3>What we collect</h3>
-    <p>Your name, how to reach you, your skill level and the area you play in. The games and groups you join. Messages you send inside the app.</p>
+    <p>Your name, email, date of birth, gender, skill level and the area you play in. Your profile and banner photos, if you add them. The games and groups you join, your payments and Campa credit. Messages you send inside the app.</p>
     <h3>Why</h3>
     <p>To show you games near you at your level, to tell hosts who is coming, and to let a group talk to itself. Nothing else.</p>
     <h3>What other people see</h3>
-    <p>Players in a game see your name, your level and that you are in. Your contact details are never shown to other players.</p>
+    <p>People signed in to Campa see your name, your photo if you add one, your level and the games you are in. Your contact details are never shown to other players.</p>
+    <h3>Gender</h3>
+    <p>Only the hosts of a game you join can use it, to help sort courts, for example mixed doubles. It is never shown to anyone.</p>
     <h3>What we never do</h3>
-    <p>We do not sell your data. We do not read your messages, and we do not keep message contents in our logs.</p>
+    <p>We do not sell your data. We do not read your messages, and we do not keep message contents in our logs. Card payments are handled by Stripe: Campa never sees your full card number.</p>
     <h3>Location</h3>
     <p>If you share your location, it is used once to find suburbs near you and is not stored or shown to anyone.</p>
     <h3>Notifications</h3>
@@ -13003,8 +13012,10 @@ const DOCS={
     <h3>Your rights</h3>
     <p>You can ask for a copy of your data or ask us to correct or delete it.</p>`}
 };
+/* Settings › Privacy policy and terms opens both drafts in one sheet, privacy first (Joseph, 25 Dec 2026, option A).
+   Section headings stay bold, not grey capitals, because they are easier to read. */
 function openDoc(which){
-  const d=DOCS[which]; if(!d)return;
+  const d=which==='all'?{title:'Privacy policy and terms',body:`<h2>Privacy Policy</h2>${DOCS.privacy.body}<h2>Terms of Use</h2>${DOCS.terms.body}`}:DOCS[which]; if(!d)return;
   docOpener=document.activeElement;
   document.getElementById('docTitle').textContent=d.title;
   document.getElementById('docBody').innerHTML=DOC_DRAFT_NOTE+d.body;
