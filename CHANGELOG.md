@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b255 · 25 Dec 2026
+
+- Manage game › Payments: a new row, "You get $15 from each player · Whichever way they pay", that folds open to the same two boxes as Get paid (card through Campa, and bank transfer to your PayID). On live games and the TEST games (option C).
+
 ## trial-b254 · 25 Dec 2026
 
 - Delete account: shows your Campa credit and that deleting loses it. "What stays" now says a record of each payment and refund is kept for 5 years without your profile (shown once the database step "Campa TRIAL delete account keeps records 25 Dec 2026.sql" has run). Wording fixed: no "linked ratings" or "saved cards", and the host message says Ask Campa.

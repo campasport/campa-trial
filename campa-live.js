@@ -1576,7 +1576,8 @@ window.addEventListener("load", function () {
           : /* Hosts don't set up card payments: card, Apple Pay and Google Pay go through Campa, which pays them their share (24 Dec 2026). */
           `<div class="lhset"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>Through Campa · paid out Mondays</span></div></div>`}
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
-        </div><p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
+        ${youGetRow(row.price_cents / 100)}
+        </div>${youGetPanel(row.price_cents / 100)}<p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
       drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
     };
     /* Give someone credit: pick a player, then Give [name] credit (Joseph Spanti, 24 Dec 2026). */
