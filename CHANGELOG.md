@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b262 · 26 Dec 2026
+
+- The pay sheet says the date as well as the day and time ("Sun 10 Jan · 5:00pm"), and so does the Apple Pay and Google Pay sheet.
+- Cancel game, refunds, removing a player and sharing courts ask in Campa's own pop-up, with a red button for the hard-to-undo ones, instead of the browser's grey box.
+- A shared Campa link shows one Campa card in Messages and WhatsApp: the Sunday group photo, "Campa" and "Sport is better shared".
+- Game cards say "Only 3 spots left" in apricot once 5 or fewer spots are left.
+
 ## trial-b261 · 26 Dec 2026
 
 - A card payment that didn't finish now says so on the game page, with how long the spot is held and a Finish paying button, instead of "Waiting for the host to confirm your transfer".
