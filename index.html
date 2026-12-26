@@ -5229,7 +5229,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="list setprofile" style="margin:8px 0 16px"><button class="row" data-view="profile"><div class="avatar">JS</div><div class="main"><b id="setName">Joseph S.</b><span id="setSub">Gold Coast · Tennis 3.5, Padel 3.0</span></div></button></div><button type="button" class="pfnudge hidden" id="pfNudge" data-view="profile"><span class="pftx"><b id="pfNudgeT">Finish your profile</b><small id="pfNudgeSub"></small><span class="pfbar" id="pfRing" aria-hidden="true"></span></span><span class="pfgo">Finish</span></button>
     <div class="set-group">
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Location<small id="setArea">Gold Coast</small></span><button class="btn btn-secondary btn-sm" id="setAreaBtn">Edit</button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email<small id="setEmail">joe@example.com</small></span><button class="btn btn-secondary btn-sm" data-act="Would let you change your contact details.">Edit</button></div>
+      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email<small id="setEmail">joe@example.com</small></span><button class="btn btn-secondary btn-sm" id="setEmailBtn" onclick="emailSheet(this)">Edit</button></div>
     </div>
     <div class="set-group">
       <div class="toggle" id="setAlertRow"></div>
@@ -11633,6 +11633,73 @@ const VIEWS={
 /* Download my data (Joseph, 25 Dec 2026, option A): a short sheet says what Campa holds, then Email my data opens
    the phone's email app to Campa with the request filled in. Campa replies with the copy. Nothing personal goes in the link:
    the email comes from the player's own address. */
+/* Code boxes, shared by sign-up and Change your email: tapping a box selects its digit so typing replaces it,
+   each digit moves on to the next box, Backspace steps back, and a pasted or auto-filled code fills every box.
+   onFull runs when the last box gets its digit, to move on to the next set of boxes. */
+function wireCodeBoxes(cds,sync,onFull){
+  const spread=(txt,from)=>{const d=String(txt).replace(/[^0-9]/g,'').split('');if(!d.length)return;
+    d.slice(0,cds.length-from).forEach((ch,k)=>{cds[from+k].value=ch;});
+    if(from+d.length>=cds.length&&onFull)onFull();else cds[Math.min(from+d.length,cds.length-1)].focus();sync();};
+  cds.forEach((c,i)=>{
+    c.addEventListener('focus',()=>{try{c.select();}catch(e){}});
+    c.addEventListener('input',()=>{const v=c.value.replace(/[^0-9]/g,'');
+      if(v.length>1){c.value='';spread(v,i);return;}
+      c.value=v; if(v&&i<cds.length-1)cds[i+1].focus();else if(v&&onFull)onFull(); sync();});
+    c.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!c.value&&i>0){e.preventDefault();cds[i-1].value='';cds[i-1].focus();sync();}
+      else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();cds[i-1].focus();}
+      else if(e.key==='ArrowRight'&&i<cds.length-1){e.preventDefault();cds[i+1].focus();}});
+    c.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');
+      if(t){e.preventDefault();spread(t,i);}});});
+  sync();
+}
+/* Change your email (Joseph Spanti, 25 Dec 2026, option A). Settings › Email › Edit: type the new email, then a
+   6-digit code goes to the new email and one to the current email, and both are typed, so someone holding an
+   unlocked phone can't move the account and its Campa credit to their own email. Nothing changes until both are right. */
+function emailSheet(opener){
+  shareOpener=opener||document.activeElement;document.getElementById('shareTitle').textContent='Change your email';shareBackTo(null);
+  const live=!!(window.CampaAuth&&CampaAuth.live),W=k=>(window.CampaAuth&&CampaAuth.WORDS[k])||(window.CampaAuth&&CampaAuth.WORDS.generic)||'Something went wrong. Try again.';
+  const cur=String(me.email||document.getElementById('setEmail').textContent||'').trim();
+  const body=document.getElementById('shareBody');
+  const load=(b,on,label)=>{if(on){b.dataset.label=b.textContent;b.textContent=label;b.disabled=true;b.classList.add('is-loading');b.setAttribute('aria-busy','true');}
+    else{if(b.dataset.label)b.textContent=b.dataset.label;b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy');}};
+  const ok=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  body.innerHTML=`<p class="hint" style="margin:0 0 12px">Your email now is <b>${esc(cur)}</b>. It's how you sign in and where Campa sends codes and receipts.</p>
+    <label class="field req"><span>New email</span><input id="ceNew" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-required="true"></label>
+    <button class="btn btn-primary btn-block" id="ceSend" style="margin-top:8px" disabled aria-disabled="true">Send code</button>`;
+  const inp=document.getElementById('ceNew'),sb=document.getElementById('ceSend');
+  inp.oninput=()=>{const d=!ok(inp.value.trim());sb.disabled=d;sb.setAttribute('aria-disabled',String(d));};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!sb.disabled)sb.click();}};
+  sb.onclick=async()=>{const nu=inp.value.trim().toLowerCase();if(!ok(nu))return;
+    if(nu===cur.toLowerCase()){toast(W('same_email'),'warn');return;}
+    load(sb,true,'Sending codes…');
+    try{if(live)await CampaAuth.changeEmail(nu);else await new Promise(r=>setTimeout(r,700));codes(nu);}
+    catch(k){load(sb,false);toast(W(k),'warn');}};
+  const codes=nu=>{
+    document.getElementById('shareTitle').textContent='Check both emails';
+    const set=(id,lab,d,gap)=>`<p class="hint" id="${id}L" style="margin:${gap||0}px 0 4px;font-weight:600;color:var(--text-strong)">${lab}</p><div class="onb-code" id="${id}" role="group" aria-labelledby="${id}L">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i+1}" value="${live?'':d[i]}"${i===0?' autocomplete="one-time-code"':''}>`).join('')}</div>`;
+    body.innerHTML=`<p class="hint" style="margin:0 0 24px">We sent a 6-digit code to each email. Typing both shows the change is really you.</p>
+      ${set('ceA','Code sent to '+esc(nu),'482913')}${set('ceB','Code sent to '+esc(cur),'705261',24)}
+      <button class="link" id="ceResend" style="margin:12px 0 16px">Send new codes</button>
+      <button class="btn btn-primary btn-block" id="ceGo">Change email</button>`;
+    const A=[...document.querySelectorAll('#ceA input')],B=[...document.querySelectorAll('#ceB input')],go=document.getElementById('ceGo'),rs=document.getElementById('ceResend');
+    const val=x=>x.map(c=>c.value).join('');
+    const sync=()=>{const d=!(/^\d{6}$/.test(val(A))&&/^\d{6}$/.test(val(B)));go.disabled=d;go.setAttribute('aria-disabled',String(d));};
+    wireCodeBoxes(A,sync,()=>B[0].focus());wireCodeBoxes(B,sync);
+    if(live)setTimeout(()=>A[0].focus({preventScroll:true}),350);
+    rs.onclick=async()=>{const t=rs.textContent;rs.disabled=true;rs.textContent='Sending codes…';
+      try{if(live)await CampaAuth.changeEmail(nu);toast('New codes sent to both emails.');}catch(k){toast(W(k),'warn');}
+      finally{if(rs.isConnected){rs.disabled=false;rs.textContent=t;}}};
+    go.onclick=async()=>{if(go.disabled)return;load(go,true,'Checking…');
+      try{
+        if(live)await CampaAuth.confirmEmailChange(nu,cur,val(A),val(B));else await new Promise(r=>setTimeout(r,700));
+        me.email=nu;document.getElementById('setEmail').textContent=nu;closeShare();
+        toast(`Email changed. Sign in with ${nu} from now on.`);
+      }catch(k){load(go,false);[...A,...B].forEach(c=>c.value='');sync();A[0].focus();toast(W(k),'warn');}};
+  };
+  document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});
+  if(live)setTimeout(()=>inp.focus({preventScroll:true}),350);
+}
 function dataCopySheet(opener){
   shareOpener=opener||document.activeElement;document.getElementById('shareTitle').textContent='A copy of your data';shareBackTo(null);
   const q='subject='+encodeURIComponent('A copy of my Campa data')+'&body='+encodeURIComponent('Hi Campa,\n\nPlease send me a copy of the data you hold about me.\n\nThanks');
@@ -14122,21 +14189,7 @@ function obRender(){
   if(cds.length){
     const nb=el.querySelector('[data-ob="next"].btn-primary');
     const sync=()=>{const ok=cds.every(c=>/^[0-9]$/.test(c.value));if(nb){nb.disabled=!ok;nb.setAttribute('aria-disabled',String(!ok));}};
-    const spread=(txt,from)=>{const d=String(txt).replace(/[^0-9]/g,'').split('');if(!d.length)return;
-      d.slice(0,cds.length-from).forEach((ch,k)=>{cds[from+k].value=ch;});
-      cds[Math.min(from+d.length,cds.length-1)].focus();sync();};
-    cds.forEach((c,i)=>{
-      c.addEventListener('focus',()=>{try{c.select();}catch(e){}});
-      c.addEventListener('input',()=>{const v=c.value.replace(/[^0-9]/g,'');
-        if(v.length>1){c.value='';spread(v,i);return;}
-        c.value=v; if(v&&i<cds.length-1)cds[i+1].focus(); sync();});
-      c.addEventListener('keydown',e=>{
-        if(e.key==='Backspace'&&!c.value&&i>0){e.preventDefault();cds[i-1].value='';cds[i-1].focus();sync();}
-        else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();cds[i-1].focus();}
-        else if(e.key==='ArrowRight'&&i<cds.length-1){e.preventDefault();cds[i+1].focus();}});
-      c.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');
-        if(t){e.preventDefault();spread(t,i);}});});
-    sync();
+    wireCodeBoxes(cds,sync);
   }
   const tm=document.getElementById('obTerms');
   if(tm){
