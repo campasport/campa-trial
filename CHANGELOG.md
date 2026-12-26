@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b260 · 26 Dec 2026
+
+- The background reload of every game waits while Join and pay is open, and keeps the game you're paying for even if its reload fails on a patchy connection, so a payment can't get stuck half way.
+
 ## trial-b259 · 26 Dec 2026
 
 - Getting there and the maps put the Sunday games on GCA Tennis's courts and the Wednesday games on Miami Tennis Courts, instead of the middle of Broadbeach or Miami. Apple Maps and Waze get the street address and the courts' exact spot.

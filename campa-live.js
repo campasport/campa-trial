@@ -410,8 +410,11 @@ window.addEventListener("load", function () {
   /* Load every live game once, so each card shows its real date, numbers and your status,
      then come back to the one that's open. */
   let syncingAll = false;
+  /* The background reload of every game waits while the pay sheet is open, and never clears the open game when its own
+     reload failed, so someone part way through paying keeps the game they're paying for (Joseph Spanti, 26 Dec 2026). */
+  const payOpenNow = () => { const p = document.getElementById("payPop"); return !!(p && !p.classList.contains("hidden")); };
   async function syncAll() {
-    if (syncingAll) return; syncingAll = true;
+    if (syncingAll || payOpenNow()) return; syncingAll = true;
     const no = ++loadNo;
     const keep = APP_ID;
     try {
@@ -423,7 +426,9 @@ window.addEventListener("load", function () {
       const all = await Promise.all(set.map((e) => fetchGame(e.gid).catch(() => null)));
       let fresh = soon ? await soon : [];
       if (!soon && all.some((d) => d && "app_no" in d.g)) { setCopies(true); fresh = await newCopies().catch(() => []); }
-      if (no <= oldTo) return;
+      if (no <= oldTo || payOpenNow()) return;
+      const k0 = set.findIndex((e) => e.app === keep);
+      if (k0 >= 0 && !all[k0]) return;
       fresh.forEach(({ r, d }) => { if (addCopy(r)) { set.push(LIVE[LIVE.length - 1]); all.push(d); } });
       set.forEach((e, i) => { if (e.app === keep || !all[i]) return; switchTo(e.app); try { applyGame(all[i]); } catch (x) {} });
       switchTo(keep);
