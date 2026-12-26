@@ -293,6 +293,9 @@ window.addEventListener("load", function () {
        closed halfway (Joseph Spanti, 26 Dec 2026, design 1 option A). The game page offers Finish paying until the hold runs out. */
     p.hold = mine && mine.status === "pending" && !mine.paid && ["card", "apple", "google"].includes(mine.pay_method) && holding(mine)
       ? { until: mine.hold_expires_at, credit: (mine.credit_used_cents || 0) > 0 } : null;
+    /* Receipt for a finished card, Apple Pay or Google Pay payment (Joseph Spanti, 27 Dec 2026, option A). */
+    p.receipt = mine && mine.paid && ["card", "apple", "google"].includes(mine.pay_method)
+      ? { id: mine.id, at: mine.paid_at || mine.created_at, method: mine.pay_method, credit: mine.credit_used_cents || 0, price: g.price_cents } : null;
     p.takesCard = !!g.accepts_card; p.takesPayid = !!g.accepts_payid;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
     myCredit = typeof d.c === "number" ? d.c : 0; window.LIVE_CREDIT = myCredit;
@@ -596,6 +599,26 @@ window.addEventListener("load", function () {
      then reloads and redraws this game. */
   // Signing up can make someone a host (22 Dec 2026), so sign-up asks for every game again.
   /* Finish paying: the same Join and pay sheet. claim_spot keeps the spot already held, so nothing is let go first. */
+  /* Campa credit history (27 Dec 2026, option A). Empty until the credit history SQL has been run. */
+  /* Receipt and alert emails come from the campa-emails Edge Function. Off until it's deployed (TO-DO), so the app
+     doesn't offer Email me a copy before it can send one. */
+  const EMAILS_LIVE = false;
+  L.emailsLive = () => EMAILS_LIVE;
+  (async () => {
+    const row = document.getElementById("setEmailRow"), sw = document.getElementById("setEmailSw");
+    if (!row || !sw) return;
+    if (!EMAILS_LIVE) { row.hidden = true; return; }
+    const { data: u } = await db.auth.getUser(); const id = u && u.user && u.user.id; if (!id) return;
+    const r = await db.from("profiles").select("email_alerts").eq("id", id).maybeSingle().then((x) => x, () => ({}));
+    if (r && r.data && typeof r.data.email_alerts === "boolean") sw.setAttribute("aria-checked", String(r.data.email_alerts));
+    sw.addEventListener("click", () => setTimeout(async () => {
+      const on = sw.getAttribute("aria-checked") === "true";
+      const { error } = await db.rpc("set_my_email_alerts", { p_on: on }).then((x) => x, () => ({ error: 1 }));
+      if (error) { sw.setAttribute("aria-checked", String(!on)); toast("Couldn\u2019t save that. Try again."); }
+    }, 0));
+  })();
+  L.emailReceipt = (bookingId) => fn("campa-emails", { type: "receipt_copy", id: bookingId }).then(() => true, () => false);
+  L.creditHistory = async () => { if (!who) return []; const r = await db.rpc("my_credit_history").then((x) => x, () => ({ error: 1 })); return r && !r.error && Array.isArray(r.data) ? r.data : []; };
   L.finishPay = (g) => { if (!g || g.id !== APP_ID || !loaded) return false; openLivePay(g); return true; };
   L.recheck = async () => { try { await waitForSync(); await syncAll(); openLate(); await loadAlerts(); } catch (x) {} };
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
