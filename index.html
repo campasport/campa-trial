@@ -5460,7 +5460,8 @@ window.SPLASH_PHOTO='img/splash.webp';
 </div>
 
 <script src="campa-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<!-- supabase-js 2.120.0, kept with the app (from the npm package, checked by its sha512), so sign-in never depends on an outside site -->
+<script src="vendor/supabase.js?v=2.120.0"></script>
 <script src="campa-auth.js?v=202612252130"></script>
 <script src="campa-live.js?v=202612252200"></script>
 <script src="campa-photos.js?v=202612252230"></script>

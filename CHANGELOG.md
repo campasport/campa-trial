@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The Supabase sign-in library (supabase-js 2.120.0) now comes with the app in `vendor/` instead of loading from jsDelivr, so a blocked or changed outside copy can't stop sign-in or drop players into the demo. Taken from Supabase's own npm package and checked by its fingerprint.
+
 ## trial-b267 · 27 Dec 2026
 
 - Settings › Community guidelines: five short points on how we play together, in the reading style.
