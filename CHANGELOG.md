@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b267 · 27 Dec 2026
+
+- Settings › Community guidelines: five short points on how we play together, in the reading style.
+- Campa credit: a history under the total, newest first. Credit from a bank transfer game says which host's games it works on. Shows once the credit history SQL has been run.
+- Receipt: games paid by card, Apple Pay or Google Pay have a Receipt button that opens the receipt in the app. Email me a copy and the emailed receipt come once the campa-emails function is set up.
+- Settings › Email me game alerts: built, and hidden on the live site until the emails are set up.
+
 ## trial-b266 · 27 Dec 2026
 
 - No app changes: a code note about polls is corrected.
