@@ -166,10 +166,20 @@ window.addEventListener("load", function () {
     }
     return who;
   }
+  /* Bookings come through game_bookings (access rules check, Joseph Spanti, 26 Dec 2026): everyone sees who's in,
+     but how someone paid, credit, refunds and check-ins only come back for your own spot, or for every spot if you
+     host the game. Until that SQL has run, the old direct read still works, so nothing breaks in between. */
+  async function bookingsFor(gid) {
+    const r = await db.rpc("game_bookings", { p_game: gid }).then((x) => x, () => ({ error: true }));
+    if (r && !r.error && Array.isArray(r.data)) {
+      return { data: r.data.map((b) => Object.assign(b, { profiles: { first_name: b.first_name, last_name: b.last_name, tennis_level: b.tennis_level } })), error: null };
+    }
+    return db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", gid).order("created_at");
+  }
   async function fetchGame(gid, _again) {
     const [{ data: g, error: ge }, { data: bk, error: be }, hlR, cR, haR, hbR] = await Promise.all([
       db.from("games").select("*").eq("id", gid).maybeSingle(),
-      db.from("bookings").select("id,user_id,status,pay_method,paid,hold_expires_at,created_at,credit_used_cents,refund_requested,refunded_at,checked_in,not_received_at,profiles(first_name,last_name,tennis_level)").eq("game_id", gid).order("created_at"),
+      bookingsFor(gid),
       db.rpc("game_host_list", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.rpc("my_game_credit", { p_game: gid }).then((r) => r, () => ({ data: null })),
       db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: undefined })),
@@ -178,7 +188,7 @@ window.addEventListener("load", function () {
     if (ge || be || !g) return null;
     /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
        waitlist the next time anyone opens the game. The server only applies the rule. */
-    const due = (bk || []).some((b) => b.not_received_at && b.status === "in" && !b.paid && Date.now() >= new Date(b.not_received_at).getTime() + (g.unpaid_hours || 24) * 36e5);
+    const due = (bk || []).some((b) => b.release_due || (b.not_received_at && b.status === "in" && !b.paid && Date.now() >= new Date(b.not_received_at).getTime() + (g.unpaid_hours || 24) * 36e5));
     if (due && !_again && !(sync._released || (sync._released = new Set())).has(gid)) {
       sync._released.add(gid);
       try { await db.rpc("release_unpaid", { p_game: gid }); } catch (e) {}

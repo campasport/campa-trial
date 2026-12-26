@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b258 · 26 Dec 2026
+
+- Game pages read their player list through a new safer path: everyone still sees who's in, but how someone paid, their credit, refunds and check-ins only show for your own spot, or for everyone if you host the game (access rules check). Works before and after the matching database step.
+
 ## trial-b257 · 26 Dec 2026
 
 - Settings › Email › Edit opens Change your email: type the new email, then a 6-digit code goes to the new email and one to the current email, and the email changes once both are typed.
