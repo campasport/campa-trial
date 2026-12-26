@@ -77,7 +77,8 @@ window.addEventListener("load", function () {
     server: "Something went wrong on Campa's side. Please try again.",
     remainder_too_small: "The rest is under 50c. Pay it by PayID instead.",
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
-    bad_amount: "Credit can be $1 to $500.",
+    bad_amount: "Credit can be $1 to $50.",
+    main_host_only: "Only the main host can change who players pay.",
     not_your_game: "Only the host can do that.",
     poll_closed: "This poll has closed.",
     poll_join_first: "Join the game to vote.",
@@ -118,7 +119,13 @@ window.addEventListener("load", function () {
   let playerRows = null, myNote = null, courtDraft = null;
   /* Polls on live games (Joseph, 24 Dec 2026). Off until the polls SQL has been run in Supabase. */
   let pollsOn = false;
-  let myCredit = 0, hostFirst = "the host", credList = [];   // credit (13 Dec 2026)
+  let myCredit = 0, hostFirst = "the host", credList = [], credGifts = [];
+  /* Who gave a player credit, newest first (26 Dec 2026, design 3): "Given by Cameron S. · $15", or "Given by you". */
+  const giftLine = (uid) => {
+    const gs = credGifts.filter((x) => x.user_id === uid); if (!gs.length) return "Credit to use";
+    const g0 = gs[0], by = g0.giver_is_me ? "you" : `${g0.giver_first || "a host"}${g0.giver_initial ? " " + g0.giver_initial + "." : ""}`;
+    return `Given by ${by} · ${money(g0.amount_cents / 100)}${gs.length > 1 ? ` and ${gs.length - 1} more` : ""}`;
+  };   // credit (13 Dec 2026)
   // Co-hosts and group credit (14 Dec 2026): several hosts per game, one of them "Paid to".
   const peopleIn = {}; // who is in each of your games, for Community › People
   const inAll = {}; // everyone booked into each live game and its weekday, for the nights people play (23 Dec 2026)
@@ -205,12 +212,13 @@ window.addEventListener("load", function () {
     const hl = (hlR && !hlR.error && hlR.data) || [];
     const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe;
     const payee = g.payee_id || g.host_id;
-    const [hpR, grR, plR, ntR, clR, gnR, poR] = await Promise.all([
+    const [hpR, grR, plR, ntR, clR, cgR, gnR, poR] = await Promise.all([
       db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
       g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? Promise.resolve({ data: null }) : db.from("booking_notes").select("body").eq("game_id", gid).eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: null })),
       host ? db.rpc("host_credit_list").then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
+      host ? db.rpc("host_credit_gifts").then((r) => { credGifts = (r && !r.error && r.data) || []; return r; }, () => ({ data: null })) : Promise.resolve({ data: null }),
       /* Gender for Ask Campa's women together / mixed doubles, hosts only (Joseph Spanti, 24 Dec 2026). */
       host ? db.rpc("host_game_genders", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       /* The poll. Errors (no polls tables yet) mean no polls on live games, so nothing breaks before the SQL is run. */
@@ -354,7 +362,7 @@ window.addEventListener("load", function () {
     if (!e || (e.gid === GID && e.app === APP_ID)) return false;
     GID = e.gid; APP_ID = e.app;
     row = null; list = []; payid = null; playerRows = null; myNote = null; courtDraft = null; loaded = false;
-    hostsList = []; myCredit = 0; payeeId = null;
+    hostsList = []; myCredit = 0; payeeId = null; credGifts = [];
     try { courtEditing = false; swapPick = null; seeRound = 0; } catch (x) {}
     /* A host's own courts come back with the game (21 Dec 2026): they were dropped on every switch between live games. */
     try { courtDraft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (x) { courtDraft = null; }
@@ -1597,7 +1605,7 @@ window.addEventListener("load", function () {
             btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="btn btn-sm hmok paidon" data-lmark="${b.id}" data-to="false" aria-pressed="true" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">${typeof LH_TK === "string" ? LH_TK : ""}Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
         }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
-      credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>Credit to use</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
+      credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>${esc(giftLine(c.user_id))}</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
         : hmCreditEmpty()],
       pay: () => ["Payments", `<div class="hmbox">
         <button type="button" class="lhset" data-lhost="hosts"><span class="lhic sm">${I.hosts}</span><div class="main"><b>Players pay ${esc(payTo)}</b><span>Hosts and Paid to</span></div>${edBtn()}</button>
@@ -2067,7 +2075,9 @@ window.addEventListener("load", function () {
     /* Bank transfers use the main host's own PayID, else a waiting host invite's, else the Paid to's (25 Dec 2026), so warn only when there is none. */
     const mainH = hostsList.find((h) => h.is_creator);
     const noPayid = !!(pay && row && row.accepts_payid && !payid && !pay.has_payid && !(mainH && mainH.has_payid));
-    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
+    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 && (adminMe || (mainH && mainH.user_id === me)) ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
+    /* Only the main host, or the Campa admin, changes Paid to (Joseph Spanti, 26 Dec 2026, design 3 option A). */
+    const ptOnly = pay && hostsList.length > 1 && !adminMe && !(mainH && mainH.user_id === me) ? `<p class="hint" style="margin:8px 2px 0">Only ${mainH ? esc(nm(mainH)) : "the main host"} can change who players pay.</p>` : "";
     const warn = !noPayid ? "" : pay.user_id === me
       ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
       : `<div class="ptwarn">${LH_WARN}<span>${esc(nm(pay))} hasn't added a PayID yet, so players can't pay by bank transfer.</span></div>`;
@@ -2075,7 +2085,7 @@ window.addEventListener("load", function () {
     return {
       title: "Hosts",
       html: `<h2 class="sec" style="margin-top:0">Paid to</h2>
-        <div class="lhcard" style="margin-top:0">${payRow || skRows("Loading hosts", 1)}</div>${warn}
+        <div class="lhcard" style="margin-top:0">${payRow || skRows("Loading hosts", 1)}</div>${ptOnly}${warn}
         <h2 class="sec" style="margin-top:22px">Hosts</h2>
         <div class="lhcard" style="margin-top:0">${rows || skRows("Loading hosts", 2)}</div>
         <h2 class="sec" style="margin-top:22px">Add a co-host</h2>

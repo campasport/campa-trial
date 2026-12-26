@@ -13011,14 +13011,15 @@ function creditSheet(o){
   confirmBox('','','Give credit',()=>{});payOpener=was;
   document.getElementById('payTitle').textContent=`Give ${String(o.name).split(' ')[0]} credit`;
   const body=document.getElementById('payBody');
-  body.innerHTML=`<label class="field"><span>How much</span><span class="egmoney"><i>$</i><input id="crAmt" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.price>=1?money(o.price).slice(1):''}" aria-describedby="crErr"></span><span class="ferr" id="crErr" role="alert" hidden></span></label><label class="field"><span>Message to ${nm} (optional)</span><textarea id="crMsg" rows="3" maxlength="200" aria-describedby="crHint"></textarea><small class="fhint" id="crHint">${nm} sees this in the alert.</small></label><button class="btn btn-primary btn-block" id="crGo"></button><button class="btn btn-secondary btn-block" id="crNo">Cancel</button>`;
+  /* Co-host money limits (Joseph Spanti, 26 Dec 2026, design 3 option A): up to $50 a time, never to yourself, each one recorded with who gave it. */
+  body.innerHTML=`<p class="hint" style="margin:0 0 12px">Up to $50 a player. Hosts can't give themselves credit. Every credit shows in Payments with who gave it.</p><label class="field"><span>How much</span><span class="egmoney"><i>$</i><input id="crAmt" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.price>=1?money(o.price).slice(1):''}" aria-describedby="crErr"></span><span class="ferr" id="crErr" role="alert" hidden></span></label><label class="field"><span>Message to ${nm} (optional)</span><textarea id="crMsg" rows="3" maxlength="200" aria-describedby="crHint"></textarea><small class="fhint" id="crHint">${nm} sees this in the alert.</small></label><button class="btn btn-primary btn-block" id="crGo"></button><button class="btn btn-secondary btn-block" id="crNo">Cancel</button>`;
   const amt=document.getElementById('crAmt'),go=document.getElementById('crGo'),err=document.getElementById('crErr');
-  const cents=()=>{const v=amt.value.replace(/[$\s]/g,'');return /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(v)?Math.round(parseFloat(v)*100):0;},good=c=>c>=100&&c<=50000;
+  const cents=()=>{const v=amt.value.replace(/[$\s]/g,'');return /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(v)?Math.round(parseFloat(v)*100):0;},good=c=>c>=100&&c<=5000;
   const say=t=>{err.textContent=t||'';err.hidden=!t;amt.setAttribute('aria-invalid',String(!!t));};
   const draw=()=>{const c=cents();go.textContent=good(c)?`Give ${money(c/100)} credit`:'Give credit';};
   amt.oninput=()=>{say('');draw();};amt.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();amt.blur();}};draw();
   document.getElementById('crNo').onclick=closePay;
-  go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $500.');amt.focus();return;}
+  go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $50.');amt.focus();return;}
     say('');const no=await o.give(c,document.getElementById('crMsg').value.trim(),go);
     if(!go.isConnected)return;if(no)say(no);else closePay();};
 }
