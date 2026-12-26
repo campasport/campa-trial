@@ -13089,6 +13089,51 @@ function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||
   f.appendChild(q);
   document.getElementById('laNo').onclick=()=>{q.remove();kids.forEach(k=>k.hidden=false);const c=document.getElementById('payPop');if(c)c.focus({preventScroll:true});};
   document.getElementById('laGo').onclick=onLeave;document.getElementById('laNo').focus({preventScroll:true});}
+/* Swipe down to close (Joseph Spanti, 26 Dec 2026, design 5; tried on his iPhone and approved for every sheet, 27 Dec 2026). On a phone, drag a
+   sheet down from anywhere once it's scrolled to the top (or from its grey bar or header at any time), or flick it, and it
+   slides away the same way × closes it. A short drag springs back. While you drag, the sheet's own bounce is stopped.
+   The pay sheet doesn't move while a card payment is under way (payGuard), so a held spot is never lost by a swipe.
+   Things you drag inside a sheet (Edit courts players, maps, sliders) keep working: a drag that starts on them is left alone. */
+(function(){
+  let st=null;const E='cubic-bezier(.2,.8,.2,1)';
+  const SKIP='input,textarea,select,[contenteditable],.plr,.court,.cmap,.armap,.gm-style,canvas,iframe,[draggable="true"],.noswipe';
+  const closeBtn=pop=>pop.querySelector('.share-head [id$="Close"],.sheet-head [id$="Close"]')||pop.querySelector('[aria-label^="Close"]');
+  const begin=(target,x,y,touch)=>{
+    const pop=target.closest&&target.closest('.share-pop,.sheet');if(!pop||pop.classList.contains('hidden'))return null;
+    if(target.closest(SKIP))return null;
+    if(pop.id==='payPop'&&payGuard)return null;
+    if(!closeBtn(pop))return null;
+    const head=!!target.closest('.sheet-grip,.share-head,.sheet-head');
+    if(!head&&!touch)return null;                       // with a mouse, only the bar and header drag
+    if(!touch&&target.closest('button,a'))return null;  // with a mouse, a press on a button stays a click
+    /* Anything between the finger and the sheet that's scrolled down scrolls first, as on iPhone. */
+    let scrolled=false;for(let n=target;n&&n!==pop.parentElement;n=n.parentElement){if(n.scrollTop>0){scrolled=true;break;}}
+    if(scrolled&&!head)return null;
+    return {pop,x0:x,y0:y,ly:y,lt:performance.now(),v:0,moved:false,head};};
+  const move=(x,y,ev)=>{if(!st)return;const dy=y-st.y0,dx=x-st.x0;
+    if(!st.moved){if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>6){st=null;return;}if(dy<-4&&!st.head){st=null;return;}if(dy<8)return;
+      st.moved=true;st.pop.style.transition='none';st.pop.style.willChange='transform';}
+    if(ev&&ev.cancelable)ev.preventDefault();
+    const now=performance.now();st.v=st.v*.3+((y-st.ly)/Math.max(1,now-st.lt))*.7;st.ly=y;st.lt=now;
+    st.pop.style.transform=`translateY(${Math.max(0,dy)}px)`;};
+  const end=cancel=>{if(!st)return;const s=st;st=null;if(!s.moved)return;
+    const dy=Math.max(0,s.ly-s.y0),go=!cancel&&(dy>110||(dy>30&&s.v>.5));
+    s.pop.style.transition=`transform .22s ${E}`;
+    if(go){s.pop.style.transform='translateY(110%)';
+      setTimeout(()=>{const b=closeBtn(s.pop);s.pop.style.transition='none';if(b)b.click();
+        requestAnimationFrame(()=>{s.pop.style.transform='';s.pop.style.willChange='';requestAnimationFrame(()=>{s.pop.style.transition='';});});},210);}
+    else{s.pop.style.transform='';setTimeout(()=>{s.pop.style.transition='';s.pop.style.willChange='';},260);}};
+  /* Touch: the finger. touchmove isn't passive, so the sheet's bounce can be stopped once a drag has started. */
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1){end(true);return;}const t=e.touches[0];st=begin(e.target,t.clientX,t.clientY,true);},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(t)move(t.clientX,t.clientY,e);},{passive:false});
+  document.addEventListener('touchend',()=>end(false),{passive:true});
+  document.addEventListener('touchcancel',()=>end(true),{passive:true});
+  /* Mouse, on a computer: the grey bar and the header only. */
+  let mid=null;
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;st=begin(e.target,e.clientX,e.clientY,false);mid=st?e.pointerId:null;});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.pointerId===mid)move(e.clientX,e.clientY,null);});
+  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.pointerId===mid){mid=null;end(false);}});
+})();
 function tryClosePay(){if(payGuard&&payGuard(true)===false)return;closePay();}
 function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
