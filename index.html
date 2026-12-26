@@ -6457,7 +6457,7 @@ function creditRowHTML(r){const c=+r.amount_cents||0,amt=(c<0?'\u2212':'+')+'$'+
   else if(r.reason==='host_gift'){t=`From ${esc(r.from_first||'a host')}${r.from_initial?' '+esc(r.from_initial)+'.':''}`;sub=r.note?`\u201c${esc(r.note)}\u201d`:'Credit from your host';}
   else if(r.reason==='dropout'){t='Dropped out';sub=r.only_host_first?'Bank transfer game':game;}
   else if(r.reason==='unspent'){t='Spot let go';sub=game;}
-  else if(/cancel/.test(r.reason||'')){t=`${game} cancelled`;sub='Game and service fee back';}
+  else if(/cancel/.test(r.reason||'')){t=`${game} cancelled`;sub=r.note?esc(r.note):'Game price back';}
   else if(/refund/.test(r.reason||'')){t='Refund as credit';sub=game;}
   else {t='Campa credit';sub=r.game_title?game:'';}
   const chip=r.only_host_first&&c>0?`<span class="credchip">Only on ${esc(r.only_host_first)}'s games</span>`:'';

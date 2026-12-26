@@ -644,6 +644,11 @@ window.addEventListener("load", function () {
     openLivePay(g);
   };
   const svcFee = (base) => base > 0 ? Math.round(base * 0.0665 + 30) : 0;
+  /* When a host cancels, card players get the game and the service fee back, as credit or as a card refund;
+     bank transfer players get the game price (Joseph Spanti, 26 Dec 2026, option A). Card players paid the
+     fee on the part they paid by card, the price less any credit used. */
+  const cashOf = (b, g) => Math.max(0, ((g && g.price_cents) || 0) - ((b && b.credit_used_cents) || 0));
+  const cancelFeeOf = (b, g) => b && b.paid && b.pay_method === "card" && g && g.cancelled ? svcFee(cashOf(b, g)) : 0;
   const APPLE_I = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8C7 7.4 5.6 8.3 4.8 9.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.3-.9-2.3-3.7ZM14.2 5.8c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3Z"/></svg>';
   const GOOGLE_I = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6Z"/></svg>';
   async function openLivePay(g) {
@@ -1517,10 +1522,11 @@ window.addEventListener("load", function () {
       return;
     }
     if (!row.cancelled || !mine || !mine.paid || mine.status === "cancelled") return;
-    const cashPaid = row.price_cents - (mine.credit_used_cents || 0);
+    const fee = cancelFeeOf(mine, row), cashPaid = cashOf(mine, row) + fee;
     const sec = document.createElement("section"); sec.id = "liveNote";
     sec.innerHTML = `<div class="list"><div class="row"><div class="main"><b>${mine.refund_requested ? "Refund asked for" : "Game cancelled. You have credit."}</b><span>${mine.refund_requested
       ? `${esc(hostFirst)} has been told and will refund ${money(cashPaid / 100)} to you.`
+      : fee ? `${money((row.price_cents + fee) / 100)} Campa credit is in your account: the ${money(row.price_cents / 100)} game and the ${money(fee / 100)} fee. You can ask for a refund to your card instead.`
       : `${money(row.price_cents / 100)} is back as Campa credit for your next game.`}</span></div></div></div>
       ${!mine.refund_requested && cashPaid > 0 ? `<button type="button" class="btn btn-secondary btn-block" id="lpRefund" style="margin-top:8px">Ask for a ${money(cashPaid / 100)} refund instead</button>` : ""}`;
     const anchor = d.querySelector(".urgent-card");
@@ -1572,7 +1578,7 @@ window.addEventListener("load", function () {
        then one Settings-style box. Each row opens a pop-up with everything for that part; a player opens their own. */
     const nm1 = (b) => String(b._n || "").replace(/\.$/, "");
     const jobs = [];
-    refunds.forEach((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
+    refunds.forEach((b) => { const amt = cashOf(b, row) + cancelFeeOf(b, row), card = b.pay_method === "card";
       jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
         `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
     const checking = going.filter((b) => !b.paid && b.pay_method === "payid");
@@ -1582,7 +1588,7 @@ window.addEventListener("load", function () {
     const waitN = list.filter((b) => b.status === "waitlist").length;
     /* Needs you lists every job on its own row, refunds first, then each transfer to check (23 Dec 2026). */
     const needRows = [
-      ...refunds.map((b) => { const amt = row.price_cents - (b.credit_used_cents || 0), card = b.pay_method === "card";
+      ...refunds.map((b) => { const amt = cashOf(b, row) + cancelFeeOf(b, row), card = b.pay_method === "card";
         return hmNeedRow("$", `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card" : "They asked. Send it, then mark it",
           `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`); }),
       ...checking.map((b) => hmNeedRow("$", `${esc(nm1(b))} paid ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)}`,
@@ -1691,7 +1697,7 @@ window.addEventListener("load", function () {
      bank transfer, then records it here. If the game is still on, the player's spot is freed. */
   async function doRefund(b) {
     if (!b) return;
-    const amt = row.price_cents - (b.credit_used_cents || 0);
+    const amt = cashOf(b, row) + cancelFeeOf(b, row);
     const card = b.pay_method === "card";
     const msg = card
       ? `Refund ${money(amt / 100)} to ${b._n.replace(/\.$/, "")}'s card?${row.cancelled ? "" : " Their spot will be given up."} This can't be undone.`
@@ -1699,7 +1705,7 @@ window.addEventListener("load", function () {
     if (!(await askBox(card ? "Refund this player?" : "Record the refund?", esc(msg), card ? "Refund " + money(amt / 100) : "Yes, I've sent it", "Not now", card))) return;
     try {
       const out = await wait(card ? "Refunding" : "Saving", async () => { const o = await fn("pay-for-game", { game_id: GID, refund_booking: b.id }); await settle(); return o; });
-      toast(out.already ? "Already refunded." : card ? `${money(amt / 100)} refunded to their card.` : "Refund recorded.");
+      toast(out.already ? "Already refunded." : card ? `${money((out.amount || amt) / 100)} refunded to their card.` : "Refund recorded.");
     } catch (e) { toast(word(e), "warn"); }
   }
   async function refundPlayer() {
@@ -1717,7 +1723,7 @@ window.addEventListener("load", function () {
     const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
     const how = b.pay_method === "credit" ? "Campa credit" : b.pay_method === "card" ? "Card" : "PayID";
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
-    const amt = row.price_cents - (b.credit_used_cents || 0);
+    const amt = cashOf(b, row) + cancelFeeOf(b, row);
     const acts = [
       b.pay_method === "payid" && !b.paid && b.status === "in" ? ["paid", "Mark as paid", "The transfer has arrived", ico('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>')] : null,
       dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
@@ -1763,7 +1769,10 @@ window.addEventListener("load", function () {
     } });
   }
   async function cancelGame() {
-    if (!(await askBox("Cancel this game?", "Everyone who paid gets it back as Campa credit, and can ask for a refund instead. Players get an alert. This can't be undone.", "Cancel game", "Keep the game", true))) return;
+    const pr = row.price_cents || 0, back = pr > 0 && row.accepts_card
+      ? `Card players get ${money((pr + svcFee(pr)) / 100)} back as Campa credit (the game and the service fee)${row.accepts_payid ? `, bank transfer players ${money(pr / 100)}` : ""}. Anyone can ask for a refund instead.`
+      : "Everyone who paid gets it back as Campa credit, and can ask for a refund instead.";
+    if (!(await askBox("Cancel this game?", `${back} Players get an alert. This can't be undone.`, "Cancel game", "Keep the game", true))) return;
     try {
       const n = await wait("Cancelling the game", async () => {
         const { data, error } = await db.rpc("host_cancel_game", { p_game: GID });
