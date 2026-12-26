@@ -1170,6 +1170,13 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .gpbanner:empty{display:none}.gpbanner.on{margin:0 0 16px}
 .gpconnect{min-height:240px;margin:0 0 24px}
 #subBody .walletcard + .sec{margin-top:24px}
+.wcard{display:flex;gap:14px;align-items:center;background:var(--green-50,#EAF5EF);border:1px solid var(--green-200,#BFE0CC);border-radius:var(--radius-lg,20px);padding:14px 40px 14px 14px;margin:12px 0 16px;position:relative}
+.wcard .wcpic{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:14px;overflow:hidden;background:var(--grey-100)}
+.wcard .wcpic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.wcard .wcpic img{width:100%;height:100%;object-fit:cover}
+.wcard .main b{display:block;font-size:var(--text-md,17px);margin-bottom:2px}
+.wcard .main span{display:block;font-size:var(--text-sm);line-height:1.4;color:var(--text-secondary)}
+.wcard .wcx{position:absolute;top:6px;right:6px;width:28px;height:28px}
 .lpback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:8px 0;margin:4px 0 8px;min-height:44px;color:var(--text-brand);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
 .lpback svg{width:18px;height:18px}
 .lpback:disabled{opacity:.45;cursor:default}
@@ -7124,7 +7131,7 @@ function renderList(){renderPrev();
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Edit location</button>`);return;}
-  setHTML(el,list.length?list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
+  setHTML(el,list.length?welcomeCard(list)+list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
        ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
@@ -7550,6 +7557,16 @@ function renderGroups(){
 let gfiltOpener=null;
 function openGfilt(){gfiltOpener=document.activeElement;renderGroups();document.getElementById('gfiltBg').classList.remove('hidden');document.getElementById('gfiltPop').classList.remove('hidden');document.getElementById('gfiltClose').focus({preventScroll:true});}
 function closeGfilt(){document.getElementById('gfiltBg').classList.add('hidden');document.getElementById('gfiltPop').classList.add('hidden');if(gfiltOpener&&gfiltOpener.focus)gfiltOpener.focus();}
+/* Welcome card for new players (Joseph Spanti, 26 Dec 2026, design 4 option A): their first name, the live game's photo and
+   one line, at the top of Home until they join or host a game, or tap ×. Then never again on this phone. */
+function welcomeCard(list){
+  try{if(localStorage.getItem('campaWelcome')==='off')return '';}catch(e){}
+  if(when!=='upcoming'||sport!=='all'||query||filtCount())return '';
+  if(games.some(g=>!g.preview&&!g.test&&(g.mine==='in'||isHost(g))))return '';
+  const live=list.find(g=>!g.preview&&!g.test&&!g.cancelled);if(!live)return '';
+  const first=String(me.first||me.name||'').trim().split(/\s+/)[0].replace(/\.$/,'');
+  return `<div class="wcard" id="welcomeCard"><div class="wcpic">${picSm(live)}</div><div class="main"><b>Welcome to Campa${first?', '+esc(first):''}</b><span>Pick a live game below, pay and you're in. Your games show in Calendar.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
+function welcomeOff(){try{localStorage.setItem('campaWelcome','off');}catch(e){}const c=document.getElementById('welcomeCard');if(c)c.remove();}
 function renderHome(){renderChips();renderWeek();renderMyGames();renderList();renderFilt();renderSaved();renderPlayed();renderWho();}
 /* The Games tab holds both lists. filt.who decides which of the two sections is on show:
    all (both), mine (yours only), other (everything else). The headings go with them, so
