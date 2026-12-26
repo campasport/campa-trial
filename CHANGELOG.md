@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b263 · 26 Dec 2026
+
+- Privacy policy and terms: the smaller headings (What we collect, Why and the rest) are the grey uppercase labels used elsewhere in Campa. Privacy Policy and Terms of Use stay as big headings.
+- Tapping the × icon itself on Privacy policy and terms now closes it. Before, only the edge of the round button worked.
+
 ## trial-b262 · 26 Dec 2026
 
 - The pay sheet says the date as well as the day and time ("Sun 10 Jan · 5:00pm"), and so does the Apple Pay and Google Pay sheet.
