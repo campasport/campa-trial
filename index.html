@@ -11677,9 +11677,9 @@ function emailSheet(opener){
     catch(k){load(sb,false);toast(W(k),'warn');}};
   const codes=nu=>{
     document.getElementById('shareTitle').textContent='Check both emails';
-    const set=(id,lab,d)=>`<p class="hint" id="${id}L" style="margin:0 0 4px;font-weight:600;color:var(--text-strong)">${lab}</p><div class="onb-code" id="${id}" role="group" aria-labelledby="${id}L">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i+1}" value="${live?'':d[i]}"${i===0?' autocomplete="one-time-code"':''}>`).join('')}</div>`;
+    const set=(id,lab,d,gap)=>`<p class="hint" id="${id}L" style="margin:${gap||0}px 0 4px;font-weight:600;color:var(--text-strong)">${lab}</p><div class="onb-code" id="${id}" role="group" aria-labelledby="${id}L">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i+1}" value="${live?'':d[i]}"${i===0?' autocomplete="one-time-code"':''}>`).join('')}</div>`;
     body.innerHTML=`<p class="hint" style="margin:0 0 14px">We sent a 6-digit code to each email. Typing both shows the change is really you.</p>
-      ${set('ceA','Code sent to '+esc(nu),'482913')}${set('ceB','Code sent to '+esc(cur),'705261')}
+      ${set('ceA','Code sent to '+esc(nu),'482913')}${set('ceB','Code sent to '+esc(cur),'705261',24)}
       <button class="link" id="ceResend" style="margin:0 0 12px">Send new codes</button>
       <button class="btn btn-primary btn-block" id="ceGo">Change email</button>`;
     const A=[...document.querySelectorAll('#ceA input')],B=[...document.querySelectorAll('#ceB input')],go=document.getElementById('ceGo'),rs=document.getElementById('ceResend');
