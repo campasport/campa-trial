@@ -658,7 +658,7 @@ window.addEventListener("load", function () {
     const Q = { el: null, amt: 0, base: 0 };   // the wallet button's amount, kept in step with the credit switch
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
     const isCardish = (k) => k === "card" || k === "apple" || k === "google";
-    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)} a spot</span></div></div>
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} · ${g.time} · ${esc(g.venue)}</span><span>${money(price / 100)} a spot</span></div></div>
       ${myCredit > 0 ? `<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my Campa credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>` : ""}
       <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal ? `<div id="lpWal" class="lpwal"><div class="lpexpress"><div id="lpQuickLoad">${payLoad(`Loading ${walName}`, 1)}</div><div id="lpQuickIn" class="cwait"></div></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>` : ""}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
       <div class="lpsum" id="lpSum" hidden></div>
@@ -803,7 +803,7 @@ window.addEventListener("load", function () {
       express.on("click", (ev) => {
         if (L.card && (L.card.paying || L.card.live)) return;
         const partial = rest() > 0 && useCredit && rest() < price;
-        ev.resolve({ lineItems: [{ name: partial ? `${g.title} (after your credit)` : g.title, amount: Q.base }, { name: "Service fee", amount: Q.amt - Q.base }] });
+        ev.resolve({ lineItems: [{ name: partial ? `${g.title}, ${longDate(g)} (after your credit)` : `${g.title}, ${longDate(g)}`, amount: Q.base }, { name: "Service fee", amount: Q.amt - Q.base }] });
       });
       /* After Face ID: hold the spot and set up the payment, then take it. Every way out answers the wallet. */
       express.on("confirm", async (ev) => {
@@ -939,7 +939,7 @@ window.addEventListener("load", function () {
     const fee = out.fee != null ? out.fee : 0, base = out.base != null ? out.base : amt;
     const wallet = via === "apple" || via === "google";
     L.card = { live: true, paying: false, done: false };
-    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
+    b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} · ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
       ${wallet ? `<div id="lpExpress" class="lpexpress"><div id="lpWalletLoad">${payLoad(`Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}`, 1)}</div><div id="lpExpressIn" class="cwait"></div></div>` : ""}
       ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard">Pay by card instead</button>` : ""}
       <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}">${CARD_SKEL}<div id="lpCardIn" class="cwait"></div></div>
@@ -1422,7 +1422,8 @@ window.addEventListener("load", function () {
       const players = going().filter((b) => !hs.has(b.user_id));
       const told = again ? players.filter((b) => courtSig(row.court_draw, b.user_id) !== courtSig(draw, b.user_id)).length : players.length;
       const who = told === 1 ? "1 player" : `${told} players`;
-      if (!confirm(again ? (told ? `Share the changes? The ${who} whose court changed will get a notice.` : "Share the changes? Nobody's court changed, so no one gets a notice.") : `Share the courts with the ${who} going? They'll get a notice.`)) return;
+      const shareMsg = again ? (told ? `The ${who} whose court changed will get a notice.` : "Nobody's court changed, so no one gets a notice.") : `The ${who} going will get a notice.`;
+      if (!(await askBox(again ? "Share the changes?" : "Share the courts?", esc(shareMsg), again ? "Share changes" : "Share courts", "Not yet", false))) return;
       try {
         const n = await wait("Sharing the courts", async () => {
           const { data, error } = await db.rpc("host_share_courts", { p_game: GID, p_draw: draw });
@@ -1671,8 +1672,8 @@ window.addEventListener("load", function () {
     const card = b.pay_method === "card";
     const msg = card
       ? `Refund ${money(amt / 100)} to ${b._n.replace(/\.$/, "")}'s card?${row.cancelled ? "" : " Their spot will be given up."} This can't be undone.`
-      : `Have you sent ${money(amt / 100)} to ${b._n.replace(/\.$/, "")} by bank transfer? Tap OK to record it.${row.cancelled ? "" : " Their spot will be given up."}`;
-    if (!confirm(msg)) return;
+      : `Have you sent ${money(amt / 100)} to ${b._n.replace(/\.$/, "")} by bank transfer? Recording it lets them know.${row.cancelled ? "" : " Their spot will be given up."}`;
+    if (!(await askBox(card ? "Refund this player?" : "Record the refund?", esc(msg), card ? "Refund " + money(amt / 100) : "Yes, I've sent it", "Not now", card))) return;
     try {
       const out = await wait(card ? "Refunding" : "Saving", async () => { const o = await fn("pay-for-game", { game_id: GID, refund_booking: b.id }); await settle(); return o; });
       toast(out.already ? "Already refunded." : card ? `${money(amt / 100)} refunded to their card.` : "Refund recorded.");
@@ -1717,8 +1718,8 @@ window.addEventListener("load", function () {
       else if (a === "nr") { const hrs = row.unpaid_hours || 24; confirmBox("Payment not received?", `${esc(b._n)} will be told you haven't received their ${money(row.price_cents / 100)}. If it still hasn't arrived in ${hrs} hours, their spot goes to the waitlist.`, "Send reminder",
           () => act(() => db.rpc("host_flag_not_received", { p_booking: b.id, p_on: true }), `Reminder sent. Their spot is released in ${hrs} hours unless it arrives.`)); }
       else if (a === "remove") { const paid = !!b.paid;
-        if (!confirm(`Remove ${b._n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`)) return;
-        act(() => db.rpc("host_remove_player", { p_booking: b.id }), `${b._n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`); }
+        askBox(`Remove ${esc(b._n)}?`, esc(`Remove ${b._n} from this game?\n\n${paid ? `They paid, so ${money(row.price_cents / 100)} goes back to them as credit. ` : ""}They'll be told, and can't rejoin this game.${row.capacity ? " Anyone on the waitlist hears a spot has opened." : ""}`).replace(/\n/g, "<br>"), "Remove player", "Keep them", true).then((yes) => { if (!yes) return;
+        act(() => db.rpc("host_remove_player", { p_booking: b.id }), `${b._n} removed.${paid ? ` ${money(row.price_cents / 100)} is back with them as credit.` : ""}`); }); }
     });
     document.getElementById("shareBg").classList.remove("hidden"); document.getElementById("sharePop").classList.remove("hidden");
   }
@@ -1739,7 +1740,7 @@ window.addEventListener("load", function () {
     } });
   }
   async function cancelGame() {
-    if (!confirm(`Cancel ${row.title}? Everyone who paid gets it back as Campa credit, and can ask for a refund instead. This can't be undone.`)) return;
+    if (!(await askBox("Cancel this game?", "Everyone who paid gets it back as Campa credit, and can ask for a refund instead. Players get an alert. This can't be undone.", "Cancel game", "Keep the game", true))) return;
     try {
       const n = await wait("Cancelling the game", async () => {
         const { data, error } = await db.rpc("host_cancel_game", { p_game: GID });
