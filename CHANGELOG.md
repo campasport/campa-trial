@@ -4,6 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b261 · 26 Dec 2026
+
+- A card payment that didn't finish now says so on the game page, with how long the spot is held and a Finish paying button, instead of "Waiting for the host to confirm your transfer".
+- The pay sheet's card step has Back at the top left and Close at the top right. Close asks "Leave without paying?" first, and tapping outside or Escape no longer loses a held spot.
+- Co-host money limits: credit is $1 to $50 a time, never to yourself, and Campa credit in Payments shows who gave it. Only the main host (or the Campa admin) can change Paid to. The database side needs "Campa TRIAL co-host money limits 26 Dec 2026.sql".
+- New players see a welcome card at the top of Home, with their first name and the live game's photo, until they join a game or tap ×.
+
 ## trial-b260 · 26 Dec 2026
 
 - The background reload of every game waits while Join and pay is open, and keeps the game you're paying for even if its reload fails on a patchy connection, so a payment can't get stuck half way.
