@@ -281,6 +281,10 @@ window.addEventListener("load", function () {
     p.paid = going.filter((b) => b.paid).map((b) => b._n);
     p.pending = going.filter((b) => !b.paid).map((b) => b._n);
     p.how = mine && mine.pay_method;
+    /* A card, Apple Pay or Google Pay payment that was started but not finished, for example because the app was
+       closed halfway (Joseph Spanti, 26 Dec 2026, design 1 option A). The game page offers Finish paying until the hold runs out. */
+    p.hold = mine && mine.status === "pending" && !mine.paid && ["card", "apple", "google"].includes(mine.pay_method) && holding(mine)
+      ? { until: mine.hold_expires_at, credit: (mine.credit_used_cents || 0) > 0 } : null;
     p.takesCard = !!g.accepts_card; p.takesPayid = !!g.accepts_payid;
     // Credit belongs to the group; players pay the "Paid to" host, so that's the name they see.
     myCredit = typeof d.c === "number" ? d.c : 0; window.LIVE_CREDIT = myCredit;
@@ -583,6 +587,8 @@ window.addEventListener("load", function () {
      so Paid stayed Paid (Joseph Spanti, 17 Dec 2026). Now each action waits for that reload to finish,
      then reloads and redraws this game. */
   // Signing up can make someone a host (22 Dec 2026), so sign-up asks for every game again.
+  /* Finish paying: the same Join and pay sheet. claim_spot keeps the spot already held, so nothing is let go first. */
+  L.finishPay = (g) => { if (!g || g.id !== APP_ID || !loaded) return false; openLivePay(g); return true; };
   L.recheck = async () => { try { await waitForSync(); await syncAll(); openLate(); await loadAlerts(); } catch (x) {} };
   const waitForSync = async () => { for (let i = 0; i < 100 && syncingAll; i++) await new Promise((r) => setTimeout(r, 100)); };
   /* After a booking changes: drop reloads already on their way, then load it fresh without waiting for them. */
@@ -926,7 +932,6 @@ window.addEventListener("load", function () {
     const wallet = via === "apple" || via === "google";
     L.card = { live: true, paying: false, done: false };
     b.innerHTML = `<div class="lpv"><div class="th">${ico(g.sport)}${pic(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day % 7]} ${g.time} · ${esc(g.venue)}</span><span>${money(amt / 100)}${fee ? ` including ${money(fee / 100)} service fee` : ""}${cr > 0 ? `, after ${money(cr / 100)} credit` : ""}</span></div></div>
-      <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
       ${wallet ? `<div id="lpExpress" class="lpexpress"><div id="lpWalletLoad">${payLoad(`Loading ${via === "apple" ? "Apple Pay" : "Google Pay"}`, 1)}</div><div id="lpExpressIn" class="cwait"></div></div>` : ""}
       ${wallet ? `<button type="button" class="lpcardlink" id="lpUseCard">Pay by card instead</button>` : ""}
       <div id="lpCard" class="lpcard${wallet ? " lpcwait" : ""}">${CARD_SKEL}<div id="lpCardIn" class="cwait"></div></div>
@@ -934,10 +939,19 @@ window.addEventListener("load", function () {
     f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo" disabled>Pay ${money(amt / 100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
     const go = document.getElementById("lpGo"), er = document.getElementById("lpErr"), x = document.getElementById("payClose");
     const showErr = (m) => { er.textContent = m; er.hidden = false; };
-    document.getElementById("lpBack").onclick = async () => {
+    /* Back top left, Close top right (Joseph Spanti, 26 Dec 2026, design 2 option A). Back lets go of the held spot and
+       shows the ways to pay again. Close asks first; tapping outside and Escape do nothing while the card step is open. */
+    payBackTo(async () => {
       if (L.card.paying) return;
-      await wait("Going back", releaseCard, document.getElementById("lpBack"));
+      payGuard = null; payBackTo(null);
+      await wait("Going back", releaseCard, document.getElementById("payBack"));
       openLivePay(g);
+    });
+    payGuard = () => {
+      if (L.card.paying) return false;
+      if (!L.card.live || L.card.done) return true;
+      payLeaveAsk(() => closePay());
+      return false;
     };
     const formShown = () => { const k = document.getElementById("lpSkel"), c = document.getElementById("lpCardIn"); if (k) k.remove(); if (c) { c.classList.remove("cwait"); c.classList.add("cin"); } };
     try { await loadStripe(); } catch (e) { const k = document.getElementById("lpSkel"); if (k) k.remove(); const w = document.getElementById("lpExpress"); if (w) w.hidden = true; showErr(WORDS.offline); return; }
@@ -1020,7 +1034,7 @@ window.addEventListener("load", function () {
       const els = w && wElements ? wElements : elements;
       L.card.paying = true; er.hidden = true;
       go.disabled = true; go.textContent = "Paying…"; if (x) x.disabled = true;
-      const back = document.getElementById("lpBack"); if (back) back.disabled = true;
+      const back = document.getElementById("payBack"); if (back) back.disabled = true;
       let res;
       try {
         /* Stripe needs the form submitted first, or it refuses every payment (Joseph Spanti, 21 Dec 2026). */
