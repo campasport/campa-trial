@@ -46,6 +46,10 @@
     bad_login: "That email and password don't match. Try again, or email yourself a code instead.",
     weak_password: "Use at least 8 characters for your password.",
     same_password: "That's your current password. Pick a new one, or carry on with it.",
+    email_taken: "That email is already on another Campa account. Use a different one.",
+    bad_email: "Check the email address.",
+    same_email: "That's already your email.",
+    bad_codes: "Those codes didn't work. Check the latest email at each address, or send new codes.",
     generic: "Something went wrong. Try again.",
   };
   function authErr(e) {
@@ -56,6 +60,9 @@
        "password should be", so it was read as too short and the Set a new password screen got stuck (23 Dec 2026). */
     if (/same_password/.test(c) || /different from the old/.test(m)) return "same_password";
     if (/weak_password/.test(c) || /password should be at least|password is known/.test(m)) return "weak_password";
+    /* Change your email (25 Dec 2026): before the "invalid" check below, which would read these as a bad code. */
+    if (/email_exists/.test(c) || /already been registered|already registered/.test(m)) return "email_taken";
+    if (/email_address_invalid|validation_failed/.test(c) || /unable to validate email|invalid format/.test(m)) return "bad_email";
     if (e.status === 429 || /rate_limit/.test(c) || /rate limit|security purposes/.test(m)) return "rate";
     if (/not_authorized/.test(c) || /not authorized/.test(m)) return "not_authorised";
     if (/otp_expired/.test(c) || /expired/.test(m)) return "expired";
@@ -92,6 +99,33 @@
     async setPassword(password) {
       const { error } = await db.auth.updateUser({ password, data: { has_password: true } });
       if (error) throw authErr(error);
+    },
+    /* Change your email (Joseph Spanti, 25 Dec 2026, option A). Supabase emails a code to the new address
+       and, with Secure email change on, one to the current address. Both have to be typed. */
+    async changeEmail(newEmail) {
+      const { error } = await db.auth.updateUser({ email: newEmail });
+      if (error) throw authErr(error);
+    },
+    async confirmEmailChange(newEmail, oldEmail, codeNew, codeOld) {
+      /* Each code is tried against the address it was sent to, then the other one, so codes typed
+         in the wrong boxes still work. A wrong pairing just fails; only a lost connection stops early.
+         Whether it worked is read back from Supabase at the end, not guessed from the replies. */
+      const tryCode = async (code, emails) => {
+        for (const email of emails) {
+          const { error } = await db.auth.verifyOtp({ email, token: code, type: "email_change" });
+          if (!error) return true;
+          const k = authErr(error);
+          if (k === "offline" || k === "rate") throw k;
+        }
+        return false;
+      };
+      await tryCode(codeNew, [newEmail, oldEmail]);
+      await tryCode(codeOld, [oldEmail, newEmail]);
+      const { data, error } = await db.auth.getUser();
+      if (error) throw authErr(error);
+      const now = String((data && data.user && data.user.email) || "").toLowerCase();
+      if (now !== newEmail.toLowerCase()) throw "bad_codes";
+      return now;
     },
     hasPassword(session) {
       const u = session && session.user; return !!(u && u.user_metadata && u.user_metadata.has_password);
