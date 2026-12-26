@@ -135,7 +135,7 @@
 .hmw[role=switch][aria-checked="true"] .lsw{background:var(--action,#287D6B)}
 .hmw[role=switch][aria-checked="true"] .lsw i{left:21px}
 #sharePop>.share-head>*{grid-row:1}
-#shareBack{grid-column:1;justify-self:start}
+#shareBack,#payBack{grid-column:1;justify-self:start}
 .hmpl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-secondary)}.hmlist .hmpl:not(:has(~ .hmpl:not(.hidden))){border-bottom:0}
 .hmpm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 0;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hmpm .lhav,.hmpm .avatar{flex:none}
@@ -1170,6 +1170,13 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .gpbanner:empty{display:none}.gpbanner.on{margin:0 0 16px}
 .gpconnect{min-height:240px;margin:0 0 24px}
 #subBody .walletcard + .sec{margin-top:24px}
+.wcard{display:flex;gap:14px;align-items:center;background:var(--green-50,#EAF5EF);border:1px solid var(--green-200,#BFE0CC);border-radius:var(--radius-lg,20px);padding:14px 40px 14px 14px;margin:12px 0 16px;position:relative}
+.wcard .wcpic{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:14px;overflow:hidden;background:var(--grey-100)}
+.wcard .wcpic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.wcard .wcpic img{width:100%;height:100%;object-fit:cover}
+.wcard .main b{display:block;font-size:var(--text-md,17px);margin-bottom:2px}
+.wcard .main span{display:block;font-size:var(--text-sm);line-height:1.4;color:var(--text-secondary)}
+.wcard .wcx{position:absolute;top:6px;right:6px;width:28px;height:28px}
 .lpback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:8px 0;margin:4px 0 8px;min-height:44px;color:var(--text-brand);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
 .lpback svg{width:18px;height:18px}
 .lpback:disabled{opacity:.45;cursor:default}
@@ -5287,7 +5294,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   <div class="sheet-bg hidden" id="payBg"></div>
   <div class="share-pop hidden" id="payPop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="share-head"><h2 id="payTitle">Join and pay</h2><button class="icon-btn" id="payClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="share-head"><button class="icon-btn hidden" id="payBack" aria-label="Back"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="payTitle">Join and pay</h2><button class="icon-btn" id="payClose" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div id="payBody" class="popbody"></div>
     <div id="payFoot" class="popfoot hidden"></div>
   </div>
@@ -6349,6 +6356,12 @@ const FEE=0; // players pay exactly the price the host sets; nothing is added at
    of it. Players paying in the app add one service fee, worked out exactly as the live pay sheet does (svcFee in
    campa-live.js), e.g. $1.10 on $12. PayID stays at the host's price. Campa's percentage is never stated. */
 const svcFee=a=>a>0?Math.round(a*6.65+30)/100:0;
+/* A card payment that didn't finish (Joseph Spanti, 26 Dec 2026, design 1 option A): says what happened, how long the
+   spot is held, and Finish paying opens Join and pay again. The amount shows only when no credit was used, so it's always right. */
+function finishPayHTML(g){const p=payOf(g),h=p.hold,t=new Date(h.until);
+  const at=t.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Australia/Brisbane'}).replace(/\s/g,'').toLowerCase();
+  const amt=h.credit?'':' '+money(p.amt+svcFee(p.amt));
+  return `<div class="payself failnote" role="status"><b>Your card payment didn't finish</b><span>Your spot is held until ${at}. Finish paying to keep it, or the spot goes back to the game.</span><div style="margin-top:10px"><button type="button" class="btn btn-primary btn-sm" id="finishPay">Finish paying${amt}</button></div></div>`;}
 /* What a host gets from each player, one box for each way to pay (Joseph Spanti, 25 Dec 2026, option A). */
 const payWaysBoxes=a=>{const R=(x,y,c)=>`<div${c?` class="${c}"`:''}><span>${x}</span><b>${y}</b></div>`;
   return `<p class="gpw"><b>Card, Apple Pay or Google Pay</b><span>Through Campa · paid out Mondays</span></p>
@@ -7118,7 +7131,7 @@ function renderList(){renderPrev();
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Edit location</button>`);return;}
-  setHTML(el,list.length?list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
+  setHTML(el,list.length?welcomeCard(list)+list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
        ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
@@ -7544,6 +7557,16 @@ function renderGroups(){
 let gfiltOpener=null;
 function openGfilt(){gfiltOpener=document.activeElement;renderGroups();document.getElementById('gfiltBg').classList.remove('hidden');document.getElementById('gfiltPop').classList.remove('hidden');document.getElementById('gfiltClose').focus({preventScroll:true});}
 function closeGfilt(){document.getElementById('gfiltBg').classList.add('hidden');document.getElementById('gfiltPop').classList.add('hidden');if(gfiltOpener&&gfiltOpener.focus)gfiltOpener.focus();}
+/* Welcome card for new players (Joseph Spanti, 26 Dec 2026, design 4 option A): their first name, the live game's photo and
+   one line, at the top of Home until they join or host a game, or tap ×. Then never again on this phone. */
+function welcomeCard(list){
+  try{if(localStorage.getItem('campaWelcome')==='off')return '';}catch(e){}
+  if(when!=='upcoming'||sport!=='all'||query||filtCount())return '';
+  if(games.some(g=>!g.preview&&!g.test&&(g.mine==='in'||isHost(g))))return '';
+  const live=list.find(g=>!g.preview&&!g.test&&!g.cancelled);if(!live)return '';
+  const first=String(me.first||me.name||'').trim().split(/\s+/)[0].replace(/\.$/,'');
+  return `<div class="wcard" id="welcomeCard"><div class="wcpic">${picSm(live)}</div><div class="main"><b>Welcome to Campa${first?', '+esc(first):''}</b><span>Pick a live game below, pay and you're in. Your games show in Calendar.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
+function welcomeOff(){try{localStorage.setItem('campaWelcome','off');}catch(e){}const c=document.getElementById('welcomeCard');if(c)c.remove();}
 function renderHome(){renderChips();renderWeek();renderMyGames();renderList();renderFilt();renderSaved();renderPlayed();renderWho();}
 /* The Games tab holds both lists. filt.who decides which of the two sections is on show:
    all (both), mine (yours only), other (everything else). The headings go with them, so
@@ -8417,7 +8440,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
     <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
-    ${iPending(g)&&!isHost(g)?`<div class="payself"><span>Waiting for the host to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`:''}
+    ${iPending(g)&&!isHost(g)?(payOf(g).hold?finishPayHTML(g):`<div class="payself"><span>Waiting for the host to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`):''}
     ${g.booked?`<div class="irow">${DI.check}<div class="it"><b>Court ${g.booked.court} booked</b><span>${esc(g.booked.ven)}</span></div></div>`:''}
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
@@ -8453,6 +8476,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   const tdd=document.getElementById('teamsDD'); if(tdd) tdd.addEventListener('toggle',()=>{if(tdd.open)buildTeams();});
   document.querySelectorAll('[data-ot]').forEach(b=>b.addEventListener('click',()=>orgTool(g,b.dataset.ot)));
   const pi=document.getElementById('payInfo'); if(pi) pi.addEventListener('click',()=>openPay(g,'info'));
+  const fp=document.getElementById('finishPay'); if(fp) fp.addEventListener('click',()=>{if(!(window.CampaLive&&CampaLive.finishPay&&CampaLive.finishPay(g)))openPay(g);});
   /* Long descriptions (hosts paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
   {const da=document.getElementById('dAbout'),dm=document.getElementById('dAboutMore');
@@ -12896,18 +12920,19 @@ function demoLivePay(g,p){
   document.getElementById('payBg').classList.remove('hidden');
   const pop=document.getElementById('payPop');pop.classList.remove('hidden');pop.focus({preventScroll:true});
 }
-/* The card step, as the live sheet's second screen: the amount with its fee, Other ways to pay, then the card boxes. */
+/* The card step, as the live sheet's second screen: the amount with its fee, then the card boxes. Back (top left) goes to the ways to pay. */
 function demoCardStep(g,p,o){
   const b=document.getElementById('payBody'),f=document.getElementById('payFoot'),amt=o.base+o.fee;
   b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} \u00b7 ${esc(g.venue)}</span><span>${money(amt/100)}${o.fee?` including ${money(o.fee/100)} service fee`:''}${o.cred>0?`, after ${money(o.cred/100)} credit`:''}</span></div></div>
-    <button type="button" class="lpback" id="lpBack"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Other ways to pay</button>
     <div id="lpCard" class="lpcard">${cardFields(false).replace(/<p class="fhint secure">[\s\S]*?<\/p>/,'')}</div>
     <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
   f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo">Pay ${money(amt/100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
   const card=document.getElementById('lpCard');cardFormat(card);
-  document.getElementById('lpBack').onclick=o.back;
+  let paying=false;
+  payBackTo(()=>{if(paying)return;payGuard=null;payBackTo(null);o.back();});
+  payGuard=()=>{if(paying)return false;payLeaveAsk(()=>closePay());return false;};
   const go=document.getElementById('lpGo');
-  go.onclick=()=>{if(!cardRead(card))return;busy(go,'Paying\u2026',()=>{o.join('card',true,amt,o.cred);o.done(go,'Paid',"Paid. You're going. Your receipt is in your email.");},900);};
+  go.onclick=()=>{if(!cardRead(card))return;paying=true;payGuard=null;payBackTo(null);busy(go,'Paying\u2026',()=>{o.join('card',true,amt,o.cred);o.done(go,'Paid',"Paid. You're going. Your receipt is in your email.");},900);};
 }
 function openBooking(ven,sp,day,court,dur,time,price){
   payOpener=document.activeElement;
@@ -13003,14 +13028,15 @@ function creditSheet(o){
   confirmBox('','','Give credit',()=>{});payOpener=was;
   document.getElementById('payTitle').textContent=`Give ${String(o.name).split(' ')[0]} credit`;
   const body=document.getElementById('payBody');
-  body.innerHTML=`<label class="field"><span>How much</span><span class="egmoney"><i>$</i><input id="crAmt" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.price>=1?money(o.price).slice(1):''}" aria-describedby="crErr"></span><span class="ferr" id="crErr" role="alert" hidden></span></label><label class="field"><span>Message to ${nm} (optional)</span><textarea id="crMsg" rows="3" maxlength="200" aria-describedby="crHint"></textarea><small class="fhint" id="crHint">${nm} sees this in the alert.</small></label><button class="btn btn-primary btn-block" id="crGo"></button><button class="btn btn-secondary btn-block" id="crNo">Cancel</button>`;
+  /* Co-host money limits (Joseph Spanti, 26 Dec 2026, design 3 option A): up to $50 a time, never to yourself, each one recorded with who gave it. */
+  body.innerHTML=`<p class="hint" style="margin:0 0 12px">Up to $50 a player. Hosts can't give themselves credit. Every credit shows in Payments with who gave it.</p><label class="field"><span>How much</span><span class="egmoney"><i>$</i><input id="crAmt" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${o.price>=1?money(o.price).slice(1):''}" aria-describedby="crErr"></span><span class="ferr" id="crErr" role="alert" hidden></span></label><label class="field"><span>Message to ${nm} (optional)</span><textarea id="crMsg" rows="3" maxlength="200" aria-describedby="crHint"></textarea><small class="fhint" id="crHint">${nm} sees this in the alert.</small></label><button class="btn btn-primary btn-block" id="crGo"></button><button class="btn btn-secondary btn-block" id="crNo">Cancel</button>`;
   const amt=document.getElementById('crAmt'),go=document.getElementById('crGo'),err=document.getElementById('crErr');
-  const cents=()=>{const v=amt.value.replace(/[$\s]/g,'');return /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(v)?Math.round(parseFloat(v)*100):0;},good=c=>c>=100&&c<=50000;
+  const cents=()=>{const v=amt.value.replace(/[$\s]/g,'');return /^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(v)?Math.round(parseFloat(v)*100):0;},good=c=>c>=100&&c<=5000;
   const say=t=>{err.textContent=t||'';err.hidden=!t;amt.setAttribute('aria-invalid',String(!!t));};
   const draw=()=>{const c=cents();go.textContent=good(c)?`Give ${money(c/100)} credit`:'Give credit';};
   amt.oninput=()=>{say('');draw();};amt.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();amt.blur();}};draw();
   document.getElementById('crNo').onclick=closePay;
-  go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $500.');amt.focus();return;}
+  go.onclick=async()=>{const c=cents();if(!good(c)){say('Credit can be $1 to $50.');amt.focus();return;}
     say('');const no=await o.give(c,document.getElementById('crMsg').value.trim(),go);
     if(!go.isConnected)return;if(no)say(no);else closePay();};
 }
@@ -13030,7 +13056,21 @@ function payidSheet(o){
     say('');const no=await o.save(v,go);
     if(!go.isConnected)return;if(no)say(no);else closePay();};
 }
-function closePay(){document.getElementById('payBg').classList.add('hidden');
+/* Pay sheet, Back and Close (Joseph Spanti, 26 Dec 2026, design 2 option A). While a card payment is under way,
+   payGuard is set: tapping outside and Escape do nothing, and Close asks first, so a held spot isn't lost by accident.
+   payGuard(true) is Close: it returns false to keep the sheet open. */
+let payGuard=null;
+function payBackTo(fn){const b=document.getElementById('payBack');if(!b)return;b.classList.toggle('hidden',!fn);b.onclick=fn||null;}
+/* Close while a payment is under way asks first, in red, at the foot of the sheet. */
+function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||f.querySelector('.leaveask'))return;
+  const kids=[...f.children];kids.forEach(k=>k.hidden=true);f.classList.remove('hidden');
+  const q=document.createElement('div');q.className='leaveask';q.setAttribute('role','alert');
+  q.innerHTML='<p class="qc-ask" style="margin:0 0 12px;font-size:var(--text-sm)">Leave without paying? Your held spot goes back to the game.</p><button type="button" class="btn btn-danger-solid btn-block" id="laGo">Leave without paying</button><button type="button" class="btn btn-secondary btn-block" id="laNo" style="margin-top:8px">Keep paying</button>';
+  f.appendChild(q);
+  document.getElementById('laNo').onclick=()=>{q.remove();kids.forEach(k=>k.hidden=false);const c=document.getElementById('payPop');if(c)c.focus({preventScroll:true});};
+  document.getElementById('laGo').onclick=onLeave;document.getElementById('laNo').focus({preventScroll:true});}
+function tryClosePay(){if(payGuard&&payGuard(true)===false)return;closePay();}
+function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
   /* The split layout is set per open, because one of the two pay sheets keeps its
      action in the body. Clear it on close or the next open inherits it. */
@@ -13038,9 +13078,9 @@ function closePay(){document.getElementById('payBg').classList.add('hidden');
   const f=document.getElementById('payFoot');f.classList.add('hidden');f.innerHTML='';
   if(openPay._ro){openPay._ro.disconnect();openPay._ro=null;}
   if(payOpener&&payOpener.focus)payOpener.focus();}
-document.getElementById('payClose').addEventListener('click',closePay);
-document.getElementById('payBg').addEventListener('click',closePay);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('payPop').classList.contains('hidden'))closePay();});
+document.getElementById('payClose').addEventListener('click',tryClosePay);
+document.getElementById('payBg').addEventListener('click',()=>{if(!payGuard)closePay();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!payGuard&&!document.getElementById('payPop').classList.contains('hidden'))closePay();});
 let shareOpener=null;
 const tok=seed=>{let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;const al='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<10;i++){h=(h*1103515245+12345)>>>0;o+=al[h%al.length];}return o;};
 function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g)} ${g.time}\n${venueOf(g).name}, ${venueOf(g).street}\n${g.in.length} in, ${left>0?left+' spot'+(left===1?'':'s')+' left':'full, waitlist open'} · ${priceParts(g)[0]}\nSee the game: ${gameLink(g)}`;}
