@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b257 · 26 Dec 2026
+
 - Settings › Email › Edit opens Change your email: type the new email, then a 6-digit code goes to the new email and one to the current email, and the email changes once both are typed.
 
 ## trial-b256 · 25 Dec 2026
