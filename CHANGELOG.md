@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b265 · 27 Dec 2026
+
+- Privacy policy and terms: the smaller headings are dark Inter bold with more space above each, so long text is easier to scan. Terms of Use gets more space above it too.
+
 ## trial-b264 · 27 Dec 2026
 
 - Swipe down to close: drag any sheet down (from anywhere once it's scrolled to the top, or from its grey bar or title), or flick it, and it closes the same way × does. A short drag springs back. The pay sheet doesn't move while a card payment is under way.
