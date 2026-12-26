@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b259 · 26 Dec 2026
+
+- Getting there and the maps put the Sunday games on GCA Tennis's courts and the Wednesday games on Miami Tennis Courts, instead of the middle of Broadbeach or Miami. Apple Maps and Waze get the street address and the courts' exact spot.
+
 ## trial-b258 · 26 Dec 2026
 
 - Game pages read their player list through a new safer path: everyone still sees who's in, but how someone paid, their credit, refunds and check-ins only show for your own spot, or for everyone if you host the game (access rules check). Works before and after the matching database step.

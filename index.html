@@ -6322,7 +6322,7 @@ const dkey=g=>(g.week||0)*7+g.day,spotsLeft=g=>g.cap-g.in.length,priceOf=g=>payO
 const SORTS={date:(a,b)=>dkey(a)-dkey(b),spots:(a,b)=>spotsLeft(b)-spotsLeft(a)||dkey(a)-dkey(b),price:(a,b)=>priceOf(a)-priceOf(b)||dkey(a)-dkey(b),az:(a,b)=>a.title.localeCompare(b.title),near:(a,b)=>distKm(a)-distKm(b)||dkey(a)-dkey(b)};
 /* Closest (from MAIN, 18 Dec 2026): straight-line distance from the player's area to the game's suburb. */
 function myLL(){const L=Object.assign({},PLACE_LL,VENUE_LL);return L[((typeof ob==='object'&&ob&&ob.areas)||[])[0]]||L[me.area]||VENUE_LL['Burleigh Heads']||[-28.09,153.45];}
-function distKm(g){const v=VENUE_LL[g.venue];return v?kmBetween(myLL(),v):9999;}
+function distKm(g){const v=spotOf(g);return v?kmBetween(myLL(),v):9999;}
 const gNextKey=g=>{const d=DAYS.indexOf(String(g.next||'').split(' ')[0]);return d<0?99:d;};
 const GSORTS={next:(a,b)=>gNextKey(a)-gNextKey(b),az:(a,b)=>a.name.localeCompare(b.name),members:(a,b)=>b.members-a.members};
 const todOf=g=>{const t=g.time||'';let h=parseInt(t,10)||0;const pm=/pm$/.test(t);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0;return h<12?'am':h<17?'pm':'eve';};
@@ -8747,6 +8747,13 @@ function rsvpFx(g){
 /* Calendar prompt: asked once, right after your first "I'm in". */
 /* Venue coordinates and the static Gold Coast map tile (zoom 13, OpenStreetMap). */
 const VENUE_LL={'Burleigh Heads':[-28.0905,153.4495],'Robina':[-28.0775,153.3855],'Southport':[-27.9685,153.4065],'Palm Beach':[-28.1135,153.4655],'Miami':[-28.0705,153.4405],'Broadbeach':[-28.0282,153.4334],'Nerang':[-27.9965,153.3385],'Mermaid Beach':[-28.0475,153.4385],'Carrara':[-28.02,153.37],'Helensvale':[-27.92,153.33]};
+/* Exact spots for venues that games are really played at, by street address (Joseph Spanti, 26 Dec 2026, option A).
+   Without one, a game fell back to the middle of its suburb, or to Broadbeach when the suburb wasn't listed, so the
+   Sunday games at GCA Tennis pinned about 6 km away. Spots are the middle of each venue's courts on OpenStreetMap. */
+const VENUE_SPOT={'111 christine avenue, burleigh waters qld 4220':[-28.0796,153.4328],'26 courtside drive, mermaid waters qld 4218':[-28.0617,153.4236]};
+function exactLL(g){const st=g&&((g.place&&g.place.street)||(typeof venueOf==='function'&&venueOf(g).street));return st?VENUE_SPOT[String(st).trim().toLowerCase()]||null:null;}
+function spotOf(g){return exactLL(g)||VENUE_LL[g.venue]||null;}
+function gameLL(g){return spotOf(g)||VENUE_LL['Broadbeach'];}
 const MAP_W=990,MAP_H=1254,MAP_X0=7584+197/256,MAP_Y0=4758+186/256;
 /* Google Maps (Joseph, 12 Dec 2026): real Google map images, Airbnb style. The key lives in
    campa-config.js and must be restricted to app.campasport.com.au and the Maps Static API.
@@ -8816,7 +8823,7 @@ function clusterPins(root){
 const MAP_FALLBACK=`onerror="this.onerror=null;this.src='img/map.webp';var w=this.closest('.mapwrap'),o=w&&w.querySelector('.osm');if(o)o.hidden=false"`;
 /* A small map centred on the venue, for the game page and Getting there. Google centres it on
    the venue's address; the tile fallback is positioned on the suburb's coordinates. */
-function venueMapHTML(g,boxH){const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],[px,py]=mapXY(ll),sc=.9;
+function venueMapHTML(g,boxH){const ll=gameLL(g),[px,py]=mapXY(ll),sc=.9;
   const tile=`<img class="vmtile" src="img/map.webp" alt="" draggable="false" style="width:${MAP_W*sc}px;height:${MAP_H*sc}px;left:calc(50% - ${px/100*MAP_W*sc}px);top:calc(50% - ${py/100*MAP_H*sc}px)"><span class="vmosm">&copy; OpenStreetMap</span>`;
   if(!GMAP_KEY)return tile;
   const v=venueOf(g),addr=(g.place&&g.place.address)||(v.street?(v.name?v.name+', ':'')+v.street:''),c=addr||ll.join(',');
@@ -8849,7 +8856,7 @@ function searchPlaces(q,n=8){q=q.trim().toLowerCase();if(!q)return [];const sc=p
 const AREA_KM=[5,10,15,25,50,100];
 const kmBetween=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h));};
 const onGcMap=ll=>!!ll&&ll[0]<=-27.93&&ll[0]>=-28.2&&ll[1]>=153.3&&ll[1]<=153.56;
-function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=VENUE_LL[g.venue];if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
+function inArea(g,name=me.area,km=+me.radius){const c=PLACE_LL[name],v=spotOf(g);if(!c)return true;if(!v)return onGcMap(c);return kmBetween(c,v)<=km;}
 const mapXY=([la,lo])=>{const n=8192,x=(lo+180)/360*n,y=(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n;return [((x-MAP_X0)*256)/MAP_W*100,((y-MAP_Y0)*256)/MAP_H*100];};
 /* Is this place on the map picture? Places past its edge (Currumbin, Tugun, Coolangatta) can't be marked on it. */
 const onPic=ll=>{if(!onGcMap(ll))return false;const [x,y]=mapXY(ll);return x>=1&&x<=99&&y>=1&&y<=98;};
@@ -8873,15 +8880,17 @@ function openOffer(i){shareOpener=document.activeElement;const v=VIEWS.offer({of
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
   const c=document.getElementById('shareClose');if(c)c.focus({preventScroll:true});}
 function openDirections(g){shareOpener=document.activeElement;
-  const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],[px,py]=mapXY(ll),sc=.9;
+  const ll=gameLL(g),[px,py]=mapXY(ll),sc=.9;
   const {name,street:addr}=venueOf(g),q=encodeURIComponent(addr),c=ll.join(',');
+  /* Apple Maps and Waze get the street address, plus the spot only when it is the venue's exact one, never a suburb's middle (26 Dec 2026). */
+  const ex=exactLL(g),llq=ex?`&ll=${ex.join(',')}`:'';
   const IC={apple:'<svg class="i" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',google:'<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',waze:'<svg class="i" viewBox="0 0 24 24"><path d="M14 17H5a3 3 0 0 1-3-3c0-6 4.5-10 10-10s10 4 10 9c0 2-1 4-3 4"/><circle cx="8" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',copy:'<svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'};
   document.getElementById('shareTitle').textContent='Getting there';
   document.getElementById('shareBody').innerHTML=`<div class="dirmap" aria-hidden="true">${venueMapHTML(g,260)}<span class="dirpin"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></div>
     <p class="diraddr"><b>${esc(name)}</b><span>${esc(addr)}</span>${g.venueNote?`<small>${esc(g.venueNote)}</small>`:''}</p>
-    <a class="sheetopt" href="https://maps.apple.com/?address=${q}&ll=${c}" target="_blank" rel="noopener">${IC.apple}Apple Maps</a>
+    <a class="sheetopt" href="https://maps.apple.com/?address=${q}${llq}" target="_blank" rel="noopener">${IC.apple}Apple Maps</a>
     <a class="sheetopt" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${IC.google}Google Maps</a>
-    <a class="sheetopt" href="https://waze.com/ul?q=${q}&ll=${c}&navigate=yes" target="_blank" rel="noopener">${IC.waze}Waze</a>
+    <a class="sheetopt" href="https://waze.com/ul?q=${q}${llq}&navigate=yes" target="_blank" rel="noopener">${IC.waze}Waze</a>
     <button type="button" class="sheetopt" id="dirCopy">${IC.copy}Copy address</button>
     `;
   /* Copy stays in the sheet: the icon turns into a tick for a moment and the toast confirms (Joseph, 18 Dec 2026). */
@@ -8897,7 +8906,7 @@ function openDirections(g){shareOpener=document.activeElement;
 function dirLive(g){
   if(!GMAP_KEY||window.__gmBad)return;
   const box=document.querySelector('#shareBody .dirmap');if(!box)return;
-  const ll=VENUE_LL[g.venue]||VENUE_LL['Broadbeach'],v=venueOf(g);
+  const ll=gameLL(g),v=venueOf(g);
   const addr=(g.place&&g.place.address)||(v.street?(v.name?v.name+', ':'')+v.street:'');
   loadGmaps().then(G=>{
     if(!document.body.contains(box)||box.querySelector('.dirg'))return;
@@ -10787,9 +10796,9 @@ const VIEWS={
   map(){
     const VENUE=VENUE_LL,W=MAP_W,H=MAP_H,xy=mapXY;
     const me0=xy([-28.0545,153.4335]);
-    const pinsHtml=list=>Object.entries(list.reduce((a,g)=>{(a[g.venue]=a[g.venue]||[]).push(g);return a;},{})).map(([v,gs])=>{const p=xy(VENUE[v]||VENUE['Broadbeach']);const g=gs[0];return gs.length>1
-            ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
-            :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${(VENUE[v]||VENUE['Broadbeach']).join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
+    const pinsHtml=list=>Object.entries(list.reduce((a,g)=>{(a[g.venue]=a[g.venue]||[]).push(g);return a;},{})).map(([v,gs])=>{const sp=spotOf(gs[0])||VENUE['Broadbeach'];const p=xy(sp);const g=gs[0];return gs.length>1
+            ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-ll="${sp.join(',')}" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
+            :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${sp.join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
     const cardsHtml=list=>list.length?list.map(mapCard).join(''):`<div class="mcard empty">${emptyState(EI.search,'No games match','Try another search, clear your filters or zoom out.')}</div>`;
     /* The walkthrough's map is the same for hosts and players: the picture that comes with the app, which
        shows at once, and only the games everyone can see, never the hosts' TEST games (Joseph Spanti, 25 Dec 2026). */
