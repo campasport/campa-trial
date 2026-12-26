@@ -117,7 +117,7 @@ window.addEventListener("load", function () {
   let adminMe = null, adminFor = null;
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
-  /* Polls on live games (Joseph, 24 Dec 2026). Off until the polls SQL has been run in Supabase. */
+  /* Polls on live games (Joseph, 24 Dec 2026). They switch on by themselves when the game's poll loads without an error. */
   let pollsOn = false;
   let myCredit = 0, hostFirst = "the host", credList = [], credGifts = [];
   /* Who gave a player credit, newest first (26 Dec 2026, design 3): "Given by Cameron S. · $15", or "Given by you". */
