@@ -1226,6 +1226,11 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 #payPop:focus{outline:none}
 .costpick{grid-template-columns:repeat(4,1fr);gap:8px}.costpick button{font-size:var(--text-xs);padding:12px 0;border:1.5px solid transparent}
 .costpick button[aria-checked="true"]{background:var(--bg-brand-solid);border-color:var(--green-700);color:var(--text-on-brand)}
+.rchead{text-align:center;padding:4px 0 16px}.rchead span,.rchead small{display:block;font-size:var(--text-sm);color:var(--text-tertiary)}.rchead b{display:block;font-family:var(--brand-face);font-variation-settings:'wdth' var(--wdth-title);font-size:34px;line-height:1.2;margin:2px 0;color:var(--text-strong)}
+.rcfine{font-size:var(--text-xs);color:var(--text-tertiary);margin:12px 2px}
+.credchip{display:inline-block;margin-top:4px;font-size:var(--text-xs);font-weight:600;color:var(--apricot-700);background:var(--apricot-50,#fdf1e6);border-radius:999px;padding:2px 8px;align-self:flex-start}
+.credrow .main b,.credrow .main span{white-space:normal;overflow:visible;text-overflow:clip}
+.credamt{margin-left:auto;white-space:nowrap;font-weight:700}.credamt.plus{color:var(--green-700)}
 .walletcard{background:var(--bg-brand-solid);color:var(--text-on-brand);border-radius:var(--radius-3xl);padding:16px 20px;margin-top:4px}
 .walletcard span{display:block;font-size:var(--text-sm);color:var(--text-on-brand-muted)}
 .walletcard b{display:block;font-family:var(--display);font-size:var(--display-sm);margin:2px 0}
@@ -5255,6 +5260,8 @@ window.SPLASH_PHOTO='img/splash.webp';
     </div>
     <div class="set-group">
       <div class="toggle" id="setAlertRow"></div>
+      <!-- Email me game alerts (Joseph Spanti, 27 Dec 2026, option A): one switch, on to start with. Covers a spot opening for you, a game you're in being cancelled, and the reminder 2 hours before. Hidden on the live site until the campa-emails function sends them. -->
+      <div class="toggle" id="setEmailRow"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email me game alerts<small>A spot opens for you, your game is cancelled, and your reminder 2 hours before</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Email me game alerts" id="setEmailSw"></button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg><span>Only tell me about my games<small>Quiet by default. No noise from games you have not joined.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Quiet by default"></button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Daily summary<small>One message at 7am</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Daily summary"></button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Sync my games to my phone calendar<small>Games you join appear in Apple or Google Calendar, and update if they change</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Add my games to my phone calendar"></button></div>
@@ -5272,6 +5279,8 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
       <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span></button>
       <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A short tour of where things live</small></span></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span></button>
+      <!-- Community guidelines (Joseph Spanti, 27 Dec 2026, option A): a row above Help and feedback that opens five short points. Nothing to agree to. -->
+      <button class="toggle" onclick="openDoc('guidelines')" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Community guidelines<small>How we play together</small></span></button>
       <button class="toggle" data-view="help" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help and feedback<small>Questions, problems and ideas</small></span></button>
       <button class="toggle" onclick="openDoc('all')" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span>Privacy policy and terms<small>How we use your data</small></span></button><button class="toggle set-del" data-view="deleteacct" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg><span>Delete account<small>Permanently remove your account and data</small></span></button>
     </div>
@@ -6373,6 +6382,19 @@ const FEE=0; // players pay exactly the price the host sets; nothing is added at
 const svcFee=a=>a>0?Math.round(a*6.65+30)/100:0;
 /* A card payment that didn't finish (Joseph Spanti, 26 Dec 2026, design 1 option A): says what happened, how long the
    spot is held, and Finish paying opens Join and pay again. The amount shows only when no credit was used, so it's always right. */
+/* Receipt for a card, Apple Pay or Google Pay payment (Joseph Spanti, 27 Dec 2026, option A): the Receipt button on the game
+   opens it, and the same receipt is emailed once the campa-emails function is live. Bank transfers go to the host, so none here. */
+function openReceipt(g){const r=payOf(g).receipt;if(!r)return;const L=window.CampaLive;
+  const price=r.price/100,credit=Math.min(r.credit/100,price),rest=Math.max(0,price-credit),fee=svcFee(rest),total=rest+fee,m2=v=>'$'+v.toFixed(2);
+  const at=r.at?new Date(r.at):null,when=at?at.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'Australia/Brisbane'})+', '+at.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Brisbane'}).replace(/\s/g,'').toLowerCase():'';
+  const how={card:'Card',apple:'Apple Pay',google:'Google Pay'}[r.method]||'Card';
+  const line=(a,b,last)=>`<div class="row" style="cursor:default${last?';border-bottom:0':''}"><div class="main">${a}</div><b style="margin-left:auto;white-space:nowrap">${b}</b></div>`;
+  openDoc('guidelines');document.getElementById('docTitle').textContent='Receipt';
+  document.getElementById('docBody').innerHTML=`<div class="rchead"><span>Paid to Campa</span><b>${m2(total)}</b><small>${[when,how].filter(Boolean).join(' \u00b7 ')}</small></div>
+    <div class="list">${line(`<b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} \u00b7 ${esc(venueOf(g).name)}</span>`,m2(price))}${credit>0?line('<b>Campa credit</b>','\u2212'+m2(credit)):''}${line('<b>Service fee</b>',m2(fee))}${line('<b>Total</b>',m2(total),true)}</div>
+    <p class="rcfine">Receipt ${esc(String(r.id||'').slice(0,8).toUpperCase())} \u00b7 Campa \u00b7 campasport.com.au</p>
+    ${L&&L.emailsLive&&L.emailsLive()?'<button type="button" class="btn btn-secondary btn-block" id="rcEmail">Email me a copy</button>':''}`;
+  const b=document.getElementById('rcEmail');if(b)b.onclick=async()=>{b.disabled=true;const ok=await L.emailReceipt(r.id);b.disabled=false;toast(ok?'Sent. Check your email.':'Couldn\u2019t send it just now. Try again soon.');};}
 function finishPayHTML(g){const p=payOf(g),h=p.hold,t=new Date(h.until);
   const at=t.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Australia/Brisbane'}).replace(/\s/g,'').toLowerCase();
   const amt=h.credit?'':' '+money(p.amt+svcFee(p.amt));
@@ -6426,6 +6448,19 @@ const REF_DEF={as:'choice',hrs:24,late:'fill'};
 /* A drop-out who takes a card refund gets the game price back. The service fee isn't refunded (15 Dec 2026).
    Cancellations by the host are always refunded in full. */
 const creditFor=g=>wallet.credits[g.group]||0;
+/* One Campa credit history row. r: {amount_cents, reason, note, at, game_title, game_at, from_first, from_initial, only_host_first}. */
+function creditRowHTML(r){const c=+r.amount_cents||0,amt=(c<0?'\u2212':'+')+'$'+(Math.abs(c)/100).toFixed(2);
+  const when=r.at||r.game_at,d=when?new Date(when).toLocaleDateString('en-AU',{day:'numeric',month:'short',timeZone:'Australia/Brisbane'}):'';
+  const game=r.game_title?esc(r.game_title):'a game';let t,sub;
+  if(c<0){t=r.game_title?esc(r.game_title):'Used on a game';sub='Used';}
+  else if(r.reason==='host_gift'){t=`From ${esc(r.from_first||'a host')}${r.from_initial?' '+esc(r.from_initial)+'.':''}`;sub=r.note?`\u201c${esc(r.note)}\u201d`:'Credit from your host';}
+  else if(r.reason==='dropout'){t='Dropped out';sub=r.only_host_first?'Bank transfer game':game;}
+  else if(r.reason==='unspent'){t='Spot let go';sub=game;}
+  else if(/cancel/.test(r.reason||'')){t=`${game} cancelled`;sub='Game and service fee back';}
+  else if(/refund/.test(r.reason||'')){t='Refund as credit';sub=game;}
+  else {t='Campa credit';sub=r.game_title?game:'';}
+  const chip=r.only_host_first&&c>0?`<span class="credchip">Only on ${esc(r.only_host_first)}'s games</span>`:'';
+  return `<div class="row credrow" style="cursor:default"><div class="main"><b>${t}</b><span>${[sub,d].filter(Boolean).join(' \u00b7 ')}</span>${chip}</div><b class="credamt${c>0?' plus':''}">${amt}</b></div>`;}
 const creditTotal=()=>(+window.LIVE_CREDIT||0)/100+Object.values(wallet.credits).reduce((a,b)=>a+b,0);
 const refOf=g=>Object.assign({},REF_DEF,payOf(g).ref||{});
 const REF_AS={credit:'as '+'credit',card:'to your card',choice:'as credit or to your card'};
@@ -8453,7 +8488,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     <div class="drule dtoprule"></div>
     <div class="irow" data-field="time">${DI.clock}<div class="it"><b>${longDate(g).replace(/ · /,', ')}, ${g.time}</b><span>${durText(g)}${g.series?' · Every week':''}</span></div></div>
     <div class="vrow"><button type="button" class="irow venuebtn" data-field="venue" data-view="venue" aria-label="${esc(venueOf(g).name)}, ${esc(addrText(g))}. Venue details">${DI.pin}<div class="it"><b>${esc(venueOf(g).name)}</b><span>${esc(addrText(g))}</span></div></button>${g.venueOpen?'':`<button type="button" class="vcopy" data-copyaddr="${g.id}" aria-label="Copy address">${VCOPY_I}</button>`}</div>
-    <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
+    <div class="irow" data-field="price">${DI.card}<div class="it"><b>${priceParts(g)[0]}</b><span>${paidLine(g)}</span></div>${payOf(g).receipt&&!isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="rcBtn">Receipt</button>':''}${payOf(g).mode!=='free'?`<button type="button" class="infobtn" id="payInfo" aria-label="How payment works for this game">${INFO_I}</button>`:''}</div>
     ${g.chargeFailed&&g.mine==='in'&&!iPaid(g)&&!iPending(g)?`<div class="payself failnote" role="status"><b>Your payment didn't go through</b><span>${esc(wallet.card||'Your card')} was declined when a spot opened. Pay ${money(dueOf(g))} by ${esc(g.payBy||'11:00am')} to keep your spot, or it goes to ${g.wait[0]?esc(g.wait[0]):'the next person'} on the waitlist.</span></div>`:''}
     ${iPending(g)&&!isHost(g)?(payOf(g).hold?finishPayHTML(g):`<div class="payself"><span>Waiting for the host to confirm your ${money(payOf(g).amt)} transfer. Your spot is held.</span></div>`):''}
     ${g.booked?`<div class="irow">${DI.check}<div class="it"><b>Court ${g.booked.court} booked</b><span>${esc(g.booked.ven)}</span></div></div>`:''}
@@ -8491,6 +8526,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   const tdd=document.getElementById('teamsDD'); if(tdd) tdd.addEventListener('toggle',()=>{if(tdd.open)buildTeams();});
   document.querySelectorAll('[data-ot]').forEach(b=>b.addEventListener('click',()=>orgTool(g,b.dataset.ot)));
   const pi=document.getElementById('payInfo'); if(pi) pi.addEventListener('click',()=>openPay(g,'info'));
+  const rcb=document.getElementById('rcBtn'); if(rcb) rcb.addEventListener('click',()=>openReceipt(g));
   const fp=document.getElementById('finishPay'); if(fp) fp.addEventListener('click',()=>{if(!(window.CampaLive&&CampaLive.finishPay&&CampaLive.finishPay(g)))openPay(g);});
   /* Long descriptions (hosts paste their whole post) show four lines and a Read more
      (Joseph, 11 Dec 2026). The link only appears when the text is actually cut off. */
@@ -11442,7 +11478,13 @@ const VIEWS={
         document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(g,false);pop();};
         document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. ${g.courtsPushed?'Players still see the old draw until you share the changes.':'Players see them once you share.'}`),380);};}};},
   /* Only the player's real credit. The full wallet stays hidden in TRIAL until its cards and payouts are real (21 Dec 2026). */
-  mycredit(){return {title:'Campa credit',html:`<div class="walletcard"><span>Campa credit</span><b data-mycredit>${money(creditTotal())}</b><small>Used first on your next paid game.</small></div>`};},
+  /* Campa credit history under the total (Joseph Spanti, 27 Dec 2026, option A): newest first, what it was, when and how much.
+     Credit from a bank transfer game only works with that host, so those entries are tagged. Live rows come from my_credit_history(). */
+  mycredit(){return {title:'Campa credit',html:`<div class="walletcard"><span>Campa credit</span><b data-mycredit>${money(creditTotal())}</b><small>Used first on your next paid game.</small></div><div id="credHist"></div>`,
+    after(){const box=document.getElementById('credHist');const L=window.CampaLive;
+      const show=rows=>{if(!box.isConnected)return;if(!rows||!rows.length){box.innerHTML=`<p class="hint" style="margin-top:14px">Credit from drop-outs, cancelled games and hosts shows here, with where it came from.</p>`;return;}
+        box.innerHTML=`<h2 class="sec">History</h2><div class="list">${rows.map(creditRowHTML).join('')}</div>`;};
+      if(L&&L.creditHistory){box.innerHTML='<div class="list"><div class="row skel" style="height:58px"></div><div class="row skel" style="height:58px"></div></div>';L.creditHistory().then(show,()=>show(null));}else show(null);}};},
   wallet(){const hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
     return {title:'Payments and wallet',html:`
       <div class="ttabs" role="tablist" aria-label="Wallet"><button role="tab" data-pane="w-pay" aria-selected="true">Paying</button><button role="tab" data-pane="w-host" aria-selected="false">Hosting</button></div>
@@ -13156,6 +13198,17 @@ function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g
    the banner at the top of each document says so to anyone who opens it. */
 const DOC_DRAFT_NOTE=`<p class="docnote"><b>Draft for legal review.</b> Written to describe how ${'Campa'} actually works so a lawyer has a starting point. Not final, and not legal advice.</p>`;
 const DOCS={
+  guidelines:{title:'Community guidelines',noDraft:true,body:`<p>Campa works because people turn up, pay and play fair. These apply to everyone, hosts included.</p>
+    <h3>Turn up, or drop out early</h3>
+    <p>Your spot is someone else's game. If you can't make it, drop out in the app as soon as you know.</p>
+    <h3>Pay before you play</h3>
+    <p>Hosts shouldn't have to chase money. Your spot is held while you pay.</p>
+    <h3>Be welcoming</h3>
+    <p>Whatever someone's level, age or background. Social sport is for everyone.</p>
+    <h3>Keep chats about the game</h3>
+    <p>No selling, spam or personal attacks.</p>
+    <h3>Report, don't retaliate</h3>
+    <p>Use Report on a profile or message and Campa will look at it. The person is never told who reported them.</p>`},
   terms:{title:'Terms of Use',body:`
     <h3>Who can use ${'Campa'}</h3>
     <p>You need to be 18 or over. Under-18s play through a parent or guardian's account, and that adult is responsible for them.</p>
@@ -13199,7 +13252,7 @@ function openDoc(which){
   const d=which==='all'?{title:'Privacy policy and terms',body:`<h2>Privacy Policy</h2>${DOCS.privacy.body}<h2>Terms of Use</h2>${DOCS.terms.body}`}:DOCS[which]; if(!d)return;
   docOpener=document.activeElement;
   document.getElementById('docTitle').textContent=d.title;
-  document.getElementById('docBody').innerHTML=DOC_DRAFT_NOTE+d.body;
+  document.getElementById('docBody').innerHTML=(d.noDraft?'':DOC_DRAFT_NOTE)+d.body;
   document.getElementById('docBg').classList.remove('hidden');
   document.getElementById('docPop').classList.remove('hidden');
   document.getElementById('docClose').focus({preventScroll:true});
