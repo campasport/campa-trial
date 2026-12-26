@@ -17,6 +17,18 @@
 <title>Campa trial</title>
 <meta name="claude:search" content="A mobile web app for a social tennis group: players sign up with an email code, set a profile, and join weekly games. Green and white app screens with illustrated tennis scenes. Similar to a sports club booking or RSVP app.">
 <meta name="robots" content="noindex, nofollow">
+<!-- Shared links show one Campa card (Joseph Spanti, 26 Dec 2026, design 3 option A). -->
+<meta name="description" content="Sport is better shared">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Campa">
+<meta property="og:title" content="Campa">
+<meta property="og:description" content="Sport is better shared">
+<meta property="og:url" content="https://app.campasport.com.au/">
+<meta property="og:image" content="https://app.campasport.com.au/img/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A big group of friends on a tennis court at night, racquets up">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <!-- Trial: the fonts ship with the app instead of coming from Google. Loaded over the
      network they are a single point of failure: on a slow or blocked connection every
@@ -4600,7 +4612,8 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 /* The dot in "4 going · 8 spots left" is its own item, so the row's gap puts the same space either side of it (Joseph, 23 Dec 2026). */
 .going .gdot{flex:none}
 .going .sl{color:var(--text-tertiary);font-weight:500}
-.going .sl.near{color:var(--green-500);font-weight:700}
+/* Nearly full: apricot once 5 or fewer spots are left (Joseph Spanti, 26 Dec 2026, design 4 option A). */
+.going .sl.near{color:var(--apricot-700);font-weight:600}
 .going .sl.full{color:var(--text-primary);font-weight:600}
 .going .sl.cx{color:var(--alert);font-weight:600}
 
@@ -6563,7 +6576,7 @@ function toast(m,kind){const t=document.getElementById('toast');t.classList.togg
   t.querySelector('.tx').onclick=e=>{if(!e.detail){clearTimeout(t._h);t.classList.remove('show');}};t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
 function toastUndo(m,undo){toast(m);const t=document.getElementById('toast');const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='Undo';
   b.onclick=()=>{t.classList.remove('show');undo();};t.insertBefore(b,t.querySelector('.tx'));clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),5000);}
-function spotsText(g){if(g.preview)return 'Preview only';const left=g.cap-g.in.length-(g.offered?1:0);return g.cancelled?'Cancelled':left>0?`${left} spot${left>1?'s':''} left`:g.wait.length?`Full · ${g.wait.length} waiting`:'Full';}
+function spotsText(g){if(g.preview)return 'Preview only';const left=g.cap-g.in.length-(g.offered?1:0);return g.cancelled?'Cancelled':left>0?`${left<=5?'Only ':''}${left} spot${left>1?'s':''} left`:g.wait.length?`Full · ${g.wait.length} waiting`:'Full';}
 /* Joining a group: the same ring as a confirmed spot, with a star in place of the tick (Joseph, 11 Dec 2026). */
 const STAR='<svg class="tick star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 3.40 L14.23 8.93 L20.18 9.34 L15.61 13.17 L17.05 18.96 L12.00 15.80 L6.95 18.96 L8.39 13.17 L3.82 9.34 L9.77 8.93Z"/></svg>';
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -7094,7 +7107,7 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
    the level as plain grey text; faces with "4 going · 8 spots left". No description. "Spots left" is grey,
    and turns bold green only when 3 or fewer are left, so green means "nearly full". */
 function spotsCls(g){if(g.cancelled)return 'sl cx';if(g.preview)return 'sl';const left=g.cap-g.in.length-(g.offered?1:0);
-  return left<=0?'sl full':left<=3?'sl near':'sl';}
+  return left<=0?'sl full':left<=5?'sl near':'sl';}
 function gameMatches(g){return !isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query));}
 let mapRefresh=null;
 /* Redraw a list without flashing (Joseph, 17 Dec 2026: Home went white for a moment after
@@ -12762,7 +12775,7 @@ function openPay(g,mode){
     show2();document.getElementById('payOk').onclick=closePay;return;}
   if(p.mode==='venue'){t.textContent='Pay the host';const grp=groups.find(x=>x.name===g.group)||{};const org=grp.organiser||'the host';
     if(!grp.member){b.innerHTML=`<p style="font-size:var(--text-sm);margin:0 0 16px">This game is paid by bank transfer to the host. For everyone's safety, payment details are only shown to members of <b>${esc(g.group)}</b>.</p><button class="btn btn-primary btn-block" id="payGo" data-group="${esc(g.group)}">Open the group to join</button>`;document.getElementById('payGo').onclick=()=>{closePay();push({type:'group',name:g.group});};show2();return;}
-    b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span>Spot held for 24 hours</span></div></div>
+    b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} · ${esc(g.venue)}</span><span>Spot held for 24 hours</span></div></div>
       <div class="bankbox"><div><span>Amount</span><b>${money(p.amt)}</b></div><div><span>PayID</span><b>${esc(org.toLowerCase().replace(/[^a-z0-9]+/g,''))}.${esc(g.group.toLowerCase().split(' ')[0])}@payid.example</b></div><div><span>Reference</span><b>CU${1000+g.id}</b></div></div>
       <button class="btn btn-primary btn-block" id="payGo">I've sent ${money(p.amt)}</button>
       <p class="hint">You show as Payment pending until ${org==='You'?'you confirm':esc(org)+' confirms'} it. If it is not confirmed within 24 hours, the spot opens up and everyone waiting is told.</p>`;
@@ -12773,7 +12786,7 @@ function openPay(g,mode){
   if(!(window.CampaAuth&&CampaAuth.live)&&!pass){demoLivePay(g,p);return;}
   const total=dueOf(g)+FEE;
   t.textContent='Join and pay';
-  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} · ${esc(g.venue)}</span><span>Spot held while you pay</span></div></div>
+  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} · ${esc(g.venue)}</span><span>Spot held while you pay</span></div></div>
     <div class="paymethods" role="radiogroup" aria-label="Pay with">
       ${pass?`<button type="button" role="radio" data-pm="pass" aria-checked="true"><span class="pmic">${ico(g.sport,'i sm')}</span><span class="pmt"><b>Group pass</b><small>${pass.left} of ${pass.of} games left</small></span></button>`:''}
       <button type="button" role="radio" data-pm="credit" aria-checked="${!pass&&creditFor(g)>=total}" ${creditFor(g)<=0?'disabled':''}><span class="pmic">$</span><span class="pmt"><b>Campa credit</b><small>${money(creditFor(g))} available</small></span></button>
@@ -12859,7 +12872,7 @@ function demoLivePay(g,p){
   let pm=fullCr||wal?null:methods[0][0],useCredit=myCredit>0;
   const rest=()=>Math.max(0,price-(useCredit?Math.min(myCredit,price):0));
   const pid=(org==='Joseph'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
-  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} \u00b7 ${esc(g.venue)}</span><span>${m(price)} a spot</span></div></div>
+  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span><span>${m(price)} a spot</span></div></div>
     ${myCredit>0?`<button type="button" class="lcredit" role="switch" id="lpCredit" aria-checked="true"><span class="pmic">$</span><span class="pmt"><b>Use my Campa credit</b><small id="lpCreditSub"></small></span><span class="lsw" aria-hidden="true"><i></i></span></button>`:''}
     <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal?`<div id="lpWal" class="lpwal"><div class="lpexpress"><button type="button" class="lpdemowal" id="lpDemoWal" aria-label="Pay with ${walName}">${wal==='apple'?DEMO_APPLE_I:DEMO_GOOGLE_I}<span>Pay</span></button></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>`:''}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k,l,s2])=>`<button type="button" role="radio" data-lpm="${k}" aria-checked="${k===pm}"><span class="pmic">${k==='card'?DEMO_CARD_I:'<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join('')}</div>
     <div class="lpsum" id="lpSum" hidden></div>
@@ -12923,7 +12936,7 @@ function demoLivePay(g,p){
 /* The card step, as the live sheet's second screen: the amount with its fee, then the card boxes. Back (top left) goes to the ways to pay. */
 function demoCardStep(g,p,o){
   const b=document.getElementById('payBody'),f=document.getElementById('payFoot'),amt=o.base+o.fee;
-  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${DAYS[g.day%7]} ${g.time} \u00b7 ${esc(g.venue)}</span><span>${money(amt/100)}${o.fee?` including ${money(o.fee/100)} service fee`:''}${o.cred>0?`, after ${money(o.cred/100)} credit`:''}</span></div></div>
+  b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span><span>${money(amt/100)}${o.fee?` including ${money(o.fee/100)} service fee`:''}${o.cred>0?`, after ${money(o.cred/100)} credit`:''}</span></div></div>
     <div id="lpCard" class="lpcard">${cardFields(false).replace(/<p class="fhint secure">[\s\S]*?<\/p>/,'')}</div>
     <p class="lpsafe"><svg class="i sm" viewBox="0 0 24 24"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your card details go straight to Stripe, Campa's payment partner. Campa never sees or stores your card number.</span></p>`;
   f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo">Pay ${money(amt/100)} and join</button><p class="hint">Your spot is held while you pay.</p>`;
@@ -13014,6 +13027,11 @@ function lateDropSheet(o){
   document.getElementById('ldOk').onclick=()=>{closePay();o.go(way);};document.getElementById('ldNo').onclick=closePay;
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
 }
+/* Campa's own question for host actions, in place of the browser's grey box (Joseph Spanti, 26 Dec 2026, design 2 option A).
+   Resolves true for the first button, false for the second or for closing the sheet. */
+function askBox(title,body,okLabel,noLabel,danger){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v);};
+  confirmBox(title,body,okLabel,()=>fin(true),danger);const no=document.getElementById('cfNo');if(no){no.textContent=noLabel||'Keep it';no.onclick=()=>{closePay();fin(false);};}
+  const pop=document.getElementById('payPop');const mo=new MutationObserver(()=>{if(pop.classList.contains('hidden')){mo.disconnect();setTimeout(()=>fin(false),0);}});mo.observe(pop,{attributes:true,attributeFilter:['class']});});}
 function confirmBox(title,body,okLabel,onOk,danger){
   payOpener=document.activeElement;
   document.getElementById('payTitle').textContent=title;
