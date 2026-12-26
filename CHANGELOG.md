@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b266 · 27 Dec 2026
+
+- No app changes: a code note about polls is corrected.
+
 ## trial-b265 · 27 Dec 2026
 
 - Privacy policy and terms: the smaller headings are dark Inter bold with more space above each, so long text is easier to scan. Terms of Use gets more space above it too.
