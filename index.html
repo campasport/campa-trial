@@ -1182,6 +1182,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .gpbanner:empty{display:none}.gpbanner.on{margin:0 0 16px}
 .gpconnect{min-height:240px;margin:0 0 24px}
 #subBody .walletcard + .sec{margin-top:24px}
+.share-pop>.sheet-grip,.share-pop>.share-head,.sheet>.sheet-grip,.sheet>.sheet-head{touch-action:none}
 .wcard{display:flex;gap:14px;align-items:center;background:var(--green-50,#EAF5EF);border:1px solid var(--green-200,#BFE0CC);border-radius:var(--radius-lg,20px);padding:14px 40px 14px 14px;margin:12px 0 16px;position:relative}
 .wcard .wcpic{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:14px;overflow:hidden;background:var(--grey-100)}
 .wcard .wcpic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
@@ -13087,6 +13088,32 @@ function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||
   f.appendChild(q);
   document.getElementById('laNo').onclick=()=>{q.remove();kids.forEach(k=>k.hidden=false);const c=document.getElementById('payPop');if(c)c.focus({preventScroll:true});};
   document.getElementById('laGo').onclick=onLeave;document.getElementById('laNo').focus({preventScroll:true});}
+/* Swipe down to close (Joseph Spanti, 26 Dec 2026, design 5: built on its own link to compare first). Drag a sheet's grey
+   bar or its header down, or flick it, and it slides away the same way × closes it. A short drag springs back. The pay sheet
+   doesn't move while a card payment is under way (payGuard), so a held spot is never lost by a swipe. */
+(function(){
+  let st=null;const E='cubic-bezier(.2,.8,.2,1)';
+  const closeBtn=pop=>pop.querySelector('.share-head [id$="Close"],.sheet-head [id$="Close"]')||pop.querySelector('[aria-label^="Close"]');
+  document.addEventListener('pointerdown',e=>{if(e.button>0||st)return;
+    const zone=e.target.closest('.sheet-grip,.share-head,.sheet-head');if(!zone)return;
+    const pop=zone.parentElement&&zone.parentElement.closest('.share-pop,.sheet');if(!pop||pop.classList.contains('hidden'))return;
+    if(e.target.closest('button,input,textarea,select,a'))return;
+    if(pop.id==='payPop'&&payGuard)return;
+    if(!closeBtn(pop))return;
+    st={pop,id:e.pointerId,y0:e.clientY,ly:e.clientY,lt:performance.now(),v:0,moved:false};});
+  document.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dy=e.clientY-st.y0;
+    if(!st.moved){if(dy<6)return;st.moved=true;st.pop.style.transition='none';}
+    const now=performance.now();st.v=st.v*.3+((e.clientY-st.ly)/Math.max(1,now-st.lt))*.7;st.ly=e.clientY;st.lt=now;
+    st.pop.style.transform=`translateY(${Math.max(0,dy)}px)`;});
+  const end=e=>{if(!st||(e&&e.pointerId!==st.id))return;const s=st;st=null;if(!s.moved)return;
+    const dy=Math.max(0,s.ly-s.y0),go=e&&e.type==='pointerup'&&(dy>110||(dy>30&&s.v>.6));
+    s.pop.style.transition=`transform .22s ${E}`;
+    if(go){s.pop.style.transform='translateY(110%)';
+      setTimeout(()=>{const b=closeBtn(s.pop);s.pop.style.transition='none';if(b)b.click();
+        requestAnimationFrame(()=>{s.pop.style.transform='';requestAnimationFrame(()=>{s.pop.style.transition='';});});},210);}
+    else{s.pop.style.transform='';setTimeout(()=>{s.pop.style.transition='';},260);}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
 function tryClosePay(){if(payGuard&&payGuard(true)===false)return;closePay();}
 function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
