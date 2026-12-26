@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- If sign-in can't load, the live app no longer turns into the demo. The opening screen keeps trying for up to 10 seconds ("Still connecting"), then says Campa can't connect, with Try again and the support email, and nothing behind it opens. The sandbox and ?demo are unchanged.
+
 ## trial-b268 · 27 Dec 2026
 
 - The Supabase sign-in library (supabase-js 2.120.0) now comes with the app in `vendor/` instead of loading from jsDelivr, so a blocked or changed outside copy can't stop sign-in or drop players into the demo. Taken from Supabase's own npm package and checked by its fingerprint.

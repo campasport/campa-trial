@@ -5462,6 +5462,46 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script src="campa-config.js"></script>
 <!-- supabase-js 2.120.0, kept with the app (from the npm package, checked by its sha512), so sign-in never depends on an outside site -->
 <script src="vendor/supabase.js?v=2.120.0"></script>
+<script>
+/* Live sign-in or nothing (Joseph, 27 Dec 2026, option B). With the real key, if supabase-js hasn't loaded, the
+   page never falls back to the demo: the opening screen keeps trying for up to 10 seconds ("Still connecting"),
+   then says Campa can't connect, with Try again. The sandbox (no key), ?demo and the claude.ai preview are left alone. */
+(function(){
+  if(window.supabase&&window.supabase.createClient)return;
+  var C=window.CAMPA_CONFIG||{},key=C.supabasePublishableKey||'';
+  if(!key||/PASTE_/.test(key)||/[?&]demo\b/.test(location.search)||/(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname))return;
+  window.__campaNoConnect=true;
+  var sp=document.getElementById('splash'),tag=document.querySelector('script[src*="supabase.js"]');if(!sp)return;
+  var ov=sp.cloneNode(true);ov.id='noConnect';ov.className='splash';ov.setAttribute('aria-label','Connecting');ov.style.zIndex='2147483000';
+  ov.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});
+  var ph=ov.querySelector('.splash-photo');if(ph&&window.SPLASH_PHOTO){ph.style.backgroundImage='url("'+window.SPLASH_PHOTO+'")';ph.classList.add('on');}
+  var ld=ov.querySelector('.splash-load');if(ld)ld.innerHTML='Still connecting<i></i><i></i><i></i>';
+  sp.parentNode.insertBefore(ov,sp.nextSibling);
+  var shut=function(){[].forEach.call(document.body.children,function(e){if(e!==ov.parentNode&&e.tagName!=='SCRIPT')e.inert=true;});[].forEach.call(ov.parentNode.children,function(e){if(e!==ov)e.inert=true;});};
+  shut();document.addEventListener('DOMContentLoaded',shut);
+  var src=tag?tag.getAttribute('src'):'vendor/supabase.js',start=Date.now(),n=0,done=false;
+  function fail(){
+    if(done)return;done=true;if(ld)ld.remove();
+    ov.setAttribute('role','alertdialog');ov.setAttribute('aria-label','Campa can\u2019t connect');ov.setAttribute('aria-live','assertive');
+    var box=document.createElement('div');
+    box.style.cssText='position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:3;background:#fff;color:var(--text-primary);border-radius:24px;padding:22px 20px 20px;text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.18)';
+    box.innerHTML='<h2 style="margin:0 0 6px;font-family:var(--display);font-size:24px;line-height:28px;color:var(--text-strong)">Campa can\u2019t connect</h2>'+
+      '<p style="margin:0 0 16px;font-size:var(--text-md);line-height:24px;color:var(--text-secondary)">Check your internet, then try again. Nothing has been booked or paid.</p>'+
+      '<button class="btn btn-primary btn-block" type="button">Try again</button>'+
+      '<p style="margin:12px 0 0;font-size:var(--text-sm);line-height:20px;color:var(--text-secondary);text-align:center">Still stuck? Email <a href="mailto:hello@campasport.com.au" style="color:inherit">hello@campasport.com.au</a></p>';
+    ov.appendChild(box);var b=box.querySelector('button');b.onclick=function(){b.disabled=true;location.reload();};try{b.focus();}catch(e){}
+  }
+  function again(){
+    if(done)return;var left=10000-(Date.now()-start);if(left<=0){fail();return;}
+    var s=document.createElement('script'),t=setTimeout(function(){s.onload=s.onerror=null;again();},Math.min(4000,left));
+    s.src=src+(src.indexOf('?')<0?'?':'&')+'try='+(++n)+'-'+Date.now();
+    s.onload=function(){clearTimeout(t);if(window.supabase&&window.supabase.createClient){done=true;location.reload();}else setTimeout(again,800);};
+    s.onerror=function(){clearTimeout(t);setTimeout(again,Math.min(1500,Math.max(0,10000-(Date.now()-start))));};
+    document.head.appendChild(s);
+  }
+  again();
+})();
+</script>
 <script src="campa-auth.js?v=202612252130"></script>
 <script src="campa-live.js?v=202612252200"></script>
 <script src="campa-photos.js?v=202612252230"></script>
@@ -14815,6 +14855,7 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
     alerts:openAlertAsk,
     /* Links that open the walkthrough straight away, as a player or as a host (Joseph Spanti, 24 Dec 2026). */
     tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
+  if(window.__campaNoConnect)return; /* Sign-in couldn't load: nothing starts behind Campa can't connect (27 Dec 2026). */
   const want=new URLSearchParams(location.search).get('screen')||(location.hash.match(/screen=([\w-]+)/)||[])[1];
   if(DEEPLINK[want]){setTimeout(DEEPLINK[want],120);return;}
   /* ONB_MODE: 'always' opens sign-up on every load (the demo link), 'never' skips it
