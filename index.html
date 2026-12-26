@@ -13089,7 +13089,7 @@ function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||
   f.appendChild(q);
   document.getElementById('laNo').onclick=()=>{q.remove();kids.forEach(k=>k.hidden=false);const c=document.getElementById('payPop');if(c)c.focus({preventScroll:true});};
   document.getElementById('laGo').onclick=onLeave;document.getElementById('laNo').focus({preventScroll:true});}
-/* Swipe down to close (Joseph Spanti, 26 Dec 2026, design 5: built on its own link to compare first). On a phone, drag a
+/* Swipe down to close (Joseph Spanti, 26 Dec 2026, design 5; tried on his iPhone and approved for every sheet, 27 Dec 2026). On a phone, drag a
    sheet down from anywhere once it's scrolled to the top (or from its grey bar or header at any time), or flick it, and it
    slides away the same way × closes it. A short drag springs back. While you drag, the sheet's own bounce is stopped.
    The pay sheet doesn't move while a card payment is under way (payGuard), so a held spot is never lost by a swipe.
