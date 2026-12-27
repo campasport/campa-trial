@@ -4,6 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- UX writing fixes, all 29 from the 27 Dec audit (Joseph approved each one). Bank transfer says "Spot held" and "Waiting for Cameron" until the host confirms, instead of "You're in". Get paid says hosts get the full $15. Can't make it opens Campa's own pop-up that says what happens to your money first. Sign-up says "Pay and you're in" and no longer promises a 2-hour spot offer. The group says Sunday and Wednesday are both open. The game form says Campa doesn't cancel games by itself yet, and its drop-out field matches Manage game (24 hours or more before: their choice, credit or a refund). The pay sheet is called Pay & play, game pages show the finish time ("5:00 to 6:30pm"), alert titles are clearer, gender and date of birth say what they're really for, and about 30 lines use plain contractions.
+- Alerts: deleted alerts really stay in Trash for 30 days on that phone, kept across reloads, with a bold countdown that turns apricot at 5 days or fewer.
+- Courts: fair courts no longer show "Levels 6 v 6". Only an uneven court gets a note, "Sides uneven: 7 v 5", in apricot.
+- Things to know: up to 150 words for the main text and items together. Typing stops at the limit, and a small line counts down. Live games need `Campa TRIAL Things to know 150 words 27 Dec 2026.sql` run first.
+- Settings › Help and feedback: four short help pages and Send feedback by email. Daily summary, Hosting stats and Linked ratings (UTR) are gone from Settings until they really work.
+- The sign-in error, when sign-in emails aren't working, gives the support email on its own line, and it can be tapped.
+- Walkthrough: the host card on the three dots is now "The Manage game menu". Welcome slide 2's photo shows "Hosted by Sam" and the finish time.
+
 ## trial-b269 · 27 Dec 2026
 
 - If sign-in can't load, the live app no longer turns into the demo. The opening screen keeps trying for up to 10 seconds ("Still connecting"), then says Campa can't connect, with Try again and the support email, and nothing behind it opens. The sandbox and ?demo are unchanged.

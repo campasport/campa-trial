@@ -68,7 +68,7 @@
         const list = await Promise.all(fs.slice(0, o.max || 1).map(readFile));
         openCrop(list, (l) => done && done(l), 0, { round: o.shape === "circle" });
       } catch (e) {
-        toast(e === "big" ? "That photo is over 25 MB. Choose a smaller one." : e === "type" ? "Choose a photo (JPG, PNG or HEIC)." : "That photo could not be opened. Try another.", "warn");
+        toast(e === "big" ? "That photo is over 25 MB. Choose a smaller one." : e === "type" ? "Choose a photo (JPG, PNG or HEIC)." : "That photo couldn't be opened. Try another.", "warn");
       }
     });
   }
@@ -257,7 +257,7 @@
         const b = document.getElementById("obPhoto");
         if (b) { b.classList.add("has"); b.innerHTML = `<img src="${signupPic.url}" alt="Your photo">`; b.setAttribute("aria-label", "Change your photo"); }
         if (!db()) { mine.photo = signupPic.url; urls[signupPic.url] = { url: signupPic.url, exp: Infinity }; }
-      } catch (e) { toast("That photo could not be opened. Try another.", "warn"); }
+      } catch (e) { toast("That photo couldn't be opened. Try another.", "warn"); }
     });
   }
   async function afterSignup() {
