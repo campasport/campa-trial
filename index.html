@@ -1835,11 +1835,8 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 @media (prefers-reduced-motion:reduce){.tour > .tourfinger{transition:none}}
 /* The floating Chat button would sit over the highlight, and the walkthrough doesn't use it (24 Dec 2026). */
 .phone:has(#tour:not(.hidden)) #chatFab{visibility:hidden}
-/* The Chat pill steps out of the way while you scroll down, so it never sits on a row you're about to tap, and comes back
-   when you scroll up, stop near the end, or open another page (Safari checks, 25 Dec 2026, tracker #50). */
-#chatFab{transition:opacity .2s ease,translate .2s ease}
-#chatFab.tuck{opacity:0;translate:0 24px;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#chatFab{transition:none}}
+/* The Chat pill stays in place while you scroll: hiding it on the way down was taken out (Joseph Spanti, 27 Dec 2026).
+   The page keeps room under its last row, so at the end nothing sits behind it. */
 #payPop.tour-nofoot #payFoot{display:none}
 /* The floating Map pill is positioned absolutely; keep it there while it is lifted. */
 .fpill.tour-lift{position:absolute}
@@ -8700,12 +8697,7 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
   document.querySelectorAll('.screen').forEach(x=>x.style.paddingBottom='');
   const sc=document.querySelector('.screen:not(.hidden)');const pill=!fab.classList.contains('hidden')||(mb&&!mb.classList.contains('hidden'));if(sc&&pill)sc.style.paddingBottom=(off+48+20)+'px';}
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));
-(()=>{let lastY=new WeakMap();
-  document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('screen'))return;
-    const fab=document.getElementById('chatFab');if(!fab||fab.classList.contains('hidden'))return;
-    const y=sc.scrollTop,was=lastY.has(sc)?lastY.get(sc):y,d=y-was;lastY.set(sc,y);
-    const nearEnd=sc.scrollHeight-sc.clientHeight-y<40;
-    if(nearEnd||y<40||d<-6)fab.classList.remove('tuck');else if(d>6)fab.classList.add('tuck');},{capture:true,passive:true});})();window.addEventListener('load',()=>requestAnimationFrame(placeFab));
+window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
   const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
   const amt=paid?money(dueOf(g)):'Free';
@@ -10930,14 +10922,14 @@ const VIEWS={
       <div class="mapskel" id="mapSkel" role="status" aria-label="Loading the map"><i class="sk msk-bg"></i><i class="sk msk-pin" style="left:46%;top:30%"></i><i class="sk msk-pin" style="left:30%;top:52%"></i><i class="sk msk-pin" style="left:58%;top:66%"></i><span class="msk-dot"></span></div>
       <div class="mapbox" id="mapScroll" role="group" aria-label="Map of games on the Gold Coast">
         <div class="mapinner" id="mapInner">
-          <img class="mapimg" src="${tourStill?'img/map.webp':AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
+          <img class="mapimg" src="${AREA_MAP_SRC}" alt="" draggable="false" ${MAP_FALLBACK}>
           <span class="medot" role="img" style="left:${me0[0]}%;top:${me0[1]}%" aria-label="Your location"></span>
           <div class="mappins" id="mapPins">${pinsHtml(list)}</div>
         </div>
       </div>
       <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button></div>
       <button class="maploc" id="recentre" aria-label="Back to your area"><svg class="i sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
-      <span class="osm"${GMAP_KEY&&!tourStill?' hidden':''}>&copy; OpenStreetMap contributors</span>
+      <span class="osm"${GMAP_KEY?' hidden':''}>&copy; OpenStreetMap contributors</span>
       <div class="mapcards hidden" id="mapCards" aria-label="Games at the selected venue">
         <div class="mcdismiss"><button type="button" class="mcclose" data-mcclose id="mapCardsClose"></button></div>
         <div class="mctrack" id="mapCardsTrack"></div>
@@ -12354,7 +12346,7 @@ function show(id){
   document.getElementById('rsvpBar').classList.toggle('hidden',!inGame||(current&&current.cancelled));
   document.getElementById('mapBtn').classList.toggle('hidden',id!=='tab-home'||document.getElementById('h-games').classList.contains('hidden'));
   const top=stack.length?stack[stack.length-1]:null, onGroup=id==='screen-sub'&&top&&top.type==='group'&&(g0=>g0&&(g0.member||g0.privacy!=='Private'))(groups.find(g=>g.name===top.name));
-  const fab=document.getElementById('chatFab'); fab.classList.toggle('hidden',!(onGroup||(inGame&&current&&chatAccess('game-'+current.id)!=='none'))); fab.classList.toggle('low',!!onGroup); fab.classList.toggle('ongame',inGame);fab.classList.remove('tuck');placeFab();requestAnimationFrame(placeFab);
+  const fab=document.getElementById('chatFab'); fab.classList.toggle('hidden',!(onGroup||(inGame&&current&&chatAccess('game-'+current.id)!=='none'))); fab.classList.toggle('low',!!onGroup); fab.classList.toggle('ongame',inGame);placeFab();requestAnimationFrame(placeFab);
   fab.dataset.key=inGame&&current?'game-'+current.id:'';
   fab.dataset.scope=onGroup?top.name:'';
   updateMsgBadge();
@@ -15282,7 +15274,7 @@ function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();to
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tourPlace);visualViewport.removeEventListener('scroll',tourPlace);}}
-function tourStart(){clearOverlays();try{new Image().src='img/map.webp';}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
+function tourStart(){clearOverlays();try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}

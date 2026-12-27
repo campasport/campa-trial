@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b273 · 27 Dec 2026
+
+- The walkthrough's Map step shows Google's map picture instead of the street map, wherever Google's map works.
+- The Chat button stays in place while you scroll, instead of fading away on the way down.
+
 ## trial-b272 · 27 Dec 2026
 
 - Phones load the new sign-in, live and photo code from trial-b271 straight away, instead of an older saved copy.
