@@ -3,13 +3,13 @@
 Rules for this app only. The shared rules are in `../CLAUDE.md`.
 
 - Product: **TRIAL**, the one-group web app for Social Tennis Gold Coast.
-- Live: https://app.campasport.com.au, served by GitHub Pages from `main` (root, CNAME file in the repo).
+- Live: https://app.playcampa.com, served by GitHub Pages from `main` (root, CNAME file in the repo).
 - Sandbox (test site): https://campa-trial-dev.pages.dev shows the `dev` branch on sample data.
 - Back end: Supabase project campa-trial (ref pjpkhjuymcrnnnbaekot). The publishable key in `campa-config.js` is public by design. Secret keys never go in this repo.
 - Payments: Stripe through Supabase Edge Functions. Live since trial-b191 (24 Dec 2026): real money, never test card or bank numbers.
 - Real players use this app. Test with the joseph+test accounts and Stripe test cards, never with real players' bookings.
 - Database changes go in a new dated migration file. Only one session at a time changes Supabase, and Joseph confirms each migration has run before a release that needs it.
-- Google Maps key is limited to campasport.com.au addresses, so local previews show the picture map.
+- Google Maps key is limited to playcampa.com addresses, so local previews show the picture map.
 - Release notes: `CHANGELOG.md`. Build tags: `trial-bNN`.
 
 ## Working from a phone (online sessions, Mac off)
@@ -18,7 +18,7 @@ Use this section when `../CLAUDE.md` isn't there. On the Mac, follow the shared 
 
 Start:
 - Run `git fetch origin`, then work from the latest `dev`. Online sessions open on `main`, which is the live version.
-- Commit as `campasport <hello@campasport.com.au>`. No other names, and no session links, in commits, code or page text.
+- Commit as `campasport <hello@playcampa.com>`. No other names, and no session links, in commits, code or page text.
 - Only build what Joseph asked for. If a design choice isn't clear, ask. Say TRIAL in replies and commit messages.
 - Plain language, Australian English, no em dashes. Keep replies short, with one next step.
 
@@ -41,7 +41,7 @@ Going live:
 1. Check what else on `dev` isn't live yet. If Joseph hasn't mentioned it, tell him and ask first.
 2. In `CHANGELOG.md`, move "Unreleased" under the next build number (one higher than the newest `trial-bNN` there), with the date and one plain line per change. Commit on `dev`.
 3. Merge `dev` into `main`, never with force, and push both. Don't try to send a tag: the Mac adds it later.
-4. Check https://app.campasport.com.au shows the change. It can take a few minutes.
+4. Check https://app.playcampa.com shows the change. It can take a few minutes.
 5. Tell Joseph the build number and that it's live.
 
 If GitHub refuses a push, push a `claude/` branch instead, open a pull request, and tell Joseph to tap Merge. Never say something is live until it shows on the live address.

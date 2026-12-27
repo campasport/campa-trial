@@ -25,7 +25,7 @@
   // Plain words for every error a player can hit during sign-up.
   const WORDS = {
     rate: "Too many codes asked for. Wait a minute, then try again.",
-    not_authorised: "Sign-in emails aren't working. Email us and we'll sort it out: hello@campasport.com.au",
+    not_authorised: "Sign-in emails aren't working. Email us and we'll sort it out: hello@playcampa.com",
     bad_code: "That code didn't work. Check the latest email, or send a new code.",
     expired: "That code didn't work or has run out. Check the latest email, or send a new code.",
     offline: "No internet connection. Check your connection and try again.",
@@ -195,7 +195,7 @@ function obSayErr(k) {
   if (k !== "not_authorised") return;
   const t = document.getElementById("toast"), m = t && t.querySelector(".tmsg");
   if (!m) return;
-  m.innerHTML = 'Sign-in emails aren\'t working.<br>Email us and we\'ll sort it out:<br><a href="mailto:hello@campasport.com.au" style="color:inherit;font-weight:700">hello@campasport.com.au</a>';
+  m.innerHTML = 'Sign-in emails aren\'t working.<br>Email us and we\'ll sort it out:<br><a href="mailto:hello@playcampa.com" style="color:inherit;font-weight:700">hello@playcampa.com</a>';
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 10000);
 }
 function obStepIdx(k) { return obSteps().indexOf(k); }
