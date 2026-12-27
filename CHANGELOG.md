@@ -12,6 +12,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - The sign-in error, when sign-in emails aren't working, gives the support email on its own line, and it can be tapped.
 - Walkthrough: the host card on the three dots is now "The Manage game menu". Welcome slide 2's photo shows "Hosted by Sam" and the finish time.
 
+## trial-b270 · 27 Dec 2026
+
+- On the live app, ?demo, the ?screen= shortcuts and ?noonb no longer open the demo or skip sign-in: everyone signs in first. They still work on the sandbox, so the walkthrough links (?demo&screen=tour and ?demo&screen=tour-host) now live there.
+
 ## trial-b269 · 27 Dec 2026
 
 - If sign-in can't load, the live app no longer turns into the demo. The opening screen keeps trying for up to 10 seconds ("Still connecting"), then says Campa can't connect, with Try again and the support email, and nothing behind it opens. The sandbox and ?demo are unchanged.

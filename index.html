@@ -5468,11 +5468,11 @@ window.SPLASH_PHOTO='img/splash.webp';
 <script>
 /* Live sign-in or nothing (Joseph, 27 Dec 2026, option B). With the real key, if supabase-js hasn't loaded, the
    page never falls back to the demo: the opening screen keeps trying for up to 10 seconds ("Still connecting"),
-   then says Campa can't connect, with Try again. The sandbox (no key), ?demo and the claude.ai preview are left alone. */
+   then says Campa can't connect, with Try again. The sandbox (no key) and the claude.ai preview are left alone; ?demo does nothing here since 27 Dec 2026. */
 (function(){
   if(window.supabase&&window.supabase.createClient)return;
   var C=window.CAMPA_CONFIG||{},key=C.supabasePublishableKey||'';
-  if(!key||/PASTE_/.test(key)||/[?&]demo\b/.test(location.search)||/(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname))return;
+  if(!key||/PASTE_/.test(key)||/(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname))return;
   window.__campaNoConnect=true;
   var sp=document.getElementById('splash'),tag=document.querySelector('script[src*="supabase.js"]');if(!sp)return;
   var ov=sp.cloneNode(true);ov.id='noConnect';ov.className='splash';ov.setAttribute('aria-label','Connecting');ov.style.zIndex='2147483000';
@@ -5505,7 +5505,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   again();
 })();
 </script>
-<script src="campa-auth.js?v=202612252130"></script>
+<script src="campa-auth.js?v=202612271600"></script>
 <script src="campa-live.js?v=202612252200"></script>
 <script src="campa-photos.js?v=202612252230"></script>
 <script>
@@ -6986,7 +6986,7 @@ function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includ
 const LATER=new Set([9,2003,2001,2002,2004,2005]);
 const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
-const testOk=()=>/[?&]demo\b/.test(location.search)||window.__campaIsHost===true||games.some(x=>x.liveHost);
+const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||window.__campaIsHost===true||games.some(x=>x.liveHost);
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)&&!isLater(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
@@ -7251,7 +7251,7 @@ function renderList(){renderPrev();
   if(mapRefresh&&document.getElementById('mapInner'))mapRefresh();
 }
 /* The sample invite is for the demo address only: signed in, it showed everyone a made-up invite (21 Dec 2026). */
-const invites=!/[?&]demo\b/.test(location.search)?[]:[{group:'Mermaid Beach Tennis',img:'grp-mermaid',sport:'tennis',from:'Priya',members:11,about:'Early Saturday hit at Mermaid Beach courts.'}];
+const invites=((window.CampaAuth&&CampaAuth.live)||!/[?&]demo\b/.test(location.search))?[]:[{group:'Mermaid Beach Tennis',img:'grp-mermaid',sport:'tennis',from:'Priya',members:11,about:'Early Saturday hit at Mermaid Beach courts.'}];
 /* Accepting from the Invites list and pressing Join on the invited group's own page used
    to do different things: the page changed a throwaway copy, so the button spun, ticked
    and then came straight back with nothing joined. Both now come here. */
@@ -14897,13 +14897,14 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
     /* Links that open the walkthrough straight away, as a player or as a host (Joseph Spanti, 24 Dec 2026). */
     tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
   if(window.__campaNoConnect)return; /* Sign-in couldn't load: nothing starts behind Campa can't connect (27 Dec 2026). */
+  /* The live app always starts with sign-in: ?screen= shortcuts and ?noonb only work in the demo (Joseph, 27 Dec 2026). */
+  if((window.CampaAuth&&CampaAuth.live)){window.__campaBootP=campaBoot().catch(()=>{});return;}
   const want=new URLSearchParams(location.search).get('screen')||(location.hash.match(/screen=([\w-]+)/)||[])[1];
   if(DEEPLINK[want]){setTimeout(DEEPLINK[want],120);return;}
   /* ONB_MODE: 'always' opens sign-up on every load (the demo link), 'never' skips it
      (the screen-review link), 'auto' opens it until someone finishes it once. */
   const ONB_MODE='always';
   if(ONB_MODE==='never'||/[?&]noonb/.test(location.search)){setTimeout(openLinkedGame,160);return;}
-  if((window.CampaAuth&&CampaAuth.live)){window.__campaBootP=campaBoot().catch(()=>{});return;}
   if(ONB_MODE==='always'||!seen)openOnboarding();})();
 
 

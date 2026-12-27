@@ -8,7 +8,7 @@
 // Never paste the secret key (sb_secret_) or the service role key here.
 //
 // While the key below is still the placeholder, the page runs as the clickable demo,
-// exactly as before. Add ?demo to any address to force the demo.
+// exactly as before. ?demo forces the demo only where there's no real key (sandbox, phone demo build).
 window.CAMPA_CONFIG = {
   supabaseUrl: "https://pjpkhjuymcrnnnbaekot.supabase.co",
   supabasePublishableKey: "sb_publishable_5BzYJBNTqvcZkTGgl_JmCA_U6_-yOss",

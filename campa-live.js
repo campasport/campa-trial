@@ -8,7 +8,7 @@
 //     and sets up card payments with Stripe's own form, shown inside Campa
 //
 // Only runs when sign-up is live (CampaAuth.live). In the claude.ai preview, or with
-// ?demo, the page stays the clickable demo exactly as before.
+// ?demo (only where there's no real key), the page stays the clickable demo exactly as before.
 // Price rule: the host keeps their full price (e.g. $12). Players paying in the app add one
 // service fee on top (svcFee, e.g. $1.10). PayID stays at the host's price.
 

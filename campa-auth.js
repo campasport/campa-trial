@@ -12,8 +12,10 @@
 (function () {
   const C = window.CAMPA_CONFIG || {};
   const inPreview = /(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname);
-  const forcedDemo = /[?&]demo\b/.test(location.search);
   const hasKey = !!C.supabasePublishableKey && !/PASTE_/.test(C.supabasePublishableKey);
+  // ?demo only works without the real key (the sandbox, the phone apps' demo build). On the live app it does
+  // nothing: nobody gets into the trial without signing in (Joseph, 27 Dec 2026).
+  const forcedDemo = !hasKey && /[?&]demo\b/.test(location.search);
   const live = !!(hasKey && !inPreview && !forcedDemo && window.supabase && window.supabase.createClient);
 
   const db = live ? window.supabase.createClient(C.supabaseUrl, C.supabasePublishableKey, {
