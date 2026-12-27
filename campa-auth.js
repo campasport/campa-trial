@@ -324,7 +324,7 @@ async function obAuthSetPw() {
   }
 }
 
-/* Leaving the notifications screen: save the profile before the "You're in" screen,
+/* Leaving the last step before "You're in": save the profile before the "You're in" screen,
    so that screen only ever shows once everything is stored. */
 async function obAuthSave() {
   const d = ob.dob || {};
