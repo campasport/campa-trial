@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b279 · 27 Dec 2026
+
 - Contact sharing is switched off until it's real: the Settings row is gone, and tapping a player shows their name and level, "To reach them, use the game or group chat", Block and Report, with no Request contact details and no sample phone number. The code is kept for the real build (Joseph, 27 Dec 2026).
 
 ## trial-b278 · 27 Dec 2026
