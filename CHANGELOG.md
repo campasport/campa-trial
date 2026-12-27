@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b278 · 27 Dec 2026
+
 - Settings: the three switches that did nothing are gone (Only tell me about my games, Sync my games to my phone calendar, Game reminders). One grey line in their place says you only hear about games you've joined or are waiting on, and that Calendar adds games to your phone's calendar (Joseph, 27 Dec 2026, option A).
 - Calendar: the bottom row says "Add my games to my phone calendar. A copy. Add again if a game changes." instead of saying it updates automatically (Joseph, 27 Dec 2026, option A).
 
