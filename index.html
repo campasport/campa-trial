@@ -8479,7 +8479,7 @@ function seatsHTML(g,ranked){
 function syncAlertBar(g){
   const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
   let b=document.getElementById('alertBar');
-  const show=!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
+  const show=WEB_ALERTS&&!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
   if(!show){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
     b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
@@ -9059,6 +9059,11 @@ let calAsked=false,calChoice=null;
 /* Alerts. Web push on iPhone only works once the app is saved to the Home Screen, so the ask explains that step.
    Anyone who says no still gets urgent changes (spot opens, time, venue, cancelled) by email. */
 let notifOn=false;
+/* Board 1, option A (Joseph Spanti, 28 Dec 2026): the website doesn't ask to turn on notifications,
+   because it can't send any while Campa is closed. Website players get Email me game alerts; the
+   App Store and Google Play apps ask with the phone's own question. Set to true only once the
+   website really sends them. */
+const WEB_ALERTS=false;
 /* The three lines people scan after the preview. Short on purpose: every line that
    earns no new information pushes the button further down the screen. */
 /* The notification deck: positions rotate so the front card leaves and the one behind
@@ -14057,7 +14062,7 @@ let ob=obBlank();
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
    players' link makes players; the host gets a link with ?host on the end. */
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
-function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */return (window.CampaAuth&&CampaAuth.live)?s:s.filter(k=>k!=='pw');}
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=WEB_ALERTS?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as
@@ -14565,7 +14570,8 @@ function obNext(){obSave();const steps=obSteps();const key=steps[ob.step];
     if(key==='email'){if(ob.returning&&!ob.useCode)obAuthPassword();else obAuthSend();return;}
     if(key==='pw'){obAuthSetPw();return;}
     if(key==='code'){obAuthVerify();return;}
-    if(key==='notify'&&!ob._saved){obAuthSave();return;}}
+    /* The profile is saved on leaving the last step before "You're in", whichever step that is. */
+    if(steps[ob.step+1]==='done'&&!ob._saved){obAuthSave();return;}}
   if(key==='code'&&ob.returning){closeOnboarding();stack=[];goTab('home');openLinkedGame();
     setTimeout(()=>toast(`Welcome back, ${me.name.split(' ')[0]}.`),300);return;}
   if(key==='group'&&ob.grp){const sp=(document.getElementById('obGrpSport')||{}).value||'tennis';if(!groups.find(x=>x.name===ob.grp)){groups.push({name:ob.grp,sport:sp,members:1,next:'No games yet',member:true,role:'Organiser',privacy:ob.priv||'Private',about:'New group.',organiser:'You',rules:[]});try{renderGroups();}catch(e){}}}
@@ -14834,6 +14840,7 @@ const ONE_OPEN={tennis:6,padel:3,pickleball:4,badminton:1},ONE_DEMO={tennis:[902
 const oneOpenText=k=>{const n=ONE_OPEN[k]||0;return n?`${n} player${n===1?'':'s'} nearby ${n===1?'is':'are'} open to ${label(k).toLowerCase()} 1 on 1 games at your level. They get an alert when you post.`:'No one nearby has switched this sport on yet. Your game still shows in the list and on the map.';};
 me.oneOn=me.oneOn||{};
 function alertSummary(){const el=document.getElementById('setAlertRow');if(!el)return;
+  if(!WEB_ALERTS){el.remove();return;}
   el.innerHTML=notifOn
     ? `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>On. A spot opening, a game changing, one reminder.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game alerts" id="setAlertOff"></button>`
     : `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>Off. You won\'t hear when a spot opens.</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Game alerts" id="setAlertOn"></button>`;
@@ -14903,9 +14910,9 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
         ['Pickleball Social','Pickleball Beginners'].forEach(n=>{const g=groups.find(x=>x.name===n);if(g)g.community='demo-mine';});}
       commPromptOff=true;openComm.add('demo-mine');goTab('groups');document.querySelector('[data-pane="g-mine"]')?.click();renderGroups();
       setTimeout(()=>document.querySelector('.comm[data-comm="demo-mine"]')?.scrollIntoView({block:'start'}),300);},
-    alerts:openAlertAsk,
+    alerts:()=>{if(WEB_ALERTS)openAlertAsk();},
     /* Links that open the walkthrough straight away, as a player or as a host (Joseph Spanti, 24 Dec 2026). */
-    tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
+    tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{const i=obSteps().indexOf('notify');if(i<0)return;openOnboarding();ob.step=i;obRender();}};
   if(window.__campaNoConnect)return; /* Sign-in couldn't load: nothing starts behind Campa can't connect (27 Dec 2026). */
   /* The live app always starts with sign-in: ?screen= shortcuts and ?noonb only work in the demo (Joseph, 27 Dec 2026). */
   if((window.CampaAuth&&CampaAuth.live)){window.__campaBootP=campaBoot().catch(()=>{});return;}
