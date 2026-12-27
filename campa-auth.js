@@ -12,8 +12,10 @@
 (function () {
   const C = window.CAMPA_CONFIG || {};
   const inPreview = /(^|\.)claude\.ai$|claudeusercontent\.com$/.test(location.hostname);
-  const forcedDemo = /[?&]demo\b/.test(location.search);
   const hasKey = !!C.supabasePublishableKey && !/PASTE_/.test(C.supabasePublishableKey);
+  // ?demo only works without the real key (the sandbox, the phone apps' demo build). On the live app it does
+  // nothing: nobody gets into the trial without signing in (Joseph, 27 Dec 2026).
+  const forcedDemo = !hasKey && /[?&]demo\b/.test(location.search);
   const live = !!(hasKey && !inPreview && !forcedDemo && window.supabase && window.supabase.createClient);
 
   const db = live ? window.supabase.createClient(C.supabaseUrl, C.supabasePublishableKey, {
@@ -23,11 +25,11 @@
   // Plain words for every error a player can hit during sign-up.
   const WORDS = {
     rate: "Too many codes asked for. Wait a minute, then try again.",
-    not_authorised: "Sign-in emails aren't switched on yet. Tell the organiser.",
+    not_authorised: "Sign-in emails aren't working. Email us and we'll sort it out: hello@campasport.com.au",
     bad_code: "That code didn't work. Check the latest email, or send a new code.",
     expired: "That code didn't work or has run out. Check the latest email, or send a new code.",
     offline: "No internet connection. Check your connection and try again.",
-    server: "Something went wrong on Campa's side. Please try again.",
+    server: "Something went wrong on our side. Try again.",
     not_signed_in: "You've been signed out. Put your email in again.",
     name_missing: "Add your first and last name.",
     name_chars: "Names can only use letters, spaces, hyphens and apostrophes.",
@@ -186,6 +188,16 @@
 // Glue between the sign-up screens and CampaAuth. These read the page's own
 // globals (ob, me, obRender, toast...) when they run, after the page has loaded.
 // ---------------------------------------------------------------------------
+/* A sign-in or sign-up error, in plain words. When sign-in emails aren't working, the email sits on its own line and
+   can be tapped, and the message stays long enough to use it (Joseph Spanti, 27 Dec 2026, UX writing audit 21). */
+function obSayErr(k) {
+  toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+  if (k !== "not_authorised") return;
+  const t = document.getElementById("toast"), m = t && t.querySelector(".tmsg");
+  if (!m) return;
+  m.innerHTML = 'Sign-in emails aren\'t working.<br>Email us and we\'ll sort it out:<br><a href="mailto:hello@campasport.com.au" style="color:inherit;font-weight:700">hello@campasport.com.au</a>';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 10000);
+}
 function obStepIdx(k) { return obSteps().indexOf(k); }
 
 /* Busy state on the screen's Continue button, so nobody taps twice. */
@@ -249,7 +261,7 @@ async function obAuthSend(resend) {
     if (resend) { toast("New code sent."); return; }
     ob._busy = false; ob.step = obStepIdx("code"); obRender();
   } catch (k) {
-    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+    obBusy(false); obSayErr(k);
   } finally { if (rb && rb.isConnected) { rb.disabled = false; rb.innerHTML = rt; } }
 }
 
@@ -272,7 +284,7 @@ async function obAuthVerify() {
     obBusy(false);
     boxes.forEach((c) => (c.value = "")); if (boxes[0]) boxes[0].focus();
     const b = document.querySelector('#onb [data-ob="next"].btn-primary'); if (b) b.disabled = true;
-    toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+    obSayErr(k);
   }
 }
 
@@ -291,7 +303,7 @@ async function obAuthPassword() {
     if (p) { obIntoApp(p, true); return; }
     ob.returning = false; ob.step = obStepIdx("terms"); obRender();
   } catch (k) {
-    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+    obBusy(false); obSayErr(k);
   }
 }
 
@@ -308,7 +320,7 @@ async function obAuthSetPw() {
     if (ob._pwThen) { const p = ob._pwThen; ob._pwThen = null; obIntoApp(p, true); return; }
     ob.returning = false; ob.step = obStepIdx("terms"); obRender();
   } catch (k) {
-    obBusy(false); toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+    obBusy(false); obSayErr(k);
   }
 }
 
@@ -332,7 +344,7 @@ async function obAuthSave() {
     obBusy(false);
     const to = STEP_FOR_KEY(k);
     if (to) { ob.step = obStepIdx(to); obRender(); }
-    toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+    obSayErr(k);
   }
 }
 function STEP_FOR_KEY(k) {
@@ -409,7 +421,7 @@ document.addEventListener("DOMContentLoaded", function () {
             setTimeout(() => location.replace(location.pathname), 1400);
           } catch (k) {
             go.disabled = false; go.textContent = "Delete my account";
-            toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
+            obSayErr(k);
           }
         }, true);
     };

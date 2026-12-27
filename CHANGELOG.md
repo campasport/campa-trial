@@ -4,6 +4,41 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b275 · 27 Dec 2026
+
+- Tidy-up: removed the last style and two checks left from the old in-page drop-out confirm, which Campa's own pop-up replaced in trial-b271. Nothing changes on screen.
+
+## trial-b274 · 27 Dec 2026
+
+- New public pages for the App Store and Google Play: app.campasport.com.au/privacy/ (the draft privacy policy and terms, marked Draft) and app.campasport.com.au/delete-account/ (how to delete an account, and what's deleted and kept).
+
+## trial-b273 · 27 Dec 2026
+
+- The walkthrough's Map step shows Google's map picture instead of the street map, wherever Google's map works.
+- The Chat button stays in place while you scroll, instead of fading away on the way down.
+
+## trial-b272 · 27 Dec 2026
+
+- Phones load the new sign-in, live and photo code from trial-b271 straight away, instead of an older saved copy.
+
+## trial-b271 · 27 Dec 2026
+
+- UX writing fixes, all 29 from the 27 Dec audit (Joseph approved each one). Bank transfer says "Spot held" and "Waiting for Cameron" until the host confirms, instead of "You're in". Get paid says hosts get the full $15. Can't make it opens Campa's own pop-up that says what happens to your money first. Sign-up says "Pay and you're in" and no longer promises a 2-hour spot offer. The group says Sunday and Wednesday are both open. The game form says Campa doesn't cancel games by itself yet, and its drop-out field matches Manage game (24 hours or more before: their choice, credit or a refund). The pay sheet is called Pay & play, game pages show the finish time ("5:00 to 6:30pm"), alert titles are clearer, gender and date of birth say what they're really for, and about 30 lines use plain contractions.
+- Alerts: deleted alerts really stay in Trash for 30 days on that phone, kept across reloads, with a bold countdown that turns apricot at 5 days or fewer.
+- Courts: fair courts no longer show "Levels 6 v 6". Only an uneven court gets a note, "Sides uneven: 7 v 5", in apricot.
+- Things to know: up to 150 words for the main text and items together. Typing stops at the limit, and a small line counts down. Live games need `Campa TRIAL Things to know 150 words 27 Dec 2026.sql` run first.
+- Settings › Help and feedback: four short help pages and Send feedback by email. Daily summary, Hosting stats and Linked ratings (UTR) are gone from Settings until they really work.
+- The sign-in error, when sign-in emails aren't working, gives the support email on its own line, and it can be tapped.
+- Walkthrough: the host card on the three dots is now "The Manage game menu". Welcome slide 2's photo shows "Hosted by Sam" and the finish time.
+
+## trial-b270 · 27 Dec 2026
+
+- On the live app, ?demo, the ?screen= shortcuts and ?noonb no longer open the demo or skip sign-in: everyone signs in first. They still work on the sandbox, so the walkthrough links (?demo&screen=tour and ?demo&screen=tour-host) now live there.
+
+## trial-b269 · 27 Dec 2026
+
+- If sign-in can't load, the live app no longer turns into the demo. The opening screen keeps trying for up to 10 seconds ("Still connecting"), then says Campa can't connect, with Try again and the support email, and nothing behind it opens. The sandbox and ?demo are unchanged.
+
 ## trial-b268 · 27 Dec 2026
 
 - The Supabase sign-in library (supabase-js 2.120.0) now comes with the app in `vendor/` instead of loading from jsDelivr, so a blocked or changed outside copy can't stop sign-in or drop players into the demo. Taken from Supabase's own npm package and checked by its fingerprint.

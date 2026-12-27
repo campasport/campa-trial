@@ -8,7 +8,7 @@
 //     and sets up card payments with Stripe's own form, shown inside Campa
 //
 // Only runs when sign-up is live (CampaAuth.live). In the claude.ai preview, or with
-// ?demo, the page stays the clickable demo exactly as before.
+// ?demo (only where there's no real key), the page stays the clickable demo exactly as before.
 // Price rule: the host keeps their full price (e.g. $12). Players paying in the app add one
 // service fee on top (svcFee, e.g. $1.10). PayID stays at the host's price.
 
@@ -74,7 +74,7 @@ window.addEventListener("load", function () {
     card_not_offered: "This game doesn't take card payments.",
     payid_not_offered: "This game doesn't take PayID.",
     offline: "No internet connection. Check your connection and try again.",
-    server: "Something went wrong on Campa's side. Please try again.",
+    server: "Something went wrong on our side. Try again.",
     remainder_too_small: "The rest is under 50c. Pay it by PayID instead.",
     credit_already_used: "You've already spent that credit, so it can't be refunded. Ask the host.",
     bad_amount: "Credit can be $1 to $50.",
@@ -456,9 +456,9 @@ window.addEventListener("load", function () {
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
     try { renderPeople(); } catch (x) {}
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
-    try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
+    try { if (onGame() && loaded && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
   }
-  async function refresh(now) { if (syncingAll && !now) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
+  async function refresh(now) { if (syncingAll && !now) return; if (await sync()) { try { if (onGame() && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
 
   /* ------------------------------------------------------------- Player actions */
   const origReply = window.reply;
@@ -537,7 +537,12 @@ window.addEventListener("load", function () {
         document.getElementById("cwRefund").onclick = () => { closePay(); go("refund"); };
         document.getElementById("payBg").classList.remove("hidden"); document.getElementById("payPop").classList.remove("hidden");
       };
-      if (typeof inlineDrop === "function") inlineDrop(() => go()); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
+      const amtS = row ? money(row.price_cents / 100) : "";
+      const why = mine && mine.paid && early && row.price_cents > 0
+        ? (askWay ? `It's more than ${cut0} hours away, so you choose Campa credit or a refund next.`
+          : row.dropout_policy === "refund" ? `It's more than ${cut0} hours away, so ${esc(hostFirst)} will be asked to refund your ${amtS}.`
+          : `It's more than ${cut0} hours away, so your ${amtS} comes back as Campa credit for your next game.`) : "";
+      if (typeof inlineDrop === "function") inlineDrop(() => go(), g, why); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
       return;
     }
     if (v === "maybe") { toast("Maybe isn't used in this trial. Tap I'm in when you're sure."); return; }
@@ -660,7 +665,7 @@ window.addEventListener("load", function () {
        admin is never shown to players (Joseph Spanti, 25 Dec 2026). */
     const org = (g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst;
     const cut = row.credit_cutoff_hours || 24;
-    t.textContent = "Join and pay";
+    t.textContent = "Pay & play";
     if (row.accepts_card) loadStripe().catch(() => {});   // start early, so the card form is quicker (21 Dec 2026)
     const methods = [];
     /* Ways to pay (Joseph, 17 Dec 2026): Apple Pay or Google Pay first when the phone has it,
@@ -675,7 +680,7 @@ window.addEventListener("load", function () {
     const wal = row.accepts_card && price > 0 ? (apple ? "apple" : google ? "google" : null) : null;
     const walName = wal === "apple" ? "Apple Pay" : "Google Pay";
     if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
-    if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. ${esc(org)} ticks you off when it lands.`]);
+    if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
     /* Campa credit is a switch, as Uber Eats does it, on to start with (Joseph Spanti, 22 Dec 2026).
        Every way to pay stays in view. When credit covers the whole game nothing below is picked,
        and picking one turns the switch off, so the credit is kept. When it covers part, the
@@ -746,14 +751,14 @@ window.addEventListener("load", function () {
       const sum = document.getElementById("lpSum");
       sum.hidden = covered || !isCardish(pm);
       if (!sum.hidden) sum.innerHTML = `<div><span>Game</span><b>${money(price / 100)}</b></div>${useCredit && r < price ? `<div><span>Paid with Campa credit</span><b>${money((price - r) / 100)}</b></div>` : ""}<div><span>Service fee</span><b>${money(fee / 100)}</b></div><div class="tot"><span>Total</span><b>${money(total / 100)}</b></div><p>Paying by PayID instead has no service fee.</p>`;
-      go.textContent = covered ? "Join with credit" : !pm ? "Choose a way to pay" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
+      go.textContent = covered ? "Play with credit" : !pm ? "Choose a way to pay" : pm === "payid" ? `I've sent ${money(r / 100)}` : pm === "apple" ? `Pay ${money(total / 100)} with Apple Pay` : pm === "google" ? `Pay ${money(total / 100)} with Google Pay` : `Pay ${money(total / 100)} and join`;
       go.disabled = !covered && !pm;
       if (!covered && pm === "payid") {
         if (payid === null) { box.innerHTML = payLoad("Getting the PayID", 1); const q = await db.rpc("game_payid", { p_game: GID }); payid = (q && q.data) || ""; }
         const ref = `${(typeof me !== "undefined" && me.first) || ""} ${(typeof me !== "undefined" && me.last) || ""}`.trim() || "Your name";
         box.innerHTML = payid
           ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(r / 100)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
-             <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. You're on the list straight away, marked unpaid until ${esc(org)} confirms.</p>`
+             <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. Your spot is held straight away. You're confirmed once ${esc(org)} sees the money arrive.</p>`
           : `<p class="hint">${esc(org)} hasn't added a PayID yet. Pay by card, or check back soon.</p>`;
         if (!payid) go.disabled = true;
         box.querySelectorAll("[data-lcopy]").forEach((x) => x.onclick = () => { try { navigator.clipboard.writeText(x.dataset.lcopy); } catch (e) {} x.classList.add("done"); toast("PayID copied."); });
@@ -792,7 +797,7 @@ window.addEventListener("load", function () {
         if (error) throw error;
         closePay(); await wait("Updating the game", settle);
         try { replyFx("in"); } catch (e) {}
-        toast(`You're in. ${org} will tick you off when your transfer lands.`);
+        toast(`Spot held. ${org} confirms once your ${money(rest() / 100)} arrives.`);
       } catch (e) { go.disabled = false; await draw(); const er = document.getElementById("lpErr"); if (er) { er.textContent = word(e); er.hidden = false; } }
     };
     /* The wallet button at the top. If this phone can't use it, it goes and Card is picked instead. */
@@ -1644,7 +1649,7 @@ window.addEventListener("load", function () {
           `<div class="lhset"><span class="lhic sm">${I.card}</span><div class="main"><b>Card payments</b><span>Through Campa · paid out Mondays</span></div></div>`}
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
         ${youGetRow(row.price_cents / 100)}
-        </div>${youGetPanel(row.price_cents / 100)}<p class="hint">${row.accepts_payid ? "Players only count as In once you confirm their transfer. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
+        </div>${youGetPanel(row.price_cents / 100)}<p class="hint">${row.accepts_payid ? "Bank transfer players stay held until you tap Confirm. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
       drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
     };
     /* Give someone credit: pick a player, then Give [name] credit (Joseph Spanti, 24 Dec 2026). */
@@ -1937,10 +1942,10 @@ window.addEventListener("load", function () {
         <button type="button" class="btn btn-primary" id="egSave" style="width:100%;margin-top:16px">Save changes</button>`,
       after() {
         const $ = (id) => document.getElementById(id), c = $("egCount");
-        /* The summary and key points are saved together as the description, which holds 300 letters. */
+        /* The main text and items are saved together as the description, which holds 1,500 letters (150 words fit well inside it). */
         let K = null;
-        const over = () => kpText(K.read()).length - 300;
-        const cnt = () => { const o = over(); c.textContent = o > 0 ? `${o} letter${o === 1 ? "" : "s"} too long. Shorten the summary or a point.` : ""; };
+        const over = () => kpText(K.read()).length - 1500;
+        const cnt = () => { const o = over(); c.textContent = o > 0 ? `${o} letter${o === 1 ? "" : "s"} too long. Shorten the main text or an item.` : ""; };
         K = kpWire(knowOf(current), cnt); cnt(); $("kpList").addEventListener("input", cnt);
         const nb = $("nightBox");
         if (nb) nightWire(nb, () => { const [h, m] = ($("egTime").value || "18:00").split(":").map(Number); return { time: t12(h * 60 + m), dur: (egAg() || {}).dur || 90 }; });
@@ -2211,7 +2216,7 @@ window.addEventListener("load", function () {
         <h2 class="sec">Your PayID</h2>
         <div class="list"><button type="button" class="row" id="gpPayid"><div class="main"><b>Your PayID</b><span>${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button></div>
         ${hostAcct && hostAcct.payid && hostAcct.payid_from_invite ? '<p class="hint" style="margin-top:8px">Added by Campa from your host invite. Check it and Edit it if it has changed.</p>' : ""}
-        <p class="hint" style="margin-top:10px">Card, Apple Pay and Google Pay go to Campa, and Campa pays you your share.</p>`,
+        <p class="hint" style="margin-top:10px">Card, Apple Pay and Google Pay go through Campa. You still get the full $15 from each player, paid out on Mondays.</p>`,
       after() {
         document.getElementById("gpPayid").onclick = () => setPayid(() => { if (stack.length && stack[stack.length - 1].type === "getpaid") route(); });
       },
@@ -2618,10 +2623,10 @@ window.addEventListener("load", function () {
      spot released, refunds, courts and so on) shows at the top of Alerts, unread until you
      open it or swipe it read. Reading one marks it read on the server too. */
   const AL = {
-    not_received: "Payment not received", payment_ok: "Payment sorted", released: "Spot released",
+    not_received: "Payment not received", payment_ok: "Payment confirmed", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
-    courts: "Courts are out", spot_filled: "Your spot was taken", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
-    host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "You're getting paid",
+    courts: "Courts are out", spot_filled: "Your money's coming back", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
+    host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "Players now pay you",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -2629,8 +2634,14 @@ window.addEventListener("load", function () {
   const flushRead = () => { const ids = [...toRead]; toRead.clear(); if (ids.length) db.rpc("mark_alerts_read", { p_ids: ids }).then(() => {}, () => {}); };
   let alertsWired = false;
   // Alerts deleted on this device stay deleted: the list is read again from the database, which has no delete yet.
-  const goneIds = (() => { try { return new Set(JSON.parse(localStorage.getItem("campa.alertsGone") || "[]")); } catch (e) { return new Set(); } })();
-  window.__campaAlertGone = (id, gone) => { if (gone) goneIds.add(String(id)); else goneIds.delete(String(id)); try { localStorage.setItem("campa.alertsGone", JSON.stringify([...goneIds].slice(-200))); } catch (e) {} };
+  /* Each one is kept with when it was deleted: it sits in Trash for 30 days, then it's gone for good (Joseph Spanti,
+     27 Dec 2026, UX writing audit 17). 0 means Empty trash removed it. An old list of ids counts as deleted now. */
+  const goneIds = (() => { try { const v = JSON.parse(localStorage.getItem("campa.alertsGone") || "{}"); return new Map(Array.isArray(v) ? v.map((id) => [String(id), Date.now()]) : Object.entries(v)); } catch (e) { return new Map(); } })();
+  const goneSave = () => { try { localStorage.setItem("campa.alertsGone", JSON.stringify(Object.fromEntries([...goneIds].slice(-200)))); } catch (e) {} };
+  goneSave();
+  window.__campaAlertGone = (id, gone) => { if (gone === "forever") goneIds.set(String(id), 0); else if (gone) goneIds.set(String(id), Date.now()); else goneIds.delete(String(id)); goneSave(); };
+  const inTrash = (id) => { const at = goneIds.get(String(id)); return at && Date.now() - at < 30 * 864e5 ? at : null; };
+  const put = (n, html) => { if (goneIds.has(String(n.id))) { const at = inTrash(n.id); if (at && typeof trashAdd === "function") trashAdd({ nid: String(n.id), html, at }); return; } addNote(html); };
   async function loadAlerts() {
     const l = document.getElementById("nList"); if (!l || !who) return;
     const { data, error } = await db.from("notifications").select("*").order("created_at", { ascending: false }).limit(40);
@@ -2640,7 +2651,6 @@ window.addEventListener("load", function () {
     const appFor = (gid) => (LIVE.find((e) => e.gid === gid) || {}).app;
     data.slice().reverse().forEach((n) => {
       if (n.kind === "message") return; // messages live in Community, not here as well (21 Dec 2026)
-      if (goneIds.has(String(n.id))) return;
       const have = l.querySelector(`[data-nid="${n.id}"]`);
       if (have) { const t = have.querySelector(".ntime"); if (t) { t.dataset.t = ago(n.created_at); t.innerHTML = agoHTML(t.dataset.t); } return; }
       /* Someone mentioned you: the game or group's photo with an @, and tapping it opens that chat (21 Dec 2026). */
@@ -2648,17 +2658,17 @@ window.addEventListener("load", function () {
         const m = chatRows.get(n.chat_message_id), key = n.game_id ? (appFor(n.game_id) ? "game-" + appFor(n.game_id) : null) : liveGroup && liveGroup.key;
         if (!key) return;
         const o = key.startsWith("game-") ? games.find((x) => "game-" + x.id === key) : groups.find((x) => "grp-" + x.name === key), f = m && chatFolk(key).find((p) => p.id === m.sender_id);
-        addNote(`<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-from="${esc(n.from_user || "")}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        put(n, `<button class="row" data-kind="${n.game_id ? "game" : "group"}" data-imp="2" data-msgchat="${esc(key)}" data-from="${esc(n.from_user || "")}" data-nid="${esc(n.id)}"><div class="nthumb"><div class="gthumb">${o ? pic(o) : ""}</div><span class="nbadge nat" aria-hidden="true">@</span></div><div class="main"><b>${esc(f ? f.name : "Someone")} ${m && m.everyone ? "messaged everyone" : "mentioned you"}</b><span>${esc(n.body || "")}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
         return;
       }
       /* A host gave you credit: who and how much, their message under it, and tapping it opens your credit (21 Dec 2026). */
       if (n.kind === "credit" && (n.body || "").includes("\n")) {
         const at = n.body.indexOf("\n");
-        addNote(`<button class="row" data-kind="game" data-openwallet data-nid="${esc(n.id)}"><div class="sicon">${LH_I.give}</div><div class="main"><b>${esc(n.body.slice(0, at))}</b><span>${esc(n.body.slice(at + 1))}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        put(n, `<button class="row" data-kind="game" data-openwallet data-nid="${esc(n.id)}"><div class="sicon">${LH_I.give}</div><div class="main"><b>${esc(n.body.slice(0, at))}</b><span>${esc(n.body.slice(at + 1))}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      addNote(`<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      put(n, `<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
