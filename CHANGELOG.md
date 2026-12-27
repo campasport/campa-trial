@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b275 · 27 Dec 2026
+
 - Tidy-up: removed the last style and two checks left from the old in-page drop-out confirm, which Campa's own pop-up replaced in trial-b271. Nothing changes on screen.
 
 ## trial-b274 · 27 Dec 2026
