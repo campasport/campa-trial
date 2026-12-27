@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- On the live app, ?demo, the ?screen= shortcuts and ?noonb no longer open the demo or skip sign-in: everyone signs in first. They still work on the sandbox, so the walkthrough links (?demo&screen=tour and ?demo&screen=tour-host) now live there.
+
 ## trial-b269 · 27 Dec 2026
 
 - If sign-in can't load, the live app no longer turns into the demo. The opening screen keeps trying for up to 10 seconds ("Still connecting"), then says Campa can't connect, with Try again and the support email, and nothing behind it opens. The sandbox and ?demo are unchanged.
