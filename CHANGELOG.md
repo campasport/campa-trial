@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Tidy-up: removed the last style and two checks left from the old in-page drop-out confirm, which Campa's own pop-up replaced in trial-b271. Nothing changes on screen.
+
 ## trial-b274 · 27 Dec 2026
 
 - New public pages for the App Store and Google Play: app.campasport.com.au/privacy/ (the draft privacy policy and terms, marked Draft) and app.campasport.com.au/delete-account/ (how to delete an account, and what's deleted and kept).

@@ -456,9 +456,9 @@ window.addEventListener("load", function () {
     try { if (typeof renderHome === "function" && !onGame()) renderHome(); } catch (x) {}
     try { renderPeople(); } catch (x) {}
     /* Redraw the open game too, so anything changed during the reload shows (17 Dec 2026). */
-    try { if (onGame() && loaded && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
+    try { if (onGame() && loaded && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (x) {}
   }
-  async function refresh(now) { if (syncingAll && !now) return; if (await sync()) { try { if (onGame() && !document.querySelector("#rsvpBar.rconfirm, #detail .qconfirm") && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
+  async function refresh(now) { if (syncingAll && !now) return; if (await sync()) { try { if (onGame() && document.getElementById("payPop").classList.contains("hidden")) render(); } catch (e) {} } }
 
   /* ------------------------------------------------------------- Player actions */
   const origReply = window.reply;
