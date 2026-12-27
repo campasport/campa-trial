@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b276 · 27 Dec 2026
+
+- When a host cancels, card, Apple Pay and Google Pay players see the real credit: $16.30 on a $15 game (the game and the service fee), and Ask for a $16.30 refund instead. Bank transfer players still see $15. Hosts' refund rows and the Cancel this game question show the same amounts, and Campa credit's history says "Game and service fee back" only when the fee came back.
+
 ## trial-b275 · 27 Dec 2026
 
 - Tidy-up: removed the last style and two checks left from the old in-page drop-out confirm, which Campa's own pop-up replaced in trial-b271. Nothing changes on screen.
