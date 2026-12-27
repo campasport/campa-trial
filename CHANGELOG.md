@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b274 · 27 Dec 2026
+
+- New public pages for the App Store and Google Play: app.campasport.com.au/privacy/ (the draft privacy policy and terms, marked Draft) and app.campasport.com.au/delete-account/ (how to delete an account, and what's deleted and kept).
+
 ## trial-b273 · 27 Dec 2026
 
 - The walkthrough's Map step shows Google's map picture instead of the street map, wherever Google's map works.
