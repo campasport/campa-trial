@@ -642,6 +642,7 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 .notice{font-size:var(--text-sm);margin:8px 0 16px;line-height:var(--lh-sm)}
 /* Trash countdown: bold dark green, apricot once 5 days or fewer are left, same size as the line (Joseph Spanti, 27 Dec 2026). */
 .tsw .main span{white-space:normal}
+.tsw .nthumb{width:42px;height:42px}.tsw .nthumb .gthumb{width:42px;height:42px}.tsw .nthumb .nbadge{display:none}
 .tsw .main span .tdays{font-style:normal;font-weight:700;color:var(--green-800)}
 .tsw .main span .tdays.tdsoon{color:var(--apricot-700);background:none;border:0;padding:0;border-radius:0;font-size:inherit}
 /* A court whose two sides don't add up to the same level (Joseph Spanti, 27 Dec 2026, UX writing audit 23, option B). */
@@ -4485,6 +4486,13 @@ input[type=checkbox]{width:24px;height:24px;flex:0 0 24px}
 #tab-notifications .swipe::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   background:var(--border-secondary);pointer-events:none;z-index:2;display:block}
 #tab-notifications .swipe:last-child::after,#tab-notifications .swipe.lastvis::after{display:none}
+/* Swiping an alert (Joseph Spanti, 27 Dec 2026): the rows sat on the panel with no fill, so the Unread and Delete buttons
+   showed through the text as a row slid. Each swiped row now has the panel's own fill and spans the panel edge to edge,
+   so the buttons sit flush with its rounded side, and Safari doesn't start selecting text mid-drag. */
+#tab-notifications .list>.swipe{margin:0 -16px}
+#tab-notifications .list>.swipe>.row.swipe-row{background:var(--bg-secondary);padding-left:16px;padding-right:16px;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+#tab-notifications .list>.swipe::after{left:16px;right:16px}
 #tab-notifications .nypill,#tab-notifications .nydbar{display:none}
 #tab-notifications .list .row .main .nfrom{display:inline!important;color:var(--text-tertiary)}
 /* Fill the line before wrapping: the time and dot have taken the right side (21 Dec 2026). */
@@ -6858,7 +6866,7 @@ function trashAdd(o){const t0=TRASH_EL.querySelector('#trashList');if(!t0||TRASH
 function restoreNote(tw){const src=TRASH_SRC.get(tw.dataset.tid),list=document.getElementById('nList'),saved=TRASH_HTML.get(tw.dataset.tid);
   if(saved){TRASH_HTML.delete(tw.dataset.tid);if(tw.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(tw.dataset.nid,false);addNote(saved);}
   else if(src){TRASH_SRC.delete(tw.dataset.tid);src.style.opacity='';src.style.transition='';const r=src.querySelector('.swipe-row');if(r){r.style.transform='';if(r.dataset.nkey){NSEEN[r.dataset.nkey]=1;nSeenSave();}if(r.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(r.dataset.nid,false);}src.classList.remove('open');list.insertBefore(src,list.firstElementChild);}
-  else{const ic=tw.querySelector('.sicon,.avatar'),b=tw.querySelector('.main b'),sp=tw.querySelector('.main span');addNote(`<button class="row" data-kind="game">${ic?ic.outerHTML:''}<div class="main"><b>${esc(b.textContent)}</b><span>${esc(sp.textContent.split(' · ')[0])}</span></div></button>`);const d=list.querySelector('.swipe .unreaddot');if(d&&d.closest('.swipe')===list.querySelector('.swipe')){d.remove();swipeActs(list.querySelector('.swipe'));}}
+  else{const ic=tw.querySelector('.nthumb,.sicon,.avatar'),b=tw.querySelector('.main b'),sp=tw.querySelector('.main span');addNote(`<button class="row" data-kind="game">${ic?ic.outerHTML:''}<div class="main"><b>${esc(b.textContent)}</b><span>${esc(sp.textContent.split(' · ')[0])}</span></div></button>`);const d=list.querySelector('.swipe .unreaddot');if(d&&d.closest('.swipe')===list.querySelector('.swipe')){d.remove();swipeActs(list.querySelector('.swipe'));}}
   tw.remove();const t=TRASH_EL.querySelector('#trashList');if(t&&!t.children.length)t.outerHTML=`<div id="trashList">${emptyState(EI.search,'Trash is empty','Deleted alerts show here for 30 days.')}</div>`;
   updateNBadge();if(typeof applyNoteFilter==='function')applyNoteFilter();toast('Restored to Alerts.');}
 /* Swipe gesture, shared by Alerts and Trash (Joseph, 16 Dec 2026: the old one felt clunky).
@@ -6927,7 +6935,7 @@ function initSwipeList(list){if(!list)return;
   list.addEventListener('click',e=>{
     const b=e.target.closest('.sa');if(!b)return;e.stopPropagation();const w=b.closest('.swipe'),row=w.querySelector('.swipe-row');
     if(b.classList.contains('sa-del')){if(row.dataset.nkey){NSEEN[row.dataset.nkey]=2;nSeenSave();}if(row.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(row.dataset.nid,true);w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
-      if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',sp?sp.textContent.split(' · ')[0]:'',tid,TRASH_DAYS,row.dataset.nid));const et=document.getElementById('emptyTrash');if(et)et.classList.remove('hidden');}
+      if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.nthumb,.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',sp?sp.textContent.split(' · ')[0]:'',tid,TRASH_DAYS,row.dataset.nid));const et=document.getElementById('emptyTrash');if(et)et.classList.remove('hidden');}
       w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
     const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{row.insertAdjacentHTML('beforeend','<span class="unreaddot" role="img" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
@@ -12331,6 +12339,13 @@ function skeleton(id,variant,ms=600){
   w.innerHTML=(SK_LAYOUT[variant||id]||SK_LAYOUT['screen-sub'])();
   kids[0].before(w);sc.setAttribute('aria-busy','true');
   skTimer=setTimeout(clearSkeleton,ms);}
+/* A touch ends the wait: the outline only stands in for half a second, and a swipe that started on it went nowhere,
+   so swiping an alert straight after opening Alerts did nothing (Joseph Spanti, 27 Dec 2026). */
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('.skwrap'))return;clearSkeleton();
+  const el=document.elementFromPoint(e.clientX,e.clientY),sw=el&&el.closest('.swipe');if(!sw)return;
+  /* hand the same touch to the alert now under the finger, so the swipe carries on */
+  e.stopPropagation();try{sw.setPointerCapture(e.pointerId);}catch(_){}
+  el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:true,button:0,buttons:1,clientX:e.clientX,clientY:e.clientY}));},true);
 function clearSkeleton(){clearTimeout(skTimer);document.querySelectorAll('.skwrap').forEach(w=>{w.parentElement.removeAttribute('aria-busy');w.remove();});document.querySelectorAll('.skhid').forEach(c=>c.classList.remove('skhid'));requestAnimationFrame(calSpy);}
 
 /* Sticky save bars: mark them while they float over content (see .vfoot). */

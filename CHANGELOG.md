@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Alerts: swiping an alert no longer shows the Unread and Delete buttons through its text, the buttons sit flush with the panel's rounded edge, and a swipe straight after opening Alerts works instead of landing on the loading outline. A deleted alert keeps its game photo in Trash.
+
 ## trial-b276 · 27 Dec 2026
 
 - When a host cancels, card, Apple Pay and Google Pay players see the real credit: $16.30 on a $15 game (the game and the service fee), and Ask for a $16.30 refund instead. Bank transfer players still see $15. Hosts' refund rows and the Cancel this game question show the same amounts, and Campa credit's history says "Game and service fee back" only when the fee came back.
