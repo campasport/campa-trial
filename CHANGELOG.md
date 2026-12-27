@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b279 · 27 Dec 2026
+
+- Contact sharing is switched off until it's real: the Settings row is gone, and tapping a player shows their name and level, "To reach them, use the game or group chat", Block and Report, with no Request contact details and no sample phone number. The code is kept for the real build (Joseph, 27 Dec 2026).
+
 ## trial-b278 · 27 Dec 2026
 
 - Settings: the three switches that did nothing are gone (Only tell me about my games, Sync my games to my phone calendar, Game reminders). One grey line in their place says you only hear about games you've joined or are waiting on, and that Calendar adds games to your phone's calendar (Joseph, 27 Dec 2026, option A).
