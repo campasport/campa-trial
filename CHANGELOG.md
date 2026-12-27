@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b270 · 27 Dec 2026
+
 - On the live app, ?demo, the ?screen= shortcuts and ?noonb no longer open the demo or skip sign-in: everyone signs in first. They still work on the sandbox, so the walkthrough links (?demo&screen=tour and ?demo&screen=tour-host) now live there.
 
 ## trial-b269 · 27 Dec 2026
