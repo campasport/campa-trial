@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b280 · 28 Dec 2026
+
+- The website no longer asks to turn on notifications, because it can't send any while Campa is closed: sign-up is one step shorter, game pages have no Get game alerts bar and Settings has no Game alerts switch. Email me game alerts stays, on to start with (Joseph, 28 Dec 2026, Board 1 option A).
+
 ## trial-b279 · 27 Dec 2026
 
 - Contact sharing is switched off until it's real: the Settings row is gone, and tapping a player shows their name and level, "To reach them, use the game or group chat", Block and Report, with no Request contact details and no sample phone number. The code is kept for the real build (Joseph, 27 Dec 2026).
