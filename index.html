@@ -7812,6 +7812,9 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
 const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491 570 159','0491 570 110','0491 570 313','0491 570 737'];
 const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
+/* Contact sharing is off in TRIAL until it is real (Joseph Spanti, 27 Dec 2026): it saved nothing, showed a sample phone number and pretended the host accepted. The code stays for the real build (BACKLOG 368): set this to true once phone numbers, choices and requests are saved in Supabase. */
+const CONTACT_SHARING=false;
+if(!CONTACT_SHARING){const sr=document.querySelector('[data-view="contactset"]');if(sr)sr.remove();document.querySelectorAll('#nList [data-ctreply]').forEach(b=>{const r=b.closest('.row');if(r)r.remove();});}
 const ctReq={};let myContact='request',ctOpener=null;
 const myCh={phone:true,wa:true,ig:false},MY_IG='joe.s';const sharedWith=['Sam'],blocked=new Set(me.blocked);const CT_MAX_PENDING=3;
 const PHONE_I='<svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>';
@@ -7833,7 +7836,8 @@ function canContact(n){if(!n||n==='You'||blocked.has(n))return false;
 function contactMode(n){return ctOf(n).mode;}
 const CH_LABEL={phone:'Phone',wa:'WhatsApp',ig:'Instagram'};
 function contactBlock(n){const c=ctOf(n);
-  if(blocked.has(n))return `<p>You've blocked ${esc(n)}. Unblock them in Settings, Contact sharing.</p>`;
+  if(blocked.has(n))return `<p>You've blocked ${esc(n)}. Unblock them in Settings, ${CONTACT_SHARING?'Contact sharing':'Privacy and blocking'}.</p>`;
+  if(!CONTACT_SHARING)return `<p>To reach ${esc(n)}, use the game or group chat.</p>`;
   if(c.mode==='off')return `<p>${esc(n)} doesn't share contact details. Use the group or game chat instead.</p>`;
   if(!canContact(n))return `<p>You can only ask the host of a group or game you're in for their details. To reach ${esc(n)}, use the game or group chat.</p>`;
   if(ctReq[n]==='yes'){const tel=c.phone.replace(/\s/g,''),intl='61'+tel.slice(1);
@@ -7847,8 +7851,8 @@ function contactBlock(n){const c=ctOf(n);
   if(pend>=CT_MAX_PENDING)return `<p>You have ${pend} requests waiting. You can send another once one is answered or cancelled.</p>`;
   return `<p>${esc(n)} shares ${c.ch.map(x=>CH_LABEL[x]).join(' and ')} on request. Nothing is shared unless they accept.</p><button class="btn btn-primary btn-block" data-ctask="${esc(n)}">Request contact details</button>`;}
 function ctFoot(n){return n&&n!=='You'?`<div class="ctfoot"><button type="button" class="link" data-ctblock="${esc(n)}">${blocked.has(n)?'Unblock':'Block'} ${esc(n)}</button><button type="button" class="link" data-ctreport="${esc(n)}">Report</button></div>`:'';}
-function contactIcon(n){return contactMode(n)!=='off'&&canContact(n)?`<button class="orgct" data-contact="${esc(n)}" aria-label="Contact ${esc(n)}">${PHONE_I}</button>`:'';}
-function openContact(n){ctOpener=document.activeElement;document.getElementById('ctTitle').textContent='Contact details';document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);document.getElementById('ctBg').classList.remove('hidden');document.getElementById('ctPop').classList.remove('hidden');document.getElementById('ctClose').focus({preventScroll:true});}
+function contactIcon(n){return CONTACT_SHARING&&contactMode(n)!=='off'&&canContact(n)?`<button class="orgct" data-contact="${esc(n)}" aria-label="Contact ${esc(n)}">${PHONE_I}</button>`:'';}
+function openContact(n){ctOpener=document.activeElement;document.getElementById('ctTitle').textContent=CONTACT_SHARING?'Contact details':'Player';document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);document.getElementById('ctBg').classList.remove('hidden');document.getElementById('ctPop').classList.remove('hidden');document.getElementById('ctClose').focus({preventScroll:true});}
 function closeContact(){document.getElementById('ctBg').classList.add('hidden');document.getElementById('ctPop').classList.add('hidden');if(ctOpener&&ctOpener.focus)ctOpener.focus();}
 function ctHead(n){const lv=LEVEL[n];const lvl=lv==null?'':lvlName(lv);return `<div class="cthead"><span class="avatar">${ini(n)}${face(n)}</span><span><b>${esc(n)}</b>${lvl?`<small>${lvl}</small>`:''}</span></div>`;}
 function refreshContact(n){if(!document.getElementById('ctPop').classList.contains('hidden')){document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);}const hb=document.getElementById('hostContact');if(hb)hb.innerHTML=contactBlock(n);}
@@ -10376,7 +10380,7 @@ const VIEWS={
     const fl=[...following],fr=FOLLOWERS;
     const body=pane==='following'
       ?(fl.length?`<div class="list">${fl.map(n=>row(n,followBtn(n))).join('')}</div>`:emptyState(EI.users,'Not following anyone yet','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>'))
-      :`<p class="hint" style="margin-top:0">People who follow you see the games you host first. They never see your number unless you share it.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
+      :`<p class="hint" style="margin-top:0">People who follow you see the games you host first.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
     return {title:'Following and followers',html:`<div class="ttabs" role="tablist" aria-label="Show"><button role="tab" data-fpane="following" aria-selected="${pane==='following'}">Following ${fl.length}</button><button role="tab" data-fpane="followers" aria-selected="${pane==='followers'}">Followers ${fr.length}</button></div><div id="fBody">${body}</div>`,
       after(){document.querySelectorAll('[data-fpane]').forEach(b=>b.onclick=()=>{stack[stack.length-1].pane=b.dataset.fpane;route();});}};},
   contactset(){const r=(v,b,t)=>`<label class="radio"><input type="radio" name="myct" value="${v}"${myContact===v?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
@@ -11439,7 +11443,7 @@ const VIEWS={
       </div>
       ${h.hosted!=null?`<div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
       <div class="drule" style="margin:16px 0"></div>`:''}
-      ${contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
+      ${CONTACT_SHARING&&contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
       
       <h2 class="sec">Upcoming games</h2>
       ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This host has nothing scheduled. Follow them to hear when they post.')}
