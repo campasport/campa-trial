@@ -4,6 +4,19 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b280 · 28 Dec 2026
+
+- The website no longer asks to turn on notifications, because it can't send any while Campa is closed: sign-up is one step shorter, game pages have no Get game alerts bar and Settings has no Game alerts switch. Email me game alerts stays, on to start with (Joseph, 28 Dec 2026, Board 1 option A).
+
+## trial-b279 · 27 Dec 2026
+
+- Contact sharing is switched off until it's real: the Settings row is gone, and tapping a player shows their name and level, "To reach them, use the game or group chat", Block and Report, with no Request contact details and no sample phone number. The code is kept for the real build (Joseph, 27 Dec 2026).
+
+## trial-b278 · 27 Dec 2026
+
+- Settings: the three switches that did nothing are gone (Only tell me about my games, Sync my games to my phone calendar, Game reminders). One grey line in their place says you only hear about games you've joined or are waiting on, and that Calendar adds games to your phone's calendar (Joseph, 27 Dec 2026, option A).
+- Calendar: the bottom row says "Add my games to my phone calendar. A copy. Add again if a game changes." instead of saying it updates automatically (Joseph, 27 Dec 2026, option A).
+
 ## trial-b277 · 27 Dec 2026
 
 - Alerts: swiping an alert no longer shows the Unread and Delete buttons through its text, the buttons sit flush with the panel's rounded edge, and a swipe straight after opening Alerts works instead of landing on the loading outline. A deleted alert keeps its game photo in Trash.

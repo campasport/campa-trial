@@ -5257,7 +5257,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     </div>
     <div id="calGrid"></div>
     <div id="calList"></div>
-    <button class="feed calsync" data-view="calfeed"><span class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m8.5 15.5 2.5 2.5 4.5-5"/></svg></span><span style="flex:1"><b>Sync my games to my phone calendar</b><span>Updates automatically when games change</span></span></button>
+    <button class="feed calsync" data-view="calfeed"><span class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m8.5 15.5 2.5 2.5 4.5-5"/></svg></span><span style="flex:1"><b>Add my games to my phone calendar</b><span>A copy. Add again if a game changes.</span></span></button>
   </section>
 
   <!-- SETTINGS -->
@@ -5272,10 +5272,9 @@ window.SPLASH_PHOTO='img/splash.webp';
       <div class="toggle" id="setAlertRow"></div>
       <!-- Email me game alerts (Joseph Spanti, 27 Dec 2026, option A): one switch, on to start with. Covers a spot opening for you, a game you're in being cancelled, and the reminder 2 hours before. Hidden on the live site until the campa-emails function sends them. -->
       <div class="toggle" id="setEmailRow"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email me game alerts<small>A spot opens for you, your game is cancelled, and your reminder 2 hours before</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Email me game alerts" id="setEmailSw"></button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg><span>Only tell me about my games<small>Quiet by default. Nothing from games you haven't joined.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Quiet by default"></button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Sync my games to my phone calendar<small>Games you join appear in Apple or Google Calendar, and update if they change</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Add my games to my phone calendar"></button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Game reminders<small>One reminder, 2 hours before</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game reminders"></button></div>
     </div>
+    <!-- Only switches that do something (Joseph Spanti, 27 Dec 2026, option A): Only tell me about my games, Sync my games to my phone calendar and Game reminders moved but saved nothing, so they are gone. The reminder is part of Email me game alerts. -->
+    <p class="hint" style="margin:-4px 20px 20px">You only hear about games you've joined or are waiting on. Add games to your phone's calendar from Calendar.</p>
     <div class="set-group">
       <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
       <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
@@ -7813,6 +7812,9 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
 const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491 570 159','0491 570 110','0491 570 313','0491 570 737'];
 const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
+/* Contact sharing is off in TRIAL until it is real (Joseph Spanti, 27 Dec 2026): it saved nothing, showed a sample phone number and pretended the host accepted. The code stays for the real build (BACKLOG 368): set this to true once phone numbers, choices and requests are saved in Supabase. */
+const CONTACT_SHARING=false;
+if(!CONTACT_SHARING){const sr=document.querySelector('[data-view="contactset"]');if(sr)sr.remove();document.querySelectorAll('#nList [data-ctreply]').forEach(b=>{const r=b.closest('.row');if(r)r.remove();});}
 const ctReq={};let myContact='request',ctOpener=null;
 const myCh={phone:true,wa:true,ig:false},MY_IG='joe.s';const sharedWith=['Sam'],blocked=new Set(me.blocked);const CT_MAX_PENDING=3;
 const PHONE_I='<svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>';
@@ -7834,7 +7836,8 @@ function canContact(n){if(!n||n==='You'||blocked.has(n))return false;
 function contactMode(n){return ctOf(n).mode;}
 const CH_LABEL={phone:'Phone',wa:'WhatsApp',ig:'Instagram'};
 function contactBlock(n){const c=ctOf(n);
-  if(blocked.has(n))return `<p>You've blocked ${esc(n)}. Unblock them in Settings, Contact sharing.</p>`;
+  if(blocked.has(n))return `<p>You've blocked ${esc(n)}. Unblock them in Settings, ${CONTACT_SHARING?'Contact sharing':'Privacy and blocking'}.</p>`;
+  if(!CONTACT_SHARING)return `<p>To reach ${esc(n)}, use the game or group chat.</p>`;
   if(c.mode==='off')return `<p>${esc(n)} doesn't share contact details. Use the group or game chat instead.</p>`;
   if(!canContact(n))return `<p>You can only ask the host of a group or game you're in for their details. To reach ${esc(n)}, use the game or group chat.</p>`;
   if(ctReq[n]==='yes'){const tel=c.phone.replace(/\s/g,''),intl='61'+tel.slice(1);
@@ -7848,8 +7851,8 @@ function contactBlock(n){const c=ctOf(n);
   if(pend>=CT_MAX_PENDING)return `<p>You have ${pend} requests waiting. You can send another once one is answered or cancelled.</p>`;
   return `<p>${esc(n)} shares ${c.ch.map(x=>CH_LABEL[x]).join(' and ')} on request. Nothing is shared unless they accept.</p><button class="btn btn-primary btn-block" data-ctask="${esc(n)}">Request contact details</button>`;}
 function ctFoot(n){return n&&n!=='You'?`<div class="ctfoot"><button type="button" class="link" data-ctblock="${esc(n)}">${blocked.has(n)?'Unblock':'Block'} ${esc(n)}</button><button type="button" class="link" data-ctreport="${esc(n)}">Report</button></div>`:'';}
-function contactIcon(n){return contactMode(n)!=='off'&&canContact(n)?`<button class="orgct" data-contact="${esc(n)}" aria-label="Contact ${esc(n)}">${PHONE_I}</button>`:'';}
-function openContact(n){ctOpener=document.activeElement;document.getElementById('ctTitle').textContent='Contact details';document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);document.getElementById('ctBg').classList.remove('hidden');document.getElementById('ctPop').classList.remove('hidden');document.getElementById('ctClose').focus({preventScroll:true});}
+function contactIcon(n){return CONTACT_SHARING&&contactMode(n)!=='off'&&canContact(n)?`<button class="orgct" data-contact="${esc(n)}" aria-label="Contact ${esc(n)}">${PHONE_I}</button>`:'';}
+function openContact(n){ctOpener=document.activeElement;document.getElementById('ctTitle').textContent=CONTACT_SHARING?'Contact details':'Player';document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);document.getElementById('ctBg').classList.remove('hidden');document.getElementById('ctPop').classList.remove('hidden');document.getElementById('ctClose').focus({preventScroll:true});}
 function closeContact(){document.getElementById('ctBg').classList.add('hidden');document.getElementById('ctPop').classList.add('hidden');if(ctOpener&&ctOpener.focus)ctOpener.focus();}
 function ctHead(n){const lv=LEVEL[n];const lvl=lv==null?'':lvlName(lv);return `<div class="cthead"><span class="avatar">${ini(n)}${face(n)}</span><span><b>${esc(n)}</b>${lvl?`<small>${lvl}</small>`:''}</span></div>`;}
 function refreshContact(n){if(!document.getElementById('ctPop').classList.contains('hidden')){document.getElementById('ctBody').innerHTML=ctHead(n)+`<div id="ctInner">${contactBlock(n)}</div>`+ctFoot(n);}const hb=document.getElementById('hostContact');if(hb)hb.innerHTML=contactBlock(n);}
@@ -8476,7 +8479,7 @@ function seatsHTML(g,ranked){
 function syncAlertBar(g){
   const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
   let b=document.getElementById('alertBar');
-  const show=!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
+  const show=WEB_ALERTS&&!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
   if(!show){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
     b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
@@ -9056,6 +9059,11 @@ let calAsked=false,calChoice=null;
 /* Alerts. Web push on iPhone only works once the app is saved to the Home Screen, so the ask explains that step.
    Anyone who says no still gets urgent changes (spot opens, time, venue, cancelled) by email. */
 let notifOn=false;
+/* Board 1, option A (Joseph Spanti, 28 Dec 2026): the website doesn't ask to turn on notifications,
+   because it can't send any while Campa is closed. Website players get Email me game alerts; the
+   App Store and Google Play apps ask with the phone's own question. Set to true only once the
+   website really sends them. */
+const WEB_ALERTS=false;
 /* The three lines people scan after the preview. Short on purpose: every line that
    earns no new information pushes the button further down the screen. */
 /* The notification deck: positions rotate so the front card leaves and the one behind
@@ -10377,7 +10385,7 @@ const VIEWS={
     const fl=[...following],fr=FOLLOWERS;
     const body=pane==='following'
       ?(fl.length?`<div class="list">${fl.map(n=>row(n,followBtn(n))).join('')}</div>`:emptyState(EI.users,'Not following anyone yet','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>'))
-      :`<p class="hint" style="margin-top:0">People who follow you see the games you host first. They never see your number unless you share it.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
+      :`<p class="hint" style="margin-top:0">People who follow you see the games you host first.</p><div class="list">${fr.map(n=>row(n,HOSTS[n]?followBtn(n):'')).join('')}</div>`;
     return {title:'Following and followers',html:`<div class="ttabs" role="tablist" aria-label="Show"><button role="tab" data-fpane="following" aria-selected="${pane==='following'}">Following ${fl.length}</button><button role="tab" data-fpane="followers" aria-selected="${pane==='followers'}">Followers ${fr.length}</button></div><div id="fBody">${body}</div>`,
       after(){document.querySelectorAll('[data-fpane]').forEach(b=>b.onclick=()=>{stack[stack.length-1].pane=b.dataset.fpane;route();});}};},
   contactset(){const r=(v,b,t)=>`<label class="radio"><input type="radio" name="myct" value="${v}"${myContact===v?' checked':''}><span><b>${b}</b><small>${t}</small></span></label>`;
@@ -11440,7 +11448,7 @@ const VIEWS={
       </div>
       ${h.hosted!=null?`<div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
       <div class="drule" style="margin:16px 0"></div>`:''}
-      ${contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
+      ${CONTACT_SHARING&&contactMode(n)!=='off'?`<div class="ctbox"><h2 class="cth" style="margin:0 0 4px">Contact</h2><div id="hostContact">${contactBlock(n)}</div></div>`:''}${h.bio?`<p class="pq" style="margin:16px 0 12px">${esc(h.bio)}</p>`:''}
       
       <h2 class="sec">Upcoming games</h2>
       ${gs.map(ecard).join('')||emptyState(EI.cal,'No games right now','This host has nothing scheduled. Follow them to hear when they post.')}
@@ -14054,7 +14062,7 @@ let ob=obBlank();
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
    players' link makes players; the host gets a link with ?host on the end. */
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
-function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */return (window.CampaAuth&&CampaAuth.live)?s:s.filter(k=>k!=='pw');}
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=WEB_ALERTS?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as
@@ -14562,7 +14570,8 @@ function obNext(){obSave();const steps=obSteps();const key=steps[ob.step];
     if(key==='email'){if(ob.returning&&!ob.useCode)obAuthPassword();else obAuthSend();return;}
     if(key==='pw'){obAuthSetPw();return;}
     if(key==='code'){obAuthVerify();return;}
-    if(key==='notify'&&!ob._saved){obAuthSave();return;}}
+    /* The profile is saved on leaving the last step before "You're in", whichever step that is. */
+    if(steps[ob.step+1]==='done'&&!ob._saved){obAuthSave();return;}}
   if(key==='code'&&ob.returning){closeOnboarding();stack=[];goTab('home');openLinkedGame();
     setTimeout(()=>toast(`Welcome back, ${me.name.split(' ')[0]}.`),300);return;}
   if(key==='group'&&ob.grp){const sp=(document.getElementById('obGrpSport')||{}).value||'tennis';if(!groups.find(x=>x.name===ob.grp)){groups.push({name:ob.grp,sport:sp,members:1,next:'No games yet',member:true,role:'Organiser',privacy:ob.priv||'Private',about:'New group.',organiser:'You',rules:[]});try{renderGroups();}catch(e){}}}
@@ -14831,6 +14840,7 @@ const ONE_OPEN={tennis:6,padel:3,pickleball:4,badminton:1},ONE_DEMO={tennis:[902
 const oneOpenText=k=>{const n=ONE_OPEN[k]||0;return n?`${n} player${n===1?'':'s'} nearby ${n===1?'is':'are'} open to ${label(k).toLowerCase()} 1 on 1 games at your level. They get an alert when you post.`:'No one nearby has switched this sport on yet. Your game still shows in the list and on the map.';};
 me.oneOn=me.oneOn||{};
 function alertSummary(){const el=document.getElementById('setAlertRow');if(!el)return;
+  if(!WEB_ALERTS){el.remove();return;}
   el.innerHTML=notifOn
     ? `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>On. A spot opening, a game changing, one reminder.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game alerts" id="setAlertOff"></button>`
     : `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>Off. You won\'t hear when a spot opens.</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Game alerts" id="setAlertOn"></button>`;
@@ -14900,9 +14910,9 @@ VIEWS.hosting=function(){const hs=hostedGames(),att=hostAttention(),grps=groups.
         ['Pickleball Social','Pickleball Beginners'].forEach(n=>{const g=groups.find(x=>x.name===n);if(g)g.community='demo-mine';});}
       commPromptOff=true;openComm.add('demo-mine');goTab('groups');document.querySelector('[data-pane="g-mine"]')?.click();renderGroups();
       setTimeout(()=>document.querySelector('.comm[data-comm="demo-mine"]')?.scrollIntoView({block:'start'}),300);},
-    alerts:openAlertAsk,
+    alerts:()=>{if(WEB_ALERTS)openAlertAsk();},
     /* Links that open the walkthrough straight away, as a player or as a host (Joseph Spanti, 24 Dec 2026). */
-    tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{openOnboarding();ob.step=obSteps().indexOf('notify');obRender();}};
+    tour:()=>setTimeout(tourStart,600),'tour-host':()=>{window.__campaIsHost=true;setTimeout(tourStart,600);},'alerts-onb':()=>{const i=obSteps().indexOf('notify');if(i<0)return;openOnboarding();ob.step=i;obRender();}};
   if(window.__campaNoConnect)return; /* Sign-in couldn't load: nothing starts behind Campa can't connect (27 Dec 2026). */
   /* The live app always starts with sign-in: ?screen= shortcuts and ?noonb only work in the demo (Joseph, 27 Dec 2026). */
   if((window.CampaAuth&&CampaAuth.live)){window.__campaBootP=campaBoot().catch(()=>{});return;}
