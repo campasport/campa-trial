@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b283 · 28 Dec 2026
+
+- The trial is Sundays only: the Wednesday 13 Jan live game is hidden from everyone (not deleted), because James said Wednesdays are trying another app. Sunday 10 Jan is the one live game showing, with Cameron hosting both Sundays.
+
 ## trial-b282 · 28 Dec 2026
 
 - The forecast on outdoor game pages is real now: MET Norway's forecast for the venue and the game's start time, in place of sample weather by day of the week. It shows from about 9 days before a game, with rain in millimetres, an hour-by-hour strip in the last 2 or 3 days, and the credit in the sheet. Free for commercial use; Open-Meteo's paid plan once Campa makes money (Joseph, 28 Dec 2026, option C).
