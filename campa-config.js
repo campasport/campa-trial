@@ -3,7 +3,7 @@
 // Both values are PUBLIC by design and safe in the app. Row level security and the
 // rule functions protect the data, not this key.
 //
-// Publishable key added 12 Dec 2026 for the live trial at app.campasport.com.au.
+// Publishable key added 12 Dec 2026 for the live trial at app.playcampa.com.
 // Supabase, campa-trial, Project Settings, API Keys, "Publishable key" (starts sb_publishable_).
 // Never paste the secret key (sb_secret_) or the service role key here.
 //
@@ -13,7 +13,7 @@ window.CAMPA_CONFIG = {
   supabaseUrl: "https://pjpkhjuymcrnnnbaekot.supabase.co",
   supabasePublishableKey: "sb_publishable_5BzYJBNTqvcZkTGgl_JmCA_U6_-yOss",
   // Google Maps key (added 12 Dec 2026). Public by design: restrict it in Google Cloud to the
-  // website app.campasport.com.au/* and to the Maps Static API only. Leave empty to use the
+  // website app.playcampa.com/* and to the Maps Static API only. Leave empty to use the
   // built-in OpenStreetMap tile instead.
   googleMapsKey: "AIzaSyCbXKYC1iNwZtypSk56WDVLjzasEvfNPI0",
   // TRIAL Sunday game in the database (sql 20261213090000_sunday_game.sql).
