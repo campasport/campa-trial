@@ -3524,7 +3524,7 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
 @media (max-width:374px){.plr,.hmp{gap:6px;padding-right:8px;font-size:13px}.plr:has(.grip){gap:6px;padding-right:6px}.plr .avatar,.hmp .hmav.avatar{width:28px;height:28px;font-size:9px}.courtgrid{column-gap:16px;padding:14px 8px}}
 .teams .court{background:none;border-radius:0;padding:0}
 .teams{overflow:visible}
-/* Several hosts read along one line: "Hosted by James Deacon and you" (Joseph Spanti, 21 Dec 2026). */
+/* Several hosts read along one line: "Hosted by James D. and you" (Joseph Spanti, 21 Dec 2026). */
 #detail .orgline .orgname.hostname{display:inline;min-height:0}
 .hmaibar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;padding:0 14px;border:1px solid var(--green-200);background:var(--green-50);border-radius:var(--radius-full);font:inherit;font-size:var(--text-sm);font-weight:600;color:var(--text-brand);cursor:pointer;text-align:left}
 .hmaibar span{flex:1}.hmaibar[aria-expanded="true"] .i.sm:last-child{transform:rotate(180deg)}
@@ -6968,7 +6968,8 @@ const FACES=['Sam','Jo','Priya','Tom','Alex','Mia','Kai','Lou','Ben','Ava','Zoe'
 const ME_PHOTO='';
 /* Venues and clubs show their logo, not a face (Joseph, 5 Dec 2026). */
 /* Trial: real hosts whose photo file is not just their first name. */
-const FACE_SRC={'Nicole M':'img/av/nicole.webp','Cameron':'img/av/cameron.webp','James Deacon':'img/av/james.webp','Shan':'img/av/shan.webp'};
+/* James shows as James D., first name and last initial like everyone else (Joseph Spanti, 29 Dec 2026). */
+const FACE_SRC={'Nicole M':'img/av/nicole.webp','Cameron':'img/av/cameron.webp','James D.':'img/av/james.webp','Shan':'img/av/shan.webp'};
 const face=n=>FACE_SRC[n]?`<img class="face" src="${FACE_SRC[n]}" alt="" loading="lazy" onerror="this.remove()">`:(typeof HOSTS!=='undefined'&&HOSTS[n]&&HOSTS[n].logo)?`<img class="face logo" src="${HOSTS[n].logo}" alt="" onerror="this.remove()">`:(n==='You'||n===me.name)?'':FACES.includes(n)?`<img class="face" src="img/av/${n.toLowerCase()}.webp" alt="" loading="lazy" onerror="this.remove()">`:'';
 const myIni=()=>{const w=String(me.name||'').trim().split(/\s+/).filter(Boolean);return w.length>1?(w[0][0]+w[w.length-1][0]).toUpperCase():(w[0]||'JS').slice(0,2).toUpperCase();};
 const ini=n=>esc(n==='You'||n===me.name?myIni():(typeof HOSTS!=='undefined'&&HOSTS[n]&&HOSTS[n].venue)?String(n).split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():String(n).slice(0,2).toUpperCase());
@@ -7345,7 +7346,7 @@ const TRIAL_GAME=8;
   const TG='Social Tennis Gold Coast', T={sport:'tennis',group:TG,maybe:[],wait:[],mine:null};
   games.length=0;
   games.push(
-    {...T,id:TRIAL_GAME,week:3,img:'t-sunday',poster:'Cameron',hosts:[{n:'James Deacon',st:'yes'}],/* Cameron hosts Sundays too, James co-hosts (24 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
+    {...T,id:TRIAL_GAME,week:3,img:'t-sunday',poster:'Cameron',hosts:[{n:'James D.',st:'yes'}],/* Cameron hosts Sundays too, James co-hosts (24 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
@@ -7358,7 +7359,7 @@ const TRIAL_GAME=8;
     {...T,id:3002,week:4,test:true,_payee:'Cameron',poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
-    {...T,id:9,week:4,img:'t-sunday-17',/* its own photo, so the two Sundays tell apart: the group's night photo on the blue courts that Joseph sent (Joseph Spanti, 29 Dec 2026, replaces photo A) */poster:'Cameron',hosts:[{n:'James Deacon',st:'yes'}],/* Cameron hosts Sundays too, James co-hosts (24 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
+    {...T,id:9,week:4,img:'t-sunday-17',/* its own photo, so the two Sundays tell apart: the group's night photo on the blue courts that Joseph sent (Joseph Spanti, 29 Dec 2026, replaces photo A) */poster:'Cameron',hosts:[{n:'James D.',st:'yes'}],/* Cameron hosts Sundays too, James co-hosts (24 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
@@ -7397,10 +7398,10 @@ const TRIAL_GAME=8;
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
-    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
+    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James D.';g.members=622;g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast. The trial runs on Sundays at Burleigh: Sunday 10 and Sunday 17 January are open to join now.';
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
-  chats['grp-'+TG]={title:TG,msgs:[{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
+  chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
     ['in','wait','maybe','noreply','out'].forEach(k=>{if(Array.isArray(g[k]))g[k]=g[k].filter(n=>n!=='You');});
     g.mine=null; delete g.attended; delete g.saved;
@@ -7430,7 +7431,7 @@ const HOSTS={
   'Bounce Padel Club':{venue:true,logo:'img/brand/bounce-logo.webp',cover:'img/brand/bounce-court.webp',area:'Robina',since:'2024',hosted:210,regulars:140,fill:93,bio:'Four covered padel courts in Robina. We run social mixers, beginner clinics and a Sunday cup. A placeholder venue for this prototype, not a real business.'},
   /* The trial's real hosts (Joseph Spanti, 13 Dec 2026). No made-up stats or bios: those fill
      in from real games once they run. Contact details stay off; players use the chat. */
-  'James Deacon':{area:'Gold Coast',role:'Organiser',cover:'img/ev/st-james-group.jpg'},/* the group's night out, Joseph's photo (22 Dec 2026) */
+  'James D.':{area:'Gold Coast',role:'Organiser',cover:'img/ev/st-james-group.jpg'},/* the group's night out, Joseph's photo (22 Dec 2026) */
   'Nicole M':{area:'Gold Coast',role:'Host'},
   'Shan':{area:'Gold Coast',role:'Host',cover:'img/ev/st-shan-clay.jpg'},/* Joseph's pick, a player on clay (24 Dec 2026) */
   'Cameron':{area:'Gold Coast',role:'Host',cover:'img/ev/st-cameron-court.jpg'}/* Joseph's pick, a wall court (22 Dec 2026) */
@@ -7867,7 +7868,7 @@ function closeFilt(){document.getElementById('filtBg').classList.add('hidden');d
    5. Max 3 pending requests at once, and a declined request can't be re-sent for 30 days.
    6. No bulk export, including for hosts. Numbers are fictional (ACMA reserved range). */
 const CT_NUMS=['0491 570 006','0491 570 156','0491 570 157','0491 570 158','0491 570 159','0491 570 110','0491 570 313','0491 570 737'];
-const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James Deacon':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
+const CONTACT={Sam:{mode:'request',phone:'0491 570 156',ch:['phone','wa'],ig:'sam.serves'},Alex:{mode:'request',phone:'0491 570 157',ch:['phone','wa']},Ben:{mode:'request',phone:'0491 570 158',ch:['wa']},Tom:{mode:'request',phone:'0491 570 159',ch:['phone','wa','ig'],ig:'tom.plays'},Mia:{mode:'off'},Kai:{mode:'request',phone:'0491 570 110',ch:['phone','wa']},Priya:{mode:'request',phone:'0491 570 313',ch:['wa','ig'],ig:'priya.rallies'},'James D.':{mode:'off'},'Nicole M':{mode:'off'},Shan:{mode:'off'},Cameron:{mode:'off'}};
 function ctOf(n){if(CONTACT[n])return CONTACT[n];let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CONTACT[n]={mode:'request',phone:CT_NUMS[h%CT_NUMS.length],ch:['phone','wa']};}
 /* Contact sharing is off in TRIAL until it is real (Joseph Spanti, 27 Dec 2026): it saved nothing, showed a sample phone number and pretended the host accepted. The code stays for the real build (BACKLOG 368): set this to true once phone numbers, choices and requests are saved in Supabase. */
 const CONTACT_SHARING=false;
@@ -7944,7 +7945,7 @@ function playedWithYou(n){return games.some(x=>x.in.includes('You')&&x.in.includ
 function rankPeople(names,lead=[]){const order=[...names];const rank=n=>lead.includes(n)?0:n==='You'?1:(following.has(n)||playedWithYou(n))?2:3;
   return order.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n)||(rank(a.n)===3?b.i-a.i:a.i-b.i)).map(x=>x.n);}
 /* The host is always in Who's playing, first, even when they run the game without playing (Joseph Spanti, 20 Dec 2026).
-   A host who joined shows under the name they have in the list ("James Deacon" is "James D." there), so nobody appears twice. */
+   A host who joined shows under the name they have in the list (a full name such as "James Deacon" is "James D." there), so nobody appears twice. */
 function orgNames(g,lead){const grp=(groups.find(x=>x.name===g.group)||{}).organiser;
   const all=[g.poster||grp,...(g.hosts||[]).filter(h=>h.st==='yes').map(h=>h.n),...lead.filter(n=>n!==grp||g.in.includes(n))].filter(Boolean);
   const short=n=>{const w=String(n).replace(/\./g,'').trim().split(/\s+/);return w.length>1?(w[0]+' '+w[w.length-1][0]).toLowerCase():null;};
