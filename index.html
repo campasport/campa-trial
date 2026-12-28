@@ -1823,7 +1823,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .ecard.is-test,.ecard.is-test.mine,#calList .calcard.is-test,#calList .calcard.is-test.mine{background:#FFFBEB;box-shadow:inset 0 0 0 1px #FDE68A}
 .ecard.is-test .banner .price.mark{background:#FEF3C7;color:#5A3A00}
 #tab-notifications .list .tour-eg-note .nacts .btn{display:inline-flex!important}
-.tour-eg-note .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
+.tour-eg-note .tegtag,.dtitle .tegtag,.tour-eg-ppl .tegtag,.tour-eg-cal .tegtag,#rsvpBar .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 .tourring.pulse{border-color:var(--green-300)}
 .tourring.pulse::after{content:'';position:absolute;inset:-3px;border:3px solid var(--green-300);border-radius:inherit;animation:tourPulse 1.4s ease-out infinite;pointer-events:none}
 @keyframes tourPulse{0%{opacity:1;transform:scale(1)}70%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
@@ -6981,7 +6981,9 @@ function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includ
    Sundays show, 10 and 17 Jan (James: "Cameron will host both Sundays 10th and 17th"), and the preview nights aren't
    loaded at all (see OFF in trialFreshPlayer). Nothing is deleted: take an id out of LATER to show it again. */
 const LATER=new Set([2003,2006]);
-const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
+/* True while the walkthrough shows the test game as an example game (see tourMockOn). */
+let tourMock=false;
+const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&(!testOk()||tourMock));   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* The test game shows only to the main host of a live game (Cameron), the Campa admin and the demo address, never
    to co-hosts or players (Joseph Spanti, 29 Dec 2026; was every host of a live game). */
 const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||!!window.campaAdmin||games.some(x=>x.liveMain);
@@ -8546,7 +8548,7 @@ function renderDetail(){setTimeout(fixHeads,0);
   /* Test games: one strip joined to the bottom of the top bar, so it stays in sight all the way down
      (Joseph Spanti, 21 Dec 2026), like MAIN's venue offer strip. */
   {const hd=document.querySelector('#screen-game .detail-head');hd.querySelectorAll('.testbar').forEach(x=>x.remove());
-   if(g.test)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Test only</b><small>Sample players. Nothing here is real or saved.</small></span></div>');
+   if(g.test&&!tourMock)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><b>Test only</b><small>Sample players. Nothing here is real or saved.</small></span></div>');
    /* Preview games: the same strip, so it's clear all the way down that this night can't be joined (Joseph Spanti, 22 Dec 2026). */
    else if(g.preview)hd.insertAdjacentHTML('beforeend','<div class="testbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span><b>Preview only</b><small>Shows how this game could run on Campa. It can\'t be joined yet.</small></span></div>');}
   const pct=Math.min(100,g.in.length/g.cap*100);
@@ -8558,7 +8560,7 @@ function renderDetail(){setTimeout(fixHeads,0);
       const o=g.poster||'You',H=HOSTS[o];
       return `<div class="o1top"><div class="o1head${H?' tappable':''}"${H?` data-view="host" data-host="${esc(o)}"`:''}><span class="avatar o1ph">${ini(o)}${face(o)}</span><span class="o1tx"><span class="o1nm">${o==='You'?'You':esc(o)}</span>${H&&H.area?`<span class="o1mt">${esc(H.area)}</span>`:''}${H?`<button type="button" class="o1lk" data-view="host" data-host="${esc(o)}">See profile</button>`:''}</span></div><span class="o1wx">${wxTag(g)}</span></div>`;})()
     :`<div class="dbanner hero-bleed ${bcls}">${ico(g.sport)}${picCar(g)}<span class="btags">${wxTag(g)}</span></div>`}
-    <h1 class="dtitle">${esc(g.title)}</h1>
+    <h1 class="dtitle">${esc(g.title)}${g.test&&tourMock?' <em class="tegtag">Example</em>':''}</h1>
     <p class="dsum">${[label(g.sport),vibeName(vibeOf(g)),bandText(g),g.format?esc(g.format):'',g.cancelled?'':`<b class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</b>`].filter(Boolean).map(x=>`<span class="dsi">${x}</span>`).join('')}</p>
     ${g.one?'':(()=>{/* A TEST game's host who is signed in reads "Hosted by you" with their own photo, not their name twice (Joseph Spanti, 24 Dec 2026). */
       const meFirst=String(window.__campaSignedIn&&me.name||'').split(' ')[0].toLowerCase(),isMe=g.test&&g.poster&&meFirst&&String(g.poster).split(' ')[0].toLowerCase()===meFirst;
@@ -10373,7 +10375,7 @@ function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard${g
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
 const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
 /* Hosting and playing is one tag with one tick, as on the game cards (Joseph, 18 Dec 2026). */
-const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(g.test&&h&&!g.cancelled)return '<span class="tag host">'+TICK+'Test</span>';   /* the test game says Test, not Hosting (29 Dec 2026) */
+const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(g.test&&h&&!g.cancelled&&!tourMock)return '<span class="tag host">'+TICK+'Test</span>';   /* the test game says Test, not Hosting (29 Dec 2026) */
   if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
    number a host actually wants afterwards is who turned up. */
@@ -14993,10 +14995,12 @@ function tourTree(rows){const ICO={community:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2
     for(let a=1;a<d;a++)if(cont[a])sp+=`<span style="position:absolute;left:${(a-1)*S+15}px;top:-${G}px;height:${R+G}px;border-left:1.5px solid ${L}"></span>`;
     if(d>0){const x=(d-1)*S+15;sp+=`<span style="position:absolute;left:${x}px;top:-${G}px;width:${S-6}px;height:${R/2+G}px;border-left:1.5px solid ${L};border-bottom:1.5px solid ${L};border-bottom-left-radius:10px"></span>`;
       if(!last)sp+=`<span style="position:absolute;left:${x}px;top:${R/2}px;height:${R/2}px;border-left:1.5px solid ${L}"></span>`;cont[d]=!last;}
-    return `<div style="position:relative;height:${R}px;margin-bottom:${G}px;padding-left:${d*S}px;display:flex;align-items:center;gap:10px">${sp}<span style="flex:none;width:30px;height:30px;border-radius:10px;background:${bg};${note?'border:1.5px dashed #9DBDB3;':''}box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.03em;color:${fg}">${lab}${note?' · '+note:''}</span><span style="font-size:14px;line-height:18px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</span></span></div>`;}).join('')+'</div>';}
+    return `<div style="position:relative;height:${R}px;margin-bottom:${G}px;padding-left:${d*S}px;display:flex;align-items:center;gap:10px">${sp}<span style="flex:none;width:30px;height:30px;border-radius:10px;background:${bg};${note==='optional'?'border:1.5px dashed #9DBDB3;':''}box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.03em;color:${fg}">${lab}${note?' · '+note:''}</span><span style="font-size:14px;line-height:18px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</span></span></div>`;}).join('')+'</div>';}
 const tourGroup=()=>((groups.find(g=>g.member)||groups[0]||{}).name||'your group');
 /* Two different nights, not the same weekly game twice (Joseph Spanti, 20 Dec 2026). */
-const tourGames=()=>[...new Set(games.filter(g=>g.group===tourGroup()&&!g.cancelled&&!g.preview).map(g=>g.title))].slice(0,2);
+const tourGames=()=>[...new Set(games.filter(g=>g.group===tourGroup()&&!g.cancelled&&!g.preview&&!g.test&&!isLater(g)).map(g=>g.title))].slice(0,2);
+/* The next two real games of the group, for the How games are hosted picture: never the test game or a hidden night (walkthrough check, Joseph Spanti, 29 Dec 2026). */
+const tourNext2=()=>games.filter(g=>g.group===tourGroup()&&!g.cancelled&&!g.preview&&!g.test&&!g.one&&!isPast(g)&&!isLater(g)).sort((a,b)=>hoursUntil(a)-hoursUntil(b)).slice(0,2);
 /* The pay pop-up in the walkthrough is the sample one, locked, so nothing in it can be tapped or paid. */
 const tourPaySheet=openPay;
 const tourPayGame=()=>games.find(x=>!isPast(x)&&!x.cancelled&&!x.preview&&!x.one&&!isHost(x)&&x.mine!=='in'&&payOf(x).mode!=='free'&&x.in.length<x.cap&&!isSched(x));
@@ -15042,7 +15046,7 @@ function tourGreenOn(){
 function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.querySelector('.tour-eg-note'))return;
   if([...document.querySelectorAll('#tab-notifications .row')].some(r=>r.offsetParent))return;
   /* A mix like MAIN's (Joseph Spanti, 21 Dec 2026): urgent, a confirmed spot with its buttons, a change, a new game and credit. */
-  const grp=esc(tourGroup()),gs=games.filter(x=>x.group===tourGroup()&&!x.preview&&!x.cancelled&&!x.one),g1=gs[0]||{},g2=gs[1]||g1,
+  const grp=esc(tourGroup()),gs=games.filter(x=>x.group===tourGroup()&&!x.preview&&!x.cancelled&&!x.one&&!x.test&&!isLater(x)),g1=gs[0]||{},g2=gs[1]||g1,
     t1=esc(g1.title||'Your game'),t2=esc(g2.title||'Your game'),org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',ini=esc(String(org).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
   const I=d=>`<div class="sicon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></div>`,EG=' <em class="tegtag">Example</em>',DOT='<span class="unreaddot" aria-hidden="true"></span>';
   const row=(cls,icon,t,b,w,extra='',dot=false)=>`<div role="group" class="row ${cls} tour-eg-note" data-ctx="${grp}" aria-label="Example alert">${icon}<div class="main"><b>${t}${EG}</b><span>${b}</span>${extra}</div><span class="ntime">${w}</span>${dot?DOT:''}</div>`;
@@ -15051,19 +15055,26 @@ function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.query
     row('nurgent',I('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'),'A spot opened up',`${t1}: someone dropped out. First to pay gets it.`,'2m','',true)+
     row('nrow',I('<path d="M20 6 9 17l-5-5"/>'),'Spot confirmed',`${t2}. See you on court.`,'1h',acts('View game',"Can't make it"))+
     row('',I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),'Game updated',`${t1}: courts moved to 3 and 4, enter by the side gate.`,'3h')+
-    row('',I('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),'New game',`${grp} added ${t2}.`,'1d')+
-    row('',I('<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>'),'Campa credit added','$12 is ready to use on your next game.','2d'));
+    row('',I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/>'),'Courts are out',`${t2}: your court is under Courts on the game page.`,'5h')+
+    row('',I('<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>'),'Campa credit added','$15 is ready to use on your next game.','2d'));
   /* An empty list is hidden, and a new player's always is, so count the examples as rows (21 Dec 2026). */
   sectionNotes();}
 /* Example chats for the Messages step, labelled Example and gone when the step ends (Joseph Spanti, 21 Dec 2026). */
 function tourMsgHTML(){const org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',EG='<em class="tegtag">Example</em>',
   row=(i,n,t,w,dot)=>`<div role="group" class="row msgrow${dot?' isnew':''}" style="cursor:default" aria-label="Example message"><div class="avatar">${i}</div><div class="main"><b>${n}${EG}</b><span>${t}</span></div><span class="ntime">${agoHTML(w)}</span>${dot?'<span class="unreaddot" role="img" aria-label="Unread"></span>':''}</div>`;
   return `<div class="list">${row(esc(ini(org)),esc(org),'Hi! Can you make it 15 minutes early on Sunday? We are setting up the courts together.','5m',true)}${row('OL','Olive N.','You: No worries, see you there','2h')}${row('RY','Ryan O.','Thanks, that is sorted now','1d')}</div>`;}
-function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
+function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}tourPplOff();tourCalOff();tourDropOff();if(tourHere){tourHere._here=new Set();tourHere=null;}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
 /* Host steps run on the host-only TEST game (Joseph Spanti, 24 Dec 2026; the Sunday one since 29 Dec 2026). Opens it when it isn't already showing,
    then keeps the step's part in view: a game page goes back to its top a moment after it opens, and parts arrive late. */
 const tourTestGame=()=>games.find(x=>x.test&&!x.cancelled)||null;
+/* Nothing called TEST or TRIAL shows in the walkthrough, because the real app won't have them (Joseph Spanti, 29 Dec 2026):
+   while it runs, the test game is an example game, Sunday Social Tennis marked Example, with no Test only strip,
+   and it is left out of Home, Calendar and the map. It is the test game again as soon as the walkthrough ends. */
+const TOUR_MOCK_TITLE='Sunday Social Tennis';
+function tourMockOn(){if(tourMock)return;tourMock=true;const g=tourTestGame();if(g&&g._realTitle==null){g._realTitle=g.title;g.title=TOUR_MOCK_TITLE;}try{renderHome();}catch(e){}}
+function tourMockOff(){if(!tourMock)return;tourMock=false;games.forEach(g=>{if(g._realTitle!=null){g.title=g._realTitle;delete g._realTitle;}});
+  try{renderHome();}catch(e){}try{if(tab==='calendar')renderCalendar();}catch(e){}if(current&&current.test&&stack.length){stack=[];goTab('home');}}
 function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=stack[stack.length-1];
   if(!(top&&top.type==='game'&&top.id===g.id&&current&&current.id===g.id)){stack=[];goTab('home');openGame(g.id);}
   const n=tourAt;let left=20,settled=false;const go=()=>{if(tourAt!==n||left--<=0)return;const el=want?[...document.querySelectorAll(want)].find(e=>e.getBoundingClientRect().width>0):null;
@@ -15081,6 +15092,54 @@ function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;tou
   setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#sharePop,#sheet,.sheet'))a.blur();},60);
   for(let ms=420;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===n)tourPlace();},ms);},350);}
 function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.getBoundingClientRect().width>0);if(!el)return undefined;return sel;}
+/* Walkthrough examples (walkthrough check, Joseph Spanti, 29 Dec 2026): each one is marked Example, made only for the step
+   that shows it and gone as soon as that step ends. Real games, people and payments are never changed. */
+/* People: three example players, one in each section, only while a new player's list is empty. */
+function tourPplOn(){const el=document.getElementById('pplList');if(!el||el.querySelector('.pplrow'))return;
+  const EG=' <em class="tegtag">Example</em>',
+    row=(n,sub,f)=>`<div class="row pplrow tour-eg-ppl" aria-label="Example person"><div class="pplmain"><div class="avatar">${ini(n)}</div><div class="main"><b>${n}</b><span>${sub}${EG}</span></div></div><span class="btn btn-outline btn-sm followbtn pplfol" aria-pressed="${f}">${followLabel(f)}</span><span class="lhkeb" aria-hidden="true">${LH_I.kebab}</span></div>`,
+    sec=(t,r)=>`<h2 class="sec pplsec">${t}</h2><div class="list">${r}</div>`;
+  el._h=null;el.inert=true;el.innerHTML=sec('Following',row('Olive N.','Plays Sundays',true))+sec('Your groups',row('Ryan O.','Plays Sundays',false))+sec('Recommended',row('Sam K.','Intermediate \u00b7 Mermaid Beach',false));}
+function tourPplOff(){const el=document.getElementById('pplList');if(!el||!el.querySelector('.tour-eg-ppl'))return;el.inert=false;el._h=null;renderPeople();}
+/* Calendar: example games on empty days of the week shown, with dots in the week strip, and your real game in green as
+   if you were playing. Returns the day to scroll to, so the examples and the real game fill the screen. */
+const TOUR_CAL_EG=[['Night Doubles','6:30pm','Mermaid Beach','s6'],['Social Tennis','6:00pm','Miami','s11'],['Morning Hit','8:00am','Burleigh Waters','s3'],['Arvo Hit','2:00pm','Palm Beach','s8']],
+  TOUR_WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function tourCalEg(real){const l=document.getElementById('calList');if(!l)return null;const EG='<em class="tegtag">Example</em>';
+  const card=(e,dt)=>`<div class="list calcard tour-eg-cal" aria-label="Example game"><div class="row gcs" style="cursor:default"><div class="gthumb lg"><img class="ph loaded" src="img/ev/sm/${e[3]}.jpg" alt=""><span class="shade"></span></div><div class="main"><b class="nmt">${TOUR_WD[(dt.getDay()+6)%7]} ${e[0]}</b><span>${DAYS[(dt.getDay()+6)%7]} ${e[1]} \u00b7 ${e[2]}</span><span class="gcs-sub">${EG}<span>12 spots left \u00b7 $15</span></span></div></div></div>`;
+  const at=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m,d);};
+  if(!l.querySelector('.tour-eg-cal')){
+    const o=real&&real.querySelector('[data-open]'),g=o&&games.find(y=>String(y.id)===o.dataset.open);
+    if(g&&!real.classList.contains('mine')){const t=document.createElement('template');t.innerHTML=`<div class="list calcard mine tour-eg-cal">${gameCardSmall({...g,mine:'in'})}</div>`;
+      const n=t.content.firstElementChild;n.inert=true;const sub=n.querySelector('.gcs-sub');if(sub)sub.insertAdjacentHTML('beforeend',EG);real.style.display='none';real.after(n);
+      const dd=document.querySelector(`#calGrid .wd[data-cd="${dayKey(gameDate(g))}"] i span`);if(dd)dd.className='dm';}
+    /* every other empty day, back from the end of the week, so the examples spread out */
+    const heads=[...l.querySelectorAll('.dayhead[data-dayk]')].filter(h=>{const n=h.nextElementSibling;return (!n||n.matches('.dayhead'))&&at(h.dataset.dayk)>=TODAY_D;}).reverse().filter((_,i)=>i%2===0).slice(0,3).reverse();
+    heads.forEach((h,i)=>{const dt=at(h.dataset.dayk),e=TOUR_CAL_EG[i];h.insertAdjacentHTML('afterend',card(e,dt));
+      const d=document.querySelector(`#calGrid .wd[data-cd="${h.dataset.dayk}"] i`);if(d&&!d.firstChild)d.innerHTML='<span class="do tour-eg-cal"></span>';});
+    if(real&&g)(l.querySelector('.calcard.mine.tour-eg-cal')||real).insertAdjacentHTML('afterend',card(TOUR_CAL_EG[3],gameDate(g)));
+    /* room to scroll the week's end up under the week strip */
+    const sy=document.querySelector('#tab-calendar .calsync');if(sy&&!sy.nextElementSibling?.matches('.tour-eg-cal'))sy.insertAdjacentHTML('afterend','<div class="tour-eg-cal" aria-hidden="true" style="height:420px"></div>');}
+  const eg=[...l.querySelectorAll('.calcard.tour-eg-cal:not(.mine)')],m=l.querySelector('.calcard.mine.tour-eg-cal')||real;let pick=null;
+  eg.forEach(c=>{if(m&&c.compareDocumentPosition(m)&Node.DOCUMENT_POSITION_FOLLOWING){let h=c.previousElementSibling;while(h&&!h.matches('.dayhead'))h=h.previousElementSibling;if(h)pick=h.dataset.dayk;}});
+  return pick;}
+function tourCalOff(){if(!document.querySelector('.tour-eg-cal'))return;document.querySelectorAll('.tour-eg-cal').forEach(n=>n.remove());
+  document.querySelectorAll('#calList .calcard').forEach(c=>{c.style.display='';});if(typeof renderCalendar==='function')renderCalendar();}
+/* Can't make it: opens a game you have a spot in, or shows the Pay & play game's bar as it looks once you have one, marked
+   Example. The game itself isn't changed, and its own bar comes back as soon as the step ends. */
+let tourDropG=null;
+function tourDropOn(){const own=games.find(x=>x.mine==='in'&&!x.test&&!x.preview&&!x.cancelled&&!isPast(x)&&!isHost(x));stack=[];goTab('home');
+  if(own){openGame(own.id);return;}const g=tourPayGame();if(!g)return;openGame(g.id);tourDropG=g;
+  const paint=()=>{if(!tourDropG)return;const bar=document.getElementById('rsvpBar'),ri=document.getElementById('rInfo'),ra=document.getElementById('rAct'),rs=document.getElementById('rSub');if(!bar||!ri)return;
+    ri.innerHTML=`<span class="pring">${TICK}</span><span class="ptxt"><b>Playing <em class="tegtag">Example</em></b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
+    ra.innerHTML=`<span class="link">Can\u2019t make it</span>`;if(rs){rs.innerHTML='';rs.classList.add('hidden');}bar.inert=true;bar.classList.add('confirmed');bar.classList.remove('pending');};
+  paint();[200,600,1200].forEach(ms=>tourAfter(ms,paint));}
+function tourDropOff(){const g=tourDropG;if(!g)return;tourDropG=null;const bar=document.getElementById('rsvpBar');if(bar){bar.inert=false;bar.classList.remove('confirmed');}if(current&&current.id===g.id)drawRsvp(g);}
+/* Check in: the players the walkthrough ticked are unticked again when the step ends. */
+let tourHere=null;
+/* Courts: brings the courts up just under the walkthrough card, or near the top when the card sits at the bottom. */
+function tourCourtsUp(){const t=document.querySelector('#detail #teams .teamtop'),sc=document.getElementById('screen-game'),cd=document.getElementById('tourCard');if(!t||!sc||!cd)return;
+  const c=cd.getBoundingClientRect(),want=cd.classList.contains('at-bottom')?110:c.bottom+20,d=t.getBoundingClientRect().top-want;if(Math.abs(d)>8){sc.scrollTop+=d;tourPlace();}}
 /* Example messages for the game chat step, marked Example and gone when the step ends, like the Messages step (24 Dec 2026). */
 let tourChatKey=null;
 function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.n).find(n=>n&&n!=='You')||'Cameron';tourChatKey='game-'+g.id;
@@ -15135,14 +15194,15 @@ const TOUR_STEPS=[
      games. Trial players may not be confident with a new app, so each step says what the
      screen is for in plain words first. The walk follows the bottom menu left to right. */
   {t:'Welcome to '+BRAND,
-   b:()=>'You are already in '+tourGroup()+'. This quick tour shows how to find games, how groups work and where everything lives. It takes about a minute.',
+   b:()=>'You are already in '+tourGroup()+'. This walkthrough shows each screen with examples: finding a game, paying, Calendar and your chats. It takes about three minutes.',
    cta:'Show me around', skip:'Skip the tour'},
   {t:'How games are hosted',
-   html(){const gm=tourGames();return tourTree([['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null],['game',gm[0]||'Sunday Social Tennis',2,!gm[1],null]].concat(gm[1]?[['game',gm[1],2,true,null]]:[]));},
+   html(){const gs=tourNext2(),rows=[['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null]];
+     if(!gs.length)rows.push(['game','Sunday Social Tennis',2,true,null]);gs.forEach((g,i)=>rows.push(['game',g.title,2,i===gs.length-1,longDate(g)]));return tourTree(rows);},
    b:'Every game belongs to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', show:true, t:'Home is for finding games',
-   b:'Every game coming up near you, soonest first. Use the filter button to pick a day, your level or the closest games. Tap a game to see the details, then join the group to play regularly, or just come along for one game.',
+   b:'Every game you can join, soonest first. Tap one to see the details, who is playing and how to pay. The filter button picks a day, your level or the closest games.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
@@ -15160,13 +15220,13 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
-   b:'News from your groups: new games, offers, a spot opening up, or a change to the time or court. You choose what you get in Settings.',
+   b:'News about your games and your money: a spot opening up, a change to the time or court, your court for the night, Campa credit. Campa also emails you about your games. Turn that off in Settings.',
    cta:'Next',
    before(){stack=[];goTab('notifications');tourEgNotesOn();}},
   {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: the people you play with',
-   b:()=>'People fills up with everyone in your games once you join one. Messages holds your chats. Groups has '+tourGroup()+', with its members, all its games and the group chat. Invites shows groups you have been asked to join.',
+   b:'People shows who you follow, then everyone in your group, then players at your level you might like to meet. Tap Follow to keep someone at the top, or the three dots to message them.',
    cta:'Next',
-   before(){stack=[];goTab('groups');commTab('g-hosts');}},
+   before(){stack=[];goTab('groups');commTab('g-hosts');tourPplOn();}},
   {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, t:'Messages keeps your chats together',
    b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
@@ -15177,7 +15237,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-mine');renderGroups();}},
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
-   b:'Every game, day by day, with yours first. Turn on calendar sync and the games you are in appear on your phone too.',
+   b:'Every game, day by day. Yours come first each day, in green, then the other games you could join.',
    cta:'Next',
    /* Opens on the fullest week that has a real game and puts that game at the top, never a Preview only
       night (Joseph Spanti, 25 Dec 2026). With no real game ahead, the fullest week, so it never looks empty. */
@@ -15189,8 +15249,17 @@ const TOUR_STEPS=[
         above the week strip shrinks once the list scrolls. */
      const jump=()=>{const cs=[...document.querySelectorAll('#calList .calcard')];
        const c=cs.find(x=>{const o=x.querySelector('[data-open]');const g=o&&games.find(y=>String(y.id)===o.dataset.open);return g&&real(g);})||cs[0];
+       const k=tourCalEg(c);if(k){calJump(k);return;}
        let h=c&&c.previousElementSibling;while(h&&!h.matches('.dayhead'))h=h.previousElementSibling;if(h)calJump(h.dataset.dayk);};
      tourAfter(250,jump);tourAfter(700,jump);tourAfter(1300,jump);}},
+  /* Calendar only adds a copy of each game to the phone's calendar, so the walkthrough says that (walkthrough check, Joseph Spanti, 29 Dec 2026). */
+  {sel:'#tab-calendar .calsync', lite:true, t:'Add your games to your phone',
+   b:'Tap here to put a copy of each game you are in on your phone\u2019s calendar. It\u2019s a copy, so if a game changes, tap it again.',
+   cta:'Next',
+   /* The row ends the list, so it would sit on the bottom menu: a little room under it lets it come up into clear space. */
+   before(){stack=[];goTab('calendar');[300,800,1400].forEach(ms=>tourAfter(ms,()=>{const sy=document.querySelector('#tab-calendar .calsync'),sc=document.getElementById('tab-calendar');if(!sy||!sc)return;
+     if(!sy.nextElementSibling?.matches('.tour-eg-cal'))sy.insertAdjacentHTML('afterend','<div class="tour-eg-cal" aria-hidden="true" style="height:420px"></div>');
+     const d=sy.getBoundingClientRect().top-innerHeight*0.58;if(Math.abs(d)>8){sc.scrollTop+=d;tourPlace();}}));}},
   /* Paying and dropping out (updated 20 Dec 2026): each game sets which ways to pay it takes.
      Update the Paying card again when PayID moves to PayTo. */
   {sel:'#rsvpBar', t:'Paying for a game',
@@ -15212,12 +15281,13 @@ const TOUR_STEPS=[
      document.getElementById('payPop').classList.add('tour-nofoot');
      /* The sheet slides in again here, so place the highlight once it has settled. */
      const at=tourAt;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===at)tourPlace();},ms);}},
-  {t:'If you can\u2019t make it',
-   b:()=>'Drop out from the game page. Do it 24 hours or more before and what you paid comes back as Campa credit or a refund, whichever the host has set for that game. Inside 24 hours, you get it back only if the game was full and someone from the waitlist takes your spot.',
+  /* Shows the game page as it looks once you have a spot, with Can't make it lit (walkthrough check, Joseph Spanti, 29 Dec 2026). */
+  {sel:'#rsvpBar', t:'If you can\u2019t make it',
+   b:'Once you have a spot, the game page shows Can\u2019t make it. Tap it 24 hours or more before and what you paid comes back as Campa credit or a refund, whichever the host has set. Inside 24 hours, you get it back only if the game was full and someone from the waitlist takes your spot.',
    cta:'Next',
-   before(){stack=[];goTab('home');}},
+   before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b:'Your name, photo, Location and alerts.',
+   b:'Your name, photo and Location, and the email alerts about your games.',
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */
@@ -15229,15 +15299,8 @@ const TOUR_STEPS=[
   /* The host part is longer and teaches running a night on the host-only TEST game, which has sample players,
      transfers to check and courts, so every step shows the real screen. Hosts finish here, not on Home
      (Joseph Spanti, 24 Dec 2026). */
-  /* Starts on Home with the TEST card lit, so hosts see where it lives, rather than already inside it
-     (Joseph Spanti, 24 Dec 2026). */
-  {host:true, get sel(){const g=tourTestGame();return g?`#h-games .ecard.is-test[data-open="${g.id}"]`:'#h-games .ecard.is-test';}, t:'Practise on your test game',
-   b:'As the host you also get a TEST game with sample players: the yellow card on Home under Test games. Try anything in it: confirm payments, move players, share courts. Nothing is saved and players never see it. The next steps use it.',
-   cta:'Next',
-   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
-     /* Home goes back to the top as it opens, so bring the card up once it has. */
-     const at=tourAt;[250,600].forEach(ms=>setTimeout(()=>{if(tourAt!==at)return;const el=tourEl(TOUR()[at]);if(!el)return;
-       const r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-280)el.scrollIntoView({block:'start'});tourPlace();},ms));}},
+  /* The Practise on your test game step is gone: the walkthrough shows nothing called TEST (Joseph Spanti, 29 Dec 2026).
+     The host steps run on the test game shown as an example game (tourMockOn). */
   /* TRIAL hosts don't post games from scratch: Campa sets up the first one and hosts duplicate it (Joseph Spanti, 24 Dec 2026). */
   /* Opens inside the TEST game the step before lit up on Home, so the order feels natural (Joseph Spanti, 24 Dec 2026). */
   {host:true, demoOnly:true, sel:'#detail .dtitle', selTo:'#detail .orgline', t:'Your first game is set up for you',
@@ -15265,14 +15328,16 @@ const TOUR_STEPS=[
    b:'Payments under Manage shows how players pay you. Drop-outs sets what players get if they drop out 24 hours or more before: Campa credit, a refund, or their choice. With less than 24 hours to go, they get the game price back only if the game was full and someone from the waitlist takes the spot.',
    cta:'Next',
    before(){const g=tourOpenTest('#detail .hmcard');if(g)tourSheet(()=>hmDemoSheet(g,'drop'));}},
-  {host:true, sel:'#detail [data-hmdemo] .hmdash', selTo:()=>[...document.querySelectorAll('#detail [data-hmdemo] .hmdash')].pop(), t:'Give credit, add a co-host',
-   b:'Give someone Campa credit, after a rained-out night or a mix-up, and they get an alert with the amount. Add a co-host to share the work: they can confirm payments and edit the game.',
+  /* Add a co-host lives in Hosts since 24 Dec 2026, so the highlight runs from Hosts down to Add a poll (walkthrough check, Joseph Spanti, 29 Dec 2026). */
+  {host:true, sel:'#detail [data-hmdemo] [data-hm="hosts"]', selTo:()=>[...document.querySelectorAll('#detail [data-hmdemo] .hmdash')].pop(), t:'Give credit, add a poll',
+   b:'Give someone Campa credit, after a rained-out night or a mix-up, and they get an alert with the amount. Add a poll to ask players a quick question. To share the work, add a co-host in Hosts.',
    cta:'Next',
-   before(){tourOpenTest('#detail [data-hmdemo] .hmdash');}},
+   before(){tourOpenTest('#detail [data-hmdemo] [data-hm="hosts"]');}},
   {host:true, sel:'#detail #teams .teamtop', selTo:'#detail #teams .court', t:'Courts are sorted for you',
    b:'Once 4 players are in, Campa puts everyone on courts by level. Only you and your co-hosts see them until you share them.',
    cta:'Next',
-   before(){tourOpenTest('#detail #teams .teamtop');}},
+   /* The courts sit just under the card, never behind the Hosting bar on a small phone (walkthrough check, 29 Dec 2026). */
+   before(){tourOpenTest('#detail #teams .teamtop');[900,1600,2400,3300].forEach(ms=>tourAfter(ms,tourCourtsUp));}},
   /* Edit courts is acted out in two steps: tap to swap, then drag (Joseph Spanti, 24 Dec 2026). */
   {host:true, sel:'#screen-sub .teamtop', selTo:'#screen-sub .court', t:'Edit courts: tap two players to swap',
    b:'Tap a player and they turn light green. Tap another and the two swap places. Undo steps back a move.',
@@ -15290,6 +15355,11 @@ const TOUR_STEPS=[
    b:'When the courts look right, Share courts sends them to everyone playing and the button stays as Shared. Until then players see Courts coming soon. Change them later and only the players whose court changed get an alert.',
    cta:'Next',
    before(){tourOpenTest('#detail #teams .cbrow');}},
+  /* Check in on the night, live 24 Dec 2026, taught on the test game with some players ticked (walkthrough check, Joseph Spanti, 29 Dec 2026). */
+  {host:true, get sel(){return tourSheetSel('#shareBody');}, lite:true, keepScroll:true, t:'Check in on the night',
+   b:'Tap Check in and tick each player as they arrive. Then Rebuild courts with who\u2019s here puts the players who came on courts by level. Anyone not here sits out until you tick them and rebuild again. Players aren\u2019t told.',
+   cta:'Next',
+   before(){const g=tourOpenTest('#detail #teams .cbrow');if(!g)return;const h=hereOf(g);if(!h.size){tourHere=g;const srt=[...g.in].sort((a,b)=>String(a).localeCompare(String(b)));srt.forEach((p,i)=>{if(i!==1&&i!==4&&i!==9)h.add(p);});}tourSheet(()=>openCheckIn(g));}},
   /* Opens the three dots so hosts see every action for the game in one list (Joseph Spanti, 24 Dec 2026). */
   {host:true, get sel(){return tourSheetSel('#shareBody [data-gmo]')?'#sharePop':'#gameMenuBtn';}, lite:true, keepScroll:true, t:'The Manage game menu',
    b:'Tap the three dots at the top right. Every action for your game is in one list.',
@@ -15307,7 +15377,7 @@ const TOUR_STEPS=[
   {host:true, get sel(){return document.querySelector('#h-games .ecard:not(.is-test)')?'#h-games .ecard:not(.is-test)':undefined;},
    selTo:()=>{const ids=games.filter(g=>!g.preview&&!g.test&&!g.cancelled&&!isPast(g)).map(g=>String(g.id));return [...document.querySelectorAll('#h-games .ecard:not(.is-test)')].filter(e=>ids.includes(e.dataset.open)).pop();},
    t:"You're all set",
-   b:'Your real games are at the top. The test game stays below for practice.',
+   b:'Your games are here on Home. Open one to manage it, the same way as the example.',
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
      document.querySelectorAll('#screen-home *').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});scrollTo(0,0);}},
@@ -15331,7 +15401,7 @@ let tourAt=-1, tourTapTarget=null;
    first one with real size, or the step would dim the screen with no highlight. */
 function tourEl(st){ if(!st||!st.sel)return null;
   return [...document.querySelectorAll(st.sel)].find(n=>n.getBoundingClientRect().width>0)||null; }
-function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
+function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();tourMockOff();document.querySelectorAll('.tour-tap').forEach(n=>n.classList.remove('tour-tap'));
   document.querySelectorAll('.tour-lift').forEach(n=>{n.style.clipPath='';n.classList.remove('tour-lift');});
   document.getElementById('tour').classList.add('hidden');
   window.removeEventListener('resize',tourPlace);
@@ -15341,7 +15411,7 @@ function tourStart(){clearOverlays();try{new Image().src=AREA_MAP_SRC;}catch(e){
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}
-  tourGo(0);}
+  tourMockOn();tourGo(0);}
 function tourGo(i){
   if(i>=TOUR().length){tourEnd();toast('Tour finished.');return;}
   tourAt=i;const st=TOUR()[i];tourPayShut();tourSheetShut();tourGreenOff();tourEgNotesOff();
