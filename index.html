@@ -5235,7 +5235,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="row" data-kind="group" data-group="Tennis Social" data-imp="5"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div><div class="main"><b>New game</b><span>Sat social doubles · 4 spots left</span></div><div class="end">3h</div></button>
     </div>
     <div id="nFollowEmpty" class="hidden"></div>
-    <p class="hint" id="nNote">Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days. Choose what you get in Settings.</p>
+    <p class="hint" id="nNote">Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days.</p>
     <div id="nTrash" class="hidden">
       <p class="hint notice">Alerts you delete stay here for 30 days, then they're gone for good. Swipe left on one and tap Restore to bring it back.</p>
       <div class="list" id="trashList">
@@ -6014,10 +6014,10 @@ function saveICSFallback(data,name){
   a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));
   a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
-async function downloadICS(){
-  const mine=myCalGames();
+async function downloadICS(list){
+  const mine=Array.isArray(list)?list:myCalGames();
   if(!mine.length){toast('Say you are in for a game first, then add it here.');return;}
-  const data=buildICS(mine),name=BRAND.toLowerCase()+'-games.ics';
+  const data=buildICS(mine),name=BRAND.toLowerCase()+(mine.length>1?'-games':'-game')+'.ics';
   let dl=null;
   try{dl=await viewerDownloads();}catch(e){dl=null;}
   if(dl){try{await dl.save({filename:name,data});}
@@ -9356,10 +9356,13 @@ function alertIOSStep(){stopDeck();
 }
 function maybeCalPrompt(g){if(calAsked||g.mine!=='in')return;calAsked=true;setTimeout(()=>{shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Add to calendar';
-  document.getElementById('shareBody').innerHTML=`<div class="calprompt"><span class="calicon">${FI('cal')}</span><b>Also add games to your phone?</b><p>Your games are already in the ${BRAND} calendar. You can also add them to your phone's calendar (Apple, Google or Outlook), and time changes and cancellations will update there automatically.</p>
+  document.getElementById('shareBody').innerHTML=`<div class="calprompt"><span class="calicon">${FI('cal')}</span><b>Also add games to your phone?</b><p>Your games are already in the ${BRAND} calendar. You can also put a copy on your phone's calendar (Apple, Google or Outlook). It's a copy, so if a game changes, add it again.</p>
     <button type="button" class="btn btn-primary btn-block" data-cal="all">Add all my games to my phone</button><button type="button" class="btn btn-secondary btn-block" data-cal="one">Just this one</button><button type="button" class="btn btn-ghost btn-block" data-cal="no">Not now</button></div>`;
+  /* The buttons really add a copy now, the same file as Calendar's Add my games to my phone calendar, and nothing promises
+     automatic updates, because the copy doesn't change by itself (Joseph Spanti, 29 Dec 2026, "Nothing on screen promises
+     what the app doesn't do yet"). */
   document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{calChoice=b.dataset.cal;closeShare();
-    toast(calChoice==='all'?'Your games will appear in your phone calendar and stay up to date. Change this in Settings.':calChoice==='one'?`${g.title} added to your phone calendar.`:`No problem. Your games are still in the ${BRAND} calendar.`);});
+    if(calChoice==='all')downloadICS();else if(calChoice==='one')downloadICS([g]);else toast(`No problem. Your games are still in the ${BRAND} calendar.`);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');},900);}
 function reply(v){
   const g=current; if(!g||g.cancelled) return;
