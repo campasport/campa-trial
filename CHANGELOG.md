@@ -5,6 +5,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## Unreleased
 
 - Sunday 17 Jan's photo shows in Calendar, the pay sheet and other small pictures too: its small copy was missing (found in the release check, 29 Dec 2026).
+- Browser tabs show the Campa icon, instead of a blank one and a console error on computers (found in the release check, 29 Dec 2026).
 ## trial-b296 · 29 Dec 2026
 
 - The Add to calendar sheet that can show after you join a game no longer says your phone calendar updates by itself: it says it's a copy, to add again if a game changes, and its buttons now really add the copy (all your games, or just this one), the same as Calendar's Add my games to my phone calendar (Joseph, 29 Dec 2026).
