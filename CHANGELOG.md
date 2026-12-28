@@ -7,6 +7,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## trial-b300 · 29 Dec 2026
 
 - Bottom menu on iPhone: opened from the home screen, the menu now keeps clear of the home bar, with its labels as before. The Pay & play bar, sheets and other bars at the bottom get the same room. (Joseph, 29 Dec 2026: "just needs a bit of room at the bottom", keeping the text under the buttons.)
+- Bottom menu: 16px either side, the same edge room as the filter and other sheets. On small phones the labels are 11px so Community still fits.
 
 ## trial-b299 · 29 Dec 2026
 
