@@ -3808,17 +3808,17 @@ nav.tabs,.rsvp-bar{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1
    which is the classic mobile performance tax, and it was never carrying much. Instead
    the bar casts a soft shadow upward, onto the content passing underneath it, so the
    depth reads from the edge rather than from the surface. */
-/* 16px either side, the same edge room as the filter and other sheets (Joseph, 29 Dec 2026). */
-nav.tabs{padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));
+/* 20px either side, a touch in from the filter's 16px, so Home and Settings sit clear of the corners (Joseph, 29 Dec 2026, B). */
+nav.tabs{padding:8px 20px calc(8px + env(safe-area-inset-bottom,0px));
   background:#fff!important;
   /* border-top AND the shadow hairline were both drawing a line, so the edge read as 2px
      against the 1px line under the Your games / Discover tabs. One line only, same token. */
   border-top:0!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 -6px 16px -6px rgba(2,30,24,.10),0 -1px 0 var(--grey-100)!important}
-nav.tabs.mini{padding:4px 16px calc(4px + env(safe-area-inset-bottom,0px))!important}
-/* Small phones (360pt): 11px labels so Community still fits its fifth of the bar. */
-@media (max-width:374px){nav.tabs button{font-size:11px!important}}
+nav.tabs.mini{padding:4px 20px calc(4px + env(safe-area-inset-bottom,0px))!important}
+/* 11px labels on every phone: the icons stay evenly spaced and Community and Calendar get room between them (Joseph, 29 Dec 2026, B2). */
+nav.tabs button{font-size:11px!important;letter-spacing:.01em}
 /* 16px above and below (was 12px): the bar read as cramped. 64px of content plus the
    1px top line makes 81px; the odd pixel is the line, not uneven spacing. */
 .rsvp-bar{padding:16px 32px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:none}

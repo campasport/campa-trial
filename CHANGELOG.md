@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b301 · 29 Dec 2026
+
+- Bottom menu: 20px either side, so Home and Settings sit a touch in from the corners, and 11px labels on every phone, so Community and Calendar have room between them. Nothing else in the app moves (Joseph, 29 Dec 2026, B2).
+
 ## trial-b300 · 29 Dec 2026
 
 - Bottom menu on iPhone: opened from the home screen, the menu now keeps clear of the home bar, with its labels as before. The Pay & play bar, sheets and other bars at the bottom get the same room. (Joseph, 29 Dec 2026: "just needs a bit of room at the bottom", keeping the text under the buttons.)
