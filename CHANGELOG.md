@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b295 · 29 Dec 2026
+
+- Bank transfer wording on live games names the main host (Cameron), never the hidden Campa admin: "Paid to Cameron · bank transfer" and "Pay Campa by card, or Cameron by bank transfer". Released on its own, without the phone alerts work waiting on dev (Joseph, 29 Dec 2026).
+- Hosted by shows James as James D., first name and last initial like everyone else (Joseph, 29 Dec 2026).
+
 ## trial-b294 · 29 Dec 2026
 
 - Payment for this game: the labels over each answer (Cost, Dropping out, Your spot, Waitlist, Cancelled game) are bold dark headings instead of small grey capitals (Joseph, 29 Dec 2026).

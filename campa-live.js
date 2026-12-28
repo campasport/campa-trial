@@ -308,13 +308,19 @@ window.addEventListener("load", function () {
     /* Send note to host messages the host who made the game (24 Dec 2026). */
     const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id);
     /* Hosted by: the real hosts, main host first, never the Campa admin (24 Dec 2026). Until a host has signed up,
-       the names written into the app stay. A name the app knows ("Cameron", "James Deacon") keeps its photo. */
+       the names written into the app stay. A name the app knows ("Cameron", "James D.") keeps its photo. */
     ag._admin = !!adminMe;
     if (d.hb && d.hb.length) {
       const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
       const nm = (h) => { const f = safe(h.f), l = safe(h.l).slice(0, 1).toUpperCase(); const k = known.find((n) => { const [a, b] = n.split(" "); return a === f && (!b || !l || b[0] === l); }); return k || (l ? `${f} ${l}.` : f) || "Host"; };
       const names = [...new Set(d.hb.map(nm))];
       ag.poster = names[0]; ag.hosts = names.slice(1).map((n) => ({ n, st: "yes" }));
+    }
+    /* Bank transfers go to the main host's PayID (or the waiting host invite's), so players see the main host's name
+       there, as the pay sheet does, never the hidden Campa admin's, who is only Paid to for card money (Joseph Spanti, 29 Dec 2026). */
+    {
+      const bankTo = g.host_id === who.id && !adminMe ? "you" : (ag.poster ? String(ag.poster).split(" ")[0] : "") || null;
+      window.LIVE_PAYEE_NAME = bankTo; ag._payee = bankTo;
     }
     ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
