@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b281 · 28 Dec 2026
+
+- Campa moves to app.playcampa.com, to match the social handles. Old app.campasport.com.au links forward to the same page on the new address, with everything after the ? kept, so shared game links still work. The app's contact email is hello@playcampa.com (Joseph, 27 Dec 2026, plan approved).
+
 ## trial-b280 · 28 Dec 2026
 
 - The website no longer asks to turn on notifications, because it can't send any while Campa is closed: sign-up is one step shorter, game pages have no Get game alerts bar and Settings has no Game alerts switch. Email me game alerts stays, on to start with (Joseph, 28 Dec 2026, Board 1 option A).
