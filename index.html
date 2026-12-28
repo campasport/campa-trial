@@ -6981,12 +6981,12 @@ function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';cons
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
 function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||hostsIt(g));}
 /* One live game of each at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday
-   live games show. Cameron's first night is Wed 13 Jan, after Sunday 10 Jan (Joseph, 24 Dec 2026), so Wed 6
-   (2003) and Sun 17 (9) are hidden, except from anyone who has booked them. The preview nights show for one
+   live games show. Sundays only since 28 Dec 2026 (James: Wednesdays are trying another app), so Wed 6 (2003),
+   Wed 13 (2006) and Sun 17 (9) are hidden, except from anyone who has booked them. The preview nights show for one
    week only, the week of Wed 13 (Mon 11 to Fri 15 Jan, ids 2021, 2022, 2024, 2025), to show how the whole
    group could run on Campa; the first week's copies (2001, 2002, 2004, 2005) are hidden (one round, not
    doubled, 22 Dec 2026). Nothing is deleted: take an id out of LATER to show it again. */
-const LATER=new Set([9,2003,2001,2002,2004,2005]);
+const LATER=new Set([9,2003,2006,2001,2002,2004,2005]);
 const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
 const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||window.__campaIsHost===true||games.some(x=>x.liveHost);
@@ -7353,7 +7353,7 @@ const TRIAL_GAME=8;
     /* Wednesday 6 Jan (16 Dec 2026). Hidden since 24 Dec 2026: Cameron's first night is Wed 13 Jan. */
     {...T,id:2003,week:3,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
-    /* Wednesday 13 Jan: Cameron's first live night, after Sunday 10 Jan (Joseph, 24 Dec 2026). */
+    /* Wednesday 13 Jan. Hidden since 28 Dec 2026: the trial is Sundays only (Joseph, from James). */
     {...T,id:2006,week:4,poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       desc:"Around 5 to 6 matches of 4 games, one serve each. Please arrive by 5:15pm. We play on the main courts, not the senior courts.\n\nYou'll need to get about 7 in 10 serves and returns in play, and know the rules and scoring. Ask us if you'd like help with this.\n\nCancelling on the Wednesday means no refund. Before then, your replacement pays you back directly.",in:[]},
     {...T,id:2004,week:3,preview:true,place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-miami',title:'Friday Night Social Tennis',vibe:'social',day:4,time:'6:00pm',venue:'Miami',level:'All levels',cap:24,
