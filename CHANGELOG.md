@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b288 · 29 Dec 2026
+
+- The Live games and Test games headings are back on Home, with Previous games at the bottom as before. The walkthrough and questionnaire say "under Test games" again (Joseph, 29 Dec 2026).
+
 ## trial-b287 · 29 Dec 2026
 
 - Sunday 17 Jan has its own photo (four players with racquets) and the test game shows a player practising, so the cards on Home look different. Sunday 10 keeps the group photo (Joseph, 29 Dec 2026, option C).
