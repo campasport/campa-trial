@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b291 · 29 Dec 2026
+
+- Sunday 17 Jan has a new photo, taken on the blue courts like the real venue (Joseph, 29 Dec 2026, photo A).
+
 ## trial-b290 · 29 Dec 2026
 
 - The message bar (for example "Tour skipped...") now always shows 8px from the top of the screen, in the same place on every screen, over the top bar, pop-ups and the keyboard, instead of jumping to sit under whichever top bar was showing (Joseph, 29 Dec 2026).
