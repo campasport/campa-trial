@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b282 · 28 Dec 2026
+
+- The forecast on outdoor game pages is real now: MET Norway's forecast for the venue and the game's start time, in place of sample weather by day of the week. It shows from about 9 days before a game, with rain in millimetres, an hour-by-hour strip in the last 2 or 3 days, and the credit in the sheet. Free for commercial use; Open-Meteo's paid plan once Campa makes money (Joseph, 28 Dec 2026, option C).
+
 ## trial-b281 · 28 Dec 2026
 
 - Campa moves to app.playcampa.com, to match the social handles. Old app.campasport.com.au links forward to the same page on the new address, with everything after the ? kept, so shared game links still work. The app's contact email is hello@playcampa.com (Joseph, 27 Dec 2026, plan approved).
