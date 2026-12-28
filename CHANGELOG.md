@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b299 · 29 Dec 2026
+
 - Walkthrough, Every pin is a game: the map moves so the game pins sit in the open space above the tour card, never behind it (Joseph, 29 Dec 2026).
 - Walkthrough, Community: People always shows example players while the step is on, two or three in each section with realistic names, levels and suburbs, each marked Example, and your real list comes back after (Joseph, 29 Dec 2026).
 
