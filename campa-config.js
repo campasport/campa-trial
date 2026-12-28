@@ -28,5 +28,9 @@ window.CAMPA_CONFIG = {
   ],
   // Stripe publishable key (pk_test_ while testing, pk_live_ once live). Public by design.
   // Never the secret key (sk_) here. Empty = card set-up for hosts stays switched off.
+  // Phone alerts (29 Dec 2026): the PUBLIC half of the sending keys Joseph makes. Public by design.
+  // Its private half lives only in Supabase's secrets (VAPID_PRIVATE_KEY), never here or in GitHub.
+  // Empty = the website doesn't offer phone alerts.
+  vapidPublicKey: "BMtbWdASu3N-Vj697a3f44n7dDZUcUg3XxaDGVpX-5nU0iplBhiVlV5d3gwUWCsS8n3q5fa_HpOYksZMO1hFtT4",
   stripePublishableKey: "pk_live_51UlKTtAtOj0YFjsH1culvZAMfhoIuutKGABP19X2hWDbH38nv5hymfdmHQn2SeJZoMppmPOtjj4PMZA4hdCDUCdB00ZbnOMRZ5",
 };

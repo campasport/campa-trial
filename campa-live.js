@@ -2636,6 +2636,9 @@ window.addEventListener("load", function () {
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
     courts: "Courts are out", spot_filled: "Your money's coming back", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
     host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "Players now pay you",
+    // The database's own names for these, and the two host alerts that came with phone alerts (29 Dec 2026).
+    game_cancelled: "Game cancelled", game_changed: "Game changed", courts_shared: "Courts are out",
+    transfer_check: "Bank transfer to check", dropped_out: "Someone dropped out",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };

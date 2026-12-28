@@ -166,7 +166,8 @@
       if (error) throw rpcErr(error);
       return data || {};
     },
-    async signOut() { await db.auth.signOut(); },
+    // Phone alerts stop for this phone first, so the next person to sign in doesn't get yours (29 Dec 2026).
+    async signOut() { try { if (window.CampaPush) await CampaPush.disable(); } catch (e) {} await db.auth.signOut(); },
     /* Campa credit in cents, for the Delete account warning (25 Dec 2026). Needs
        "Campa TRIAL delete account keeps records 25 Dec 2026.sql"; null until that has run. */
     async creditTotal() {

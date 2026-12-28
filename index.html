@@ -2621,6 +2621,23 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 #payBody .hint{margin-top:12px}
 #costMore{padding:0 16px 12px}
 .fsub{font-weight:700;font-size:var(--text-sm);margin:0 0 8px;color:var(--text-primary)}
+/* Phone alerts (29 Dec 2026): a little more space above Turn on notifications (Joseph), and the
+   home screen steps for iPhone Safari, matching www.playcampa.com/instructions. */
+.alertgap{height:20px}
+.hsq{margin:14px 0 10px;display:flex;flex-direction:column;gap:2px}.hsq b{font-size:var(--text-md,16px)}.hsq span{color:var(--text-tertiary);font-size:var(--text-sm)}
+.hsopts{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.hsopt{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;border:0;border-radius:var(--radius-xl);padding:12px;box-shadow:0 0 0 1px var(--border-primary),0 1px 3px rgba(14,50,43,.06);font:inherit;color:inherit;cursor:pointer}
+.hsopt:active{box-shadow:0 0 0 2px var(--green-700)}
+.hsopt img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.hshd{display:flex;align-items:center;gap:10px}.hshd>span:last-child{display:flex;flex-direction:column}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
+.hsl{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
+.hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:12px 0 14px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:16px}
+.hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
+.hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
+.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:6px 0 0 36px}.hsim img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.hsring{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2.5px solid var(--apricot-400);border-radius:50%;pointer-events:none}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
 .venuebtn{width:100%;border:0;background:none;padding:0;font:inherit;font-size:var(--text-sm);text-align:left;cursor:pointer;align-items:flex-start}.venuebtn>svg{margin-top:1px}
@@ -5218,7 +5235,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="row" data-kind="group" data-group="Tennis Social" data-imp="5"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div><div class="main"><b>New game</b><span>Sat social doubles · 4 spots left</span></div><div class="end">3h</div></button>
     </div>
     <div id="nFollowEmpty" class="hidden"></div>
-    <p class="hint" id="nNote">Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days. Choose what you get in Settings.</p>
+    <p class="hint" id="nNote">Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days.</p>
     <div id="nTrash" class="hidden">
       <p class="hint notice">Alerts you delete stay here for 30 days, then they're gone for good. Swipe left on one and tap Restore to bring it back.</p>
       <div class="list" id="trashList">
@@ -5469,7 +5486,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 </nav>
 </div>
 
-<script src="campa-config.js"></script>
+<script src="campa-config.js?v=202612291900"></script>
 <!-- supabase-js 2.120.0, kept with the app (from the npm package, checked by its sha512), so sign-in never depends on an outside site -->
 <script src="vendor/supabase.js?v=2.120.0"></script>
 <script>
@@ -5512,9 +5529,10 @@ window.SPLASH_PHOTO='img/splash.webp';
   again();
 })();
 </script>
-<script src="campa-auth.js?v=202612271900"></script>
-<script src="campa-live.js?v=202612272000"></script>
+<script src="campa-auth.js?v=202612291200"></script>
+<script src="campa-live.js?v=202612291200"></script>
 <script src="campa-photos.js?v=202612271900"></script>
+<script src="campa-push.js?v=202612291200"></script>
 <script>
 const SPORT_ICON={
   surfing:'<g transform="rotate(-35 12 12)"><path d="M12 2c3.2 4 3.2 16 0 20-3.2-4-3.2-16 0-20Z"/><path d="M12 7v10"/></g>',
@@ -5996,10 +6014,10 @@ function saveICSFallback(data,name){
   a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));
   a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
-async function downloadICS(){
-  const mine=myCalGames();
+async function downloadICS(list){
+  const mine=Array.isArray(list)?list:myCalGames();
   if(!mine.length){toast('Say you are in for a game first, then add it here.');return;}
-  const data=buildICS(mine),name=BRAND.toLowerCase()+'-games.ics';
+  const data=buildICS(mine),name=BRAND.toLowerCase()+(mine.length>1?'-games':'-game')+'.ics';
   let dl=null;
   try{dl=await viewerDownloads();}catch(e){dl=null;}
   if(dl){try{await dl.save({filename:name,data});}
@@ -6837,7 +6855,9 @@ function applyNoteFilter(){
   /* No divider under the last alert you can see, even when filtered rows sit after it (Joseph, 6 Dec 2026). */
   document.querySelectorAll('#tab-notifications > .list').forEach(l=>{const vis=[...l.children].filter(w=>!w.classList.contains('hidden'));l.querySelectorAll('.lastvis').forEach(w=>w.classList.remove('lastvis'));if(vis.length)vis[vis.length-1].classList.add('lastvis');});
   const em=document.getElementById('nFollowEmpty'),empty=!shown&&(f!=='all'||nxCount()>0);
-  em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
+  em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);
+  /* Point to Settings only when it has an alerts switch to show (29 Dec 2026). */
+  document.getElementById('nNote').textContent='Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days.'+((()=>{try{return (WEB_ALERTS&&alertCanAsk())||emailBackup();}catch(e){return false;}})()?' Choose what you get in Settings.':'');document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
   em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):emptyState(EI.users,'No updates from people you follow','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>');}
 /* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread and Delete.
    Save was removed (Joseph Spanti, 19 Dec 2026). */
@@ -8486,8 +8506,11 @@ function fixHeads(){document.querySelectorAll('.screen').forEach(sc=>{const t=sc
 /* Alerts banner, same style as the calendar sync banner (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL):
    one line, dark bell tile, Turn on and an x. The x hides it for that game only. */
 /* One message for every game (Joseph Spanti, 17 Dec 2026): alerts are one switch per player, so the x hides it everywhere. */
-function alertBanOff(g){if(window.__alertBanOff)return true;try{return localStorage.getItem('campaAlertBanOff')==='all';}catch(e){return false;}}
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;window.__alertBanOff=true;try{localStorage.setItem('campaAlertBanOff','all');}catch(err){}
+/* Phone alerts (Joseph Spanti, 29 Dec 2026, option 1A): the x hides the bar for that game only. */
+const alertBanned=()=>{try{const v=JSON.parse(localStorage.getItem('campaAlertBanOff')||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}};
+function alertBanOff(g){return alertBanned().includes(String(g&&g.id));}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-alertx]');if(!x)return;
+  if(current){const l=alertBanned();l.push(String(current.id));try{localStorage.setItem('campaAlertBanOff',JSON.stringify(l.slice(-50)));}catch(err){}}
   const b=x.closest('.alertnudge');if(b)b.remove();});
 /* Seats (Joseph Spanti, 19 Dec 2026, Option C): every game shows one circle per spot in
    Who's playing, however big, so open spots are seen without another tap. Players fill
@@ -8517,7 +8540,7 @@ function seatsHTML(g,ranked){
 function syncAlertBar(g){
   const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
   let b=document.getElementById('alertBar');
-  const show=WEB_ALERTS&&!notifOn&&!g.cancelled&&!isPast(g)&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
+  const show=WEB_ALERTS&&alertCanAsk()&&!notifOn&&!(typeof tourAt!=='undefined'&&tourAt>=0)&&!g.cancelled&&!isPast(g)&&!g.test&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
   if(!show){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
     b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
@@ -8683,7 +8706,7 @@ function reAdd(g,prev){if(prev==='in')g.in.push('You');else if(prev==='maybe')g.
 function openStandby(g){shareOpener=document.activeElement;const amt=money(dueOf(g)),card=wallet.card||'your saved card';
   document.getElementById('shareTitle').textContent='Join the waitlist';
   document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you claim a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
-    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert and an email at the same time.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
+    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert at the same time${emailBackup()?(WEB_ALERTS&&alertCanAsk()?', on their phone or by email':', and an email'):''}.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
     <ul class="sblist"><li>Leave the waitlist any time and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
     <button type="button" class="btn btn-primary btn-block" id="sbGo">Join the waitlist</button><button type="button" class="btn btn-ghost btn-block" id="sbNo">Not now</button>`;
   document.getElementById('sbGo').onclick=()=>{g.autoJoin=true;closeShare();reply.standbyOk=true;reply('in');};
@@ -9097,11 +9120,17 @@ let calAsked=false,calChoice=null;
 /* Alerts. Web push on iPhone only works once the app is saved to the Home Screen, so the ask explains that step.
    Anyone who says no still gets urgent changes (spot opens, time, venue, cancelled) by email. */
 let notifOn=false;
-/* Board 1, option A (Joseph Spanti, 28 Dec 2026): the website doesn't ask to turn on notifications,
-   because it can't send any while Campa is closed. Website players get Email me game alerts; the
-   App Store and Google Play apps ask with the phone's own question. Set to true only once the
-   website really sends them. */
-const WEB_ALERTS=false;
+/* Phone alerts (Joseph Spanti, 29 Dec 2026, all four recommended options; replaces Board 1 option A
+   of 28 Dec): Campa on the home screen and Android Chrome really send lock-screen alerts, through
+   campa-push.js and the campa-push function. Campa asks only from the Get game alerts bar on games
+   you're in, never at sign-up. On the live site the bar only shows once the alert key is set
+   (vapidPublicKey) and the phone can get alerts, or is an iPhone in Safari that can once Campa is
+   on its home screen. The demo shows it with the pretend question. */
+const WEB_ALERTS=true;
+const pushLive=()=>!!(window.CampaPush&&CampaPush.live());
+function alertCanAsk(){if(!pushLive())return true;return CampaPush.keyed()&&(CampaPush.possible()||isIOSWeb());}
+/* Email backs phone alerts up only once Campa's emails are really sent (EMAILS_LIVE). */
+const emailBackup=()=>!pushLive()||!!(window.CampaLive&&CampaLive.emailsLive&&CampaLive.emailsLive());
 /* The three lines people scan after the preview. Short on purpose: every line that
    earns no new information pushes the button further down the screen. */
 /* The notification deck: positions rotate so the front card leaves and the one behind
@@ -9237,7 +9266,7 @@ function alertCarousel(){
       ${CARDS.map(([i,t,b,w],n)=>`<div class="npcslide" role="group" data-pos="${n}" aria-roledescription="slide" aria-label="${n+1} of ${CARDS.length}">${alertCard(i,t,b,w)}</div>`).join('')}
     </div></div>
     <div class="npcdots" aria-hidden="true">${CARDS.map((_,n)=>`<i class="${n===0?'on':''}" data-npc="${n}"></i>`).join('')}</div>`;}
-const URGENT_LIST=`<div class="onb-perm alertlist"><div><span class="pi">${FI('cal')}</span><span><b>Called off or moved</b><span>Know before you leave the house.</span></span></div><div><span class="pi">${FI('people')}</span><span><b>A spot opens</b><span>Everyone waiting hears at once. First to claim it plays.</span></span></div><div><span class="pi">${FI('clock')}</span><span><b>Delays on the day</b><span>If the start slips or a player is held up.</span></span></div><div><span class="pi">${FI('lock')}</span><span><b>Nothing else</b><span>No marketing. Chat stays quiet unless you're @mentioned.</span></span></div></div>`;
+const URGENT_LIST=`<div class="onb-perm alertlist"><div><span class="pi">${FI('cal')}</span><span><b>Called off or moved</b><span>Know before you leave the house.</span></span></div><div><span class="pi">${FI('people')}</span><span><b>A spot opens</b><span>Everyone waiting hears at once. First to claim it plays.</span></span></div><div><span class="pi">${FI('clock')}</span><span><b>Courts and a reminder</b><span>Your court when it's out, and a reminder 2 hours before.</span></span></div><div><span class="pi">${FI('lock')}</span><span><b>Nothing else</b><span>No marketing. Chat stays quiet unless you're @mentioned or messaged.</span></span></div></div>`;
 /* One line for both places that ask, so sign-up and the game page never drift apart. */
 const NOTIF_LEAD=`Only games you're in or waiting on, and only when something important changes.`;
 /* The last line before the button. It still makes "Not now" a real choice rather than a
@@ -9245,7 +9274,8 @@ const NOTIF_LEAD=`Only games you're in or waiting on, and only when something im
    offer expires in 2 hours (g.offered.expires), so email genuinely does arrive too late
    to act on. That asymmetry is the honest argument for saying yes, and it is a stronger
    one than pressure. No guilt, no fake urgency, no hiding the way out. */
-const ALERT_FINE=`Leave them off and urgent alerts come by email only. An open spot goes to whoever claims it first, so email can be too late.`;
+const alertFine=()=>emailBackup()?`Leave them off and urgent alerts come by email only. An open spot goes to whoever claims it first, so email can be too late.`:`Leave them off and you'll only see alerts when you open ${BRAND}. An open spot goes to whoever claims it first.`;
+const offLine=()=>emailBackup()?`We'll email ${me.email||'you'} the urgent ones.`:`You'll see alerts when you open ${BRAND}.`;
 /* iPhone web push only works once the app is on the Home Screen. That instruction
    used to sit above the button, where it read as an objection and cost 187px of
    height. It belongs after the tap, when it is the next step rather than a reason
@@ -9262,38 +9292,78 @@ function openAlertAsk(){shareOpener=document.activeElement;
 function paintAlertAsk(){
   document.getElementById('shareTitle').textContent='Turn on notifications';
   const body=document.getElementById('shareBody');
-  body.innerHTML=`<p class="lead notiflead">${NOTIF_LEAD}</p>${URGENT_LIST}`;
+  body.innerHTML=`<p class="lead notiflead">${NOTIF_LEAD}</p>${URGENT_LIST}<div class="alertgap" aria-hidden="true"></div>`;
   wireDeck(body);
   splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertYes">Turn on notifications</button>
      <button type="button" class="btn btn-ghost btn-block" id="alertNo">Not now</button>
-     <p class="hint">${ALERT_FINE}</p>`);
+     <p class="hint">${alertFine()}</p>`);
   document.getElementById('alertYes').onclick=()=>{
     if(isIOSWeb()){alertIOSStep();return;}
     notifAskOS();};
   document.getElementById('alertNo').onclick=()=>{stopDeck();closeShare();
-    toast(`No notifications. We'll email ${me.email||'you'} the urgent ones.`);};
+    toast(`No notifications. ${offLine()}`);};
 }
 /* The phone's own permission prompt, as in sign-up. Saying no there is the phone's answer,
    so the email fallback is what they get. */
 function notifAskOS(){stopDeck();closeShare();
+  if(pushLive()){
+    /* The real question: asked straight from the tap, as iPhone needs (campa-push.js). */
+    CampaPush.enable().then(r=>{notifOn=r==='on';
+      if(r==='on')toast('Notifications on. Only the ones that matter.');
+      else if(r==='denied')toast(`Notifications are blocked for ${BRAND}. Turn them on in your phone's Settings, then try again.`,'warn');
+      else if(r==='error'||r==='unavailable')toast(`Couldn't turn on notifications. Try again in a moment.`,'warn');
+      render();});
+    return;}
   osAsk(ok=>{notifOn=ok;
-    toast(ok?'Notifications on. Only the ones that matter.':`Notifications off. We'll email ${me.email||'you'} the urgent ones.`);render();});}
+    toast(ok?'Notifications on. Only the ones that matter.':`Notifications off. ${offLine()}`);render();});}
 function stopDeck(){const t=document.getElementById('npcTrack');if(t&&t._stop)t._stop();}
 /* Step two, iPhone only. They have already said yes, so this is instructions, not a pitch. */
-function alertIOSStep(){
-  document.getElementById('shareTitle').textContent='One more step';
-  document.getElementById('shareBody').innerHTML=IOS_STEPS;
-  splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">I have added it</button>
-     <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
-  document.getElementById('alertDone').onclick=()=>notifAskOS();
+/* Option 2A (Joseph Spanti, 29 Dec 2026): in iPhone Safari, Turn on shows how to add Campa to the
+   home screen, with the same bar choices and pictures as www.playcampa.com/instructions. Apple only
+   sends alerts to a web app opened from the home screen, so the last step is to open it from there. */
+const HS_PIC='https://www.playcampa.com/assets/install/steps/';
+const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_PIC+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
+const HS_BARS={
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',28.6,42.6)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',86.7,42.1)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',48.6,70.75)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,48.9)]}};
+const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',16.4,56.2)];
+const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',82.7,40,19)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.8,51.4)],['Tap Add','Top right',hsIm('i-add.jpg',88.1,18)],
+  [`Open ${BRAND} from your home screen`,'Then open a game you\u2019re in and tap Turn on again',hsIm('i-home.jpg')]];
+let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
+function alertIOSStep(){stopDeck();
+  document.getElementById('shareTitle').textContent='Add to your home screen';
+  const body=document.getElementById('shareBody');
+  const b=HS_BARS[hsBar];
+  if(!b){
+    body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.</p>
+      <p class="hsq"><b>Which Safari bar do you see?</b><span>Look at the bottom of your screen and tap the one you see.</span></p>
+      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hsl">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
+    splitSheet(`<button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
+    body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{hsBar=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',hsBar);}catch(e){}alertIOSStep();});
+  }else{
+    const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
+    body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. Do these steps in Safari, on this page.</p>
+      <div class="hspicked"><span class="hsl">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
+      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b><small>${h}</small></span>${pic||''}</li>`).join('')}</ol>`;
+    splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">Done</button>
+       <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
+    document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
+    document.getElementById('alertDone').onclick=()=>{closeShare();toast(`Now open ${BRAND} from your home screen and tap Turn on.`);};
+  }
+  body.scrollTop=0;
   document.getElementById('alertBack').onclick=()=>paintAlertAsk();
 }
 function maybeCalPrompt(g){if(calAsked||g.mine!=='in')return;calAsked=true;setTimeout(()=>{shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Add to calendar';
-  document.getElementById('shareBody').innerHTML=`<div class="calprompt"><span class="calicon">${FI('cal')}</span><b>Also add games to your phone?</b><p>Your games are already in the ${BRAND} calendar. You can also add them to your phone's calendar (Apple, Google or Outlook), and time changes and cancellations will update there automatically.</p>
+  document.getElementById('shareBody').innerHTML=`<div class="calprompt"><span class="calicon">${FI('cal')}</span><b>Also add games to your phone?</b><p>Your games are already in the ${BRAND} calendar. You can also put a copy on your phone's calendar (Apple, Google or Outlook). It's a copy, so if a game changes, add it again.</p>
     <button type="button" class="btn btn-primary btn-block" data-cal="all">Add all my games to my phone</button><button type="button" class="btn btn-secondary btn-block" data-cal="one">Just this one</button><button type="button" class="btn btn-ghost btn-block" data-cal="no">Not now</button></div>`;
+  /* The buttons really add a copy now, the same file as Calendar's Add my games to my phone calendar, and nothing promises
+     automatic updates, because the copy doesn't change by itself (Joseph Spanti, 29 Dec 2026, "Nothing on screen promises
+     what the app doesn't do yet"). */
   document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{calChoice=b.dataset.cal;closeShare();
-    toast(calChoice==='all'?'Your games will appear in your phone calendar and stay up to date. Change this in Settings.':calChoice==='one'?`${g.title} added to your phone calendar.`:`No problem. Your games are still in the ${BRAND} calendar.`);});
+    if(calChoice==='all')downloadICS();else if(calChoice==='one')downloadICS([g]);else toast(`No problem. Your games are still in the ${BRAND} calendar.`);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');},900);}
 function reply(v){
   const g=current; if(!g||g.cancelled) return;
@@ -13378,7 +13448,7 @@ const DOCS={
     <h3>Location</h3>
     <p>If you share your location, it is used once to find suburbs near you and is not stored or shown to anyone.</p>
     <h3>Notifications</h3>
-    <p>Only about games you are in or waiting on. You choose per group, and you can turn them off at any time.</p>
+    <p>Only about games you are in or waiting on, and messages sent to you. Alerts on your phone stay off until you turn them on from a game. When you do, Campa keeps an address for that phone, used only to send your alerts, and removes it when you turn them off or sign out. You can turn alerts off in Settings at any time.</p>
     <h3>Keeping it</h3>
     <p>We keep your data while your account is open. Delete your account and it is removed, apart from anything we have to keep for tax or legal reasons.</p>
     <h3>Your rights</h3>
@@ -14102,7 +14172,7 @@ let ob=obBlank();
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
    players' link makes players; the host gets a link with ?host on the end. */
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
-function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=WEB_ALERTS?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=s.filter(k=>k!=='notify');/* never at sign-up (29 Dec 2026, option 1A) */return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as
@@ -14880,14 +14950,17 @@ const ONE_OPEN={tennis:6,padel:3,pickleball:4,badminton:1},ONE_DEMO={tennis:[902
 const oneOpenText=k=>{const n=ONE_OPEN[k]||0;return n?`${n} player${n===1?'':'s'} nearby ${n===1?'is':'are'} open to ${label(k).toLowerCase()} 1 on 1 games at your level. They get an alert when you post.`:'No one nearby has switched this sport on yet. Your game still shows in the list and on the map.';};
 me.oneOn=me.oneOn||{};
 function alertSummary(){const el=document.getElementById('setAlertRow');if(!el)return;
-  if(!WEB_ALERTS){el.remove();return;}
+  /* Only where this phone can get alerts (29 Dec 2026): not iPhone Safari, which has the bar's steps instead. */
+  el.hidden=!WEB_ALERTS||!alertCanAsk()||isIOSWeb();if(el.hidden)return;
+  const em=document.querySelector('#setEmailRow small');if(em)em.textContent=notifOn?'Only while phone alerts are off':'A spot opens for you, your game is cancelled, and your reminder 2 hours before';
   el.innerHTML=notifOn
-    ? `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>On. A spot opening, a game changing, one reminder.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game alerts" id="setAlertOff"></button>`
+    ? `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>On. A spot opening, a game changing, courts, one reminder.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game alerts" id="setAlertOff"></button>`
     : `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>Off. You won\'t hear when a spot opens.</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Game alerts" id="setAlertOn"></button>`;
   /* A switch like every other setting; switching it on brings up the permission prompt (Joseph, 5 Dec 2026). */
   const on=document.getElementById('setAlertOn');if(on)on.onclick=e=>{e.stopPropagation();openAlertAsk();};
   const off=document.getElementById('setAlertOff');if(off)off.onclick=()=>{notifOn=false;
-    toast('Game alerts off. We will email the urgent ones instead.');render();};
+    if(pushLive())CampaPush.disable();
+    toast(`Game alerts off. ${offLine()}`);render();};
 }
 function oneSummary(){const on=Object.keys(me.levels).filter(k=>me.oneOn[k]).map(label);const el=document.getElementById('setOne');if(el)el.textContent=on.length?on.join(', '):'Off';}
 VIEWS.oneinv=function(){
@@ -15221,7 +15294,10 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
-   b:'News about your games and your money: a spot opening up, a change to the time or court, your court for the night, Campa credit. Campa also emails you about your games. Turn that off in Settings.',
+   /* Says only what really reaches this person (Joseph, 29 Dec 2026: instructions, walkthrough and app cohesive). */
+   b(){const ph=WEB_ALERTS&&alertCanAsk(),em=emailBackup();
+     return 'News about your games and your money: a spot opening up, a change to the time or court, your court for the night, Campa credit.'+
+       (ph?` To get the important ones on your phone, tap Turn on in a game you're in${em?'. Leave them off and Campa emails you instead.':'.'}`:em?' Campa also emails you about your games. Turn that off in Settings.':'');},
    cta:'Next',
    before(){stack=[];goTab('notifications');tourEgNotesOn();}},
   {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: the people you play with',
@@ -15288,7 +15364,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b:'Your name, photo and Location, and the email alerts about your games.',
+   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and Location, and the alerts about your games.':'Your name, photo and Location.';},
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */

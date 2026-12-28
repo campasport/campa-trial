@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b296 · 29 Dec 2026
+
+- The Add to calendar sheet that can show after you join a game no longer says your phone calendar updates by itself: it says it's a copy, to add again if a game changes, and its buttons now really add the copy (all your games, or just this one), the same as Calendar's Add my games to my phone calendar (Joseph, 29 Dec 2026).
+- Phone alerts (Joseph, 29 Dec 2026, all four recommended options): a Get game alerts bar on games you're in or waiting on (× hides it for that game; never in the walkthrough or on the test game), Campa's own explanation (now listing only what's really sent, with more space above the button), then the phone's own question. iPhone Safari is shown how to add Campa to the home screen with the same bar choices and pictures as playcampa.com/instructions. A Game alerts switch in Settings where the phone can get alerts. Signing out stops alerts for that phone. Hosts get two new alerts: a bank transfer to check, and someone dropped out. The sending keys, the campa-push sender and its database step went in on 29 Dec 2026.
+- Alerts wording matches what really reaches each person (Joseph, 29 Dec 2026: instructions, walkthrough and app cohesive). The walkthrough's Alerts step offers phone alerts from a game and email when they're off, and says neither while neither is on (it said "Campa also emails you" before emails were sending). Its Settings step and the note under Alerts point to Settings only when it has an alerts switch. Join the waitlist says "an alert, on their phone or by email" instead of "an alert and an email". The privacy policy (in the app and at /privacy) says phone alerts stay off until you turn them on, and that the phone's alert address is removed when you turn them off or sign out (it said you choose per group, which TRIAL doesn't have).
+
 ## trial-b295 · 29 Dec 2026
 
 - Bank transfer wording on live games names the main host (Cameron), never the hidden Campa admin: "Paid to Cameron · bank transfer" and "Pay Campa by card, or Cameron by bank transfer". Released on its own, without the phone alerts work waiting on dev (Joseph, 29 Dec 2026).
