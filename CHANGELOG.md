@@ -6,6 +6,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b299 · 29 Dec 2026
 
+- Bottom menu on iPhone: opened from the home screen, the menu now keeps clear of the home bar, with its labels as before. The Pay & play bar, sheets and other bars at the bottom get the same room. (Joseph, 29 Dec 2026: "just needs a bit of room at the bottom", keeping the text under the buttons.)
+
+## trial-b299 · 29 Dec 2026
+
 - Walkthrough, Every pin is a game: the map moves so the game pins sit in the open space above the tour card, never behind it (Joseph, 29 Dec 2026).
 - Walkthrough, Community: People always shows example players while the step is on, two or three in each section with realistic names, levels and suburbs, each marked Example, and your real list comes back after (Joseph, 29 Dec 2026).
 
