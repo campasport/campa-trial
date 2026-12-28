@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b284 · 29 Dec 2026
+
 - Two Sundays and one test game: Sunday 10 and Sunday 17 Jan both show to everyone, with Cameron hosting both. The preview nights and the 1 on 1 singles example are gone, so everything on Home can be joined. One test game, called "Test game: get to know Campa", shows only to the main host (Cameron) and the Campa admin, never to co-hosts or players; the Wednesday test game is gone. The host walkthrough, the questionnaire and the group's About text match (Joseph, 29 Dec 2026).
 
 ## trial-b283 · 28 Dec 2026
