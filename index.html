@@ -6980,16 +6980,15 @@ function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';cons
 /* One test for "is this game mine", used by Home > Your games and by the calendar's My games.
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
 function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||hostsIt(g));}
-/* One live game of each at a time (Joseph Spanti, 21 Dec 2026, TRIAL): only the next Wednesday and Sunday
-   live games show. Sundays only since 28 Dec 2026 (James: Wednesdays are trying another app), so Wed 6 (2003),
-   Wed 13 (2006) and Sun 17 (9) are hidden, except from anyone who has booked them. The preview nights show for one
-   week only, the week of Wed 13 (Mon 11 to Fri 15 Jan, ids 2021, 2022, 2024, 2025), to show how the whole
-   group could run on Campa; the first week's copies (2001, 2002, 2004, 2005) are hidden (one round, not
-   doubled, 22 Dec 2026). Nothing is deleted: take an id out of LATER to show it again. */
-const LATER=new Set([9,2003,2006,2001,2002,2004,2005]);
+/* Hidden games (Joseph Spanti): Sundays only since 28 Dec 2026 (James: Wednesdays are trying another app), so
+   Wed 6 (2003) and Wed 13 (2006) are hidden, except from anyone who has booked them. Since 29 Dec 2026 both live
+   Sundays show, 10 and 17 Jan (James: "Cameron will host both Sundays 10th and 17th"), and the preview nights aren't
+   loaded at all (see OFF in trialFreshPlayer). Nothing is deleted: take an id out of LATER to show it again. */
+const LATER=new Set([2003,2006]);
 const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&!testOk());   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
-/* Test games show to hosts only: a host of a live game, or the demo address (21 Dec 2026). */
-const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||window.__campaIsHost===true||games.some(x=>x.liveHost);
+/* The test game shows only to the main host of a live game (Cameron), the Campa admin and the demo address, never
+   to co-hosts or players (Joseph Spanti, 29 Dec 2026; was every host of a live game). */
+const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||!!window.campaAdmin||games.some(x=>x.liveMain);
 function yourGames(){return games.filter(g=>isYours(g)&&!isGone(g)&&!isLater(g)).sort((a,b)=>dkey(a)-dkey(b));}
 function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
   const right=isSched(g)?`<span class="badge-s new">Invite ${sendShort(g).replace(/ \d+ \w+$/,'')}</span>`
@@ -7330,10 +7329,11 @@ const TRIAL_GAME=8;
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
       /* Real players only: starts empty and fills as people actually join (Joseph, 12 Dec 2026). */
       in:[]},
-    /* Test games for hosts (Joseph Spanti, 21 Dec 2026): a full Sunday and Wednesday with sample players, so James and
-       Cameron can try marking paid, building courts and sharing. Nothing is saved and no money moves. Shown to hosts
-       only, first on Home, never to players. The sample names are not real people. */
-    {...T,id:3001,week:3,test:true,_payee:'James',img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
+    /* Test game (Joseph Spanti, 21 Dec 2026): a full Sunday with sample players, so Cameron can try marking paid,
+       building courts and sharing. Nothing is saved and no money moves. Since 29 Dec 2026 there is one, called
+       "Test game: get to know Campa" so it can't be mistaken for the real game in a list, and only the main host of a
+       live game (Cameron) and the Campa admin see it, never co-hosts or players. The sample names are not real people. */
+    {...T,id:3001,week:3,test:true,_payee:'Cameron',img:'t-sunday',place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Test game: get to know Campa',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
     {...T,id:3002,week:4,test:true,_payee:'Cameron',poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
       hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
@@ -7378,7 +7378,7 @@ const TRIAL_GAME=8;
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James Deacon';g.members=622;g.next='Sun 5:00pm';
-    g.about='Social tennis around the Gold Coast most nights of the week. Sunday at Burleigh and Wednesday at Miami are open to join now. The other nights are previews of how a full week could run on Campa.';
+    g.about='Social tennis around the Gold Coast. The trial runs on Sundays at Burleigh: Sunday 10 and Sunday 17 January are open to join now.';
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James Deacon',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
@@ -7389,6 +7389,10 @@ const TRIAL_GAME=8;
     if(p){['paid','pending'].forEach(k=>{if(Array.isArray(p[k]))p[k]=p[k].filter(n=>n!=='You');});}
   });
   groups.forEach(g=>{g.role='Player';});
+  /* Sundays only, no preview games (Joseph Spanti, 29 Dec 2026): the preview nights, the 1 on 1 singles example and the
+     Wednesday test game stay written above but aren't loaded, so they show nowhere (Home, Calendar, map, group, venue).
+     Take an id out of OFF to bring one back. */
+  {const OFF=new Set([2010,2001,2002,2004,2005,2021,2022,2024,2025,3002]);const keep=games.filter(g=>!OFF.has(g.id));games.length=0;games.push(...keep);}
 })();
 const HOSTS={
   Sam:{area:'Burleigh Heads',since:'2023',hosted:48,regulars:22,fill:94,bio:'Saturday doubles at Burleigh since 2023. Mixed levels, we rotate partners every set.'},
@@ -8752,7 +8756,7 @@ function drawRsvp(g){
   /* Trial preview games borrow the finished-game bar: muted, no buttons. */
   const past=(isPast(g)&&!g.cancelled)||!!g.preview;
   if(past){const wasIn=g.in.includes('You')||g.mine==='in';
-    info=g.preview?`<span class="ptxt"><b>Preview only</b><span>Join Sunday or Wednesday instead</span></span>`
+    info=g.preview?`<span class="ptxt"><b>Preview only</b><span>Join a Sunday game instead</span></span>`
       :wasIn?`<span class="pring">${TICK}</span><span class="ptxt"><b>Played</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`
       :host?`<span class="ptxt"><b>Hosted</b><span>${g.in.length} played \u00b7 ${DAYS[g.day%7]} ${g.time}</span></span>`
       :`<span class="ptxt"><b>Not played</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
@@ -14901,7 +14905,7 @@ VIEWS.oneinv=function(){
      The demo set (other groups, payments, contact requests, the bin) goes; what stays is the
      one thing a new member of the group would get: Sunday's game has been posted. */
   document.querySelectorAll('#tab-notifications > .list > *, #trashList > *').forEach(w=>w.remove());
-  /* A host sees their own night here, not Sunday's (Joseph Spanti, 24 Dec 2026): Cameron gets Wednesday 13 Jan.
+  /* A host sees their own night here (Joseph Spanti, 24 Dec 2026). Sundays only since 28 Dec 2026, so Cameron gets Sunday too.
      Drawn again once sign-in shows which live games someone hosts. Players still get Sunday. */
   window.trialWelcome=function(){const l=document.getElementById('nList');if(!l||typeof addNote!=='function')return;
     const g=games.find(x=>x.liveHost&&!x.test&&!x.preview&&!x.cancelled&&!isLater(x))||games.find(x=>x.id===TRIAL_GAME);if(!g)return;
@@ -15057,9 +15061,9 @@ function tourMsgHTML(){const org=(groups.find(x=>x.name===tourGroup())||{}).orga
   return `<div class="list">${row(esc(ini(org)),esc(org),'Hi! Can you make it 15 minutes early on Sunday? We are setting up the courts together.','5m',true)}${row('OL','Olive N.','You: No worries, see you there','2h')}${row('RY','Ryan O.','Thanks, that is sorted now','1d')}</div>`;}
 function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
-/* Host steps run on the host-only Wednesday TEST game (Joseph Spanti, 24 Dec 2026). Opens it when it isn't already showing,
+/* Host steps run on the host-only TEST game (Joseph Spanti, 24 Dec 2026; the Sunday one since 29 Dec 2026). Opens it when it isn't already showing,
    then keeps the step's part in view: a game page goes back to its top a moment after it opens, and parts arrive late. */
-const tourTestGame=()=>games.find(x=>x.test&&/^Wednesday/.test(x.title)&&!x.cancelled)||games.find(x=>x.test&&!x.cancelled)||null;
+const tourTestGame=()=>games.find(x=>x.test&&!x.cancelled)||null;
 function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=stack[stack.length-1];
   if(!(top&&top.type==='game'&&top.id===g.id&&current&&current.id===g.id)){stack=[];goTab('home');openGame(g.id);}
   const n=tourAt;let left=20,settled=false;const go=()=>{if(tourAt!==n||left--<=0)return;const el=want?[...document.querySelectorAll(want)].find(e=>e.getBoundingClientRect().width>0):null;
@@ -15082,7 +15086,7 @@ let tourChatKey=null;
 function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.n).find(n=>n&&n!=='You')||'Cameron';tourChatKey='game-'+g.id;
   /* Times count back from now, oldest first, so they always read in order (Safari checks, 25 Dec 2026). */
   const t=Date.now(),ago=m=>t-m*60000;
-  c.msgs.push({who:org,text:'@everyone Courts are up for Wednesday. Have a look at yours before you come.',eg:true,ts:ago(42)},
+  c.msgs.push({who:org,text:'@everyone Courts are up for Sunday. Have a look at yours before you come.',eg:true,ts:ago(42)},
     {who:'Maya P.',text:'Running 10 minutes late, sorry!',eg:true,ts:ago(9)},
     {who:'You',text:'No worries Maya, see you soon',eg:true,ts:ago(2)});}
 /* The Edit courts steps act out a tap swap and a drag with the real editor, over and over while the step is open.
@@ -15222,13 +15226,13 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Hosts only (the list is filtered by who is looking). */
-  /* The host part is longer and teaches running a night on the host-only Wednesday TEST game, which has sample players,
-     transfers to check, a waitlist and courts, so every step shows the real screen. Hosts finish here, not on Home
+  /* The host part is longer and teaches running a night on the host-only TEST game, which has sample players,
+     transfers to check and courts, so every step shows the real screen. Hosts finish here, not on Home
      (Joseph Spanti, 24 Dec 2026). */
-  /* Starts on Home with the Wednesday TEST card lit, so hosts see where it lives, rather than already inside it
+  /* Starts on Home with the TEST card lit, so hosts see where it lives, rather than already inside it
      (Joseph Spanti, 24 Dec 2026). */
   {host:true, get sel(){const g=tourTestGame();return g?`#h-games .ecard.is-test[data-open="${g.id}"]`:'#h-games .ecard.is-test';}, t:'Practise on your test game',
-   b:'As a host you also get two TEST games with sample players, here on Home under Test games. Try anything in them: confirm payments, move players, share courts. Nothing is saved and players never see them. The next steps use this one.',
+   b:'As the host you also get a TEST game with sample players, here on Home under Test games. Try anything in it: confirm payments, move players, share courts. Nothing is saved and players never see it. The next steps use it.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
      /* Home goes back to the top as it opens, so bring the card up once it has. */
@@ -15298,16 +15302,16 @@ const TOUR_STEPS=[
    b:'Each game has its own chat. Type @ and a name to alert one person. Only hosts can use @everyone, which alerts everybody in the chat.',
    cta:'Next',
    before(){const g=tourOpenTest();if(g)tourSheet(()=>{tourChatEg(g);openSheet('game-'+g.id);});}},
-  /* Hosts finish on Home at the top too: their real games first, the test games below for practice,
-     then the preview nights (Joseph Spanti, 24 Dec 2026). */
+  /* Hosts finish on Home at the top too: their real games first, the test game below for practice
+     (Joseph Spanti, 24 Dec 2026; no preview nights since 29 Dec 2026). */
   {host:true, get sel(){return document.querySelector('#h-games .ecard:not(.is-test)')?'#h-games .ecard:not(.is-test)':undefined;},
    selTo:()=>{const ids=games.filter(g=>!g.preview&&!g.test&&!g.cancelled&&!isPast(g)).map(g=>String(g.id));return [...document.querySelectorAll('#h-games .ecard:not(.is-test)')].filter(e=>ids.includes(e.dataset.open)).pop();},
    t:"You're all set",
-   b:'Your real games are at the top. The test games stay below for practice, and the preview nights show the rest of the week.',
+   b:'Your real games are at the top. The test game stays below for practice.',
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
      document.querySelectorAll('#screen-home *').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});scrollTo(0,0);}},
-  {get sel(){const w=games.find(g=>/^Wednesday/.test(g.title)&&!g.preview&&!g.test&&!isPast(g));return w&&document.querySelector('#h-games .ecard[data-open="'+w.id+'"]')?'#h-games .ecard[data-open="'+w.id+'"]':'#h-games .ecard:not(.is-test)';}, player:true, t:"You're all set",
+  {sel:'#h-games .ecard:not(.is-test)', player:true, t:"You're all set",
    b:'Tap any game to see the details and book your spot. Have a look around Home first if you like.',
    cta:'Done',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}}
@@ -15319,7 +15323,8 @@ const TOUR_STEPS=[
    steps for features the live app doesn't have yet (posting new games) are left out. */
 /* The host steps open a game they really host, the next one first (22 Dec 2026). */
 const tourHostGame=()=>games.filter(x=>x.liveHost&&!x.cancelled&&!isPast(x)).sort((a,b)=>hoursUntil(a)-hoursUntil(b))[0];
-const tourOrganises=()=>window.__campaIsHost===true||games.some(x=>x.liveHost)||groups.some(g=>g.member&&g.role==='Organiser');
+/* The host steps run on the test game, so only someone who has it gets them; a co-host gets the player steps (29 Dec 2026). */
+const tourOrganises=()=>(window.__campaIsHost===true||games.some(x=>x.liveHost)||groups.some(g=>g.member&&g.role==='Organiser'))&&testOk();
 const TOUR=()=>TOUR_STEPS.filter(st=>(!st.host||tourOrganises())&&!(st.player&&tourOrganises())&&!(st.demoOnly&&window.__campaLiveOn)&&!(st.liveOnly&&!window.__campaLiveOn));
 let tourAt=-1, tourTapTarget=null;
 /* Some targets exist twice in the page, once in a pane that is not showing. Take the
