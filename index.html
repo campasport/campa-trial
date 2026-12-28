@@ -7225,7 +7225,8 @@ function ecard(g){ if(g.one && !g.cancelled) return onecard(g); return `<button 
           /* One mark for "this one is yours", and the word says how. The tick is
              deliberately the same on all three: the glyph carries belonging, not
              state, so Hosting and Playing are told apart by the word alone. */
-          mark=hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
+          /* The test game says Test, not Hosting (Joseph Spanti, 29 Dec 2026). */
+          mark=g.test&&(hst||inn)?'Test':hst&&inn?'Hosting &amp; Playing':hst?'Hosting':inn?'Playing':'',
           st=mark?'':(g.one&&!myTag(g)&&!hostsIt(g)&&!g.cancelled&&g.in.length<g.cap?'<span class="tag low">1 on 1</span>':cardStatus(g)),
           /* No price on the photo: it sits once, at the bottom right of the card (Joseph, 22 Dec 2026). */
           pr='';
@@ -10379,7 +10380,8 @@ function mapCard(g){const left=g.cap-g.in.length;return `<button class="mcard${g
 /* Hosting leads with the same tick as Playing (Joseph Spanti, 18 Dec 2026): the tick means 'yours', the word says how. Was a star. */
 const HOSTING_TAG='<span class="tag host">'+TICK+'Hosting</span>';
 /* Hosting and playing is one tag with one tick, as on the game cards (Joseph, 18 Dec 2026). */
-const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
+const yoursTag=g=>{const mt=myTag(g),h=hostsIt(g);if(g.test&&h&&!g.cancelled)return '<span class="tag host">'+TICK+'Test</span>';   /* the test game says Test, not Hosting (29 Dec 2026) */
+  if(h&&g.mine==='in'&&!g.cancelled&&!iPending(g))return '<span class="tag host">'+TICK+'Hosting &amp; Playing</span>';return (h?HOSTING_TAG:'')+mt;};
 /* Past games are a record, not an invitation: no RSVP, no spots left, and the one
    number a host actually wants afterwards is who turned up. */
 function pastRow(g){

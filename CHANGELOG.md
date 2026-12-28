@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b286 · 29 Dec 2026
+
+- The test game's tag says Test instead of Hosting, on Home and in Calendar, and the questionnaire's picture matches (Joseph, 29 Dec 2026).
+
 ## trial-b285 · 29 Dec 2026
 
 - Home has no Live games or Test games headings: the live games in date order, then the test game. The test game card is yellow, the same colours as its Test only strip, instead of the green of your booked games, on Home and in Calendar. The questionnaire's picture and wording match (Joseph, 29 Dec 2026).
