@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b299 · 29 Dec 2026
+
+- Walkthrough, Every pin is a game: the map moves so the game pins sit in the open space above the tour card, never behind it (Joseph, 29 Dec 2026).
+- Walkthrough, Community: People always shows example players while the step is on, two or three in each section with realistic names, levels and suburbs, each marked Example, and your real list comes back after (Joseph, 29 Dec 2026).
+
 ## trial-b298 · 29 Dec 2026
 
 - Phone alerts on iPhone: Campa opened from the home screen now has the Game alerts switch in Settings, and Turn on asks for alerts there instead of showing the add-to-home-screen steps again (it took every iPhone for Safari). Found by Joseph on his iPhone, 29 Dec 2026.

@@ -1826,6 +1826,7 @@ nav.tabs button[data-tab="home"][aria-current="page"] .ico svg path[d^="M5 9"]{f
 .ecard.is-test,.ecard.is-test.mine,#calList .calcard.is-test,#calList .calcard.is-test.mine{background:#FFFBEB;box-shadow:inset 0 0 0 1px #FDE68A}
 .ecard.is-test .banner .price.mark{background:#FEF3C7;color:#5A3A00}
 #tab-notifications .list .tour-eg-note .nacts .btn{display:inline-flex!important}
+.tour-eg-ppl .main .tegtag{margin:4px 0 0}
 .tour-eg-note .tegtag,.dtitle .tegtag,.tour-eg-ppl .tegtag,.tour-eg-cal .tegtag,#rsvpBar .tegtag{display:inline-block;font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--grey-100);color:var(--text-tertiary);font-size:11px;font-weight:600;vertical-align:1px}
 .tourring.pulse{border-color:var(--green-300)}
 .tourring.pulse::after{content:'';position:absolute;inset:-3px;border:3px solid var(--green-300);border-radius:inherit;animation:tourPulse 1.4s ease-out infinite;pointer-events:none}
@@ -12040,7 +12041,7 @@ async function pplFollow(x,on,undone){const nm=x.name.replace(/\.$/,'');
   x.follow=on;pplBtns(x.id,on);
   if(undone){toast('Undone.');return;}
   toastUndo(on?`You're following ${nm}.`:`You've unfollowed ${nm}.`,()=>pplFollow(x,!on,true));}
-function renderPeople(){const el=document.getElementById('pplList');if(!el)return;
+function renderPeople(){const el=document.getElementById('pplList');if(!el||window.__tourPpl)return;
   const q=document.getElementById('cpq').value.trim().toLowerCase(),all=peopleList().map(pplPrep).sort((a,b)=>a.name.localeCompare(b.name)),list=all.filter(x=>!q||(x.name+' '+x.games.map(g=>g.title).join(' ')).toLowerCase().includes(q));
   const row=x=>{const no=isBlocked(x.id),ok=!no&&(x.can||pplChat(x)),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${esc(pplSub(x))}</span></div></${t}>${!no&&x.canFollow?`<button type="button" class="btn btn-outline btn-sm followbtn pplfol" data-pfol="${esc(x.id)}" data-pname="${esc(x.name)}" aria-pressed="${!!x.follow}" aria-label="${x.follow?'Unfollow':'Follow'} ${esc(x.name)}">${followLabel(!!x.follow)}</button>`:''}<button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
   listSearch('cpq',all.length);
@@ -15143,7 +15144,7 @@ function tourEgNotesOn(){const l=document.getElementById('nList');if(!l||l.query
 function tourMsgHTML(){const org=(groups.find(x=>x.name===tourGroup())||{}).organiser||'James',EG='<em class="tegtag">Example</em>',
   row=(i,n,t,w,dot)=>`<div role="group" class="row msgrow${dot?' isnew':''}" style="cursor:default" aria-label="Example message"><div class="avatar">${i}</div><div class="main"><b>${n}${EG}</b><span>${t}</span></div><span class="ntime">${agoHTML(w)}</span>${dot?'<span class="unreaddot" role="img" aria-label="Unread"></span>':''}</div>`;
   return `<div class="list">${row(esc(ini(org)),esc(org),'Hi! Can you make it 15 minutes early on Sunday? We are setting up the courts together.','5m',true)}${row('OL','Olive N.','You: No worries, see you there','2h')}${row('RY','Ryan O.','Thanks, that is sorted now','1d')}</div>`;}
-function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}tourPplOff();tourCalOff();tourDropOff();if(tourHere){tourHere._here=new Set();tourHere=null;}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
+function tourEgNotesOff(){if(tourMsgEg){tourMsgEg=false;renderMsgs();}tourPplOff();tourMapOff();tourCalOff();tourDropOff();if(tourHere){tourHere._here=new Set();tourHere=null;}const eg=document.querySelectorAll('.tour-eg-note');if(eg.length){eg.forEach(n=>n.remove());sectionNotes();}}
 function tourGreenOff(){if(tourEgObs){tourEgObs.disconnect();tourEgObs=null;}if(tourEg)tourEg.remove();if(tourEgCard)tourEgCard.style.display='';tourEg=tourEgCard=null;}
 /* Host steps run on the host-only TEST game (Joseph Spanti, 24 Dec 2026; the Sunday one since 29 Dec 2026). Opens it when it isn't already showing,
    then keeps the step's part in view: a game page goes back to its top a moment after it opens, and parts arrive late. */
@@ -15174,13 +15175,17 @@ function tourSheet(open){const n=tourAt;setTimeout(()=>{if(tourAt!==n)return;tou
 function tourSheetSel(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.getBoundingClientRect().width>0);if(!el)return undefined;return sel;}
 /* Walkthrough examples (walkthrough check, Joseph Spanti, 29 Dec 2026): each one is marked Example, made only for the step
    that shows it and gone as soon as that step ends. Real games, people and payments are never changed. */
-/* People: three example players, one in each section, only while a new player's list is empty. */
-function tourPplOn(){const el=document.getElementById('pplList');if(!el||el.querySelector('.pplrow'))return;
+/* People: example players in each section while the step is on, in place of the real list, which comes back when the
+   step ends (Joseph, 29 Dec 2026: "more realistic names for this page as mock up players"). */
+function tourPplOn(){const el=document.getElementById('pplList');if(!el)return;
   const EG=' <em class="tegtag">Example</em>',
-    row=(n,sub,f)=>`<div class="row pplrow tour-eg-ppl" aria-label="Example person"><div class="pplmain"><div class="avatar">${ini(n)}</div><div class="main"><b>${n}</b><span>${sub}${EG}</span></div></div><span class="btn btn-outline btn-sm followbtn pplfol" aria-pressed="${f}">${followLabel(f)}</span><span class="lhkeb" aria-hidden="true">${LH_I.kebab}</span></div>`,
+    row=(n,sub,f)=>`<div class="row pplrow tour-eg-ppl" aria-label="Example person"><div class="pplmain"><div class="avatar">${ini(n)}</div><div class="main"><b>${n}</b><span>${sub}</span>${EG}</div></div><span class="btn btn-outline btn-sm followbtn pplfol" aria-pressed="${f}">${followLabel(f)}</span><span class="lhkeb" aria-hidden="true">${LH_I.kebab}</span></div>`,
     sec=(t,r)=>`<h2 class="sec pplsec">${t}</h2><div class="list">${r}</div>`;
-  el._h=null;el.inert=true;el.innerHTML=sec('Following',row('Olive N.','Plays Sundays',true))+sec('Your groups',row('Ryan O.','Plays Sundays',false))+sec('Recommended',row('Sam K.','Intermediate \u00b7 Mermaid Beach',false));}
-function tourPplOff(){const el=document.getElementById('pplList');if(!el||!el.querySelector('.tour-eg-ppl'))return;el.inert=false;el._h=null;renderPeople();}
+  window.__tourPpl=true;el._h=null;el.inert=true;try{listSearch('cpq',0);}catch(e){}
+  el.innerHTML=sec('Following',row('Olivia N.','Plays Sundays',true)+row('Liam B.','Plays Sundays',true))+
+    sec('Your groups',row('Priya S.','Beginner \u00b7 Sundays',false)+row('Ben H.','Intermediate \u00b7 Sundays',false)+row('Chloe W.','Advanced \u00b7 Sundays',false))+
+    sec('Recommended',row('Sam K.','Intermediate \u00b7 Mermaid Beach',false)+row('Ella R.','Intermediate \u00b7 Palm Beach',false)+row('Josh M.','Intermediate \u00b7 Robina',false));}
+function tourPplOff(){const was=window.__tourPpl;window.__tourPpl=false;const el=document.getElementById('pplList');if(!el||!(was||el.querySelector('.tour-eg-ppl')))return;el.inert=false;el._h=null;renderPeople();}
 /* Calendar: example games on empty days of the week shown, with dots in the week strip, and your real game in green as
    if you were playing. Returns the day to scroll to, so the examples and the real game fill the screen. */
 const TOUR_CAL_EG=[['Night Doubles','6:30pm','Mermaid Beach','s6'],['Social Tennis','6:00pm','Miami','s11'],['Morning Hit','8:00am','Burleigh Waters','s3'],['Arvo Hit','2:00pm','Palm Beach','s8']],
@@ -15232,6 +15237,18 @@ function tourChatEg(g){const c=ensureChat('game-'+g.id),org=(g.hosts||[]).map(h=
    Leaving the step throws the changes away, as the TEST game saves nothing (Joseph Spanti, 24 Dec 2026). */
 let tourDemoT=[];
 function tourDemoStop(){tourDemoT.forEach(clearTimeout);tourDemoT=[];document.querySelectorAll('.tourfinger').forEach(n=>n.remove());}
+/* The map step: the game pins sit in the open map above the tour card, never behind it (Joseph, 29 Dec 2026: "This walk
+   through map should not have the actual location of a game hidden"). */
+function tourMapFrame(){const sc=document.getElementById('mapScroll'),cd=document.getElementById('tourCard');if(!sc||!cd)return;
+  const pins=[...sc.querySelectorAll('.pin')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());if(!pins.length)return;
+  const ch=document.getElementById('mapChips'),s=sc.getBoundingClientRect(),c=cd.getBoundingClientRect();
+  const top=Math.max(s.top,ch&&ch.offsetParent?ch.getBoundingClientRect().bottom:s.top)+12,bot=Math.min(s.bottom,c.top)-16;
+  const l=Math.min(...pins.map(r=>r.left)),r=Math.max(...pins.map(r=>r.right)),t=Math.min(...pins.map(r=>r.top)),b=Math.max(...pins.map(r=>r.bottom));
+  const dy=Math.round((t+b)/2-(top+bot)/2),inner=document.getElementById('mapInner');
+  /* The picture map ends just below Burleigh, so it can't scroll the pins up far enough: room is added under it for this step only. */
+  if(inner&&dy>0){const room=sc.scrollHeight-sc.clientHeight-sc.scrollTop;if(dy>room)inner.style.marginBottom=((parseFloat(inner.style.marginBottom)||0)+dy-room)+'px';}
+  sc.scrollBy({left:Math.round((l+r)/2-(s.left+s.right)/2),top:dy,behavior:'auto'});}
+function tourMapOff(){const inner=document.getElementById('mapInner');if(inner)inner.style.marginBottom='';}
 function tourAfter(ms,fn){const at=tourAt;tourDemoT.push(setTimeout(()=>{if(tourAt===at)try{fn();}catch(e){}},ms));}
 function tourFinger(x,y,cls){const t=document.getElementById('tour');if(!t)return;let f=t.querySelector('.tourfinger');
   if(!f){f=document.createElement('div');f.className='tourfinger';f.setAttribute('aria-hidden','true');t.appendChild(f);}
@@ -15298,7 +15315,8 @@ const TOUR_STEPS=[
   {t:'Every pin is a game', show:true,
    b:'On the map, tap a pin to see that game, or move the map to look around. Tap x to go back to the cards.',
    cta:'Next',
-   before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}}},
+   before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}
+     [250,700,1300,2000].forEach(ms=>tourAfter(ms,tourMapFrame));}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
    /* Says only what really reaches this person (Joseph, 29 Dec 2026: instructions, walkthrough and app cohesive). */
    b(){const ph=WEB_ALERTS&&alertCanAsk(),em=emailBackup();
