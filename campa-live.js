@@ -680,14 +680,16 @@ window.addEventListener("load", function () {
        set up after Face ID, so there's no second screen. Card and PayID sit under "or pay another way". */
     const wal = row.accepts_card && price > 0 ? (apple ? "apple" : google ? "google" : null) : null;
     const walName = wal === "apple" ? "Apple Pay" : "Google Pay";
-    if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
+    /* Bank transfer first and picked to start with, then Card; Apple Pay or Google Pay stays at the very top on phones
+       (Joseph Spanti, 29 Dec 2026). */
     if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
+    if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
     /* Campa credit is a switch, as Uber Eats does it, on to start with (Joseph Spanti, 22 Dec 2026).
        Every way to pay stays in view. When credit covers the whole game nothing below is picked,
        and picking one turns the switch off, so the credit is kept. When it covers part, the
        rest is paid below. */
     const fullCr = price > 0 && myCredit >= price;
-    let pm = fullCr || wal ? null : methods[0] ? methods[0][0] : null;
+    let pm = fullCr ? null : row.accepts_payid ? "payid" : wal ? null : methods[0] ? methods[0][0] : null;
     let useCredit = myCredit > 0;
     const Q = { el: null, amt: 0, base: 0 };   // the wallet button's amount, kept in step with the credit switch
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
