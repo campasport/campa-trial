@@ -905,6 +905,8 @@ h2.sec .more{margin-left:auto;font-family:var(--body);font-size:var(--text-sm);p
 /* settings */
 .set-group{background:var(--bg-secondary);border-radius:var(--radius-3xl);padding:4px 16px;margin-bottom:16px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border:0;border-bottom:1px solid var(--border-secondary);font-size:var(--text-md)}
+/* A hidden switch row stays hidden (29 Dec 2026: Email me game alerts showed before emails were sending), and a box with nothing showing goes too. */
+.toggle[hidden]{display:none}.set-group:has(> #setAlertRow):not(:has(> :not([hidden]))){display:none}
 .toggle:last-child{border-bottom:0}
 .toggle small{display:block;color:var(--text-tertiary);font-size:var(--text-xs)}
 .switch{width:46px;height:28px;background:var(--grey-300);border-radius:var(--radius-full);position:relative;cursor:pointer;border:0;flex:0 0 auto}
@@ -9281,7 +9283,10 @@ const offLine=()=>emailBackup()?`We'll email ${me.email||'you'} the urgent ones.
    used to sit above the button, where it read as an objection and cost 187px of
    height. It belongs after the tap, when it is the next step rather than a reason
    to stop. ?ios forces this state so it can be reviewed on desktop. */
-const isIOSWeb=()=>(/iP(hone|od|ad)/.test(navigator.userAgent)||new URLSearchParams(location.search).has('ios'))
+/* iPhone Safari only, NOT Campa opened from the home screen (fixed 29 Dec 2026: it said true there too,
+   so the home screen app hid Game alerts and showed the add-to-home-screen steps again). */
+const isIOSStandalone=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const isIOSWeb=()=>((/iP(hone|od|ad)/.test(navigator.userAgent)&&!isIOSStandalone())||new URLSearchParams(location.search).has('ios'))
   && !window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
 const IOS_STEPS=`<div class="iossteps"><b>On iPhone, one extra step</b><span>Apple only sends alerts from web apps saved to your Home Screen.</span><ol><li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open ${BRAND} from your Home Screen and tap Turn on</li></ol></div>`;
 function openAlertAsk(){shareOpener=document.activeElement;
