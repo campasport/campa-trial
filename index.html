@@ -7263,9 +7263,9 @@ function setHTML(el,html){if(!el)return;
 (function(){const mark=i=>{if(i.classList&&i.classList.contains('ph')&&!i.classList.contains('loaded')&&i.complete&&i.naturalWidth)i.classList.add('loaded');};
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='IMG')mark(n);else n.querySelectorAll&&n.querySelectorAll('img.ph:not(.loaded)').forEach(mark);}}).observe(document.documentElement,{childList:true,subtree:true});})();
 function renderList(){renderPrev();
-  /* No headings (Joseph Spanti, 29 Dec 2026): the live games in date order, yours marked Playing or Hosting where
-     they sit, then the yellow test game for the main host and the Campa admin. Yours only drop out when the filter
-     says Other games. */
+  /* Two headings, Live games then Test games (Joseph Spanti, 29 Dec 2026, headings back after a try without them):
+     the live games in date order, yours marked Playing or Hosting where they sit, then the yellow test game for the
+     main host and the Campa admin. Yours only drop out when the filter says Other games. */
   const list=games.filter(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&!(filt.who==='other'&&isYours(g))&&inArea(g)&&(sport==='all'||g.sport===sport)&&matchWhen(g)&&passFilt(g)&&(!query||(g.title+g.venue+g.group).toLowerCase().includes(query)))
     .sort((a,b)=>((a.preview?2:a.test?1:0)-(b.preview?2:b.test?1:0))||(a.cancelled?1:0)-(b.cancelled?1:0)||SORTS[sortBy](a,b));
   /* The tab already says Discover, so the heading only earns its line once a
@@ -7274,6 +7274,7 @@ function renderList(){renderPrev();
    lt.textContent=(TIMES.find(t=>t[0]===when)[1])+' '+(filt.one?'1 on 1 ':'')+(sport==='all'?'games':label(sport).toLowerCase()+' games');
    lt.classList.toggle('hidden',when==='upcoming'&&sport==='all'&&!filt.one&&!query);}
   const el=document.getElementById('gameList');
+  let lw=null;
   const areaEmpty=!list.length&&!games.some(g=>!isLater(g)&&!isSched(g)&&!isPast(g)&&inArea(g));
   /* One way out, not two. "Back to Gold Coast" hard-coded a single city into an empty
      state, which told anyone outside it that the app was not really for them. The city
@@ -7282,7 +7283,7 @@ function renderList(){renderPrev();
   if(areaEmpty){el.innerHTML=emptyState(EI.search,`No games near ${esc(me.area)} yet`,
     `Nothing is running in your area right now. Widen your search or change your location to find active games.`,
     `<button class="btn btn-primary btn-md" data-view="location">Edit location</button>`);return;}
-  setHTML(el,list.length?welcomeCard(list)+list.map(ecard).join('')
+  setHTML(el,list.length?welcomeCard(list)+list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
        (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
        ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
@@ -15238,7 +15239,7 @@ const TOUR_STEPS=[
   /* Starts on Home with the TEST card lit, so hosts see where it lives, rather than already inside it
      (Joseph Spanti, 24 Dec 2026). */
   {host:true, get sel(){const g=tourTestGame();return g?`#h-games .ecard.is-test[data-open="${g.id}"]`:'#h-games .ecard.is-test';}, t:'Practise on your test game',
-   b:'As the host you also get a TEST game with sample players: the yellow card on Home, below your real games. Try anything in it: confirm payments, move players, share courts. Nothing is saved and players never see it. The next steps use it.',
+   b:'As the host you also get a TEST game with sample players: the yellow card on Home under Test games. Try anything in it: confirm payments, move players, share courts. Nothing is saved and players never see it. The next steps use it.',
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();
      /* Home goes back to the top as it opens, so bring the card up once it has. */
