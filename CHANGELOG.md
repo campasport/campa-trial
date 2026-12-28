@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Phone alerts on iPhone: Campa opened from the home screen now has the Game alerts switch in Settings, and Turn on asks for alerts there instead of showing the add-to-home-screen steps again (it took every iPhone for Safari). Found by Joseph on his iPhone, 29 Dec 2026.
+- Settings no longer shows Email me game alerts while game emails aren't sending yet (the row was meant to be hidden but its style kept it showing).
+
 ## trial-b297 · 29 Dec 2026
 
 - Sunday 17 Jan's photo shows in Calendar, the pay sheet and other small pictures too: its small copy was missing (found in the release check, 29 Dec 2026).
