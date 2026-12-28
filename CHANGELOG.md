@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Pay & play lists Bank transfer first and picks it to start with, with Card underneath. Apple Pay or Google Pay stays at the top on phones (Joseph, 29 Dec 2026).
+
 ## trial-b292 · 29 Dec 2026
 
 - Sunday 17 Jan's photo is the group's night photo on the blue courts that Joseph sent, in place of photo A (Joseph, 29 Dec 2026).
