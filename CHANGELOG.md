@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b294 · 29 Dec 2026
+
+- Payment for this game: the labels over each answer (Cost, Dropping out, Your spot, Waitlist, Cancelled game) are bold dark headings instead of small grey capitals (Joseph, 29 Dec 2026).
+
 ## trial-b293 · 29 Dec 2026
 
 - Pay & play lists Bank transfer first and picks it to start with, with Card underneath. Apple Pay or Google Pay stays at the top on phones (Joseph, 29 Dec 2026).
