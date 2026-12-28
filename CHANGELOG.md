@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Phone alerts (Joseph, 29 Dec 2026, all four recommended options): a Get game alerts bar on games you're in or waiting on (× hides it for that game; never in the walkthrough or on the test game), Campa's own explanation (now listing only what's really sent, with more space above the button), then the phone's own question. iPhone Safari is shown how to add Campa to the home screen with the same bar choices and pictures as playcampa.com/instructions. A Game alerts switch in Settings where the phone can get alerts. Signing out stops alerts for that phone. Hosts get two new alerts: a bank transfer to check, and someone dropped out. Switched off on the live site until the alert key is set and campa-push is running.
+- Walkthrough: the Settings step says "the alerts about your games".
+
 ## trial-b294 · 29 Dec 2026
 
 - Payment for this game: the labels over each answer (Cost, Dropping out, Your spot, Waitlist, Cancelled game) are bold dark headings instead of small grey capitals (Joseph, 29 Dec 2026).
