@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Walkthrough brought up to date with today's screens and made to teach with examples, each marked Example and gone when its step ends: Calendar shows example games and your game in green, and a new step shows Add my games to my phone calendar (a copy, not a sync); People shows three example players; Can't make it shows the game page with the button lit; Alerts no longer mentions offers or choosing alerts in Settings; the welcome says about three minutes; the group picture shows the two live Sundays. Hosts: the credit step lights Hosts, Give someone credit and Add a poll, the courts step shows the courts, and a new Check in step. Nothing called TEST or TRIAL shows in the walkthrough: the host steps run on an example game, Sunday Social Tennis marked Example, and the Practise on your test game step is gone (Joseph, 29 Dec 2026, recommended options on the walkthrough check boards).
+
 ## trial-b290 · 29 Dec 2026
 
 - The message bar (for example "Tour skipped...") now always shows 8px from the top of the screen, in the same place on every screen, over the top bar, pop-ups and the keyboard, instead of jumping to sit under whichever top bar was showing (Joseph, 29 Dec 2026).
