@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b291 · 29 Dec 2026
+
 - Sunday 17 Jan has a new photo, taken on the blue courts like the real venue (Joseph, 29 Dec 2026, photo A).
 
 ## trial-b290 · 29 Dec 2026
