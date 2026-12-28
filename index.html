@@ -6855,7 +6855,9 @@ function applyNoteFilter(){
   /* No divider under the last alert you can see, even when filtered rows sit after it (Joseph, 6 Dec 2026). */
   document.querySelectorAll('#tab-notifications > .list').forEach(l=>{const vis=[...l.children].filter(w=>!w.classList.contains('hidden'));l.querySelectorAll('.lastvis').forEach(w=>w.classList.remove('lastvis'));if(vis.length)vis[vis.length-1].classList.add('lastvis');});
   const em=document.getElementById('nFollowEmpty'),empty=!shown&&(f!=='all'||nxCount()>0);
-  em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
+  em.classList.toggle('hidden',!empty);document.getElementById('nNote').classList.toggle('hidden',empty);
+  /* Point to Settings only when it has an alerts switch to show (29 Dec 2026). */
+  document.getElementById('nNote').textContent='Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days.'+((()=>{try{return (WEB_ALERTS&&alertCanAsk())||emailBackup();}catch(e){return false;}})()?' Choose what you get in Settings.':'');document.querySelectorAll('#tab-notifications > .list').forEach(l=>l.classList.toggle('hidden',empty));sectionNotes();
   em.innerHTML=!empty?'':nxCount()>(f!=='all'?1:0)?emptyState(EI.search,'No alerts match','Try fewer filters, or clear them to see everything.','<button class="btn btn-secondary btn-sm" type="button" onclick="nxClear()">Clear filters</button>'):emptyState(EI.users,'No updates from people you follow','Follow hosts to hear when they post a new game.','<button class="btn btn-secondary" data-nfind>Find hosts</button>');}
 /* Swipe a notification left for actions. Rule: unread shows only Read. Once read: Unread and Delete.
    Save was removed (Joseph Spanti, 19 Dec 2026). */
@@ -8703,7 +8705,7 @@ function reAdd(g,prev){if(prev==='in')g.in.push('You');else if(prev==='maybe')g.
 function openStandby(g){shareOpener=document.activeElement;const amt=money(dueOf(g)),card=wallet.card||'your saved card';
   document.getElementById('shareTitle').textContent='Join the waitlist';
   document.getElementById('shareBody').innerHTML=`<div class="sbnote"><b>You won't be charged unless you claim a spot.</b><span>${esc(g.title)} is full. You'd be number ${g.wait.length+1} on the waitlist.</span></div>
-    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert and an email at the same time.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
+    <ol class="sbsteps"><li><b>Someone drops out</b><span>Everyone on the waitlist gets an alert at the same time${emailBackup()?(WEB_ALERTS&&alertCanAsk()?', on their phone or by email':', and an email'):''}.</span></li><li><b>First to claim it gets it</b><span>Tap Claim the spot and pay ${amt}. Nothing is charged before then.</span></li><li><b>You're in</b><span>The spot is yours once you've paid, and the host sees it straight away.</span></li></ol>
     <ul class="sblist"><li>Leave the waitlist any time and you pay nothing.</li><li>Once you're in, the game's refund rule applies: ${refText(g,true).replace(/\.$/,'').replace(/^Full/,'full').replace(/^No/,'no')}.</li><li>If the game is cancelled you're refunded in full.</li></ul>
     <button type="button" class="btn btn-primary btn-block" id="sbGo">Join the waitlist</button><button type="button" class="btn btn-ghost btn-block" id="sbNo">Not now</button>`;
   document.getElementById('sbGo').onclick=()=>{g.autoJoin=true;closeShare();reply.standbyOk=true;reply('in');};
@@ -13442,7 +13444,7 @@ const DOCS={
     <h3>Location</h3>
     <p>If you share your location, it is used once to find suburbs near you and is not stored or shown to anyone.</p>
     <h3>Notifications</h3>
-    <p>Only about games you are in or waiting on. You choose per group, and you can turn them off at any time.</p>
+    <p>Only about games you are in or waiting on, and messages sent to you. Alerts on your phone stay off until you turn them on from a game. When you do, Campa keeps an address for that phone, used only to send your alerts, and removes it when you turn them off or sign out. You can turn alerts off in Settings at any time.</p>
     <h3>Keeping it</h3>
     <p>We keep your data while your account is open. Delete your account and it is removed, apart from anything we have to keep for tax or legal reasons.</p>
     <h3>Your rights</h3>
@@ -15288,7 +15290,10 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
-   b:'News about your games and your money: a spot opening up, a change to the time or court, your court for the night, Campa credit. Campa also emails you about your games. Turn that off in Settings.',
+   /* Says only what really reaches this person (Joseph, 29 Dec 2026: instructions, walkthrough and app cohesive). */
+   b(){const ph=WEB_ALERTS&&alertCanAsk(),em=emailBackup();
+     return 'News about your games and your money: a spot opening up, a change to the time or court, your court for the night, Campa credit.'+
+       (ph?` To get the important ones on your phone, tap Turn on in a game you're in${em?'. Leave them off and Campa emails you instead.':'.'}`:em?' Campa also emails you about your games. Turn that off in Settings.':'');},
    cta:'Next',
    before(){stack=[];goTab('notifications');tourEgNotesOn();}},
   {sel:'#tabs [data-tab="groups"]', show:true, t:'Community: the people you play with',
@@ -15355,7 +15360,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b:'Your name, photo and Location, and the alerts about your games.',
+   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and Location, and the alerts about your games.':'Your name, photo and Location.';},
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */
