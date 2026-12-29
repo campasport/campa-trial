@@ -9011,7 +9011,7 @@ const MAP_W=990,MAP_H=1254,MAP_X0=7584+197/256,MAP_Y0=4758+186/256;
 const GMAP_KEY=((window.CAMPA_CONFIG||{}).googleMapsKey||'').trim();
 /* Map style (Joseph, 16 Dec 2026): the standard Google Maps look, no custom colours. */
 const GMAP_STYLE=''; // standard Google Maps look
-const gStatic=(center,zoom,w,h)=>`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(center)}&zoom=${zoom}&size=${w}x${h}&scale=2&language=en-AU&region=au${GMAP_STYLE}&key=${encodeURIComponent(GMAP_KEY)}`;
+const gStatic=(center,zoom,w,h)=>`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(center)}&zoom=${zoom}&size=${w}x${h}&scale=2&format=jpg&language=en-AU&region=au${GMAP_STYLE}&key=${encodeURIComponent(GMAP_KEY)}`;
 /* The area map behind Home and the area pickers covers exactly the same ground as the tile
    (zoom 12 at double scale = the tile's zoom 13 pixels), so pins and rings still line up. */
 const AREA_MAP_SRC=GMAP_KEY?(()=>{const n=8192,x=MAP_X0+MAP_W/512,y=MAP_Y0+MAP_H/512,lo=x/n*360-180,la=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;return gStatic(la.toFixed(6)+','+lo.toFixed(6),12,MAP_W/2,MAP_H/2);})():'img/map.webp';
@@ -9037,7 +9037,9 @@ function loadGmaps(){if(_gm)return _gm;
   _gm.catch(()=>{_gm=null;});return _gm;}
 /* Quicker Home map (Joseph Spanti, 18 Dec 2026): once Home has loaded, Google's map code downloads quietly
    in the background, so opening the map doesn't wait for it. */
-(function(){const go=()=>{try{if(typeof GMAP_KEY!=='undefined'&&GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}};
+/* Not while the walkthrough is open: it uses only the map picture, so it gets the whole connection (29 Dec 2026). */
+(function(){const go=()=>{try{const t=document.getElementById('tour');if(t&&!t.classList.contains('hidden')){setTimeout(go,4000);return;}
+  if(typeof GMAP_KEY!=='undefined'&&GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}};
   const later=()=>setTimeout(()=>('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:4000}):go(),1500);
   if(window.__campaSettledP&&window.__campaSettledP.then)window.__campaSettledP.then(later,later);else window.addEventListener('load',later);})();
           /* Overlapping pins merge (Joseph Spanti, 19 Dec 2026): zoomed out, pins that would sit on top of each
@@ -11145,10 +11147,10 @@ const VIEWS={
         window.__liftMapSkel=liftSkel;
         const img0=inner.querySelector('.mapimg');
         const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
-        /* The walkthrough shows the picture map at once while Google's map loads, and goes straight to Google's map,
-           with no picture first, when it has loaded already: the walkthrough starts loading it (Joseph, 29 Dec 2026). */
-        const still=!!window.__tourStill,gReady=!!(GMAP_KEY&&!window.__gmBad&&window.google&&google.maps&&google.maps.Map);
-        if((still&&!gReady)||!(GMAP_KEY&&!window.__gmBad))onPicture();
+        /* The walkthrough shows only the flat picture of Google's map, never the live map, so its step opens at once
+           (Joseph, 29 Dec 2026: "It should just be the google map image ... use the flattened image"). */
+        const still=!!window.__tourStill;
+        if(still||!(GMAP_KEY&&!window.__gmBad))onPicture();
         /* One wait (Joseph Spanti, 19 Dec 2026): the skeleton now stays until Google's map has drawn its tiles
            and the game pins are on it, instead of lifting at 1.5s to show a map without pins. If Google's map
            can't load, the picture map shows instead; 10s at most either way. */
@@ -11291,8 +11293,8 @@ const VIEWS={
            and pan within one image. When Google's map script loads, a real map takes its place:
            pinch, drag anywhere, Google's own zoom range, with the same Campa pins and cards on
            top. If the key is refused or the script can't load, the picture map simply stays. */
-        /* The walkthrough gets the Google map too, not only the picture (Joseph, 29 Dec 2026: "I want the google map style too"). */
-        if(GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
+        /* Not in the walkthrough: it keeps the flat picture of Google's map (Joseph, 29 Dec 2026). */
+        if(GMAP_KEY&&!window.__gmBad&&!still)loadGmaps().then(G=>{
           if(!document.body.contains(sc)||document.getElementById('gmap'))return;
           const ME=[-28.0545,153.4335],LL=a=>({lat:+a[0],lng:+a[1]});
           const box=document.createElement('div');box.className='gmap';box.id='gmap';box.setAttribute('role','application');box.setAttribute('aria-label','Map of games');
@@ -15655,7 +15657,7 @@ function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();to
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tourPlace);visualViewport.removeEventListener('scroll',tourPlace);}}
-function tourStart(){clearOverlays();/* Google's map starts loading now, so it's usually ready by the map step (Joseph, 29 Dec 2026). */try{if(GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}const tb=document.getElementById('tabs');if(tb)tb.classList.remove('mini');try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
+function tourStart(){clearOverlays();const tb=document.getElementById('tabs');if(tb)tb.classList.remove('mini');try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}

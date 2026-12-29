@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b318 · 29 Dec 2026
+
+- Walkthrough: the map step shows only the flat picture of Google's map, never the live map, so it opens straight away. Google's map pictures come as JPG, a little smaller, and Google's map code waits until the walkthrough ends to download (Joseph, 29 Dec 2026).
+
 ## trial-b317 · 29 Dec 2026
 
 - Create a password and Set a new password have a second box, Confirm password, so a one-letter slip is caught before it's saved: it says "These don't match yet" or "Passwords match" as you type, and Continue stays pale until both are the same. Every password box has an eye button inside it to show or hide what's typed, in place of the Show password tick, on Welcome back too (Joseph, 29 Dec 2026).
