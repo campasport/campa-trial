@@ -2,6 +2,10 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
+## trial-b325 · 29 Dec 2026
+
+- Bot check on sign-in: sending a code and signing in with a password now carry Cloudflare Turnstile's check (pen test 412). Most people see nothing; Cloudflare only shows a small box when it's unsure.
+
 ## trial-b324 · 29 Dec 2026
 
 - Sign-up's Turn on notifications button runs the full width, like Continue on the other steps (Joseph, 29 Dec 2026).
