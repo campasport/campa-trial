@@ -288,7 +288,7 @@ function applySports(list) {
 function obIntoApp(p, welcome) {
   applyProfile(p); closeOnboarding(); stack = []; goTab("home"); openLinkedGame();
   if (welcome) setTimeout(() => toast(`Welcome back, ${p.first_name}.`), 300);
-  // A phone that can get alerts but hasn't been asked is asked once, after the welcome (30 Dec 2026).
+  // A phone that can get alerts but hasn't been asked is asked once, after the welcome (29 Dec 2026).
   if (welcome) setTimeout(() => { try { alertAskOnce(); } catch (e) {} }, 2200);
 }
 

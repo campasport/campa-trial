@@ -8609,7 +8609,7 @@ function seatsHTML(g,ranked){
 function syncAlertBar(g){
   const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
   let b=document.getElementById('alertBar');
-  const show=WEB_ALERTS&&alertCanAsk()&&!notifOn&&!(typeof tourAt!=='undefined'&&tourAt>=0)&&!g.cancelled&&!isPast(g)&&!g.test&&!alertBanOff(g)&&(['in','wait','offered'].includes(g.mine)||hostsIt(g))/* hosts too, on the games they host: they hear about bank transfers and drop-outs (30 Dec 2026) */;
+  const show=WEB_ALERTS&&alertCanAsk()&&!notifOn&&!(typeof tourAt!=='undefined'&&tourAt>=0)&&!g.cancelled&&!isPast(g)&&!g.test&&!alertBanOff(g)&&(['in','wait','offered'].includes(g.mine)||hostsIt(g))/* hosts too, on the games they host: they hear about bank transfers and drop-outs (29 Dec 2026) */;
   if(!show){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
     b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
@@ -9198,7 +9198,7 @@ let notifOn=false;
 /* Phone alerts (Joseph Spanti, 29 Dec 2026, all four recommended options; replaces Board 1 option A
    of 28 Dec): Campa on the home screen and Android Chrome really send lock-screen alerts, through
    campa-push.js and the campa-push function. Campa asks at the end of sign-up, once after signing in on a
-   phone that hasn't been asked, and from the Get game alerts bar on games you're in or host (30 Dec 2026). On the live site the bar only shows once the alert key is set
+   phone that hasn't been asked, and from the Get game alerts bar on games you're in or host (29 Dec 2026). On the live site the bar only shows once the alert key is set
    (vapidPublicKey) and the phone can get alerts, or is an iPhone in Safari that can once Campa is
    on its home screen. The demo shows it with the pretend question. */
 const WEB_ALERTS=true;
@@ -9361,7 +9361,7 @@ const isIOSStandalone=()=>navigator.standalone===true||(window.matchMedia&&match
 const isIOSWeb=()=>((/iP(hone|od|ad)/.test(navigator.userAgent)&&!isIOSStandalone())||new URLSearchParams(location.search).has('ios'))
   && !window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
 const IOS_STEPS=`<div class="iossteps"><b>On iPhone, one extra step</b><span>Apple only sends alerts from web apps saved to your Home Screen.</span><ol><li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open ${BRAND} from your Home Screen and tap Turn on</li></ol></div>`;
-/* Signing in on a phone that can get alerts but hasn't been asked: ask once (Joseph Spanti, 30 Dec 2026). This is the
+/* Signing in on a phone that can get alerts but hasn't been asked: ask once (Joseph Spanti, 29 Dec 2026). This is the
    second half of sign-up in iPhone Safari: add Campa to the home screen, open it there, sign in, and the question comes up. */
 function alertAskOnce(){try{
   if(!pushLive()||!CampaPush.possible()||notifOn)return;
@@ -14303,7 +14303,7 @@ let ob=obBlank();
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
 /* Campa's own eye and eye-with-a-line icons for password boxes (29 Dec 2026). */
 const PW_EYE='<button type="button" class="pweye" data-pweye aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.8A8.6 8.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.4A16 16 0 0 0 2.5 12S6 18.5 12 18.5a8.7 8.7 0 0 0 4.4-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m4 4 16 16"/></svg></button>';
-function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). *//* Turn on notifications is asked at the end of sign-up, for everyone (Joseph Spanti, 30 Dec 2026, replaces never at sign-up, option 1A of 29 Dec). Left out only where this phone can't get alerts at all. */const t=(WEB_ALERTS&&alertCanAsk())?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). *//* Turn on notifications is asked at the end of sign-up, for everyone (Joseph Spanti, 29 Dec 2026, replaces never at sign-up, option 1A of 29 Dec). Left out only where this phone can't get alerts at all. */const t=(WEB_ALERTS&&alertCanAsk())?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as

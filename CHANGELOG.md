@@ -13,9 +13,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 ## trial-b323 · 29 Dec 2026
 
 - Settings › Location and the Location field in Your profile are hidden until TRIAL really saves a location: there was nowhere to keep it, so it was forgotten when Campa closed (Joseph, 29 Dec 2026). Location comes back with BACKLOG 429.
-## trial-b322 · 30 Dec 2026
 
-- Sign-up ends with Turn on notifications, for everyone, before You're all set, with Not now (Joseph, 30 Dec 2026, replaces "never at sign-up"). In iPhone Safari the button is Show me how and opens the add to home screen steps, because Apple only sends alerts from the home screen. The profile is now saved just before this step.
+## trial-b322 · 29 Dec 2026
+
+- Sign-up ends with Turn on notifications, for everyone, before You're all set, with Not now (Joseph, 29 Dec 2026, replaces "never at sign-up"). In iPhone Safari the button is Show me how and opens the add to home screen steps, because Apple only sends alerts from the home screen. The profile is now saved just before this step.
 - Signing in on a phone that can get alerts and hasn't been asked brings the question up once, so opening Campa from the home screen after sign-up finishes the job.
 - Hosts get the Get game alerts bar on the games they host, not only on games they've joined.
 
