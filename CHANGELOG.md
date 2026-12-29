@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b303 · 29 Dec 2026
+
+- Walkthrough: the bottom menu keeps its labels the whole way through. It shrank to icons once a step scrolled a screen and stayed that way (Joseph, 29 Dec 2026).
+- Walkthrough, Your games turn green: Home moves up so the green card sits at the top and the info box sits below it, never over the card's photo (Joseph, 29 Dec 2026).
+
 ## trial-b302 · 29 Dec 2026
 
 - Walkthrough, Every pin is a game: the map is the same Google map as Games near you, not the plain picture, with the game pins in the open space above the tour card (Joseph, 29 Dec 2026).
