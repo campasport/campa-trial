@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b313 · 29 Dec 2026
+
+- Sign-up and sign-in: Back and Continue (and Get started on the first screen) sit above the iPhone's home bar, as the bottom menu does, instead of on it in the home screen app (Joseph, 29 Dec 2026).
+
 ## trial-b312 · 29 Dec 2026
 
 - Pen test fixes, app side (Joseph, 29 Dec 2026, "Fix all of this!!"): other people's last names load as one letter once the database step has run; hidden games follow the database's own hidden list; the Campa admin gets a two-step sign-in box in Settings (code from an authenticator app) and has no admin or host tools until it's done; sending a code and password sign-in can carry Cloudflare's bot check once a key is added; Campa won't run inside another site's frame. Works the same before and after the database step.
