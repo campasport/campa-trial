@@ -285,6 +285,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .cmlegend i.me{background:var(--green-50)!important;border:2px solid var(--green-300)!important}
 .cmsum{margin:0 0 12px!important}
 .share-pop.cmpop{max-height:96%}
+.share-pop.hspop{max-height:94%}
 .cmpop .cm{max-height:max(220px,calc(96vh - 450px));max-height:max(220px,calc(96dvh - 450px));width:auto;max-width:100%;margin:0 auto}
 .lhset[role=switch] .lsw{background:var(--border-primary,#D0D5DD)}.lhset[role=switch][aria-checked="true"] .lsw{background:var(--action,#287D6B)}.lhset[role=switch][aria-checked="true"] .lsw i{left:21px}
 #liveCourts .lccard{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--border-secondary,#DFE1E2);border-radius:16px;background:var(--bg-secondary,#F9FBFC)}
@@ -2692,14 +2693,19 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hsopt{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;border:0;border-radius:var(--radius-xl);padding:12px;box-shadow:0 0 0 1px var(--border-primary),0 1px 3px rgba(14,50,43,.06);font:inherit;color:inherit;cursor:pointer}
 .hsopt:active{box-shadow:0 0 0 2px var(--green-700)}
 .hsopt img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
-.hshd{display:flex;align-items:center;gap:10px}.hshd>span:last-child{display:flex;flex-direction:column}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
+.hshd{display:flex;align-items:center;gap:10px}.hshd>span:nth-child(2){flex:1 1 auto;display:flex;flex-direction:column}
+/* A radio circle on each bar card, so the list reads as pick one; tapping fills it before the steps open. Picked looks like the pay sheet's picked way to pay: light green, green border, Campa's radio (Joseph, 29 Dec 2026). */
+.hsrad{align-self:center;margin:0 0 0 auto!important}
+.hsopt.on{box-shadow:0 0 0 2px var(--action);background:var(--action-soft)}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
 .hslt{flex:none;display:inline-flex;line-height:1;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
-.hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:12px 0 14px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
-.hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:16px}
+.hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:10px 0 12px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:12px}
+/* More steps below: a fade and a small pill at the foot of the steps while some are still out of view; tapping it scrolls to the next one (Joseph, 29 Dec 2026, option B). */
+.hsmore{position:sticky;bottom:0;height:0;z-index:2}.hsmore>div{position:absolute;left:-16px;right:-16px;bottom:0;height:64px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;background:linear-gradient(rgba(255,255,255,0),#fff 70%);pointer-events:none;transition:opacity .2s}.hsmore.off>div{opacity:0}.hsmore button{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--green-700);color:#fff;font:600 13px/1 Inter,sans-serif;padding:8px 14px;box-shadow:0 2px 8px rgba(2,30,25,.18)}.hsmore.off button{pointer-events:none}.hsmore svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
 .hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
-.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:6px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:4px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:15/4;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}.hsim.short img{aspect-ratio:20/3}
 .hsring{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2.5px solid var(--apricot-400);border-radius:50%;pointer-events:none}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
@@ -4193,10 +4199,10 @@ nav.tabs button{font-size:11px!important;letter-spacing:.01em}
 .cc-txt b,.obradio .rtxt b,.onb-role b,.paymethods .pmt b,.lvlpick .lvtxt b,.choice .ctxt b{display:block;font-size:var(--text-md);font-weight:600;color:var(--text-strong);line-height:1.35;margin:0}
 .cc-txt small,.obradio .rtxt>span,.onb-role>span:nth-child(2)>span,.paymethods .pmt small,.lvlpick .lvtxt small,.choice .ctxt small{display:block;font-size:var(--text-sm);color:var(--text-tertiary);line-height:1.4;margin-top:2px}
 /* The radio itself: same mark everywhere, always on the right */
-.cc-radio,.obradio .rmark,.onb-role::after,.paymethods button::after,.lvlpick button::after,.rpopt::after,.choice input[type=radio],.radio input[type=radio],.opt input[type=radio]{-webkit-appearance:none;appearance:none;content:"";display:block;order:9;flex:0 0 auto;width:20px;height:20px;margin:2px 0 0 auto;padding:0;box-sizing:border-box;border-radius:50%;border:2px solid var(--grey-400);background:var(--bg-primary);box-shadow:none;transition:border-color .12s,background .12s}
+.hsrad,.cc-radio,.obradio .rmark,.onb-role::after,.paymethods button::after,.lvlpick button::after,.rpopt::after,.choice input[type=radio],.radio input[type=radio],.opt input[type=radio]{-webkit-appearance:none;appearance:none;content:"";display:block;order:9;flex:0 0 auto;width:20px;height:20px;margin:2px 0 0 auto;padding:0;box-sizing:border-box;border-radius:50%;border:2px solid var(--grey-400);background:var(--bg-primary);box-shadow:none;transition:border-color .12s,background .12s}
 .obradio .rmark::after{display:none}
 .choice input[type=radio]{position:static;opacity:1;pointer-events:none}
-.costcards button[aria-checked="true"] .cc-radio,.obradio[aria-checked="true"] .rmark,.onb-role[aria-pressed="true"]::after,.paymethods button[aria-checked="true"]::after,.lvlpick button[aria-checked="true"]::after,.rpopt[aria-checked="true"]::after,.choice input[type=radio]:checked,.radio input[type=radio]:checked,.opt input[type=radio]:checked{border-color:var(--action);background:radial-gradient(circle,var(--action) 0 4.5px,var(--bg-primary) 5px);box-shadow:none}
+.hsopt.on .hsrad,.costcards button[aria-checked="true"] .cc-radio,.obradio[aria-checked="true"] .rmark,.onb-role[aria-pressed="true"]::after,.paymethods button[aria-checked="true"]::after,.lvlpick button[aria-checked="true"]::after,.rpopt[aria-checked="true"]::after,.choice input[type=radio]:checked,.radio input[type=radio]:checked,.opt input[type=radio]:checked{border-color:var(--action);background:radial-gradient(circle,var(--action) 0 4.5px,var(--bg-primary) 5px);box-shadow:none}
 .paymethods button:disabled::after{opacity:.6}
 .paymethods button,.lvlpick button{align-items:center}
 .paymethods button::after,.lvlpick button::after{margin-top:0}
@@ -5596,7 +5602,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612301500"></script>
-<script src="campa-live.js?v=202612300100"></script>
+<script src="campa-live.js?v=202612300200"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -9408,38 +9414,45 @@ function stopDeck(){const t=document.getElementById('npcTrack');if(t&&t._stop)t.
    home screen, with the same bar choices and pictures as www.playcampa.com/instructions. Apple only
    sends alerts to a web app opened from the home screen, so the last step is to open it from there. */
 const HS_PIC='https://www.playcampa.com/assets/install/steps/';
+/* The four Safari bars are drawn by hand in one style on solid grey, so circles and pills match and the white bar stands out (Joseph, 29 Dec 2026): l-*.jpg in the list, s-*.jpg in step 1. */
 const HS_STEP='img/hs/';
-const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
+/* short: a one-row picture (a bar or a menu row), 1200x180 with what's in it centred both ways (the *-s.jpg files), so more steps fit on screen (Joseph, 29 Dec 2026). */
+const hsIm=(src,x,y,size,short)=>`<span class="hsim${short?' short':''}"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
-  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26.7,49.9)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',88.4,49.2)],share:1},
-  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',48.9,65.6)]},
-  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49.1)]}};
-const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17.9,49.2)];
-const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',81.2,36.2,18.1)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',10.4,48.5)],['Tap Add','Top right',hsIm('i-add.jpg',86.6,42.4)],
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['img/hs/l-a.jpg?2'],first:['Tap the lines icon','',hsIm('s-a.jpg?2',23.9,50,0,1)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/l-b.jpg?2'],first:['Tap the three dots','',hsIm('s-b.jpg?2',90.3,50,0,1)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['img/hs/l-c.jpg?2'],first:['Tap Share','',hsIm('s-c.jpg?2',50,70.5)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['img/hs/l-dt.jpg?2','img/hs/l-db.jpg?2'],first:['Tap Share at the bottom','',hsIm('s-d.jpg?2',50,50,0,1)]}};
+const HS_SHARE=['Tap Share','',hsIm('i-menu-s.jpg',38.3,51.9,0,1)];
+const HS_TAIL=[['Tap View More','',hsIm('i-vm.jpg',79.1,33.9,16.9)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs-s.jpg',25.3,48.7,0,1)],['Tap Add in the top right corner','',hsIm('i-add-s.jpg',87.7,50.4,0,1)],
   /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
   [`Open ${BRAND} from your home screen and sign in`,`${BRAND} then asks to send you alerts. Tap Allow.`,hsIm('i-home.jpg')]];
-let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
+let hsBar=null,hsWas=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
 function alertIOSStep(){stopDeck();
   /* Opened from sign-up's Turn on notifications step, Back and Done return to sign-up. */
   const onbEl=document.getElementById('onb'),inOnb=!!(onbEl&&!onbEl.classList.contains('hidden'));
-  document.getElementById('shareTitle').textContent='Add to your home screen';
-  const body=document.getElementById('shareBody');
+  document.getElementById('shareTitle').textContent='Add to your home screen';document.getElementById('sharePop').classList.add('hspop');
+  const body=document.getElementById('shareBody');delete body.dataset.picking;
   const b=HS_BARS[hsBar];
   if(!b){
     body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.</p>
       <p class="hsq"><b>Which Safari bar do you see?</b><span>Look at the bottom of your screen and tap the one you see.</span></p>
-      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
+      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt${k===hsWas?' on':''}" data-hsbar="${k}" aria-pressed="${k===hsWas}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span><span class="hsrad" aria-hidden="true"></span></span>${o.img.map(i=>`<img src="${i.includes('/')?i:HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
     splitSheet(`<button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
-    body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{hsBar=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',hsBar);}catch(e){}alertIOSStep();});
+    body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{if(body.dataset.picking)return;body.dataset.picking='1';body.querySelectorAll('.hsopt.on').forEach(o=>o.classList.remove('on'));x.classList.add('on');x.setAttribute('aria-pressed','true');const k=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',k);}catch(e){}setTimeout(()=>{hsBar=k;hsWas=k;alertIOSStep();},260);});
   }else{
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
-    body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. Do these steps in Safari, on this page.</p>
+    body.innerHTML=`<p class="lead notiflead">Do these steps in Safari, on this page.</p>
       <div class="hspicked"><span class="hslt">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
-      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b><small>${h}</small></span>${pic||''}</li>`).join('')}</ol>`;
-    splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">Done</button>
-       <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
-    document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
+      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b>${h?`<small>${h}</small>`:''}</span>${pic||''}</li>`).join('')}</ol><div class="hsmore off" id="hsMore"><div><button type="button" tabindex="-1"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
+    /* Back and Done side by side, as in sign-up, so more steps fit on one screen (Joseph, 29 Dec 2026). */
+    splitSheet(`<div class="onb-nav"><button type="button" class="btn btn-secondary" id="alertBack">${obIcon(OBI.back)}Back</button><button type="button" class="btn btn-primary" id="alertDone">Done</button></div>`);
+    document.getElementById('hsChange').onclick=()=>{hsWas=hsBar;hsBar=null;alertIOSStep();};
+    const more=document.getElementById('hsMore'),lis=[...body.querySelectorAll('.hssteps li')];
+    const hidden=()=>{const bot=body.getBoundingClientRect().bottom-24;return lis.filter(li=>li.getBoundingClientRect().top>bot);};
+    const upd=()=>{const h=hidden();more.classList.toggle('off',!h.length);if(h.length)more.querySelector('span').textContent=h.length===1?'1 more step':`${h.length} more steps`;};
+    const sync=body.onscroll;body.onscroll=()=>{sync&&sync();upd();};requestAnimationFrame(upd);body.querySelectorAll('.hsim img').forEach(i=>i.addEventListener('load',upd));
+    more.querySelector('button').onclick=()=>{const h=hidden();if(h[0])body.scrollTo({top:body.scrollTop+h[0].getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+16,behavior:'smooth'});};
     document.getElementById('alertDone').onclick=()=>{closeShare();
       if(inOnb){toast(`Next, open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);obNext();}
       else toast(`Now open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);};
@@ -13654,7 +13667,7 @@ function setAreaLabel(a){const n=document.getElementById('setArea');if(n)n.textC
    8 Dec 2026) and the header space went to search. */
 document.getElementById('filtPop').addEventListener('click',e=>{if(e.target.closest('[data-area]')){closeFilt();push({type:'location'});}});
 document.getElementById('setAreaBtn').addEventListener('click',()=>push({type:'location'}));
-function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
+function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop','hspop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
   const pop=document.getElementById('sharePop');pop.classList.add('hidden');
   pop.classList.remove('pop-split','pop-scrolls');
   const f=document.getElementById('shareFoot');f.innerHTML='';f.classList.add('hidden');
