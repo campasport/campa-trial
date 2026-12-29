@@ -9411,14 +9411,15 @@ function stopDeck(){const t=document.getElementById('npcTrack');if(t&&t._stop)t.
    home screen, with the same bar choices and pictures as www.playcampa.com/instructions. Apple only
    sends alerts to a web app opened from the home screen, so the last step is to open it from there. */
 const HS_PIC='https://www.playcampa.com/assets/install/steps/';
+/* The four Safari bars are drawn by hand in one style on solid grey, so circles and pills match and the white bar stands out (Joseph, 29 Dec 2026): l-*.jpg in the list, s-*.jpg in step 1. */
 const HS_STEP='img/hs/';
 /* short: a one-row picture (a bar or a menu row), 1200x180 with what's in it centred both ways (the *-s.jpg files), so more steps fit on screen (Joseph, 29 Dec 2026). */
 const hsIm=(src,x,y,size,short)=>`<span class="hsim${short?' short':''}"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
-  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','',hsIm('b1-s.jpg',26,49.6,0,1)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/c-j26.jpg'],first:['Tap the three dots','',hsIm('j26-s.jpg',89.6,49.6,0,1)],share:1},
-  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','',hsIm('b3.jpg',49,68.2)]},
-  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','',hsIm('b4bot-s.jpg',48.6,46.6,0,1)]}};
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['img/hs/l-a.jpg'],first:['Tap the lines icon','',hsIm('s-a.jpg',28,50,0,1)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/l-b.jpg'],first:['Tap the three dots','',hsIm('s-b.jpg',86.1,50,0,1)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['img/hs/l-c.jpg'],first:['Tap Share','',hsIm('s-c.jpg',50,70.5)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['img/hs/l-dt.jpg','img/hs/l-db.jpg'],first:['Tap Share at the bottom','',hsIm('s-d.jpg',50,50,0,1)]}};
 const HS_SHARE=['Tap Share','',hsIm('i-menu-s.jpg',38.3,51.9,0,1)];
 const HS_TAIL=[['Tap View More','',hsIm('i-vm.jpg',79.1,33.9,16.9)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs-s.jpg',25.3,48.7,0,1)],['Tap Add in the top right corner','',hsIm('i-add-s.jpg',87.7,50.4,0,1)],
   /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
