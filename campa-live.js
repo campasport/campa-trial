@@ -604,7 +604,10 @@ window.addEventListener("load", function () {
       const why = mine && mine.paid && early && row.price_cents > 0
         ? (askWay ? `It's more than ${cut0} hours away, so you choose Campa credit or a refund next.`
           : row.dropout_policy === "refund" ? `It's more than ${cut0} hours away, so ${esc(hostFirst)} will be asked to refund your ${amtS}.`
-          : `It's more than ${cut0} hours away, so your ${amtS} comes back as Campa credit for your next game.`) : "";
+          : `It's more than ${cut0} hours away, so your ${amtS} comes back as Campa credit for your next game.`)
+        /* A held bank transfer spot: the money went straight to the host, so say how to get it back (Joseph, 29 Dec 2026, option A). */
+        : mine && !mine.paid && mine.pay_method === "payid" && row && row.price_cents > 0
+          ? `Already sent your ${amtS}? Message ${esc((g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst)} from this game's chat to get it back.` : "";
       if (typeof inlineDrop === "function") inlineDrop(() => go(), g, why); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
       return;
     }
@@ -1052,9 +1055,17 @@ window.addEventListener("load", function () {
     /* Back top left, Close top right (Joseph Spanti, 26 Dec 2026, design 2 option A). Back lets go of the held spot and
        shows the ways to pay again. Close asks first; tapping outside and Escape do nothing while the card step is open. */
     payBackTo(async () => {
-      if (L.card.paying) return;
-      payGuard = null; payBackTo(null);
-      await wait("Going back", releaseCard, document.getElementById("payBack"));
+      if (L.card.paying || L.card.leaving) return;
+      /* Letting go of the spot takes a few seconds, so say so: Back fades and Pay turns pale with
+         "Letting go of your spot", like "Holding your spot" on the way in (Joseph, 29 Dec 2026). */
+      L.card.leaving = true; payGuard = null;
+      const bk = document.getElementById("payBack"); if (bk) bk.disabled = true;
+      go.disabled = true; go.textContent = "Letting go of your spot…"; er.hidden = true;
+      const note = f.querySelector("p.hint:not(#lpErr)"); if (note) note.textContent = "Taking you back to the ways to pay.";
+      if (x) x.disabled = true;
+      await releaseCard();
+      if (x) x.disabled = false;
+      if (bk) bk.disabled = false; payBackTo(null);
       openLivePay(g);
     });
     payGuard = () => {
@@ -1131,7 +1142,20 @@ window.addEventListener("load", function () {
       fields: { billingDetails: { address: { country: "never", postalCode: "never" } } },
     });
     /* Stripe says ready just before its boxes fade in, so the outline stays a moment longer. */
-    card.on("ready", () => setTimeout(() => { if (go.isConnected) { formShown(); go.disabled = false; } }, 550));
+    /* The wheel stays until the boxes are really drawn (Joseph, 29 Dec 2026): on a first visit Stripe said ready while its
+       frame was still 2 pixels tall, so the wheel went and the space sat blank for seconds. Its frame grows to full
+       height once the boxes are drawn. After 20 seconds the form shows whatever happens, so nobody waits for ever. */
+    card.on("ready", () => {
+      const t0 = Date.now();
+      const tick = () => {
+        if (!go.isConnected || L.card.leaving) return;
+        const fr = document.querySelector("#lpCardIn iframe");
+        if ((fr && fr.getBoundingClientRect().height >= 100) || Date.now() - t0 > 20000)
+          setTimeout(() => { if (go.isConnected && !L.card.leaving) { formShown(); go.disabled = false; } }, 550);
+        else setTimeout(tick, 150);
+      };
+      tick();
+    });
     card.on("change", () => { er.hidden = true; });
     card.on("loaderror", () => { const k = document.getElementById("lpSkel"); if (k) k.remove(); showErr("Couldn't load the card form. Check your connection and try again."); });
     card.mount("#lpCardIn");
@@ -2360,6 +2384,7 @@ window.addEventListener("load", function () {
     adminMe = r.data; window.campaAdmin = adminMe; return true;
   }
   function drawAdminBox() {
+    try { if (window.syncGetPaid) syncGetPaid(); } catch (x) {}
     const tab = document.getElementById("tab-settings"), old = document.getElementById("adminSet");
     if (!adminMe) drawAdmTabs();
     if (!adminMe && !adminTwoStep) { if (old) old.remove(); return; }
@@ -2931,7 +2956,7 @@ window.addEventListener("load", function () {
     if (!data || !data.session || started) return;
     started = true; clearInterval(tick);
     // One round for every game, the open one included (18 Dec 2026): it used to load the open game, then all again.
-    try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { L.late = openLate; try { openLate(); } catch (x) {} liveReady(); liveSettled(); }
+    try { await syncAll(); try { if (onGame()) render(); } catch (x) {} } catch (x) {} finally { L.late = openLate; try { openLate(); } catch (x) {} liveReady(); liveSettled(); try { if (window.syncGetPaid) syncGetPaid(); } catch (x) {} }
     loadBlocks().then(() => Promise.all([loadMessages(), loadChats()])).then(loadAlerts).catch(() => {});
     loadPeople();
     /* Back from paying for a copied game: wait for that game, not the one the app starts on. */

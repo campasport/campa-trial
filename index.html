@@ -1263,7 +1263,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* The demo's stand-in for Stripe's Apple Pay or Google Pay button: black, 48px, the same shape (24 Dec 2026). */
 .lpdemowal{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:48px;border:0;border-radius:12px;background:#000;color:#fff;font:inherit;font-size:20px;font-weight:600;letter-spacing:-.01em;cursor:pointer}.lpdemowal svg{width:22px;height:22px}.lpdemowal:disabled{opacity:.7;cursor:default}
 .lpwal{margin:16px 0 0}.lpwal[hidden]{display:none}.lpwalnote{text-align:center;margin:8px 0 0}#lpQuickLoad{position:relative;z-index:1;background:var(--bg-primary)}
-.lpcard{min-height:160px;margin:0 0 12px;position:relative}
+.lpcard{min-height:160px;margin:20px 0 12px;position:relative}#payBack:disabled{opacity:.4}
 .lpexpress{position:relative}.lpskw{height:48px;border-radius:24px}
 /* Payment parts loading: wheel and words, centred, same height as what's coming (Joseph Spanti, 22 Dec 2026). */
 .lpload{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:153px;background:var(--bg-primary);color:var(--text-secondary);font-size:15px;font-weight:500;line-height:1.4;text-align:center}
@@ -12692,10 +12692,18 @@ function goTab(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   requestAnimationFrame(()=>placeTabPill(true));
   if(t==='calendar') renderCalendar();
+  if(t==='settings') syncGetPaid();
   if(t==='groups'&&!document.getElementById('g-hosts').classList.contains('hidden')) renderPeople();
   document.getElementById('tab-'+t).scrollTop=0;
   if(t!=='settings')skeleton('tab-'+t);
   document.querySelectorAll('#tab-home .homesticky,#tab-home>.pagehead').forEach(x=>x.classList.remove('tucked'));
+}
+/* Get paid is only for people who host (Joseph, 29 Dec 2026, live test finding 4B): a game's host or co-host and the
+   Campa admin see it; other players don't. The demo keeps it. */
+function syncGetPaid(){
+  const r=document.querySelector('#tab-settings [data-view="getpaid"]');if(!r)return;
+  const live=!!(window.CampaAuth&&CampaAuth.live&&window.__campaLiveOn);
+  r.hidden=live&&!window.campaAdmin&&!games.some(x=>x.liveHost||x.liveMain);
 }
 function openGame(id){push({type:'game',id:+id});}
 let dropHold=0,barSwap=false;
