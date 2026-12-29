@@ -1117,6 +1117,7 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 #docPop{max-height:86vh;display:flex;flex-direction:column}
 /* Terms and Privacy open above the sign-up screens too (21 Dec 2026). */
 #docBg{z-index:70!important}#docPop{z-index:71!important}
+#payBg.cftop{z-index:52}#payPop.cftop{z-index:53}   /* Campa's questions sit above any open sheet (29 Dec 2026) */
 #docBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 /* Smaller headings in the privacy policy and terms: Inter bold 16px, dark, with clear space above so each section stands apart (Joseph Spanti, 27 Dec 2026, option A). Grey capitals stay for sections of boxes and rows. */
 #docBody h3{font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-strong);font-variation-settings:normal;line-height:1.35;margin:30px 0 6px}
@@ -13479,6 +13480,9 @@ function confirmBox(title,body,okLabel,onOk,danger){
   document.getElementById('payTitle').textContent=title;
   document.getElementById('payBody').innerHTML=`<p style="font-size:var(--text-sm);margin:0 0 16px">${body}</p><button class="btn ${danger?'btn-danger-solid':'btn-primary'} btn-block" id="cfOk">${okLabel}</button><button class="btn btn-secondary btn-block" id="cfNo">Keep it</button>`;
   document.getElementById('cfOk').onclick=()=>{closePay();onOk();};document.getElementById('cfNo').onclick=closePay;
+  /* A question asked from a sheet (To do, Drop-outs, Players) shows on top of it, never behind it
+     (live payment run-through, 29 Dec 2026: Refund this player? opened under To do). */
+  document.getElementById('payBg').classList.add('cftop');document.getElementById('payPop').classList.add('cftop');
   document.getElementById('payBg').classList.remove('hidden');document.getElementById('payPop').classList.remove('hidden');document.getElementById('payPop').focus({preventScroll:true});
 }
 /* Give a player credit: the amount, and a short message they see in their alert (Joseph Spanti, 21 Dec 2026, option B).
@@ -13577,6 +13581,7 @@ function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||
 function tryClosePay(){if(payGuard&&payGuard(true)===false)return;closePay();}
 function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
+  document.getElementById('payBg').classList.remove('cftop');pop.classList.remove('cftop');
   /* The split layout is set per open, because one of the two pay sheets keeps its
      action in the body. Clear it on close or the next open inherits it. */
   pop.classList.remove('pop-split','pop-scrolls');
@@ -13585,7 +13590,7 @@ function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg
   if(payOpener&&payOpener.focus)payOpener.focus();}
 document.getElementById('payClose').addEventListener('click',tryClosePay);
 document.getElementById('payBg').addEventListener('click',()=>{if(!payGuard)closePay();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!payGuard&&!document.getElementById('payPop').classList.contains('hidden'))closePay();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!payGuard&&!document.getElementById('payPop').classList.contains('hidden')){const top=document.getElementById('payPop').classList.contains('cftop');closePay();if(top)e.stopImmediatePropagation();}});
 let shareOpener=null;
 const tok=seed=>{let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;const al='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<10;i++){h=(h*1103515245+12345)>>>0;o+=al[h%al.length];}return o;};
 function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g)} ${g.time}\n${venueOf(g).name}, ${venueOf(g).street}\n${g.in.length} in, ${left>0?left+' spot'+(left===1?'':'s')+' left':'full, waitlist open'} · ${priceParts(g)[0]}\nSee the game: ${gameLink(g)}`;}
