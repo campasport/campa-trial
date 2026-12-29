@@ -52,10 +52,13 @@
     bad_email: "Check the email address.",
     same_email: "That's already your email.",
     bad_codes: "Those codes didn't work. Check the latest email at each address, or send new codes.",
+    captcha: "Campa couldn't check this is a person. Try again in a moment.",
     generic: "Something went wrong. Try again.",
   };
   function authErr(e) {
     if (!e) return "generic";
+    if (typeof e === "string") return WORDS[e] ? e : "generic";
+    if (/captcha/i.test(String(e.code || "") + " " + String(e.message || ""))) return "captcha";
     const c = String(e.code || ""), m = String(e.message || "").toLowerCase();
     if (/invalid_credentials/.test(c) || /invalid login credentials/.test(m)) return "bad_login";
     /* Same password first: Supabase's "New password should be different from the old password" also contains
@@ -80,12 +83,49 @@
     return /failed to fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic";
   }
 
+  /* Bot check (pen test 412, Joseph Spanti, 29 Dec 2026). Once campa-config.js has a Cloudflare Turnstile site key
+     (turnstileSiteKey) and CAPTCHA is on in Supabase, sending a code and signing in with a password carry a check
+     that a person is asking, so nobody can flood inboxes with codes or try passwords in bulk. Most people see
+     nothing; Cloudflare only shows its small box when it's unsure. Without a key nothing changes. */
+  const TS_KEY = String(C.turnstileSiteKey || "").trim();
+  let tsLoad = null;
+  function tsScript() {
+    if (window.turnstile) return Promise.resolve();
+    if (tsLoad) return tsLoad;
+    tsLoad = new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+      s.onload = () => ok(); s.onerror = () => { tsLoad = null; no("offline"); };
+      document.head.appendChild(s);
+    });
+    return tsLoad;
+  }
+  async function botCheck() {
+    if (!TS_KEY) return undefined;
+    await tsScript();
+    return new Promise((ok, no) => {
+      let box = document.getElementById("tsBox");
+      if (!box) {
+        box = document.createElement("div"); box.id = "tsBox";
+        box.style.cssText = "position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999";
+        document.body.appendChild(box);
+      }
+      let id = null;
+      const done = (fn, v) => { try { if (id !== null) window.turnstile.remove(id); } catch (e) {} fn(v); };
+      id = window.turnstile.render(box, {
+        sitekey: TS_KEY, appearance: "interaction-only", action: "signin",
+        callback: (t) => done(ok, t), "error-callback": () => done(no, "captcha"), "timeout-callback": () => done(no, "captcha"),
+      });
+    });
+  }
+
   const api = {
     live,
     db,
     WORDS,
     async sendCode(email) {
-      const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const captchaToken = await botCheck();
+      const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true, captchaToken } });
       if (error) throw authErr(error);
     },
     async verifyCode(email, token) {
@@ -94,7 +134,8 @@
       return data.session;
     },
     async signInPassword(email, password) {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      const captchaToken = await botCheck();
+      const { data, error } = await db.auth.signInWithPassword({ email, password, options: { captchaToken } });
       if (error || !data || !data.session) throw authErr(error);
       return data.session;
     },

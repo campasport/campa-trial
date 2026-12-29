@@ -56,6 +56,7 @@ window.addEventListener("load", function () {
     spots_open: "There are still spots open, so you can join now instead.",
     profile_missing: "Finish setting up your profile first, then join.",
     game_not_found: "This game isn't running any more.",
+    two_step_needed: "Finish two-step sign-in first, in Settings, Campa admin.",
     removed_by_host: "The host has removed you from this game, so you can't rejoin it.",
     cant_remove_host: "Hosts can't be removed. Take them off as a co-host first.",
     not_signed_in: "Please sign in again.",
@@ -114,7 +115,16 @@ window.addEventListener("load", function () {
     return WORDS[k || (/fetch|network/i.test(m) ? (navigator.onLine === false ? "offline" : "server") : "generic")];
   };
 
-  let adminMe = null, adminFor = null;
+  let adminMe = null, adminFor = null, adminTwoStep = false;
+  /* Last names (pen test 417, Joseph Spanti, 29 Dec 2026): other people's full last names can't be read any more,
+     only last_initial, which every list shows anyway ("Sam K."). Until that SQL has run the old column still works. */
+  let LN = "last_name", lnAsked = false;
+  async function nameCols() {
+    if (lnAsked) return LN; lnAsked = true;
+    const r = await db.from("profiles").select("last_initial").limit(1).then((x) => x, () => ({ error: true }));
+    if (r && !r.error) LN = "last_name:last_initial";
+    return LN;
+  }
   let who = null, row = null, list = [], isHostLive = false, payid = null, hostAcct = null, loaded = false;
   let playerRows = null, myNote = null, courtDraft = null;
   /* Polls on live games (Joseph, 24 Dec 2026). They switch on by themselves when the game's poll loads without an error. */
@@ -169,8 +179,9 @@ window.addEventListener("load", function () {
        but is never shown as a host. */
     if (who && adminFor !== who.id) {
       const r = await db.rpc("campa_admin_me").then((x) => x, () => ({ error: true }));
-      if (!r.error) { adminFor = who.id; adminMe = r.data && r.data.admin ? r.data : null; window.campaAdmin = adminMe; drawAdminBox(); }
+      if (!r.error) { adminFor = who.id; adminMe = r.data && r.data.admin ? r.data : null; adminTwoStep = !!(r.data && r.data.two_step); window.campaAdmin = adminMe; drawAdminBox(); }
     }
+    if (who) await nameCols();
     return who;
   }
   /* Bookings come through game_bookings (access rules check, Joseph Spanti, 26 Dec 2026): everyone sees who's in,
@@ -210,10 +221,11 @@ window.addEventListener("load", function () {
       return fetchGame(gid, true);
     }
     const hl = (hlR && !hlR.error && hlR.data) || [];
-    const host = g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe;
+    /* The admin account is only a host once two-step sign-in is done (pen test 411, 29 Dec 2026). */
+    const host = !adminTwoStep && (g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe);
     const payee = g.payee_id || g.host_id;
     const [hpR, grR, plR, ntR, clR, cgR, gnR, poR] = await Promise.all([
-      db.from("profiles").select("first_name,last_name").eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
+      db.from("profiles").select(`first_name,${LN}`).eq("id", payee).maybeSingle().then((r) => r, () => ({ data: null })),
       g.group_id ? db.from("groups").select("name").eq("id", g.group_id).maybeSingle().then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? db.rpc("host_player_list", { p_game: gid }).then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
       host ? Promise.resolve({ data: null }) : db.from("booking_notes").select("body").eq("game_id", gid).eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: null })),
@@ -240,6 +252,8 @@ window.addEventListener("load", function () {
     window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
     const ag = games.find((x) => x.id === APP_ID);
     if (!ag) return false;
+    /* Hidden games (pen test 413, 29 Dec 2026): the database's games.listed says which games are hidden. */
+    if (typeof g.listed === "boolean" && typeof LATER !== "undefined") { if (g.listed) LATER.delete(APP_ID); else LATER.add(APP_ID); }
     // Keep names unique on screen (two "Sam K." become "Sam K." and "Sam K. 2").
     const seen = {};
     list.forEach((b) => { let n = nameOf(b); seen[n] = (seen[n] || 0) + 1; if (seen[n] > 1) n += " " + seen[n]; b._n = n; });
@@ -306,7 +320,7 @@ window.addEventListener("load", function () {
     window.LIVE_PAYEE_NAME = payeeId === who.id ? "you" : (hp && safe(hp.first_name)) || null;
     ag._payee = window.LIVE_PAYEE_NAME;   // each game remembers who gets paid (16 Dec 2026)
     /* Send note to host messages the host who made the game (24 Dec 2026). */
-    const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id);
+    const hc = hostsList.find((h) => h.is_creator) || hostsList.find((h) => h.user_id === g.host_id) || hostsList[0];
     /* Hosted by: the real hosts, main host first, never the Campa admin (24 Dec 2026). Until a host has signed up,
        the names written into the app stay. A name the app knows ("Cameron", "James D.") keeps its photo. */
     ag._admin = !!adminMe;
@@ -623,7 +637,9 @@ window.addEventListener("load", function () {
     if (!row || !sw) return;
     if (!EMAILS_LIVE) { row.hidden = true; return; }
     const { data: u } = await db.auth.getUser(); const id = u && u.user && u.user.id; if (!id) return;
-    const r = await db.from("profiles").select("email_alerts").eq("id", id).maybeSingle().then((x) => x, () => ({}));
+    /* Your own email setting comes from my_profile since the pen test fixes (417); the old read until that SQL has run. */
+    let r = await db.rpc("my_profile").then((x) => x, () => ({}));
+    if (!(r && r.data && typeof r.data.email_alerts === "boolean")) r = await db.from("profiles").select("email_alerts").eq("id", id).maybeSingle().then((x) => x, () => ({}));
     if (r && r.data && typeof r.data.email_alerts === "boolean") sw.setAttribute("aria-checked", String(r.data.email_alerts));
     sw.addEventListener("click", () => setTimeout(async () => {
       const on = sw.getAttribute("aria-checked") === "true";
@@ -2295,10 +2311,20 @@ window.addEventListener("load", function () {
   }
   function drawAdminBox() {
     const tab = document.getElementById("tab-settings"), old = document.getElementById("adminSet");
-    if (!adminMe) { if (old) old.remove(); return; }
+    if (!adminMe && !adminTwoStep) { if (old) old.remove(); return; }
     if (!tab) return;
     const box = old || document.createElement("div");
     box.id = "adminSet";
+    /* Two-step sign-in for the Campa admin (pen test 411, Joseph Spanti, 29 Dec 2026): until the code from an
+       authenticator app is typed on this phone, the admin account is a normal player. */
+    if (adminTwoStep) {
+      box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
+        <div class="toggle">${ADM_IC}<span>Two-step sign-in<small>Your admin tools open after the code from your authenticator app</small></span><button type="button" class="btn btn-secondary btn-sm" id="admTwoStep">Enter code</button></div>
+        <p class="admnote">Only you see this.</p></div>`;
+      if (!old) { const first = tab.querySelector(".set-group"); if (first) first.parentNode.insertBefore(box, first); else tab.appendChild(box); }
+      box.querySelector("#admTwoStep").onclick = openTwoStep;
+      return;
+    }
     box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
       <div class="toggle">${ADM_IC}<span>Admin alerts<small>Every host alert for every TRIAL game</small></span><button type="button" class="switch" role="switch" id="admAlerts" aria-label="Admin alerts" aria-checked="${adminMe.alerts !== false}"></button></div>
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Games<small id="admSub">${esc(admSub())}</small></span><button type="button" class="btn btn-secondary btn-sm" id="admGames">Edit</button></div>
@@ -2308,6 +2334,43 @@ window.addEventListener("load", function () {
     sw.onclick = async () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on));
       if (!(await admSave(on, null))) sw.setAttribute("aria-checked", String(!on)); else toast(on ? "Admin alerts on" : "Admin alerts off"); };
     box.querySelector("#admGames").onclick = openAdminGames;
+  }
+  async function openTwoStep() {
+    const pop = document.getElementById("sharePop"); if (!pop) return;
+    if (pop.classList.contains("hidden")) shareOpener = document.activeElement;
+    shareBackTo(null);
+    const body = document.getElementById("shareBody");
+    document.getElementById("shareTitle").textContent = "Two-step sign-in";
+    body.innerHTML = `<p class="hint" style="margin:0 0 12px">Loading...</p>`;
+    document.getElementById("shareBg").classList.remove("hidden"); pop.classList.remove("hidden");
+    const fail = (m) => { body.innerHTML = `<p class="hint" style="margin:0 0 12px">${esc(m)}</p>`; };
+    const f = await db.auth.mfa.listFactors().then((x) => x, () => ({ error: true }));
+    if (!f || f.error) return fail("That didn't load. Check your connection and try again.");
+    let factor = (f.data.totp || []).find((x) => x.status === "verified"), setup = null;
+    if (!factor) {
+      // A set-up that was never finished is started again.
+      for (const x of (f.data.all || []).filter((x) => x.factor_type === "totp" && x.status !== "verified")) { try { await db.auth.mfa.unenroll({ factorId: x.id }); } catch (e) {} }
+      const e = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: "Campa admin" }).then((x) => x, () => ({ error: true }));
+      if (!e || e.error || !e.data) return fail("Two-step sign-in couldn't start. Try again.");
+      factor = e.data; setup = e.data.totp;
+    }
+    body.innerHTML = (setup ? `<p class="hint" style="margin:0 0 12px">Scan this with your iPhone's Passwords app (Add verification code) or an authenticator app. Then type the 6-digit code it shows.</p>
+        <div style="display:flex;justify-content:center;margin:0 0 10px"><img alt="Two-step sign-in code to scan" src="${esc(setup.qr_code)}" width="180" height="180" style="background:#fff;border-radius:12px"></div>
+        <p class="admnote" style="text-align:center">Can't scan? Type this key instead:<br><b style="user-select:all;-webkit-user-select:all;letter-spacing:.04em">${esc(setup.secret)}</b></p>`
+      : `<p class="hint" style="margin:0 0 12px">Type the 6-digit code your authenticator app shows for Campa.</p>`) +
+      `<label class="field"><span>Code</span><input type="text" id="admCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+      <button type="button" class="btn btn-primary btn-block" id="admCodeGo" style="margin-top:12px">${setup ? "Turn on" : "Confirm"}</button>`;
+    const inp = document.getElementById("admCode"), go = document.getElementById("admCodeGo");
+    go.onclick = async () => {
+      const code = (inp.value || "").replace(/\D/g, "");
+      if (code.length !== 6) { toast("Type the 6-digit code.", "warn"); return; }
+      go.disabled = true;
+      const r = await db.auth.mfa.challengeAndVerify({ factorId: factor.id, code }).then((x) => x, () => ({ error: true }));
+      if (!r || r.error) { go.disabled = false; toast("That code didn't work. Check the time on your phone and try the newest code.", "warn"); return; }
+      toast("Two-step sign-in done");
+      setTimeout(() => location.reload(), 600);   // admin tools load with the stronger sign-in
+    };
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
   }
   function openAdminGames() {
     const pop = document.getElementById("sharePop"); if (!pop) return;
@@ -2338,7 +2401,7 @@ window.addEventListener("load", function () {
     if (!who) return; const me = who.id;
     if (blockOwner !== me) { blockOwner = me; blockedBy = new Map(); }
     try {
-      const { data, error } = await db.from("blocks").select("blocked_id,person:profiles!blocks_blocked_id_fkey(first_name,last_name)").order("created_at", { ascending: true });
+      const { data, error } = await db.from("blocks").select(`blocked_id,person:profiles!blocks_blocked_id_fkey(first_name,${LN})`).order("created_at", { ascending: true });
       if (error || !data || !who || who.id !== me) return;
       blockedBy = new Map(data.map((x) => [x.blocked_id, nameOf({ user_id: x.blocked_id, profiles: x.person })]));
     } catch (e) {}
@@ -2385,7 +2448,7 @@ window.addEventListener("load", function () {
     if (pplBusy || !who) return; pplBusy = true;
     try {
       const me = who.id;
-      const [p, f] = await Promise.all([db.from("profiles").select("id,first_name,last_name,tennis_level").limit(2000), db.from("follows").select("followee_id").limit(600)]);
+      const [p, f] = await Promise.all([db.from("profiles").select(`id,first_name,${LN},tennis_level`).limit(2000), db.from("follows").select("followee_id").limit(600)]);
       if (!who || who.id !== me) return;
       if (!p.error && Array.isArray(p.data)) everyone = p.data;
       followsOn = !f.error; if (!f.error) follows = new Set((f.data || []).map((r) => r.followee_id));
@@ -2434,7 +2497,7 @@ window.addEventListener("load", function () {
     try {
       const me = who.id;
       const { data, error } = await db.from("direct_messages")
-        .select("id,sender_id,recipient_id,game_id,body,created_at,read_at,sender:profiles!direct_messages_sender_id_fkey(first_name,last_name),recipient:profiles!direct_messages_recipient_id_fkey(first_name,last_name)")
+        .select(`id,sender_id,recipient_id,game_id,body,created_at,read_at,sender:profiles!direct_messages_sender_id_fkey(first_name,${LN}),recipient:profiles!direct_messages_recipient_id_fkey(first_name,${LN})`)
         .order("id", { ascending: false }).limit(300);
       if (error || !data || !who || who.id !== me) return;
       /* Someone else signed in on this phone: never leave the last person's messages behind. */
@@ -2559,10 +2622,10 @@ window.addEventListener("load", function () {
       try {
         const me = who.id;
         if (chatOwner !== me) { chatOwner = me; chatRows.clear(); chatSince = null; Object.keys(chatRead).forEach((k) => delete chatRead[k]); starred = saved("starred"); mutedChats = saved("mutedChats"); chatState = "loading"; }
-        let q = db.from("chat_messages").select("id,game_id,group_id,sender_id,body,reply_to,mentions,everyone,reactions,pinned_at,created_at,updated_at,deleted_at,sender:profiles!chat_messages_sender_id_fkey(first_name,last_name)");
+        let q = db.from("chat_messages").select(`id,game_id,group_id,sender_id,body,reply_to,mentions,everyone,reactions,pinned_at,created_at,updated_at,deleted_at,sender:profiles!chat_messages_sender_id_fkey(first_name,${LN})`);
         /* Ten seconds of overlap, so two messages saved at the same moment can't slip past each other. */
         q = chatSince ? q.gte("updated_at", new Date(new Date(chatSince).getTime() - 1e4).toISOString()).order("updated_at", { ascending: true }).limit(500) : q.order("id", { ascending: false }).limit(500);
-        const [{ data, error }, rd, pr] = await Promise.all([q, db.from("chat_reads").select("chat_id,last_id"), myName ? null : db.from("profiles").select("first_name,last_name").eq("id", me).maybeSingle()]);
+        const [{ data, error }, rd, pr] = await Promise.all([q, db.from("chat_reads").select("chat_id,last_id"), myName ? null : db.from("profiles").select(`first_name,${LN}`).eq("id", me).maybeSingle()]);
         if (!who || who.id !== me) return;
         if (error) { if (/PGRST205|42P01/.test(error.code || "")) { chatState = "off"; updateMsgBadge(); } return; } // the database step hasn't been run
         (data || []).forEach((m) => { putRow(m); if (!chatSince || m.updated_at > chatSince) chatSince = m.updated_at; });
