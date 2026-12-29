@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b309 · 29 Dec 2026
+
+- Android home screen icon: Campa's icon is marked as safe to fill the phone's round icon shape, so Android shows the green circle with the white globe edge to edge instead of shrinking it inside a ring, which some phones drew without the logo (Joseph, 29 Dec 2026).
+
 ## trial-b308 · 29 Dec 2026
 
 - Android opening screen (Campa opened from the home screen): one even green behind the white logo, with no lighter square around it. The background now uses the logo's own green (Joseph, 29 Dec 2026).
