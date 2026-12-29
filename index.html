@@ -2694,10 +2694,9 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hsopt:active{box-shadow:0 0 0 2px var(--green-700)}
 .hsopt img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .hshd{display:flex;align-items:center;gap:10px}.hshd>span:nth-child(2){flex:1 1 auto;display:flex;flex-direction:column}
-/* A radio circle on each bar card, so the list reads as pick one; tapping fills it before the steps open (Joseph, 29 Dec 2026). */
-.hsrad{flex:none;align-self:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--border-strong,#A9B3AF);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s}
-.hsrad::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--green-700);transform:scale(0);transition:transform .15s}
-.hsopt.on{box-shadow:0 0 0 2px var(--green-700)}.hsopt.on .hsrad{border-color:var(--green-700)}.hsopt.on .hsrad::after{transform:scale(1)}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
+/* A radio circle on each bar card, so the list reads as pick one; tapping fills it before the steps open. Picked looks like the pay sheet's picked way to pay: light green, green border, Campa's radio (Joseph, 29 Dec 2026). */
+.hsrad{align-self:center;margin:0 0 0 auto!important}
+.hsopt.on{box-shadow:0 0 0 2px var(--action);background:var(--action-soft)}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
 .hslt{flex:none;display:inline-flex;line-height:1;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
 .hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:10px 0 12px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:12px}
@@ -4200,10 +4199,10 @@ nav.tabs button{font-size:11px!important;letter-spacing:.01em}
 .cc-txt b,.obradio .rtxt b,.onb-role b,.paymethods .pmt b,.lvlpick .lvtxt b,.choice .ctxt b{display:block;font-size:var(--text-md);font-weight:600;color:var(--text-strong);line-height:1.35;margin:0}
 .cc-txt small,.obradio .rtxt>span,.onb-role>span:nth-child(2)>span,.paymethods .pmt small,.lvlpick .lvtxt small,.choice .ctxt small{display:block;font-size:var(--text-sm);color:var(--text-tertiary);line-height:1.4;margin-top:2px}
 /* The radio itself: same mark everywhere, always on the right */
-.cc-radio,.obradio .rmark,.onb-role::after,.paymethods button::after,.lvlpick button::after,.rpopt::after,.choice input[type=radio],.radio input[type=radio],.opt input[type=radio]{-webkit-appearance:none;appearance:none;content:"";display:block;order:9;flex:0 0 auto;width:20px;height:20px;margin:2px 0 0 auto;padding:0;box-sizing:border-box;border-radius:50%;border:2px solid var(--grey-400);background:var(--bg-primary);box-shadow:none;transition:border-color .12s,background .12s}
+.hsrad,.cc-radio,.obradio .rmark,.onb-role::after,.paymethods button::after,.lvlpick button::after,.rpopt::after,.choice input[type=radio],.radio input[type=radio],.opt input[type=radio]{-webkit-appearance:none;appearance:none;content:"";display:block;order:9;flex:0 0 auto;width:20px;height:20px;margin:2px 0 0 auto;padding:0;box-sizing:border-box;border-radius:50%;border:2px solid var(--grey-400);background:var(--bg-primary);box-shadow:none;transition:border-color .12s,background .12s}
 .obradio .rmark::after{display:none}
 .choice input[type=radio]{position:static;opacity:1;pointer-events:none}
-.costcards button[aria-checked="true"] .cc-radio,.obradio[aria-checked="true"] .rmark,.onb-role[aria-pressed="true"]::after,.paymethods button[aria-checked="true"]::after,.lvlpick button[aria-checked="true"]::after,.rpopt[aria-checked="true"]::after,.choice input[type=radio]:checked,.radio input[type=radio]:checked,.opt input[type=radio]:checked{border-color:var(--action);background:radial-gradient(circle,var(--action) 0 4.5px,var(--bg-primary) 5px);box-shadow:none}
+.hsopt.on .hsrad,.costcards button[aria-checked="true"] .cc-radio,.obradio[aria-checked="true"] .rmark,.onb-role[aria-pressed="true"]::after,.paymethods button[aria-checked="true"]::after,.lvlpick button[aria-checked="true"]::after,.rpopt[aria-checked="true"]::after,.choice input[type=radio]:checked,.radio input[type=radio]:checked,.opt input[type=radio]:checked{border-color:var(--action);background:radial-gradient(circle,var(--action) 0 4.5px,var(--bg-primary) 5px);box-shadow:none}
 .paymethods button:disabled::after{opacity:.6}
 .paymethods button,.lvlpick button{align-items:center}
 .paymethods button::after,.lvlpick button::after{margin-top:0}
@@ -9440,7 +9439,7 @@ function alertIOSStep(){stopDeck();
       <p class="hsq"><b>Which Safari bar do you see?</b><span>Look at the bottom of your screen and tap the one you see.</span></p>
       <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt${k===hsWas?' on':''}" data-hsbar="${k}" aria-pressed="${k===hsWas}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span><span class="hsrad" aria-hidden="true"></span></span>${o.img.map(i=>`<img src="${i.includes('/')?i:HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
     splitSheet(`<button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
-    body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{if(body.dataset.picking)return;body.dataset.picking='1';body.querySelectorAll('.hsopt.on').forEach(o=>o.classList.remove('on'));x.classList.add('on');const k=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',k);}catch(e){}setTimeout(()=>{hsBar=k;hsWas=k;alertIOSStep();},260);});
+    body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{if(body.dataset.picking)return;body.dataset.picking='1';body.querySelectorAll('.hsopt.on').forEach(o=>o.classList.remove('on'));x.classList.add('on');x.setAttribute('aria-pressed','true');const k=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',k);}catch(e){}setTimeout(()=>{hsBar=k;hsWas=k;alertIOSStep();},260);});
   }else{
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
     body.innerHTML=`<p class="lead notiflead">Do these steps in Safari, on this page.</p>

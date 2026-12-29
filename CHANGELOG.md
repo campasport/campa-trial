@@ -9,7 +9,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - The home screen steps are shorter again: one-row pictures (the bar, Share, Add to Home Screen, Add) are cropped thinner, the small line under each step is gone except "Scroll down a little if you can't see it" and the Tap Allow line, step 5 says "Tap Add in the top right corner", and what's in those pictures is centred.
 - While some home screen steps are still below, a small "2 more steps" pill sits above Back and Done with a fade behind it. Tapping it scrolls down, and it goes once the last step shows.
 - The four Safari bars (in the bar list and step 1) are redrawn in one style on a solid grey box: the same size circles and pills, so the white bar stands out.
-- The bar list reads as a choice: each card has a radio circle that fills when you tap it, and Change shows your current bar ticked. Bars A and B have a wider middle and less grey around the circles.
+- The bar list reads as a choice: each card has a radio circle that fills when you tap it, and the picked card goes light green with a green border like the pay sheet, and Change shows your current bar ticked. Bars A and B have a wider middle and less grey around the circles.
 - A fresh version number for campa-live.js, after the Alerts page's saving in trial-b326.
 
 ## trial-b326 · 29 Dec 2026
