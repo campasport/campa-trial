@@ -7,6 +7,21 @@
      and Campa never runs inside another site's frame, so nobody can lay a fake page over it. -->
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.style.display="none"}}</script>
+<script>/* Problems for the Campa admin (Joseph Spanti, 29 Dec 2026, BACKLOG 420). When something goes wrong in the app it is
+   noted here, with no names, and campa-live.js sends it to Campa's own database once it has loaded. Each problem is
+   noted once a visit, 12 a visit at most. Nothing is sent from the sandbox. */
+(function(){var q=window.__campaProblems=[],seen={},n=0;
+function scr(){try{var pb=document.getElementById('payBg');if(pb&&!pb.classList.contains('hidden'))return 'Join and pay';
+  var s=document.querySelector('.screen:not(.hidden)');if(!s)return 'Opening screen';
+  if(s.id==='screen-game')return 'Game page';if(s.id==='screen-sub'){var t=document.getElementById('subTitle');return (t&&t.textContent.trim())||'Page';}
+  return ({'tab-home':'Home','tab-notifications':'Alerts','tab-groups':'Community','tab-calendar':'Calendar','tab-settings':'Settings'})[s.id]||s.getAttribute('aria-label')||s.id;}catch(e){return null;}}
+window.campaProblem=function(kind,what){try{what=String(what||'').replace(/\s+/g,' ').trim().slice(0,200);if(!what||seen[what]||n>=12)return;seen[what]=1;n++;
+  q.push({kind:kind,what:what,screen:scr()});if(window.__campaProblemFlush)window.__campaProblemFlush();}catch(e){}};
+var skip=/^Script error\.?$|ResizeObserver loop|Load failed|Failed to fetch|NetworkError|AbortError|cancell?ed|The operation was aborted|extension:\/\//i;
+window.addEventListener('error',function(e){try{if(!e||!e.message||skip.test(e.message))return;if(e.filename&&e.filename.indexOf(location.origin)!==0)return;
+  var f=(e.filename||'').split('/').pop().split('?')[0];window.campaProblem('error',e.message+(f?' ('+f+':'+e.lineno+')':''));}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason,m=r&&(r.message||(typeof r==='string'?r:''));if(!m||skip.test(m))return;window.campaProblem('error',m);}catch(x){}});
+})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#FFFFFF">
@@ -116,6 +131,28 @@
 /* Campa admin (24 Dec 2026, TRIAL): the game under a copied host alert, and the note in Settings. */
 .nfor{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--text-brand)}.nfor small{font-size:12px;font-weight:500;color:var(--text-tertiary)}
 .admnote{margin:2px 0 12px;font-size:12px;color:var(--text-tertiary)}
+/* Campa admin: the Admin tab in Alerts and the Admin hub in Settings (Joseph Spanti, 29 Dec 2026, Board 3 option C,
+   Board 4 option B, TRIAL). Only the Campa admin's phone ever draws these. */
+#nAdmTabs{margin-top:0}
+#tab-notifications.admtab-yours > .list > .swipe:has([data-adm]),#tab-notifications.admtab-yours > .list > [data-adm]{display:none!important}
+#tab-notifications.admtab-admin > .list > .swipe:not(:has([data-adm])),#tab-notifications.admtab-admin > .list > .row:not([data-adm]),
+#tab-notifications.admtab-admin > .nsec,#tab-notifications.admtab-admin > #needsYou,#tab-notifications.admtab-admin > #nFollowEmpty{display:none!important}
+#nAdmEmpty{margin:8px 4px 16px}
+.sicon.admwarn{background:var(--apricot-100);color:var(--apricot-700)}
+.admhub{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg-brand-solid);color:var(--text-on-brand);border:0;border-radius:20px;padding:16px;margin:0 0 16px;font:inherit;cursor:pointer}
+.admhub .main{flex:1;min-width:0}.admhub b{display:block;font-size:var(--text-md);font-weight:600}.admhub small{display:block;margin-top:2px;font-size:var(--text-sm);color:var(--green-100)}
+.admcnt{flex:none;font-size:var(--text-xs);font-weight:700;background:var(--apricot-100);color:var(--apricot-700);border-radius:var(--radius-full);padding:5px 10px;white-space:nowrap}
+.admcard{background:var(--green-50);border-radius:20px;padding:14px 16px;margin:0 0 12px;display:flex;align-items:center;gap:14px}
+.admcard .admbig{font-family:var(--display,inherit);font-size:40px;line-height:1;font-weight:800;color:var(--text-primary)}
+.admcard .main{flex:1;min-width:0;font-size:var(--text-sm);color:var(--text-secondary)}
+.admbar{height:10px;border-radius:var(--radius-full);background:var(--grey-100);overflow:hidden;margin:6px 0 4px}.admbar i{display:block;height:100%;min-width:4px;border-radius:var(--radius-full);background:var(--green-500)}
+.adm3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.adm3 div{background:var(--green-50);border-radius:14px;padding:12px 6px;text-align:center}.adm3 b{display:block;font-size:22px;line-height:1;font-weight:800}.adm3 small{display:block;margin-top:5px;font-size:var(--text-xs);color:var(--text-secondary)}
+.admitem{background:var(--bg-secondary,var(--grey-50));border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.admitem b{display:block;font-size:var(--text-md);font-weight:600}.admitem small{display:block;margin-top:3px;font-size:var(--text-sm);color:var(--text-secondary)}
+.admitem .admw{color:var(--apricot-700);font-weight:700}
+.admfun{display:flex;align-items:center;gap:8px;margin:6px 0}.admfun i{display:block;height:24px;min-width:6px;border-radius:8px;background:var(--green-300)}.admfun span{font-size:var(--text-sm);font-weight:600;white-space:nowrap}
+.admpay{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-secondary);font-size:var(--text-md)}.admpay:last-child{border:0}.admpay b{font-weight:700}
 .hmcard{display:flex;align-items:center;gap:16px;background:var(--green-50);border-radius:20px;padding:16px}
 .hmring{flex:none;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--bg-brand-solid) 0 var(--p),var(--grey-100) 0);display:grid;place-items:center}
 .hmring i{width:56px;height:56px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;font:800 15px var(--display);font-style:normal;color:var(--text-strong)}
@@ -5551,7 +5588,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612292300"></script>
-<script src="campa-live.js?v=202612292300"></script>
+<script src="campa-live.js?v=202612291500"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -13484,7 +13521,7 @@ const DOCS={
     <p>If we change these terms in a way that matters, we will tell you in the app before it takes effect.</p>`},
   privacy:{title:'Privacy Policy',body:`
     <h3>What we collect</h3>
-    <p>Your name, email, date of birth, gender, skill level and the area you play in. Your profile and banner photos, if you add them. The games and groups you join, your payments and Campa credit. Messages you send inside the app.</p>
+    <p>Your name, email, date of birth, gender, skill level and the area you play in. Your profile and banner photos, if you add them. The games and groups you join, your payments and Campa credit. Messages you send inside the app. When something goes wrong in the app, we record what went wrong, the screen, and the kind of phone and browser. We also count how many people open a game and start paying. Neither is kept with your name or email, both stay in Campa's own database in Australia, and they are deleted after 30 and 90 days.</p>
     <h3>Why</h3>
     <p>To show you games near you at your level, to tell hosts who is coming, and to let a group talk to itself. Nothing else.</p>
     <h3>What other people see</h3>

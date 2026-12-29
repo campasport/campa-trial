@@ -43,6 +43,36 @@ window.addEventListener("load", function () {
   const isLiveApp = (id) => LIVE.some((e) => e.app === id);
   window.__campaLiveApps = LIVE.map((e) => e.app);
 
+  /* Problems and steps for the Campa admin (Joseph Spanti, 29 Dec 2026, BACKLOG 420, Board 3 option C and Board 4
+     option B). A problem is what went wrong, the screen, the game, and the kind of phone and browser: no names.
+     A step is one of three on the way to paying (opened a game, tapped Pay & play, chose a way to pay), counted
+     once a visit for each game. Both go to Campa's own database, and only the Campa admin can read them back.
+     Nothing here may ever throw or wait: a failure is dropped. */
+  const uaBits = () => { const u = navigator.userAgent || "";
+    return { device: /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Other",
+      browser: /Edg/.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /FxiOS|Firefox/.test(u) ? "Firefox" : /CriOS|Chrome\//.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Other" }; };
+  const shownGid = () => { try { if (typeof current !== "undefined" && current && !document.getElementById("screen-game").classList.contains("hidden")) { const e = LIVE.find((x) => x.app === current.id); return e ? e.gid : null; } } catch (e) {} return null; };
+  const inTour = () => { try { return typeof tourMock !== "undefined" && !!tourMock; } catch (e) { return false; } };
+  window.__campaProblemFlush = () => { try { const q = window.__campaProblems || [], u = uaBits();
+    while (q.length) { const p = q.shift(); if (inTour()) continue;
+      db.rpc("report_problem", { p_kind: p.kind, p_what: p.what, p_screen: p.screen || null, p_game: shownGid(), p_device: u.device, p_browser: u.browser }).then(() => {}, () => {}); } } catch (e) {} };
+  window.__campaProblemFlush();
+  const stepSeen = new Set();
+  const step = (s, method, gid) => { try { gid = gid || shownGid() || GID; if (!who || !gid || inTour()) return;
+    const k = s + "|" + gid + "|" + (method || ""); if (stepSeen.has(k)) return; stepSeen.add(k);
+    db.rpc("count_step", { p_step: s, p_game: gid, p_method: method || null }).then(() => {}, () => {}); } catch (e) {} };
+  /* A warning the player saw that says something didn't work is a problem. With Join and pay open it's a payment
+     problem, which always alerts the admin. Opening a live game's page is the first step. */
+  try {
+    if (typeof window.toast === "function" && !window.toast._adm) { const t0 = window.toast;
+      const w = function (m, kind) { try { if (kind === "warn" && /didn.t|couldn.t|can.t|failed|went wrong|try again/i.test(String(m))) { const pb = document.getElementById("payBg");
+        window.campaProblem(pb && !pb.classList.contains("hidden") ? "payment" : "warn", String(m).replace(/<[^>]+>/g, "")); } } catch (e) {} return t0.apply(this, arguments); };
+      w._adm = 1; window.toast = w; }
+    if (typeof window.renderDetail === "function" && !window.renderDetail._adm) { const r0 = window.renderDetail;
+      const w = function () { const out = r0.apply(this, arguments); try { setTimeout(() => { const g = shownGid(); if (g) step("open_game", null, g); }, 0); } catch (e) {} return out; };
+      w._adm = 1; window.renderDetail = w; }
+  } catch (e) {}
+
   const WORDS = {
     not_a_host: "Only hosts of this game can be Paid to. Add them as a co-host first.",
     payee_needs_payid: "They need to add their PayID in Settings › Get paid first.",
@@ -151,6 +181,7 @@ window.addEventListener("load", function () {
   let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
 
   async function fn(name, body) {
+    if (name === "pay-for-game" && body && body.mode === "in_app") step("start_pay", "card", body.game_id);
     const { data: { session } } = await db.auth.getSession();
     const res = await fetch(`${C.supabaseUrl}/functions/v1/${name}`, {
       method: "POST",
@@ -158,6 +189,7 @@ window.addEventListener("load", function () {
       body: JSON.stringify(body || {}),
     });
     const out = await res.json().catch(() => ({}));
+    if (res.status >= 500 && name === "pay-for-game" && body && body.mode === "in_app") { try { window.campaProblem("payment", "Campa's payment step failed (" + res.status + ")"); } catch (e) {} }
     if (!res.ok) throw Object.assign(new Error(out.message || out.error || "generic"), { code: out.error });
     return out;
   }
@@ -722,6 +754,7 @@ window.addEventListener("load", function () {
        rest is paid below. */
     const fullCr = price > 0 && myCredit >= price;
     let pm = fullCr ? null : row.accepts_payid ? "payid" : wal ? null : methods[0] ? methods[0][0] : null;
+    step("tap_pay", null, GID);   // Join and pay opened for this game
     let useCredit = myCredit > 0;
     const Q = { el: null, amt: 0, base: 0 };   // the wallet button's amount, kept in step with the credit switch
     const rest = () => Math.max(0, price - (useCredit ? Math.min(myCredit, price) : 0));
@@ -805,6 +838,7 @@ window.addEventListener("load", function () {
     go.onclick = async () => {
       go.disabled = true;
       const covered = rest() === 0;
+      step("start_pay", covered ? "credit" : pm === "payid" ? "payid" : pm ? "card" : null, GID);
       try {
         if (covered) {
           go.textContent = "Joining…";
@@ -2327,6 +2361,7 @@ window.addEventListener("load", function () {
   }
   function drawAdminBox() {
     const tab = document.getElementById("tab-settings"), old = document.getElementById("adminSet");
+    if (!adminMe) drawAdmTabs();
     if (!adminMe && !adminTwoStep) { if (old) old.remove(); return; }
     if (!tab) return;
     const box = old || document.createElement("div");
@@ -2334,22 +2369,113 @@ window.addEventListener("load", function () {
     /* Two-step sign-in for the Campa admin (pen test 411, Joseph Spanti, 29 Dec 2026): until the code from an
        authenticator app is typed on this phone, the admin account is a normal player. */
     if (adminTwoStep) {
-      box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
-        <div class="toggle">${ADM_IC}<span>Two-step sign-in<small>Your admin tools open after the code from your authenticator app</small></span><button type="button" class="btn btn-secondary btn-sm" id="admTwoStep">Enter code</button></div>
-        <p class="admnote">Only you see this.</p></div>`;
+      box.innerHTML = `<button type="button" class="admhub" id="admTwoStep"><span class="main"><b>Admin hub</b><small>Opens after the code from your authenticator app</small></span><span class="admcnt">Enter code</span></button>`;
       if (!old) { const first = tab.querySelector(".set-group"); if (first) first.parentNode.insertBefore(box, first); else tab.appendChild(box); }
       box.querySelector("#admTwoStep").onclick = openTwoStep;
       return;
     }
-    box.innerHTML = `<h2 class="sec">Campa admin</h2><div class="set-group">
-      <div class="toggle">${ADM_IC}<span>Admin alerts<small>Every host alert for every TRIAL game</small></span><button type="button" class="switch" role="switch" id="admAlerts" aria-label="Admin alerts" aria-checked="${adminMe.alerts !== false}"></button></div>
-      <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Games<small id="admSub">${esc(admSub())}</small></span><button type="button" class="btn btn-secondary btn-sm" id="admGames">Edit</button></div>
-      <p class="admnote">Only you see this. Hosts and players never see you as a host.</p></div>`;
+    /* The Admin hub (Joseph Spanti, 29 Dec 2026, Board 3 option C): one dark card that opens everything you look up.
+       Admin alerts and Games moved into it. */
+    const np = document.querySelectorAll("#tab-notifications [data-admprob] .unreaddot").length;
+    box.innerHTML = `<button type="button" class="admhub" id="admHub"><span class="main"><b>Admin hub</b><small id="admHubSub">Numbers, problems and admin alerts</small></span>${np ? `<span class="admcnt">${np} new</span>` : ""}</button>`;
     if (!old) { const first = tab.querySelector(".set-group"); if (first) first.parentNode.insertBefore(box, first); else tab.appendChild(box); }
-    const sw = box.querySelector("#admAlerts");
-    sw.onclick = async () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on));
-      if (!(await admSave(on, null))) sw.setAttribute("aria-checked", String(!on)); else toast(on ? "Admin alerts on" : "Admin alerts off"); };
-    box.querySelector("#admGames").onclick = openAdminGames;
+    box.querySelector("#admHub").onclick = () => push({ type: "adminhub" });
+    admNumbers().then((d) => { const sub = document.getElementById("admHubSub"); if (d && sub) sub.textContent = `${d.paid_week} paid this week`; });
+    drawAdmTabs();
+  }
+  /* ---- Alerts › Admin tab: things that happen. Problems and the admin's copies of host alerts. ---- */
+  const ADM_WARN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5h.01"/></svg>';
+  let admTab = "yours";
+  function admTabPaint() {
+    const sc = document.getElementById("tab-notifications"), bar = document.getElementById("nAdmTabs"); if (!sc || !bar) return;
+    sc.classList.toggle("admtab-yours", admTab === "yours"); sc.classList.toggle("admtab-admin", admTab === "admin");
+    bar.querySelectorAll("[data-ntab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ntab === admTab)));
+    const n = sc.querySelectorAll(":scope > .list [data-adm] .unreaddot").length, dot = bar.querySelector(".tdot");
+    if (dot) { dot.textContent = n > 99 ? "99+" : n; dot.classList.toggle("hidden", !n); }
+    const em = document.getElementById("nAdmEmpty"); if (em) em.classList.toggle("hidden", admTab !== "admin" || !!sc.querySelector(":scope > .list [data-adm]"));
+  }
+  function drawAdmTabs() {
+    const sc = document.getElementById("tab-notifications"); if (!sc) return;
+    let bar = document.getElementById("nAdmTabs");
+    if (!adminMe) { if (bar) bar.remove(); const e = document.getElementById("nAdmEmpty"); if (e) e.remove(); sc.classList.remove("admtab-yours", "admtab-admin"); return; }
+    if (!bar) {
+      const head = sc.querySelector(".pagehead"); if (!head) return;
+      head.insertAdjacentHTML("afterend", `<div class="ttabs seg3" id="nAdmTabs" role="tablist" aria-label="Alerts sections"><button type="button" role="tab" data-ntab="yours" aria-selected="true">Yours</button><button type="button" role="tab" data-ntab="admin" aria-selected="false">Admin <span class="tdot hidden"></span></button></div><p class="hint hidden" id="nAdmEmpty">Nothing here yet. Problems in the app and your copies of host alerts show here.</p>`);
+      bar = document.getElementById("nAdmTabs");
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-ntab]"); if (!b) return; admTab = b.dataset.ntab; admTabPaint(); });
+      sc.addEventListener("click", (e) => { const r = e.target.closest("[data-admprob]"); if (r && !e.target.closest(".sa")) push({ type: "adminprobs" }); });
+      if (typeof window.updateNBadge === "function" && !window.updateNBadge._adm) { const u0 = window.updateNBadge; const w = function () { const o = u0.apply(this, arguments); try { admTabPaint(); } catch (e) {} return o; }; w._adm = 1; window.updateNBadge = w; }
+      loadAlerts();   // rows drawn before the admin was known get their Admin mark
+    }
+    admTabPaint();
+  }
+  /* ---- Settings › Admin hub: things you look up. Numbers, Problems, Admin alerts. ---- */
+  let admNumP = null, admNumAt = 0;
+  function admNumbers(fresh) {
+    if (!adminMe) return Promise.resolve(null);
+    if (!admNumP || fresh || Date.now() - admNumAt > 60000) { admNumAt = Date.now(); admNumP = db.rpc("admin_numbers").then((r) => (r && !r.error && r.data) || null, () => null); }
+    return admNumP;
+  }
+  const ADM_GOAL = 2800;   // Campa's first goal: paid spots a week (DECISIONS, 24 Dec 2026)
+  const admWeekCard = (d) => `<div class="admcard"><span class="admbig">${d ? Number(d.paid_week) || 0 : "–"}</span><div class="main">Paid spots this week<div class="admbar"><i style="width:${d ? Math.min(100, (Number(d.paid_week) || 0) / ADM_GOAL * 100) : 0}%"></i></div>Goal ${ADM_GOAL.toLocaleString("en-AU")} a week</div></div>`;
+  const admWhen = (t) => { try { return new Date(t).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "Australia/Brisbane" }).replace(",", ""); } catch (e) { return ""; } };
+  const admTime = (t) => { try { const d = new Date(t), today = new Date().toDateString() === d.toDateString();
+    return (today ? "Today" : admWhen(t)) + " " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase(); } catch (e) { return ""; } };
+  const admNotYet = `<p class="hint">This isn't set up yet. It starts once Campa's database step for the Admin hub has been run.</p>`;
+  const subBtn = 'style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"';
+  if (typeof VIEWS !== "undefined") {
+    VIEWS.adminhub = () => ({ title: "Admin hub", html: adminMe ? `<div id="admHubNum">${admWeekCard(null)}</div>
+      <div class="set-group">
+        <button type="button" class="toggle" id="admGoNum" ${subBtn}><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Numbers<small>Sign-ups, joins and where people stop</small></span></button>
+        <button type="button" class="toggle" id="admGoProb" ${subBtn}><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5h.01"/></svg><span>Problems<small id="admProbSub">What went wrong in the app, last 7 days</small></span></button>
+      </div>
+      <div class="set-group">
+        <div class="toggle">${ADM_IC}<span>Admin alerts<small>Every host alert for every TRIAL game</small></span><button type="button" class="switch" role="switch" id="admAlerts" aria-label="Admin alerts" aria-checked="${adminMe.alerts !== false}"></button></div>
+        <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Games<small id="admSub">${esc(admSub())}</small></span><button type="button" class="btn btn-secondary btn-sm" id="admGames">Edit</button></div>
+        <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Two-step sign-in<small>Done on this phone</small></span></div>
+      </div>
+      <p class="admnote">Only you see this. Hosts and players never see you as a host.</p>` : `<p class="hint">Only the Campa admin can open this.</p>`,
+      after: () => { if (!adminMe) return;
+        const sw = document.getElementById("admAlerts");
+        sw.onclick = async () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on));
+          if (!(await admSave(on, null))) sw.setAttribute("aria-checked", String(!on)); else toast(on ? "Admin alerts on" : "Admin alerts off"); };
+        document.getElementById("admGames").onclick = openAdminGames;
+        document.getElementById("admGoNum").onclick = () => push({ type: "adminnums" });
+        document.getElementById("admGoProb").onclick = () => push({ type: "adminprobs" });
+        admNumbers().then((d) => { const el = document.getElementById("admHubNum"); if (el && d) el.innerHTML = admWeekCard(d); });
+      } });
+    /* Numbers (Board 4 option B): what happened, and where people stop. Test accounts and the admin never count. */
+    VIEWS.adminnums = () => ({ title: "Numbers", html: `<div id="admNums"><p class="hint">Loading...</p></div>`,
+      after: () => { admNumbers(true).then((d) => { const el = document.getElementById("admNums"); if (!el) return;
+        if (!d) { el.innerHTML = admNotYet; return; }
+        const st = d.steps || {}, top = Math.max(1, Number(st.opened) || 0, Number(st.tapped) || 0, Number(st.got) || 0), wd = (n) => Math.round((Number(n) || 0) / top * 150);
+        const gs = d.games || [], pid = gs.reduce((a, g) => a + (Number(g.payid) || 0), 0), card = gs.reduce((a, g) => a + (Number(g.card) || 0), 0), cr = gs.reduce((a, g) => a + (Number(g.credit) || 0), 0);
+        const other = Math.max(0, (Number(st.left) || 0) - (Number(st.left_card) || 0) - (Number(st.left_payid) || 0));
+        el.innerHTML = `${admWeekCard(d)}
+          <div class="adm3"><div><b>${Number(d.signed_up) || 0}</b><small>Signed up</small></div><div><b>${Number(d.joined) || 0}</b><small>Joined a game</small></div><div><b>${Number(d.paid) || 0}</b><small>Paid</small></div></div>
+          <div class="admitem"><b>Where people stop</b><small style="margin-bottom:8px">This week, nobody named</small>
+            ${st.since ? `<div class="admfun"><i style="width:${wd(st.opened)}px"></i><span>${Number(st.opened) || 0} opened a game</span></div>
+            <div class="admfun"><i style="width:${wd(st.tapped)}px"></i><span>${Number(st.tapped) || 0} tapped Pay &amp; play</span></div>
+            <div class="admfun"><i style="width:${wd(st.got)}px"></i><span>${Number(st.got) || 0} got a spot</span></div>
+            <small style="margin-top:8px">${Number(st.left) ? `<span class="admw">${st.left} left at the pay sheet</span><br>${[st.left_card ? st.left_card + " had picked card" : "", st.left_payid ? st.left_payid + " bank transfer" : "", other ? other + " hadn't picked" : ""].filter(Boolean).join(" · ")}` : "Nobody has left at the pay sheet."}</small>
+            <small>Counting since ${esc(admWhen(st.since))}.</small>` : `<small>Nothing counted yet. It starts with the next player who opens a game.</small>`}</div>
+          <h2 class="sec">By game</h2>
+          ${gs.length ? gs.map((g) => `<div class="admitem"><b>${esc(admWhen(g.starts_at))}</b><small>${esc(g.title || "")}</small><small>${Number(g.spots) || 0} of ${Number(g.capacity) || 0} spots · ${Number(g.paid) || 0} paid · ${money((Number(g.collected_cents) || 0) / 100)} collected</small></div>`).join("") : `<p class="hint">No games this week.</p>`}
+          <h2 class="sec">How they paid</h2>
+          <div class="set-group"><div class="admpay"><span>Bank transfer (PayID)</span><b>${pid}</b></div><div class="admpay"><span>Card, Apple Pay, Google Pay</span><b>${card}</b></div>${cr ? `<div class="admpay"><span>Campa credit</span><b>${cr}</b></div>` : ""}</div>
+          <p class="admnote">Test accounts and you aren't counted. A bank transfer counts as paid once the host confirms it.</p>`; }); } });
+    /* Problems: the last 7 days, one row for each problem, payment problems first. No names. */
+    VIEWS.adminprobs = () => ({ title: "Problems", html: `<div id="admProbs"><p class="hint">Loading...</p></div>`,
+      after: () => { if (!adminMe) return;
+        db.rpc("admin_problems").then((r) => (r && !r.error && r.data) || null, () => null).then((list) => { const el = document.getElementById("admProbs"); if (!el) return;
+          if (!list) { el.innerHTML = admNotYet; return; }
+          if (!list.length) { el.innerHTML = `<p class="hint">Nothing has gone wrong in the last 7 days.</p>`; return; }
+          const gname = (gid) => { const e = LIVE.find((x) => x.gid === gid), g = e && games.find((x) => x.id === e.app); return g ? g.title : ""; };
+          el.innerHTML = `<p class="hint" style="margin:0 0 12px">Things that went wrong in the app in the last 7 days. Nobody is named.</p>` + list.map((p) => `<div class="admitem"><b>${esc(p.what || "")}</b>
+            <small><span class="admw">${Number(p.people) || 1} ${Number(p.people) === 1 ? "person" : "people"}</span>${Number(p.times) > Number(p.people) ? ` · ${p.times} times` : ""} · ${esc([p.device, p.browser].filter(Boolean).join(", "))}</small>
+            <small>${esc([p.screen, p.game_id ? gname(p.game_id) : ""].filter(Boolean).join(" · "))}</small>
+            <small>${p.first_at && p.first_at !== p.last_at ? "First " + esc(admTime(p.first_at)) + " · last " + esc(admTime(p.last_at)) : esc(admTime(p.last_at))}${p.kind === "payment" ? " · while paying" : ""}</small></div>`).join("") +
+            `<p class="admnote">Kept for 30 days, then deleted.</p>`; }); } });
   }
   async function openTwoStep() {
     const pop = document.getElementById("sharePop"); if (!pop) return;
@@ -2746,7 +2872,9 @@ window.addEventListener("load", function () {
     data.slice().reverse().forEach((n) => {
       if (n.kind === "message") return; // messages live in Community, not here as well (21 Dec 2026)
       const have = l.querySelector(`[data-nid="${n.id}"]`);
-      if (have) { const t = have.querySelector(".ntime"); if (t) { t.dataset.t = ago(n.created_at); t.innerHTML = agoHTML(t.dataset.t); } return; }
+      if (have) { const t = have.querySelector(".ntime"); if (t) { t.dataset.t = ago(n.created_at); t.innerHTML = agoHTML(t.dataset.t); }
+        if (n.kind === "problem") { const sb = have.querySelector("[data-admsub]"), at = (n.body || "").indexOf("\n"); if (sb && at >= 0) sb.textContent = n.body.slice(at + 1); }
+        return; }
       /* Someone mentioned you: the game or group's photo with an @, and tapping it opens that chat (21 Dec 2026). */
       if (n.kind === "mention") {
         const m = chatRows.get(n.chat_message_id), key = n.game_id ? (appFor(n.game_id) ? "game-" + appFor(n.game_id) : null) : liveGroup && liveGroup.key;
@@ -2761,8 +2889,16 @@ window.addEventListener("load", function () {
         put(n, `<button class="row" data-kind="game" data-openwallet data-nid="${esc(n.id)}"><div class="sicon">${LH_I.give}</div><div class="main"><b>${esc(n.body.slice(0, at))}</b><span>${esc(n.body.slice(at + 1))}</span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
         return;
       }
+      /* Something went wrong in the app (Joseph Spanti, 29 Dec 2026): one alert for each problem, for the Campa admin
+         only, in the Admin tab. Its count is kept up to date, and tapping it opens Problems. */
+      if (n.kind === "problem") {
+        if (!adminMe) return;
+        const at = (n.body || "").indexOf("\n"), t = at < 0 ? n.body || "" : n.body.slice(0, at), sub = at < 0 ? "" : n.body.slice(at + 1);
+        put(n, `<button class="row" data-kind="game" data-imp="1" data-adm="1" data-admprob data-nid="${esc(n.id)}"><div class="sicon admwarn">${ADM_WARN}</div><div class="main"><b>${esc(t)}</b><span data-admsub>${esc(sub)}</span><span class="nfor">Campa admin<small> · Problem</small></span></div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+        return;
+      }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      put(n, `<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      put(n, `<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""}${n.copy_for && adminMe ? ' data-adm="1"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
