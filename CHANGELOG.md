@@ -7,6 +7,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - Bar B (iOS 26, three dots on the right) is redrawn as a loaded page: a light pill with the reload arrow, instead of the loading X on a dark pill.
 - The home screen steps fit more on one screen: a taller pop-up, shorter pictures with less blank space, a one-line intro, and Back beside Done.
 - The home screen steps are shorter again: one-row pictures (the bar, Share, Add to Home Screen, Add) are cropped thinner, the small line under each step is gone except "Scroll down a little if you can't see it" and the Tap Allow line, step 5 says "Tap Add in the top right corner", and what's in those pictures is centred.
+- While some home screen steps are still below, a small "2 more steps" pill sits above Back and Done with a fade behind it. Tapping it scrolls down, and it goes once the last step shows.
 - A fresh version number for campa-live.js, after the Alerts page's saving in trial-b326.
 
 ## trial-b326 · 29 Dec 2026

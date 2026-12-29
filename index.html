@@ -2697,6 +2697,8 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hslt{flex:none;display:inline-flex;line-height:1;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
 .hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:10px 0 12px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:12px}
+/* More steps below: a fade and a small pill at the foot of the steps while some are still out of view; tapping it scrolls to the next one (Joseph, 29 Dec 2026, option B). */
+.hsmore{position:sticky;bottom:0;height:0;z-index:2}.hsmore>div{position:absolute;left:-16px;right:-16px;bottom:0;height:64px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;background:linear-gradient(rgba(255,255,255,0),#fff 70%);pointer-events:none;transition:opacity .2s}.hsmore.off>div{opacity:0}.hsmore button{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--green-700);color:#fff;font:600 13px/1 Inter,sans-serif;padding:8px 14px;box-shadow:0 2px 8px rgba(2,30,25,.18)}.hsmore.off button{pointer-events:none}.hsmore svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
 .hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
@@ -9438,10 +9440,15 @@ function alertIOSStep(){stopDeck();
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
     body.innerHTML=`<p class="lead notiflead">Do these steps in Safari, on this page.</p>
       <div class="hspicked"><span class="hslt">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
-      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b>${h?`<small>${h}</small>`:''}</span>${pic||''}</li>`).join('')}</ol>`;
+      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b>${h?`<small>${h}</small>`:''}</span>${pic||''}</li>`).join('')}</ol><div class="hsmore off" id="hsMore"><div><button type="button" tabindex="-1"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
     /* Back and Done side by side, as in sign-up, so more steps fit on one screen (Joseph, 29 Dec 2026). */
     splitSheet(`<div class="onb-nav"><button type="button" class="btn btn-secondary" id="alertBack">${obIcon(OBI.back)}Back</button><button type="button" class="btn btn-primary" id="alertDone">Done</button></div>`);
     document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
+    const more=document.getElementById('hsMore'),lis=[...body.querySelectorAll('.hssteps li')];
+    const hidden=()=>{const bot=body.getBoundingClientRect().bottom-24;return lis.filter(li=>li.getBoundingClientRect().top>bot);};
+    const upd=()=>{const h=hidden();more.classList.toggle('off',!h.length);if(h.length)more.querySelector('span').textContent=h.length===1?'1 more step':`${h.length} more steps`;};
+    const sync=body.onscroll;body.onscroll=()=>{sync&&sync();upd();};requestAnimationFrame(upd);body.querySelectorAll('.hsim img').forEach(i=>i.addEventListener('load',upd));
+    more.querySelector('button').onclick=()=>{const h=hidden();if(h[0])body.scrollTo({top:body.scrollTop+h[0].getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+16,behavior:'smooth'});};
     document.getElementById('alertDone').onclick=()=>{closeShare();
       if(inOnb){toast(`Next, open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);obNext();}
       else toast(`Now open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);};
