@@ -7361,10 +7361,10 @@ const TRIAL_GAME=8;
        building courts and sharing. Nothing is saved and no money moves. Since 29 Dec 2026 there is one, called
        "Test game: get to know Campa" so it can't be mistaken for the real game in a list, and only the main host of a
        live game (Cameron) and the Campa admin see it, never co-hosts or players. The sample names are not real people. */
-    {...T,id:3001,week:3,test:true,_payee:'Cameron',img:'t-tuesday-hit',/* a player practising, unlike the real games (29 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Test game: get to know Campa',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
-      hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
+    {...T,id:3001,week:3,test:true,_payee:'Cameron',poster:'Cameron',img:'t-tuesday-hit',/* a player practising, unlike the real games (29 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Test game: get to know Campa',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92,
+      /* Cameron and James host the test game; whoever opens it keeps the host tools without being named (Joseph, 29 Dec 2026) */hosts:[{n:'James D.',st:'yes'},{n:'You',st:'yes',hide:true}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.','Sophie B.','Harry D.','Lily G.','Ethan F.','Emma R.','Josh K.','Amelia S.','Dan M.','Hannah C.','Will T.','Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'],wait:[]},
     {...T,id:3002,week:4,test:true,_payee:'Cameron',poster:'Cameron',lvl:[3,4],place:{custom:true,name:'Miami Tennis Courts',street:'26 Courtside Drive, Mermaid Waters QLD 4218',address:'Miami Tennis Courts, 26 Courtside Drive, Mermaid Waters QLD 4218'},img:'t-wed',title:'Wednesday Social Doubles',vibe:'social',day:2,time:'5:30pm',venue:'Miami',level:'Intermediate to advanced',cap:24,night:{r:[{m:3,p:'keep'},{m:3,p:'swap'}],g:'4',s:'short'},
-      hosts:[{n:'You',st:'yes'}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
+      /* Cameron and James host the test game; whoever opens it keeps the host tools without being named (Joseph, 29 Dec 2026) */hosts:[{n:'James D.',st:'yes'},{n:'You',st:'yes',hide:true}],desc:"Try marking people paid, moving players between courts and sharing them.",in:['Sam K.','Priya N.','Liam O.','Ava H.','Noah M.','Mia C.','Kai D.','Zoe J.','Ben G.','Ella L.','Tom W.','Jo P.','Lou F.','Alex B.','Grace T.','Max R.','Ruby S.','Leo V.','Isla W.','Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'],wait:['Kate A.','Matt E.','Jess H.']},
     /* Sunday 17 Jan: the second live Sunday (16 Dec 2026). Dates come from the server. */
     {...T,id:9,week:4,img:'t-sunday-17',/* its own photo, so the two Sundays tell apart: the group's night photo on the blue courts that Joseph sent (Joseph Spanti, 29 Dec 2026, replaces photo A) */poster:'Cameron',hosts:[{n:'James D.',st:'yes'}],/* Cameron hosts Sundays too, James co-hosts (24 Dec 2026) */place:{custom:true,name:'GCA Tennis',street:'111 Christine Avenue, Burleigh Waters QLD 4220',address:'GCA Tennis, 111 Christine Avenue, Burleigh Waters QLD 4220'},title:'Sunday Social Tennis',vibe:'social',day:6,time:'5:00pm',venue:'Burleigh Waters',level:'All levels',cap:92, /* 92 spots, as in the database (Joseph, 21 Dec 2026) */
       desc:"All levels are welcome. Your $15 covers the courts and the balls provided.",
@@ -8595,10 +8595,10 @@ function renderDetail(){setTimeout(fixHeads,0);
     <p class="dsum">${[label(g.sport),vibeName(vibeOf(g)),bandText(g),g.format?esc(g.format):'',g.cancelled?'':`<b class="dspots${g.preview?' prev':g.in.length>=g.cap?' full':''}">${spotsText(g)}</b>`].filter(Boolean).map(x=>`<span class="dsi">${x}</span>`).join('')}</p>
     ${g.one?'':(()=>{/* A TEST game's host who is signed in reads "Hosted by you" with their own photo, not their name twice (Joseph Spanti, 24 Dec 2026). */
       const meFirst=String(window.__campaSignedIn&&me.name||'').split(' ')[0].toLowerCase(),isMe=g.test&&g.poster&&meFirst&&String(g.poster).split(' ')[0].toLowerCase()===meFirst;
-      const o=isMe?'You':g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o);
-      if(o&&co.length){const yes=[o,...co.filter(h=>h.st==='yes').map(h=>h.n)],pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
+      const o=isMe?'You':g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o&&!h.hide);
+      if(o&&co.length){const yes=camFirst([o,...co.filter(h=>h.st==='yes').map(h=>h.n)]),pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
-        return `<div class="orgline cohost"><span class="avstack">${yes.map(n=>`<span class="avatar sm">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
+        return `<div class="orgline cohost"><span class="avstack">${yes.map((n,i)=>`<span class="avatar sm" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
       return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Hosted'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You host this game'):`${g.one?'Posted':'Hosted'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
     
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
@@ -9504,12 +9504,15 @@ function cancelGame(g,reason,note){
   p.paid=[];p.pending=[];
   render();
 }
+/* Cameron's name and photo come first wherever a game lists its hosts, while James is away for the holidays (Joseph,
+   29 Dec 2026: "put cameron to the front profile image wise"). */
+function camFirst(ns){const i=ns.indexOf('Cameron');if(i<=0)return ns;const a=ns.slice();a.unshift(...a.splice(i,1));return a;}
 /* A TEST game's hosts and who players pay, read the same way as the page's "Hosted by" and "Paid to" lines, so
    Manage game never disagrees with the page above it (Safari checks, 25 Dec 2026). Main host first. */
 function testHosts(g){const meFirst=String(window.__campaSignedIn&&me.name||'').split(' ')[0].toLowerCase();
   const isMe=n=>!!(n&&meFirst&&String(n).split(' ')[0].toLowerCase()===meFirst);
   const lead=g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||'',o=lead&&!isMe(lead)?lead:'You';
-  const names=[o,...(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.st!=='pending'&&h.n).filter(n=>n&&n!==o)];
+  const names=camFirst([o,...(g.hosts||[]).map(h=>typeof h==='string'?h:h&&h.st!=='pending'&&!h.hide&&h.n).filter(n=>n&&n!==o)]);
   const payee=g._payee&&!isMe(g._payee)?payToLabel(g):'you';
   return {names:[...new Set(names)],payee};}
 function hostPayments(g){const m=hmDemo(g);
@@ -15367,8 +15370,9 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-msg');tourMsgEg=true;renderMsgs();}},
   /* Groups gets its own screen: games live inside groups (Joseph Spanti, 24 Dec 2026). People and Invites stay in the Community step. */
-  {get sel(){return document.querySelector('#groupList [data-group]')?'#groupList [data-group]':'#tab-groups .ttabs [data-pane="g-mine"]';}, show:true, t:'Groups is where games live',
-   b:()=>'Open '+tourGroup()+' to see its members, every night it runs and the group chat. Any group you join shows here, with its games inside it.',
+  {get sel(){return document.querySelector('#groupList [data-group]')?'#groupList [data-group]':'#tab-groups .ttabs [data-pane="g-mine"]';}, show:true, t:'Your games are in Groups too',
+   /* Groups gives a game its context: the group and who hosts it (Joseph, 29 Dec 2026). */
+   b:()=>'Open '+tourGroup()+' to see the group behind your games: who hosts them, the members and the group chat. Its games open the same way as on Home, with the group around them.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-mine');renderGroups();}},
   {sel:'#tabs [data-tab="calendar"]', show:true, t:'Calendar shows the weeks ahead',
@@ -15401,11 +15405,8 @@ const TOUR_STEPS=[
    b:'Open a game and check the details. When you are ready to book your spot, tap Pay & play.',
    cta:'Next',
    before(){stack=[];goTab('home');const g=tourPayGame();if(g)openGame(g.id);}},
-  /* The whole pay sheet first, with what you pay outlined, then how to pay (Joseph Spanti, 21 Dec 2026). */
-  {get sel(){/* the demo's live-style sheet shows the sum in #lpSum (card) or the transfer box (Bank transfer) *//* the fee and total sit under the Pay button (#lpWal) when the card form is folded away (Safari checks, 25 Dec 2026) */for(const k of ['payLines','lpSum','lpWal','lpPayid']){const m=document.getElementById(k);if(m&&m.offsetParent&&!m.hidden&&!m.classList.contains('hidden'))return '#'+k;}return undefined;}, lite:true, t:'See what you pay',
-   b:'The pay screen shows the game, any service fee and the total before you pay anything.',
-   cta:'Next',
-   before(){const g=tourPayGame();if(!g)return;if(!current||current.id!==g.id||!stack.length){stack=[];goTab('home');openGame(g.id);}tourPayOpen(g);}},
+  /* The pay sheet opens on Choose how to pay; the See what you pay step before it was dropped (Joseph, 29 Dec 2026:
+     "This screen is not necessary in my opinion, choose how you pay is suffice"). */
   {get sel(){const m=document.querySelector('#payBody .paymethods');return m&&m.offsetParent?'#payBody .paymethods':undefined;}, keepScroll:true, t:'Choose how to pay',
    b:'Pick whichever way the game takes. Bank transfer to the host\u2019s PayID has no service fee.',
    cta:'Next',

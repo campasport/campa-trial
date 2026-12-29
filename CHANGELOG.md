@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b304 · 29 Dec 2026
+
+- Walkthrough: no See what you pay step. The pay sheet is shown once, on Choose how to pay (Joseph, 29 Dec 2026).
+- Walkthrough, Groups: says the group gives your games context, who hosts them, the members and the chat, and its games open the same way as on Home (Joseph, 29 Dec 2026).
+- The test game is hosted by Cameron and James D., and Cameron's name and photo come first, in front, wherever a game lists its hosts, while James is away (Joseph, 29 Dec 2026).
+
 ## trial-b303 · 29 Dec 2026
 
 - Walkthrough: the bottom menu keeps its labels the whole way through. It shrank to icons once a step scrolled a screen and stayed that way (Joseph, 29 Dec 2026).
