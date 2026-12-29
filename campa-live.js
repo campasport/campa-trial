@@ -2503,6 +2503,9 @@ window.addEventListener("load", function () {
       `<label class="field"><span>Code</span><input type="text" id="admCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
       <button type="button" class="btn btn-primary btn-block" id="admCodeGo" style="margin-top:12px">${setup ? "Turn on" : "Confirm"}</button>`;
     const inp = document.getElementById("admCode"), go = document.getElementById("admCodeGo");
+    /* Turn on stays pale until all 6 digits are in (Joseph Spanti, 29 Dec 2026). */
+    const ready = () => { const d = (inp.value || "").replace(/\D/g, "").length !== 6; go.disabled = d; go.setAttribute("aria-disabled", String(d)); };
+    inp.addEventListener("input", ready); inp.addEventListener("change", ready); ready();
     go.onclick = async () => {
       const code = (inp.value || "").replace(/\D/g, "");
       if (code.length !== 6) { toast("Type the 6-digit code.", "warn"); return; }

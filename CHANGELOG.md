@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b315 · 29 Dec 2026
+
+- Sign-up, date of birth (Joseph, 29 Dec 2026, his idea): the year wheel stops at the year someone turns 18, so nobody can pick an age under 18 and the warning never shows. It opens on the youngest birthday allowed, with Continue ready for someone who has just turned 18, and moves on by itself each day.
+- Buttons stay pale until the form is ready, as most of Campa already did (Joseph, 29 Dec 2026): sign-up's email and Create a password (8 characters), Welcome back's Sign in, Get paid's Save PayID, Post poll (a question and 2 options), Edit group's Save (a name), and the Campa admin's two-step Turn on (6 digits). A password manager filling the boxes still turns them on.
+
 ## trial-b314 · 29 Dec 2026
 
 - Campa admin only (Joseph, 29 Dec 2026, Board 3 option C and Board 4 option B): Alerts gets Yours and Admin tabs, and the Admin tab holds app problems and your copies of host alerts. Settings gets an Admin hub card under your name, which opens Numbers (paid spots against the 2,800 goal, sign-ups, each game, and where people stop before paying), Problems, Admin alerts and Games. The app now notes when something goes wrong and counts three steps on the way to paying, with no names. Players and hosts see nothing new. The privacy policy has one new sentence. Works the same before the database step: the hub says it isn't set up yet.
