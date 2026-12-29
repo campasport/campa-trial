@@ -1053,7 +1053,7 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 .phone.kbup .onb{bottom:var(--kb,0px);box-shadow:0 0 0 100vmax var(--bg-primary)}
 /* While typing, the small link line (New to Campa? Sign up and the like) steps aside so the box you're typing in fits above Back and Continue on short phones. It's back as soon as the keyboard closes (29 Dec 2026). */
 .phone.kbup .onb-foot>.onb-skip{display:none}
-.phone.kbup .onb-foot{padding-top:12px} /* the shadow keeps the screen behind hidden under the keyboard */
+.phone.kbup .onb-foot{padding-top:12px;padding-bottom:24px} /* the shadow keeps the screen behind hidden under the keyboard */
 #sportPickBg{z-index:12}
 #sportPickPop{z-index:13}
 /* ---- Overlay headers: one pattern for every popup ----
@@ -2285,7 +2285,9 @@ h1.hasic{display:flex;align-items:center;gap:12px}
    markup; .onb is already the scroll container. The negative margins let the
    background span the container's 24px side padding. */
 .onb-foot{position:sticky;bottom:-24px;z-index:3;background:var(--bg-primary);
-  margin:auto -24px -24px;padding:12px 24px 24px}
+  margin:auto -24px -24px;padding:12px 24px calc(24px + env(safe-area-inset-bottom,0px))}
+/* Back and Continue clear the iPhone's home bar, as the bottom menu does (Joseph Spanti, 29 Dec 2026:
+   on the home screen app they sat on it). With the keyboard up the bar is hidden, so the plain 24px stays. */
 .onb-foot.stuck{box-shadow:0 -1px 0 var(--grey-100)}
 .onb-nav .btn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 18px;height:var(--btn-lg);display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
 /* Optical centring, not box centring. The chevron's stroke occupies about a quarter of
@@ -2910,7 +2912,7 @@ nav.tabs.mini button .badge{transform:scale(.85)}
    shifts whenever the footer changes height. */
 .onb.fb .intro-slide .intro-art{flex:1 1 auto;min-height:0}
 .onb.fb .intro-slide .intro-panel{flex:0 0 auto;padding:24px 24px 4px}
-.intro-foot{flex:0 0 auto;padding:0 24px 20px;background:var(--bg-primary);
+.intro-foot{flex:0 0 auto;padding:0 24px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg-primary); /* clears the home bar (29 Dec 2026) */
   display:flex;flex-direction:column;align-items:stretch;text-align:center}
 .onb.fb .intro-foot .intro-dots{margin:0 0 18px}
 .intro-foot .btn{margin:0 0 4px}
