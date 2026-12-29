@@ -8965,12 +8965,16 @@ function loadGmaps(){if(_gm)return _gm;
   _gm=new Promise((res,rej)=>{if(window.google&&google.maps&&google.maps.Map)return res(google.maps);
     const t=setTimeout(()=>rej(new Error('timeout')),9000);
     window.__gmReady=()=>{clearTimeout(t);res(google.maps);};
+    /* A slow first load can outlast the 9 seconds: then wait for that same script, never add a second copy, which
+       Google refuses ("included the Google Maps JavaScript API multiple times", 29 Dec 2026). */
+    if(window.__gmScript&&!window.__gmBad){const w=setInterval(()=>{if(window.google&&google.maps&&google.maps.Map){clearInterval(w);clearTimeout(t);res(google.maps);}},250);
+      setTimeout(()=>clearInterval(w),9000);return;}
     window.gm_authFailure=()=>{window.__gmBad=true;document.querySelectorAll('.gmap').forEach(b=>b.remove());
       if(stack.length&&stack.at(-1).type==='map')route();};
     const sc=document.createElement('script');sc.async=true;
     sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(GMAP_KEY)+'&v=weekly&language=en-AU&region=AU&loading=async&callback=__gmReady';
     sc.onerror=()=>{clearTimeout(t);window.__gmBad=true;rej(new Error('load'));};
-    document.head.appendChild(sc);});
+    window.__gmScript=sc;document.head.appendChild(sc);});
   _gm.catch(()=>{_gm=null;});return _gm;}
 /* Quicker Home map (Joseph Spanti, 18 Dec 2026): once Home has loaded, Google's map code downloads quietly
    in the background, so opening the map doesn't wait for it. */
@@ -11045,8 +11049,8 @@ const VIEWS={
             ?`<button class="pin multi" style="left:${p[0]}%;top:${p[1]}%" data-ll="${sp.join(',')}" data-pin="${gs.map(x=>x.id).join(',')}" aria-pressed="false" aria-label="${gs.length} games at ${v}">${[...new Set(gs.map(x=>x.sport))].map(k=>ico(k,'i sm')).join('')}${gs.length} games</button>`
             :`<button class="pin${g.cancelled?' off':''}" style="left:${p[0]}%;top:${p[1]}%" data-ll="${sp.join(',')}" data-pin="${g.id}" aria-pressed="false" aria-label="${esc(g.title)}, ${esc(g.venue)}">${ico(g.sport,'i sm')}${g.cancelled?'Off':g.in.length+'/'+g.cap}</button>`;}).join('');
     const cardsHtml=list=>list.length?list.map(mapCard).join(''):`<div class="mcard empty">${emptyState(EI.search,'No games match','Try another search, clear your filters or zoom out.')}</div>`;
-    /* The walkthrough's map is the same for hosts and players: the picture that comes with the app, which
-       shows at once, and only the games everyone can see, never the hosts' TEST games (Joseph Spanti, 25 Dec 2026). */
+    /* The walkthrough's map is the same for hosts and players, and shows only the games everyone can see, never the
+       hosts' TEST games (Joseph Spanti, 25 Dec 2026). The picture shows at once, then the Google map (29 Dec 2026). */
     const tourStill=!!window.__tourStill;
     const list=games.filter(gameMatches).filter(g=>!(tourStill&&g.test));
     /* Map header copied from MAIN (Joseph Spanti, 18 Dec 2026): close, title and filters only; no search bar. */
@@ -11224,7 +11228,8 @@ const VIEWS={
            and pan within one image. When Google's map script loads, a real map takes its place:
            pinch, drag anywhere, Google's own zoom range, with the same Campa pins and cards on
            top. If the key is refused or the script can't load, the picture map simply stays. */
-        if(!still&&GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
+        /* The walkthrough gets the Google map too, not only the picture (Joseph, 29 Dec 2026: "I want the google map style too"). */
+        if(GMAP_KEY&&!window.__gmBad)loadGmaps().then(G=>{
           if(!document.body.contains(sc)||document.getElementById('gmap'))return;
           const ME=[-28.0545,153.4335],LL=a=>({lat:+a[0],lng:+a[1]});
           const box=document.createElement('div');box.className='gmap';box.id='gmap';box.setAttribute('role','application');box.setAttribute('aria-label','Map of games');
@@ -11241,10 +11246,12 @@ const VIEWS={
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
           // The picture map stays underneath until Google's map has faded in, then is hidden.
-          const reveal=()=>{if(box.classList.contains('gin'))return;ov.draw();box.classList.add('gin');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(liftSkel,250)));setTimeout(()=>sc.classList.add('gon'),400);};
+          const reveal=()=>{if(box.classList.contains('gin'))return;ov.draw();box.classList.add('gin');
+            if(still)[60,450].forEach(ms=>setTimeout(()=>{if(typeof tourAt!=='undefined'&&tourAt>=0)tourMapFrame();},ms));requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(liftSkel,250)));setTimeout(()=>sc.classList.add('gon'),400);};
           G.event.addListenerOnce(map,'tilesloaded',reveal);
           setTimeout(reveal,8000);
           panBy=(l,t)=>map.panBy(l,t);
+          if(still)window.__tourGm={map,box,shown:()=>box.classList.contains('gin')};
           document.getElementById('zIn').onclick=()=>map.setZoom(map.getZoom()+1);
           document.getElementById('zOut').onclick=()=>map.setZoom(map.getZoom()-1);
           document.getElementById('recentre').onclick=()=>{map.panTo(LL(ME));map.setZoom(12);};
@@ -15243,15 +15250,27 @@ function tourDemoStop(){tourDemoT.forEach(clearTimeout);tourDemoT=[];document.qu
 /* The map step: the game pins sit in the open map above the tour card, never behind it (Joseph, 29 Dec 2026: "This walk
    through map should not have the actual location of a game hidden"). */
 function tourMapFrame(){const sc=document.getElementById('mapScroll'),cd=document.getElementById('tourCard');if(!sc||!cd)return;
-  const pins=[...sc.querySelectorAll('.pin')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());if(!pins.length)return;
-  const ch=document.getElementById('mapChips'),s=sc.getBoundingClientRect(),c=cd.getBoundingClientRect();
+  /* The picture shows first and is framed too; the Google map is framed once it has faded in on top. */
+  const gm=window.__tourGm&&document.body.contains(window.__tourGm.box)&&window.__tourGm.shown()?window.__tourGm:null;
+  const pins=[...(gm?gm.box:sc).querySelectorAll('.pin')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());if(!pins.length)return;
+  const ch=document.getElementById('mapChips'),s=(gm?gm.box:sc).getBoundingClientRect(),c=cd.getBoundingClientRect();
   const top=Math.max(s.top,ch&&ch.offsetParent?ch.getBoundingClientRect().bottom:s.top)+12,bot=Math.min(s.bottom,c.top)-16;
   const l=Math.min(...pins.map(r=>r.left)),r=Math.max(...pins.map(r=>r.right)),t=Math.min(...pins.map(r=>r.top)),b=Math.max(...pins.map(r=>r.bottom));
-  const dy=Math.round((t+b)/2-(top+bot)/2),inner=document.getElementById('mapInner');
+  const dy=Math.round((t+b)/2-(top+bot)/2),dx=Math.round((l+r)/2-(s.left+s.right)/2),inner=document.getElementById('mapInner');
+  /* Google map: no edge to run into. One move, with no animation, so a later check never moves it twice. */
+  /* Worked out from each pin's place on the map, not where it is drawn this moment (that can lag a frame), so running
+     it again gives the same centre and never moves the map twice. */
+  if(gm){const G=google.maps,pr=gm.map.getProjection(),z=gm.map.getZoom(),c=gm.map.getCenter();if(!pr||z==null||!c)return;
+    const k=Math.pow(2,z),pts=[...document.querySelectorAll('#mapPins .pin[data-ll]')].filter(x=>x.offsetParent).map(x=>{const [a,o]=x.dataset.ll.split(',');return pr.fromLatLngToPoint(new G.LatLng(+a,+o));});
+    if(!pts.length)return;const bx=gm.box.getBoundingClientRect(),
+      wx=(Math.min(...pts.map(q=>q.x))+Math.max(...pts.map(q=>q.x)))/2,wy=(Math.min(...pts.map(q=>q.y))+Math.max(...pts.map(q=>q.y)))/2,
+      cx=wx-((s.left+s.right)/2-(bx.left+bx.width/2))/k,cy=wy-((top+bot)/2-(bx.top+bx.height/2))/k,cur=pr.fromLatLngToPoint(c);
+    if(Math.abs((cur.x-cx)*k)<4&&Math.abs((cur.y-cy)*k)<4)return;
+    gm.map.setCenter(pr.fromPointToLatLng(new G.Point(cx,cy)));return;}
   /* The picture map ends just below Burleigh, so it can't scroll the pins up far enough: room is added under it for this step only. */
   if(inner&&dy>0){const room=sc.scrollHeight-sc.clientHeight-sc.scrollTop;if(dy>room)inner.style.marginBottom=((parseFloat(inner.style.marginBottom)||0)+dy-room)+'px';}
-  sc.scrollBy({left:Math.round((l+r)/2-(s.left+s.right)/2),top:dy,behavior:'auto'});}
-function tourMapOff(){const inner=document.getElementById('mapInner');if(inner)inner.style.marginBottom='';}
+  sc.scrollBy({left:dx,top:dy,behavior:'auto'});}
+function tourMapOff(){const inner=document.getElementById('mapInner');if(inner)inner.style.marginBottom='';window.__tourGm=null;}
 function tourAfter(ms,fn){const at=tourAt;tourDemoT.push(setTimeout(()=>{if(tourAt===at)try{fn();}catch(e){}},ms));}
 function tourFinger(x,y,cls){const t=document.getElementById('tour');if(!t)return;let f=t.querySelector('.tourfinger');
   if(!f){f=document.createElement('div');f.className='tourfinger';f.setAttribute('aria-hidden','true');t.appendChild(f);}
@@ -15319,7 +15338,7 @@ const TOUR_STEPS=[
    b:'On the map, tap a pin to see that game, or move the map to look around. Tap x to go back to the cards.',
    cta:'Next',
    before(){const top=stack[stack.length-1];if(!top||top.type!=='map'){stack=[];goTab('home');window.__tourStill=true;try{push({type:'map'});}finally{window.__tourStill=false;}}
-     [250,700,1300,2000].forEach(ms=>tourAfter(ms,tourMapFrame));}},
+     for(let ms=250;ms<=6000;ms+=350)tourAfter(ms,tourMapFrame);}},
   {sel:'#tabs [data-tab="notifications"]', t:'Alerts keeps you in the loop', show:true,
    /* Says only what really reaches this person (Joseph, 29 Dec 2026: instructions, walkthrough and app cohesive). */
    b(){const ph=WEB_ALERTS&&alertCanAsk(),em=emailBackup();
