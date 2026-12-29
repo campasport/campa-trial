@@ -5593,7 +5593,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   again();
 })();
 </script>
-<script src="campa-auth.js?v=202612292300"></script>
+<script src="campa-auth.js?v=202612301500"></script>
 <script src="campa-live.js?v=202612300100"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
@@ -8606,7 +8606,7 @@ function seatsHTML(g,ranked){
 function syncAlertBar(g){
   const sc=document.getElementById('screen-game'),hd=sc&&sc.querySelector('.detail-head');if(!hd)return;
   let b=document.getElementById('alertBar');
-  const show=WEB_ALERTS&&alertCanAsk()&&!notifOn&&!(typeof tourAt!=='undefined'&&tourAt>=0)&&!g.cancelled&&!isPast(g)&&!g.test&&!alertBanOff(g)&&['in','wait','offered'].includes(g.mine);
+  const show=WEB_ALERTS&&alertCanAsk()&&!notifOn&&!(typeof tourAt!=='undefined'&&tourAt>=0)&&!g.cancelled&&!isPast(g)&&!g.test&&!alertBanOff(g)&&(['in','wait','offered'].includes(g.mine)||hostsIt(g))/* hosts too, on the games they host: they hear about bank transfers and drop-outs (30 Dec 2026) */;
   if(!show){if(b)b.remove();return;}
   if(!b){b=document.createElement('div');b.id='alertBar';b.className='alertbar alertnudge';b.setAttribute('role','region');b.setAttribute('aria-label','Game alerts');
     b.innerHTML=`<span class="abico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="abtx">Get game alerts</span><button type="button" class="btn btn-primary btn-sm" id="alertOn">Turn on</button><button type="button" class="cpx" id="alertX" data-alertx="all" aria-label="Not now"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;}
@@ -9194,8 +9194,8 @@ let calAsked=false,calChoice=null;
 let notifOn=false;
 /* Phone alerts (Joseph Spanti, 29 Dec 2026, all four recommended options; replaces Board 1 option A
    of 28 Dec): Campa on the home screen and Android Chrome really send lock-screen alerts, through
-   campa-push.js and the campa-push function. Campa asks only from the Get game alerts bar on games
-   you're in, never at sign-up. On the live site the bar only shows once the alert key is set
+   campa-push.js and the campa-push function. Campa asks at the end of sign-up, once after signing in on a
+   phone that hasn't been asked, and from the Get game alerts bar on games you're in or host (30 Dec 2026). On the live site the bar only shows once the alert key is set
    (vapidPublicKey) and the phone can get alerts, or is an iPhone in Safari that can once Campa is
    on its home screen. The demo shows it with the pretend question. */
 const WEB_ALERTS=true;
@@ -9358,6 +9358,15 @@ const isIOSStandalone=()=>navigator.standalone===true||(window.matchMedia&&match
 const isIOSWeb=()=>((/iP(hone|od|ad)/.test(navigator.userAgent)&&!isIOSStandalone())||new URLSearchParams(location.search).has('ios'))
   && !window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
 const IOS_STEPS=`<div class="iossteps"><b>On iPhone, one extra step</b><span>Apple only sends alerts from web apps saved to your Home Screen.</span><ol><li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open ${BRAND} from your Home Screen and tap Turn on</li></ol></div>`;
+/* Signing in on a phone that can get alerts but hasn't been asked: ask once (Joseph Spanti, 30 Dec 2026). This is the
+   second half of sign-up in iPhone Safari: add Campa to the home screen, open it there, sign in, and the question comes up. */
+function alertAskOnce(){try{
+  if(!pushLive()||!CampaPush.possible()||notifOn)return;
+  if(!('Notification' in window)||Notification.permission!=='default')return;
+  if(typeof tourAt!=='undefined'&&tourAt>=0)return;
+  if(localStorage.getItem('campaAlertAsked'))return;
+  if(!document.getElementById('sharePop').classList.contains('hidden'))return;
+  localStorage.setItem('campaAlertAsked','1');openAlertAsk();}catch(e){}}
 function openAlertAsk(){shareOpener=document.activeElement;
   paintAlertAsk();
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');
@@ -9408,6 +9417,8 @@ const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',8
   [`Open ${BRAND} from your home screen`,'Then open a game you\u2019re in and tap Turn on again',hsIm('i-home.jpg')]];
 let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
 function alertIOSStep(){stopDeck();
+  /* Opened from sign-up's Turn on notifications step, Back and Done return to sign-up. */
+  const onbEl=document.getElementById('onb'),inOnb=!!(onbEl&&!onbEl.classList.contains('hidden'));
   document.getElementById('shareTitle').textContent='Add to your home screen';
   const body=document.getElementById('shareBody');
   const b=HS_BARS[hsBar];
@@ -9425,10 +9436,12 @@ function alertIOSStep(){stopDeck();
     splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">Done</button>
        <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
     document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
-    document.getElementById('alertDone').onclick=()=>{closeShare();toast(`Now open ${BRAND} from your home screen and tap Turn on.`);};
+    document.getElementById('alertDone').onclick=()=>{closeShare();
+      if(inOnb){toast(`Next, open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);obNext();}
+      else toast(`Now open ${BRAND} from your home screen and tap Turn on.`);};
   }
   body.scrollTop=0;
-  document.getElementById('alertBack').onclick=()=>paintAlertAsk();
+  document.getElementById('alertBack').onclick=()=>inOnb?closeShare():paintAlertAsk();
 }
 function maybeCalPrompt(g){if(calAsked||g.mine!=='in')return;calAsked=true;setTimeout(()=>{shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Add to calendar';
@@ -14287,7 +14300,7 @@ let ob=obBlank();
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
 /* Campa's own eye and eye-with-a-line icons for password boxes (29 Dec 2026). */
 const PW_EYE='<button type="button" class="pweye" data-pweye aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.8A8.6 8.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.4A16 16 0 0 0 2.5 12S6 18.5 12 18.5a8.7 8.7 0 0 0 4.4-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m4 4 16 16"/></svg></button>';
-function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=s.filter(k=>k!=='notify');/* never at sign-up (29 Dec 2026, option 1A) */return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
+function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). *//* Turn on notifications is asked at the end of sign-up, for everyone (Joseph Spanti, 30 Dec 2026, replaces never at sign-up, option 1A of 29 Dec). Left out only where this phone can't get alerts at all. */const t=(WEB_ALERTS&&alertCanAsk())?s:s.filter(k=>k!=='notify');return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
    an array and lets you add up to six. These two keep the old single field in step as
@@ -14505,10 +14518,11 @@ function obRender(){
   if(key==='role') h=`<h1 id="onbTitle">How will you use ${BRAND}?</h1><p class="lead">This only changes where you start. You can do both any time.</p>
     ${[['player','I want to play','Find games, reply In or Out, and get a spot when someone drops out.',OBI.sports],['host','I host games','Post games, fill spots automatically and stop chasing people in group chats.',OBI.clip],['both','Both','I play in some groups and run others.',OBI.both]].map(([v,b,t,i])=>`<button class="onb-role" data-ob="role" data-v="${v}" aria-pressed="${ob.role===v}"><span class="ric">${obIcon(i)}</span><span><b>${b}</b><span>${t}</span></span></button>`).join('')}
     <div class="onb-foot">${next('Continue',!ob.role)}</div>`;
-  if(key==='notify') h=`<h1 id="onbTitle">Turn on notifications</h1><p class="lead">${NOTIF_LEAD}</p>
+  /* No Back here: the profile is already saved. In iPhone Safari the button shows how to put Campa on the home screen, because Apple only sends alerts from there. */
+  if(key==='notify'){const ios=isIOSWeb();h=`<h1 id="onbTitle">Turn on notifications</h1><p class="lead">${ios?`Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.`:NOTIF_LEAD}</p>
     ${URGENT_LIST}
-    <p class="hint" style="margin:24px 0 0">${ALERT_FINE}</p>
-    <div class="onb-foot"><button class="onb-skip" data-ob="next">Not now</button>${next('Turn on notifications',false,'notifyOk')}</div>`;
+    <p class="hint" style="margin:24px 0 0">${alertFine()}</p>
+    <div class="onb-foot"><button class="onb-skip" data-ob="next">Not now</button><div class="onb-nav"><button class="btn btn-primary" style="flex:1" data-ob="notifyOk">${ios?'Show me how':'Turn on notifications'}</button></div></div>`;}
   if(key==='group') h=`<h1 id="onbTitle">Set up your group</h1><p class="lead">A group is your regular crowd. Games, members and one chat live inside it.</p>
     <label class="field req"><span>Group name</span><input id="obGrp" placeholder="e.g. Burleigh Saturday Doubles" value="${esc(ob.grp)}" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
     <label class="field"><span>Sport</span><select id="obGrpSport">${(()=>{/* Every sport, with the ones picked in sign-up first (Joseph, 6 Dec 2026). */const mine=ob.sports.filter(k=>SPORTS.includes(k)),rest=SPORTS.filter(k=>k!=='all'&&!mine.includes(k));const o=k=>`<option value="${k}"${!mine.length&&k==='tennis'?' selected':''}>${label(k)}</option>`;return mine.length?`<optgroup label="Your sports">${mine.map(o).join('')}</optgroup><optgroup label="All sports">${rest.map(o).join('')}</optgroup>`:rest.map(o).join('');})()}</select></label>
@@ -14822,8 +14836,8 @@ function obNext(){obSave();const steps=obSteps();const key=steps[ob.step];
     if(key==='email'){if(ob.returning&&!ob.useCode)obAuthPassword();else obAuthSend();return;}
     if(key==='pw'){obAuthSetPw();return;}
     if(key==='code'){obAuthVerify();return;}
-    /* The profile is saved on leaving the last step before "You're in", whichever step that is. */
-    if(steps[ob.step+1]==='done'&&!ob._saved){obAuthSave();return;}}
+    /* The profile is saved on leaving the last step before Turn on notifications (or before "You're in" where that step isn't shown), because the phone's alert details are saved against the profile. */
+    if((steps[ob.step+1]==='done'||steps[ob.step+1]==='notify')&&!ob._saved){obAuthSave();return;}}
   if(key==='code'&&ob.returning){closeOnboarding();stack=[];goTab('home');openLinkedGame();
     setTimeout(()=>toast(`Welcome back, ${me.name.split(' ')[0]}.`),300);return;}
   if(key==='group'&&ob.grp){const sp=(document.getElementById('obGrpSport')||{}).value||'tennis';if(!groups.find(x=>x.name===ob.grp)){groups.push({name:ob.grp,sport:sp,members:1,next:'No games yet',member:true,role:'Organiser',privacy:ob.priv||'Private',about:'New group.',organiser:'You',rules:[]});try{renderGroups();}catch(e){}}}
@@ -14929,10 +14943,18 @@ document.getElementById('onb').addEventListener('click',e=>{const b=e.target.clo
   else if(a==='gender'){ob.gender=v;obRender();}
   else if(a==='role'){ob.role=v;obRender();}
   else if(a==='priv'){obSave();ob.priv=v;obRender();}
-  else if(a==='notifyOk')osAsk(ok=>{notifOn=ok;
-    toast(ok?'Notifications on. Only the urgent ones, promise.'
-            :`No notifications. We'll email ${me.email||'you'} if a spot opens.`);
-    obNext();});
+  else if(a==='notifyOk'){
+    if(isIOSWeb()){shareOpener=document.activeElement;alertIOSStep();
+      document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');return;}
+    if(pushLive()){/* The real question, asked straight from the tap, as iPhone needs. */
+      CampaPush.enable().then(r=>{notifOn=r==='on';
+        if(r==='on')toast('Notifications on. Only the ones that matter.');
+        else if(r==='denied')toast(`Notifications are blocked for ${BRAND}. You can turn them on later in your phone's Settings.`,'warn');
+        else toast(`No notifications. ${offLine()}`);
+        obNext();});return;}
+    osAsk(ok=>{notifOn=ok;
+      toast(ok?'Notifications on. Only the ones that matter.':`No notifications. ${offLine()}`);
+      obNext();});}
   /* Guided level check. The guide replaces the level step while it is open, so Back
      inside it walks the questions rather than the onboarding steps. */
   else if(a==='lvguide'){ob.lvg={k:b.dataset.k,q:0,ans:[]};obRender();}
