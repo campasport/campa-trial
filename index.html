@@ -5357,11 +5357,10 @@ window.SPLASH_PHOTO='img/splash.webp';
       <div class="toggle"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email<small id="setEmail">joe@example.com</small></span><button class="btn btn-secondary btn-sm" id="setEmailBtn" onclick="emailSheet(this)">Edit</button></div>
     </div>
     <div class="set-group">
-      <div class="toggle" id="setAlertRow"></div>
-      <!-- Email me game alerts (Joseph Spanti, 27 Dec 2026, option A): one switch, on to start with. Covers a spot opening for you, a game you're in being cancelled, and the reminder 2 hours before. Hidden on the live site until the campa-emails function sends them. -->
-      <div class="toggle" id="setEmailRow"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Email me game alerts<small>A spot opens for you, your game is cancelled, and your reminder 2 hours before</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Email me game alerts" id="setEmailSw"></button></div>
+      <!-- Settings › Alerts (Joseph Spanti, 29 Dec 2026, option A): one row with Edit in place of the Game alerts and Email me game alerts switches. It opens the Alerts page (VIEWS.alerts): how you get them, then a switch for each kind. -->
+      <button class="toggle" data-view="alerts" id="setAlertsRow" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Alerts<small id="setAlerts">By email</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
     </div>
-    <!-- Only switches that do something (Joseph Spanti, 27 Dec 2026, option A): Only tell me about my games, Sync my games to my phone calendar and Game reminders moved but saved nothing, so they are gone. The reminder is part of Email me game alerts. -->
+    <!-- Only switches that do something (Joseph Spanti, 27 Dec 2026, option A): Only tell me about my games, Sync my games to my phone calendar and Game reminders moved but saved nothing, so they are gone. The reminder has its own switch on the Alerts page. -->
     <p class="hint" style="margin:-4px 20px 20px">You only hear about games you've joined or are waiting on. Add games to your phone's calendar from Calendar.</p>
     <div class="set-group">
       <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
@@ -15121,19 +15120,51 @@ VIEWS.lfg=function(){
 const ONE_OPEN={tennis:6,padel:3,pickleball:4,badminton:1},ONE_DEMO={tennis:[902,'Tom'],pickleball:[903,'Mia']};
 const oneOpenText=k=>{const n=ONE_OPEN[k]||0;return n?`${n} player${n===1?'':'s'} nearby ${n===1?'is':'are'} open to ${label(k).toLowerCase()} 1 on 1 games at your level. They get an alert when you post.`:'No one nearby has switched this sport on yet. Your game still shows in the list and on the map.';};
 me.oneOn=me.oneOn||{};
-function alertSummary(){const el=document.getElementById('setAlertRow');if(!el)return;
-  /* Only where this phone can get alerts (29 Dec 2026): not iPhone Safari, which has the bar's steps instead. */
-  el.hidden=!WEB_ALERTS||!alertCanAsk()||isIOSWeb();if(el.hidden)return;
-  const em=document.querySelector('#setEmailRow small');if(em)em.textContent=notifOn?'Only while phone alerts are off':'A spot opens for you, your game is cancelled, and your reminder 2 hours before';
-  el.innerHTML=notifOn
-    ? `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>On. A spot opening, a game changing, courts, one reminder.</small></span><button class="switch" role="switch" aria-checked="true" aria-label="Game alerts" id="setAlertOff"></button>`
-    : `<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Game alerts<small>Off. You won\'t hear when a spot opens.</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Game alerts" id="setAlertOn"></button>`;
-  /* A switch like every other setting; switching it on brings up the permission prompt (Joseph, 5 Dec 2026). */
-  const on=document.getElementById('setAlertOn');if(on)on.onclick=e=>{e.stopPropagation();openAlertAsk();};
-  const off=document.getElementById('setAlertOff');if(off)off.onclick=()=>{notifOn=false;
-    if(pushLive())CampaPush.disable();
-    toast(`Game alerts off. ${offLine()}`);render();};
-}
+/* Settings › Alerts (Joseph Spanti, 29 Dec 2026, option A). ALERTS.email is the Emails switch and ALERTS.prefs holds the kinds
+   switched off ({reminder:false}); on the live site campa-live.js fills both from the account and saves each switch.
+   Each kind's switch covers phone and email, whichever you use. Your game is cancelled can't be switched off. */
+var ALERTS=window.ALERTS={email:true,prefs:{}};
+const ALERT_KINDS=[
+  ['Your games',[['spot_open','A spot opens for you'],['game_cancelled','Your game is cancelled','Always on, because it\'s about your money'],['game_changed','Time or place changes'],['reminder','Reminder 2 hours before'],['courts_shared','Courts are up, or your court changes']]],
+  ['Messages',[['mention','Someone @mentions you'],['message','Private messages']]],
+  ['Hosting',[['transfer_check','Bank transfers to check'],['dropped_out','Drop-outs']]]];
+const alertHost=()=>games.some(g=>hostsIt(g));
+const alertPhoneRow=()=>WEB_ALERTS&&alertCanAsk()&&!isIOSWeb();   /* only where this phone can get alerts: iPhone Safari has the bar's steps instead */
+const alertKindOn=k=>k==='game_cancelled'||ALERTS.prefs[k]!==false;
+function alertSummary(){const el=document.getElementById('setAlerts');if(!el)return;
+  const ks=ALERT_KINDS.filter(g=>g[0]!=='Hosting'||alertHost()).flatMap(g=>g[1]),on=ks.filter(k=>alertKindOn(k[0])).length;
+  const how=notifOn?'By phone':(ALERTS.email&&emailBackup()?'By email':'');
+  el.textContent=how?`${how} · ${on} of ${ks.length} on`:'Off';
+  /* The Alerts page, if it's open: the phone's answer comes back later, so the switch and both lines follow it here. */
+  const ph=document.getElementById('alPhone'),a=document.getElementById('alPhoneSub'),b=document.getElementById('alEmailSub');
+  if(ph)ph.setAttribute('aria-checked',String(!!notifOn));if(a)a.textContent=alPhoneSub();if(b)b.textContent=alEmailSub();}
+const alPhoneSub=()=>notifOn?'On, on this phone\'s lock screen':(ALERTS.email&&emailBackup()?'Off. You\'ll get emails instead.':'Off');
+const alEmailSub=()=>!ALERTS.email?'Off':(notifOn?'Only while phone alerts are off':`On, to ${me.email||(document.getElementById('setEmail')||{}).textContent||'your email'}`);
+VIEWS.alerts=function(){
+  const BELL='<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    MAIL='<svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+  const emails=emailBackup(),phone=alertPhoneRow();
+  const kinds=ALERT_KINDS.filter(g=>g[0]!=='Hosting'||alertHost()).map((g,i)=>`<h2 class="sec lbl">${g[0]}</h2><div class="set-group">${g[1].map(k=>`<div class="toggle"><span style="flex:1 1 auto;min-width:0">${k[1]}${k[2]?`<small>${k[2]}</small>`:''}</span><button type="button" class="switch" role="switch" aria-checked="${alertKindOn(k[0])}" aria-label="${k[1]}" ${k[0]==='game_cancelled'?'disabled aria-disabled="true" style="opacity:.45;cursor:default"':`data-akind="${k[0]}"`}></button></div>`).join('')}</div>`).join('');
+  return {title:'Alerts',html:`
+    <h2 class="sec lbl" style="margin-top:4px">How you get them</h2>
+    <div class="set-group">${phone?`<div class="toggle">${BELL}<span>Phone alerts<small id="alPhoneSub">${alPhoneSub()}</small></span><button type="button" class="switch" role="switch" aria-checked="${!!notifOn}" aria-label="Phone alerts" id="alPhone"></button></div>`:''}${emails?`<div class="toggle">${MAIL}<span>Emails<small id="alEmailSub">${alEmailSub()}</small></span><button type="button" class="switch" role="switch" aria-checked="${!!ALERTS.email}" aria-label="Emails" id="alEmail"></button></div>`:''}</div>
+    ${kinds}
+    <p class="hint" style="margin:-4px 4px 20px">You only hear about games you've joined or are waiting on. Emails cover a spot opening, a cancelled game and your reminder; the rest come as phone alerts. Everything still shows in Alerts in ${BRAND}.</p>`,
+    after(){
+      const subs=alertSummary;
+      const ph=document.getElementById('alPhone');
+      if(ph)ph.onclick=e=>{e.stopPropagation();
+        if(!notifOn){setTimeout(()=>ph.setAttribute('aria-checked','false'),0);openAlertAsk();return;}   /* the switch moves once the phone says yes: render() draws this page again */
+        notifOn=false;if(pushLive())CampaPush.disable();setTimeout(()=>ph.setAttribute('aria-checked','false'),0);subs();toast(`Phone alerts off. ${offLine()}`);};
+      const em=document.getElementById('alEmail');
+      if(em)em.onclick=()=>{const on=!ALERTS.email;ALERTS.email=on;setTimeout(()=>em.setAttribute('aria-checked',String(on)),0);subs();
+        const back=()=>{ALERTS.email=!on;em.setAttribute('aria-checked',String(!on));subs();toast('Couldn\u2019t save that. Try again.','warn');};
+        if(window.CampaLive&&CampaLive.saveEmailAlerts)CampaLive.saveEmailAlerts(on).then(ok=>{if(!ok)back();});};
+      document.querySelectorAll('[data-akind]').forEach(b=>b.onclick=()=>{const k=b.dataset.akind,on=!alertKindOn(k);
+        if(on)delete ALERTS.prefs[k];else ALERTS.prefs[k]=false;setTimeout(()=>b.setAttribute('aria-checked',String(on)),0);alertSummary();
+        const back=()=>{if(on)ALERTS.prefs[k]=false;else delete ALERTS.prefs[k];b.setAttribute('aria-checked',String(!on));alertSummary();toast('Couldn\u2019t save that. Try again.','warn');};
+        if(window.CampaLive&&CampaLive.saveAlertPref)CampaLive.saveAlertPref(k,on).then(ok=>{if(!ok)back();});});}};
+};
 function oneSummary(){const on=Object.keys(me.levels).filter(k=>me.oneOn[k]).map(label);const el=document.getElementById('setOne');if(el)el.textContent=on.length?on.join(', '):'Off';}
 VIEWS.oneinv=function(){
   return {title:'1 on 1 invites',html:`
