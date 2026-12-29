@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b336 · 29 Dec 2026
+
+- A full game tells the player who has a spot "Full. You have a spot." instead of asking them to join the waitlist.
+
 ## trial-b335 · 29 Dec 2026
 
 - Manage game: co-hosts see Campa, never the Campa admin's name, as Paid to for card money. Payments says "Card to Campa · PayID to Cameron", the Hosts list shows only the real hosts, and a co-host can't move Paid to off Campa. Needs the database change `2026-12-29-cohosts-see-campa-not-admin.sql`; until it runs, nothing changes.
