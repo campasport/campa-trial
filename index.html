@@ -88,7 +88,13 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason,m
 .vpage .vinfo .it span{display:block;font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
 
 .orgname.hostname{display:inline;padding:0;font:inherit;font-weight:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;background:none;border:0;cursor:pointer}
-.pwshow{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-secondary);margin:4px 0 0;min-height:44px}.pwshow input{width:20px;height:20px;accent-color:var(--green-700,#287D6B)}
+/* Password boxes: an eye button inside the box shows or hides what's typed (Joseph, 29 Dec 2026, replaces the Show password tick). */
+.pwwrap{position:relative;display:block}.field .pwwrap input{padding-right:52px}
+.pweye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--text-secondary);border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pweye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pweye:focus-visible{outline:2px solid var(--green-500);outline-offset:-4px}
+.pweye .off{display:none}.pweye[aria-pressed="true"] .on{display:none}.pweye[aria-pressed="true"] .off{display:block}
+.hint.pwmatch:empty{display:none}.hint.pwmatch.bad{color:var(--danger);font-weight:600}.hint.pwmatch.good{color:var(--green-700,#287D6B);font-weight:600}
 /* TRIAL: games that aren't open yet look faded wherever they show: Home and the group page (Joseph, 13-14 Dec 2026). */
 .is-preview{opacity:.55}.is-preview:focus-visible,.is-preview:hover{opacity:.8}
 /* Preview game cards (Joseph Spanti, 18 Dec 2026, TRIAL): the photo stays full strength under a dark tint so
@@ -14269,6 +14275,8 @@ let ob=obBlank();
 /* The link decides the role, so nobody is asked and nobody can pick the wrong one. The
    players' link makes players; the host gets a link with ?host on the end. */
 const OB_STEPS=['intro','email','code','pw','terms','name','level','dob','gender','notify','done'];
+/* Campa's own eye and eye-with-a-line icons for password boxes (29 Dec 2026). */
+const PW_EYE='<button type="button" class="pweye" data-pweye aria-label="Show password" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.8A8.6 8.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.4A16 16 0 0 0 2.5 12S6 18.5 12 18.5a8.7 8.7 0 0 0 4.4-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m4 4 16 16"/></svg></button>';
 function obSteps(){const s=OB_STEPS.slice();/* The password step only exists when sign-in is live (13 Dec 2026). */const t=s.filter(k=>k!=='notify');/* never at sign-up (29 Dec 2026, option 1A) */return (window.CampaAuth&&CampaAuth.live)?t:t.filter(k=>k!=='pw');}
 function obIcon(p){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;}
 /* Onboarding used to hold a single group image while every other flow in the app keeps
@@ -14326,8 +14334,7 @@ function obRender(){
   /* Signing in, live: email and password, with a code as the fallback (13 Dec 2026). */
   if(key==='email'&&ob.returning&&!ob.useCode&&(window.CampaAuth&&CampaAuth.live)) h=`<h1 id="onbTitle">Welcome back</h1><p class="lead">Sign in with your email and password.</p>
     <label class="field req"><span>Email</span><input id="obEmail" type="email" value="${esc(ob.email||'')}" placeholder="you@example.com" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-required="true"></label>
-    <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="Your password" autocomplete="current-password" aria-required="true"></label>
-    <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
+    <label class="field req"><span>Password</span><div class="pwwrap"><input id="obPw" type="password" placeholder="Your password" autocomplete="current-password" aria-required="true">${PW_EYE}</div></label>
     <button class="link" style="align-self:flex-start;margin-top:8px" data-ob="usecode">Forgot it, or never set one? Email me a code</button>
     <div class="onb-foot"><button class="onb-skip" data-ob="signup">New to Campa? Sign up</button><div class="onb-nav"><button class="btn btn-secondary" data-ob="back">${obIcon(OBI.back)}Back</button><button class="btn btn-primary" data-ob="next">Sign in${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;
   else if(key==='email') h=`<h1 id="onbTitle">What\u2019s your email?</h1><p class="lead">${(window.CampaAuth&&CampaAuth.live)?'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.':'We send a 6-digit code to check it\u2019s really you. Then you set a password for next time.'}</p>
@@ -14337,9 +14344,10 @@ function obRender(){
     <div class="onb-foot">${ob.returning?'':'<button class="onb-skip" data-ob="login">I already have an account</button>'}${next('Continue')}</div>`;
   if(key==='pw') h=`<h1 id="onbTitle">${ob._pwThen?'Set a new password':'Create a password'}</h1><p class="lead">Next time, sign in with your email and this password. If you forget it, we email you a code.</p>
     <input type="text" autocomplete="username" value="${esc(ob.email||'')}" hidden aria-hidden="true">
-    <label class="field req"><span>Password</span><input id="obPw" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" aria-describedby="obPwHint" aria-required="true"></label>
-    <label class="pwshow"><input type="checkbox" data-pwshow> Show password</label>
-    <p class="hint" id="obPwHint" role="status">At least 8 characters. A phrase you'll remember works well.</p>
+    <label class="field req"><span>Password</span><div class="pwwrap"><input id="obPw" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" aria-describedby="obPwHint" aria-required="true">${PW_EYE}</div></label>
+    <p class="hint" id="obPwHint">At least 8 characters. A phrase you'll remember works well.</p>
+    <label class="field req"><span>Confirm password</span><div class="pwwrap"><input id="obPw2" type="password" placeholder="Type it again" autocomplete="new-password" aria-describedby="obPw2Hint" aria-required="true">${PW_EYE}</div></label>
+    <p class="hint pwmatch" id="obPw2Hint" role="status"></p>
     <div class="onb-foot">${next('Continue')}</div>`;
   if(key==='code') h=`<h1 id="onbTitle">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(ob.email||'your email')}</b>. ${(window.CampaAuth&&CampaAuth.live)?'It confirms it\u2019s you.':'It confirms it\u2019s you.'}</p>
     <div class="onb-code" role="group" aria-label="6-digit code">${[1,2,3,4,5,6].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit ${i}" value="${(window.CampaAuth&&CampaAuth.live)?'':'482913'[i-1]}"${i===1?' autocomplete="one-time-code"':''}>`).join('')}</div><button class="link" style="align-self:flex-start" data-ob="resend">Send a new code</button>
@@ -14759,14 +14767,17 @@ function dobApply(){
    someone whose details are already in. */
 const OB_EMAIL_OK=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
 function obReady(){
-  const em=document.getElementById('obEmail'),pw=document.getElementById('obPw');
+  const em=document.getElementById('obEmail'),pw=document.getElementById('obPw'),pw2=document.getElementById('obPw2');
+  /* Confirm password (Joseph, 29 Dec 2026): say so as soon as the two differ, and when they match. */
+  if(pw&&pw2){const h=document.getElementById('obPw2Hint'),a=pw.value,b=pw2.value;const st=!b?'':(a===b?'good':'bad');
+    if(h&&h.dataset.st!==st){h.dataset.st=st;h.className='hint pwmatch'+(st?' '+st:'');h.textContent=st==='good'?'Passwords match.':st==='bad'?'These don\u2019t match yet.':'';}}
   if(!em&&!pw){clearInterval(obReady._t);obReady._t=0;return;}
   if(!obReady._t)obReady._t=setInterval(obReady,500);
   const cta=[...document.querySelectorAll('#onb .onb-nav .btn-primary')].pop();if(!cta||ob._busy)return;
-  const ok=(!em||OB_EMAIL_OK(em.value))&&(!pw||(em?pw.value.length>0:pw.value.length>=8));
+  const ok=(!em||OB_EMAIL_OK(em.value))&&(!pw||(em?pw.value.length>0:pw.value.length>=8))&&(!pw2||pw2.value===pw.value);
   if(cta.disabled===!ok)return;
   cta.disabled=!ok;cta.setAttribute('aria-disabled',String(!ok));}
-['input','change','keyup'].forEach(t=>document.getElementById('onb').addEventListener(t,e=>{if(e.target&&(e.target.id==='obEmail'||e.target.id==='obPw'))obReady();}));
+['input','change','keyup'].forEach(t=>document.getElementById('onb').addEventListener(t,e=>{if(e.target&&(e.target.id==='obEmail'||e.target.id==='obPw'||e.target.id==='obPw2'))obReady();}));
 function dobInit(){
   const w=document.getElementById('dobWheel');if(!w)return;
   w.querySelectorAll('.dw-col').forEach(col=>{
@@ -14877,7 +14888,9 @@ document.getElementById('onb').addEventListener('input',e=>{if(e.target.id!=='ob
   const none=document.getElementById('obSportNone');const add=document.querySelector('#onb .onb-other');
   if(add)add.innerHTML=`<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${q&&!n?'Add “'+esc(e.target.value.trim().slice(0,30))+'”':'Add your own'}`;
   if(none){none.classList.toggle('hidden',!(q&&!n));none.textContent=q&&!n?'No sport matches that. Add it as your own.':'';}});
-document.getElementById('onb').addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-pwshow]')){const f=document.getElementById('obPw');if(f)f.type=t.checked?'text':'password';}});
+/* The eye in a password box shows or hides that box. pointerdown is stopped so the box keeps the keyboard up. */
+document.getElementById('onb').addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-pweye]'))e.preventDefault();});
+document.getElementById('onb').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pweye]');if(!b)return;e.preventDefault();const f=b.parentNode.querySelector('input');if(!f)return;const show=f.type==='password';f.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');});
 document.getElementById('onb').addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(!b||b.disabled)return;const a=b.dataset.ob,v=b.dataset.v;
   if(a==='via'){ob.via=v;obNext();}
   else if(a==='next'){ob.lvg=null;obNext();}
