@@ -219,6 +219,16 @@
     async myProfile() {
       const { data, error } = await db.rpc("my_profile");
       if (error) throw rpcErr(error);
+      /* Settings › Email shows the email you sign in with. The profile keeps a copy from sign-up, which
+         went stale when an email changed (the admin account still showed the old campasport.com.au one,
+         BACKLOG 437, 29 Dec 2026), so the sign-in's own email wins. */
+      if (data) {
+        try {
+          const { data: sd } = await db.auth.getSession();
+          const e = sd && sd.session && sd.session.user && sd.session.user.email;
+          if (e) data.email = e;
+        } catch (e) {}
+      }
       return data || null;
     },
     async handleStatus(h) {

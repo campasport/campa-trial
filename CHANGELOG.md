@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b333 · 29 Dec 2026
+
+- Settings › Email shows the email you sign in with. It could show an older one after an email change (the admin account showed the old campasport.com.au address) (BACKLOG 437, Joseph, 29 Dec 2026).
+
 ## trial-b332 · 29 Dec 2026
 
 - Campa's questions opened from a sheet (Refund this player?, Record the refund?, Remove a player, Payment not received, Remove a co-host, the PayID form) now show on top of the sheet instead of hidden behind it, and Escape closes only the question. Found in the live payment run-through, 29 Dec 2026.
