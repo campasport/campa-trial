@@ -2,9 +2,10 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
-## trial-b327 · 29 Dec 2026
+## Unreleased
 
-- A fresh version number for campa-live.js, so phones that already had Campa open load the Alerts page's saving straight away instead of up to 10 minutes later.
+- The home screen steps fit more on one screen: a taller pop-up, shorter pictures with less blank space, a one-line intro, and Back beside Done.
+- A fresh version number for campa-live.js, after the Alerts page's saving in trial-b326.
 
 ## trial-b326 · 29 Dec 2026
 

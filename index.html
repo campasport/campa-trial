@@ -285,6 +285,7 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
 .cmlegend i.me{background:var(--green-50)!important;border:2px solid var(--green-300)!important}
 .cmsum{margin:0 0 12px!important}
 .share-pop.cmpop{max-height:96%}
+.share-pop.hspop{max-height:94%}
 .cmpop .cm{max-height:max(220px,calc(96vh - 450px));max-height:max(220px,calc(96dvh - 450px));width:auto;max-width:100%;margin:0 auto}
 .lhset[role=switch] .lsw{background:var(--border-primary,#D0D5DD)}.lhset[role=switch][aria-checked="true"] .lsw{background:var(--action,#287D6B)}.lhset[role=switch][aria-checked="true"] .lsw i{left:21px}
 #liveCourts .lccard{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--border-secondary,#DFE1E2);border-radius:16px;background:var(--bg-secondary,#F9FBFC)}
@@ -2694,12 +2695,12 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hsopt img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .hshd{display:flex;align-items:center;gap:10px}.hshd>span:last-child{display:flex;flex-direction:column}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
 .hslt{flex:none;display:inline-flex;line-height:1;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
-.hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:12px 0 14px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
-.hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:16px}
+.hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:10px 0 12px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:12px}
 .hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
 .hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
-.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:6px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:4px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:15/4;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .hsring{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2.5px solid var(--apricot-400);border-radius:50%;pointer-events:none}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
@@ -9411,19 +9412,19 @@ const HS_PIC='https://www.playcampa.com/assets/install/steps/';
 const HS_STEP='img/hs/';
 const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
-  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26.7,49.9)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',88.4,49.2)],share:1},
-  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',48.9,65.6)]},
-  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49.1)]}};
-const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17.9,49.2)];
-const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',81.2,36.2,18.1)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',10.4,48.5)],['Tap Add','Top right',hsIm('i-add.jpg',86.6,42.4)],
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26,49.8)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',89.6,49)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',49,68.2)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49)]}};
+const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17,48.9)];
+const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',79.1,33.9,16.9)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.3,48)],['Tap Add','Top right',hsIm('i-add.jpg',87.7,40.2)],
   /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
   [`Open ${BRAND} from your home screen and sign in`,`${BRAND} then asks to send you alerts. Tap Allow.`,hsIm('i-home.jpg')]];
 let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
 function alertIOSStep(){stopDeck();
   /* Opened from sign-up's Turn on notifications step, Back and Done return to sign-up. */
   const onbEl=document.getElementById('onb'),inOnb=!!(onbEl&&!onbEl.classList.contains('hidden'));
-  document.getElementById('shareTitle').textContent='Add to your home screen';
+  document.getElementById('shareTitle').textContent='Add to your home screen';document.getElementById('sharePop').classList.add('hspop');
   const body=document.getElementById('shareBody');
   const b=HS_BARS[hsBar];
   if(!b){
@@ -9434,11 +9435,11 @@ function alertIOSStep(){stopDeck();
     body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{hsBar=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',hsBar);}catch(e){}alertIOSStep();});
   }else{
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
-    body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. Do these steps in Safari, on this page.</p>
+    body.innerHTML=`<p class="lead notiflead">Do these steps in Safari, on this page.</p>
       <div class="hspicked"><span class="hslt">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
       <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b><small>${h}</small></span>${pic||''}</li>`).join('')}</ol>`;
-    splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">Done</button>
-       <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
+    /* Back and Done side by side, as in sign-up, so more steps fit on one screen (Joseph, 29 Dec 2026). */
+    splitSheet(`<div class="onb-nav"><button type="button" class="btn btn-secondary" id="alertBack">${obIcon(OBI.back)}Back</button><button type="button" class="btn btn-primary" id="alertDone">Done</button></div>`);
     document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
     document.getElementById('alertDone').onclick=()=>{closeShare();
       if(inOnb){toast(`Next, open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);obNext();}
@@ -13654,7 +13655,7 @@ function setAreaLabel(a){const n=document.getElementById('setArea');if(n)n.textC
    8 Dec 2026) and the header space went to search. */
 document.getElementById('filtPop').addEventListener('click',e=>{if(e.target.closest('[data-area]')){closeFilt();push({type:'location'});}});
 document.getElementById('setAreaBtn').addEventListener('click',()=>push({type:'location'}));
-function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
+function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop','hspop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
   const pop=document.getElementById('sharePop');pop.classList.add('hidden');
   pop.classList.remove('pop-split','pop-scrolls');
   const f=document.getElementById('shareFoot');f.innerHTML='';f.classList.add('hidden');
