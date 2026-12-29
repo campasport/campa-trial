@@ -675,21 +675,22 @@ window.addEventListener("load", function () {
      doesn't offer Email me a copy before it can send one. */
   const EMAILS_LIVE = true;   /* On 29 Dec 2026: campa-emails deployed, RESEND_API_KEY saved, receipt trigger run, a test alert email delivered. */
   L.emailsLive = () => EMAILS_LIVE;
-  (async () => {
-    const row = document.getElementById("setEmailRow"), sw = document.getElementById("setEmailSw");
-    if (!row || !sw) return;
-    if (!EMAILS_LIVE) { row.hidden = true; return; }
+  /* Settings › Alerts (Joseph Spanti, 29 Dec 2026, option A): the Emails switch and the kinds switched off come from
+     my_profile into ALERTS (index.html), and the Alerts page saves each switch here. alert_prefs is empty until the
+     alert choices SQL has run, which reads as everything on. */
+  const alertChoices = async () => {
+    const A = window.ALERTS; if (!A) return;
     const { data: u } = await db.auth.getUser(); const id = u && u.user && u.user.id; if (!id) return;
-    /* Your own email setting comes from my_profile since the pen test fixes (417); the old read until that SQL has run. */
-    let r = await db.rpc("my_profile").then((x) => x, () => ({}));
-    if (!(r && r.data && typeof r.data.email_alerts === "boolean")) r = await db.from("profiles").select("email_alerts").eq("id", id).maybeSingle().then((x) => x, () => ({}));
-    if (r && r.data && typeof r.data.email_alerts === "boolean") sw.setAttribute("aria-checked", String(r.data.email_alerts));
-    sw.addEventListener("click", () => setTimeout(async () => {
-      const on = sw.getAttribute("aria-checked") === "true";
-      const { error } = await db.rpc("set_my_email_alerts", { p_on: on }).then((x) => x, () => ({ error: 1 }));
-      if (error) { sw.setAttribute("aria-checked", String(!on)); toast("Couldn\u2019t save that. Try again."); }
-    }, 0));
-  })();
+    const r = await db.rpc("my_profile").then((x) => x, () => ({}));
+    if (r && r.data && typeof r.data.email_alerts === "boolean") A.email = r.data.email_alerts;
+    if (r && r.data && r.data.alert_prefs && typeof r.data.alert_prefs === "object") A.prefs = Object.assign({}, r.data.alert_prefs);
+    try { alertSummary(); } catch (e) {}
+    /* Only once someone is signed in: without these the switches still move, as in the demo. */
+    L.saveEmailAlerts = (on) => db.rpc("set_my_email_alerts", { p_on: !!on }).then((x) => !x.error, () => false);
+    L.saveAlertPref = (kind, on) => db.rpc("set_my_alert_pref", { p_kind: kind, p_on: !!on }).then((x) => !x.error, () => false);
+  };
+  alertChoices();
+  try { db.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(alertChoices, 0); }); } catch (e) {}   /* signing in without a reload */
   L.emailReceipt = (bookingId) => fn("campa-emails", { type: "receipt_copy", id: bookingId }).then(() => true, () => false);
   L.creditHistory = async () => { if (!who) return []; const r = await db.rpc("my_credit_history").then((x) => x, () => ({ error: 1 })); return r && !r.error && Array.isArray(r.data) ? r.data : []; };
   L.finishPay = (g) => { if (!g || g.id !== APP_ID || !loaded) return false; openLivePay(g); return true; };

@@ -2,6 +2,11 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
+## trial-b326 · 29 Dec 2026
+
+- Settings › Alerts: the Game alerts and Email me game alerts switches are now one Alerts row with Edit. It opens an Alerts page: Phone alerts and Emails at the top, then a switch for each kind of alert (a spot opening, time or place changes, the 2-hour reminder, courts, @mentions, private messages, and for hosts bank transfers to check and drop-outs). Your game is cancelled is always on (Joseph, 29 Dec 2026, option A).
+- On an iPhone in Safari, sign-up's last step is called "Add to home screen for important notifications", the home screen steps end with opening Campa from the home screen and signing in, and the Terms of Use (version 1.1) have an Emails about your games section (BACKLOG 432). The step's pictures are tidied and the bar letter is centred.
+
 ## trial-b325 · 29 Dec 2026
 
 - Bot check on sign-in: sending a code and signing in with a password now carry Cloudflare Turnstile's check (pen test 412). Most people see nothing; Cloudflare only shows a small box when it's unsure.
