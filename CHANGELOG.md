@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b322 · 30 Dec 2026
+
+- Sign-up ends with Turn on notifications, for everyone, before You're all set, with Not now (Joseph, 30 Dec 2026, replaces "never at sign-up"). In iPhone Safari the button is Show me how and opens the add to home screen steps, because Apple only sends alerts from the home screen. The profile is now saved just before this step.
+- Signing in on a phone that can get alerts and hasn't been asked brings the question up once, so opening Campa from the home screen after sign-up finishes the job.
+- Hosts get the Get game alerts bar on the games they host, not only on games they've joined.
+
 ## trial-b321 · 29 Dec 2026
 
 - Dropping out of a held bank transfer spot says "Already sent your $15? Message Cameron from this game's chat to get it back."
