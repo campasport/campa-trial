@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b337 · 29 Dec 2026
+
+- A password that is too common or has been in a data leak gets its own message: "That password is too common or has been in a data leak. Try another." Short passwords still say to use at least 8 characters. Ready for Supabase's leaked-password blocking.
+
 ## trial-b336 · 29 Dec 2026
 
 - A full game tells the player who has a spot "Full. You have a spot." instead of asking them to join the waitlist.
