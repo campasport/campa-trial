@@ -2693,13 +2693,13 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hsopt:active{box-shadow:0 0 0 2px var(--green-700)}
 .hsopt img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .hshd{display:flex;align-items:center;gap:10px}.hshd>span:last-child{display:flex;flex-direction:column}.hshd small,.hspicked small{color:var(--text-tertiary);font-size:var(--text-sm)}
-.hsl{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
+.hslt{flex:none;display:inline-flex;line-height:1;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--green-700);border-radius:8px;font-weight:700;font-size:13px}
 .hspicked{display:flex;align-items:center;gap:10px;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:10px 12px;margin:12px 0 14px}.hspicked>span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .hssteps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:16px}
 .hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
 .hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
-.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:6px 0 0 36px}.hsim img{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:6px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .hsring{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2.5px solid var(--apricot-400);border-radius:50%;pointer-events:none}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
@@ -9408,14 +9408,15 @@ function stopDeck(){const t=document.getElementById('npcTrack');if(t&&t._stop)t.
    home screen, with the same bar choices and pictures as www.playcampa.com/instructions. Apple only
    sends alerts to a web app opened from the home screen, so the last step is to open it from there. */
 const HS_PIC='https://www.playcampa.com/assets/install/steps/';
-const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_PIC+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
+const HS_STEP='img/hs/';
+const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
-  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',28.6,42.6)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',86.7,42.1)],share:1},
-  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',48.6,70.75)]},
-  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,48.9)]}};
-const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',16.4,56.2)];
-const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',82.7,40,19)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.8,51.4)],['Tap Add','Top right',hsIm('i-add.jpg',88.1,18)],
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26.7,49.9)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',88.4,49.2)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',48.9,65.6)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49.1)]}};
+const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17.9,49.2)];
+const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',81.2,36.2,18.1)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',10.4,48.5)],['Tap Add','Top right',hsIm('i-add.jpg',86.6,42.4)],
   /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
   [`Open ${BRAND} from your home screen and sign in`,`${BRAND} then asks to send you alerts. Tap Allow.`,hsIm('i-home.jpg')]];
 let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
@@ -9428,13 +9429,13 @@ function alertIOSStep(){stopDeck();
   if(!b){
     body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.</p>
       <p class="hsq"><b>Which Safari bar do you see?</b><span>Look at the bottom of your screen and tap the one you see.</span></p>
-      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hsl">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
+      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
     splitSheet(`<button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
     body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{hsBar=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',hsBar);}catch(e){}alertIOSStep();});
   }else{
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
     body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. Do these steps in Safari, on this page.</p>
-      <div class="hspicked"><span class="hsl">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
+      <div class="hspicked"><span class="hslt">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
       <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b><small>${h}</small></span>${pic||''}</li>`).join('')}</ol>`;
     splitSheet(`<button type="button" class="btn btn-primary btn-block" id="alertDone">Done</button>
        <button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
