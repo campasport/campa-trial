@@ -9417,7 +9417,8 @@ const HS_BARS={
   D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,48.9)]}};
 const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',16.4,56.2)];
 const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',82.7,40,19)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.8,51.4)],['Tap Add','Top right',hsIm('i-add.jpg',88.1,18)],
-  [`Open ${BRAND} from your home screen`,'Then open a game you\u2019re in and tap Turn on again',hsIm('i-home.jpg')]];
+  /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
+  [`Open ${BRAND} from your home screen and sign in`,`${BRAND} then asks to send you alerts. Tap Allow.`,hsIm('i-home.jpg')]];
 let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
 function alertIOSStep(){stopDeck();
   /* Opened from sign-up's Turn on notifications step, Back and Done return to sign-up. */
@@ -9441,7 +9442,7 @@ function alertIOSStep(){stopDeck();
     document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
     document.getElementById('alertDone').onclick=()=>{closeShare();
       if(inOnb){toast(`Next, open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);obNext();}
-      else toast(`Now open ${BRAND} from your home screen and tap Turn on.`);};
+      else toast(`Now open ${BRAND} from your home screen and sign in. It will ask to turn on notifications.`);};
   }
   body.scrollTop=0;
   document.getElementById('alertBack').onclick=()=>inOnb?closeShare():paintAlertAsk();
@@ -13551,6 +13552,8 @@ const DOCS={
     <p>You play at your own risk. Check that you are fit to play, and that the venue and the format suit you. We are not responsible for injuries, lost property or disputes between players.</p>
     <h3>Behaviour</h3>
     <p>Treat people the way you would on court. No harassment, no abuse, no discrimination. We can suspend or remove an account that does not.</p>
+    <h3>Emails about your games</h3>
+    <p>When you join a game or its waitlist, Campa emails you if it is called off or moved, if a spot opens, and 2 hours before it starts. These are part of using Campa, not marketing. You can turn them off in Settings.</p>
     <h3>Paying</h3>
     <p>Card, Apple Pay and Google Pay go to Campa, and Campa pays the host. A bank transfer (PayID) goes straight to the host. The service fee and the host's drop-out rule are shown before you pay.</p>
     <h3>Your account</h3>
@@ -14240,7 +14243,7 @@ const UN_RE=/^[a-z0-9._]{3,20}$/;
 const UN_RESERVED=['admin','owner','organiser','organizer','host','support','help','team',
   'official','staff','moderator','mod','root','system','me','you'];
 const UN_TAKEN=['joe','joeys','sam','samr','priya','mel','dan','tennis','goldcoast'];
-const TERMS_VER='1.0';  // bump when the documents change; acceptance is stored against this
+const TERMS_VER='1.1';  // bump when the documents change; acceptance is stored against this
 /* A month's length, for the sign-up date of birth. With no month chosen yet the day list
    runs to 31; February with no year yet runs to 29, and tightens to 28 once a non-leap
    year is picked. The day list is built from this, so 31 February is never selectable
@@ -14522,7 +14525,7 @@ function obRender(){
     ${[['player','I want to play','Find games, reply In or Out, and get a spot when someone drops out.',OBI.sports],['host','I host games','Post games, fill spots automatically and stop chasing people in group chats.',OBI.clip],['both','Both','I play in some groups and run others.',OBI.both]].map(([v,b,t,i])=>`<button class="onb-role" data-ob="role" data-v="${v}" aria-pressed="${ob.role===v}"><span class="ric">${obIcon(i)}</span><span><b>${b}</b><span>${t}</span></span></button>`).join('')}
     <div class="onb-foot">${next('Continue',!ob.role)}</div>`;
   /* No Back here: the profile is already saved. In iPhone Safari the button shows how to put Campa on the home screen, because Apple only sends alerts from there. */
-  if(key==='notify'){const ios=isIOSWeb();h=`<h1 id="onbTitle">Turn on notifications</h1><p class="lead">${ios?`Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.`:NOTIF_LEAD}</p>
+  if(key==='notify'){const ios=isIOSWeb();/* iPhone in Safari can only add to the home screen here, so the title says so (Joseph, 29 Dec 2026, option 2D). */h=`<h1 id="onbTitle">${ios?'Add to home screen for important notifications':'Turn on notifications'}</h1><p class="lead">${ios?`Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.`:NOTIF_LEAD}</p>
     ${URGENT_LIST}
     <p class="hint" style="margin:24px 0 0">${alertFine()}</p>
     <div class="onb-foot"><button class="onb-skip" data-ob="next">Not now</button><div class="onb-nav"><button class="btn btn-primary" style="flex:1" data-ob="notifyOk">${ios?'Show me how':'Turn on notifications'}</button></div></div>`;}
