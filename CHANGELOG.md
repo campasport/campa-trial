@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b317 · 29 Dec 2026
+
+- Create a password and Set a new password have a second box, Confirm password, so a one-letter slip is caught before it's saved: it says "These don't match yet" or "Passwords match" as you type, and Continue stays pale until both are the same. Every password box has an eye button inside it to show or hide what's typed, in place of the Show password tick, on Welcome back too (Joseph, 29 Dec 2026).
+
 ## trial-b316 · 29 Dec 2026
 
 - Campa's emails are on (designs of 27 Dec 2026): a receipt by email after a card, Apple Pay or Google Pay payment, Email me a copy on the receipt, and the Settings switch Email me game alerts. Website players without phone alerts get an email when a spot opens, their game is cancelled, or 2 hours before. They come from Campa <noreply@playcampa.com>, and only Campa's own database can ask for them (pen test 415).

@@ -353,6 +353,9 @@ async function obAuthPassword() {
 async function obAuthSetPw() {
   const pw = (document.getElementById("obPw") || {}).value || "";
   if (pw.length < 8) { toast(CampaAuth.WORDS.weak_password, "warn"); return; }
+  /* Confirm password (Joseph, 29 Dec 2026): both boxes must be the same before anything is saved. */
+  const pw2 = document.getElementById("obPw2");
+  if (pw2 && pw2.value !== pw) { toast("Those two passwords don't match. Check them and try again.", "warn"); return; }
   obBusy(true, "Saving…");
   try {
     try { await CampaAuth.setPassword(pw); }
