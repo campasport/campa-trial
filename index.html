@@ -15179,8 +15179,10 @@ const tourTestGame=()=>games.find(x=>x.test&&!x.cancelled)||null;
    while it runs, the test game is an example game, Sunday Social Tennis marked Example, with no Test only strip,
    and it is left out of Home, Calendar and the map. It is the test game again as soon as the walkthrough ends. */
 const TOUR_MOCK_TITLE='Sunday Social Tennis';
-function tourMockOn(){if(tourMock)return;tourMock=true;const g=tourTestGame();if(g&&g._realTitle==null){g._realTitle=g.title;g.title=TOUR_MOCK_TITLE;}try{renderHome();}catch(e){}}
-function tourMockOff(){if(!tourMock)return;tourMock=false;games.forEach(g=>{if(g._realTitle!=null){g.title=g._realTitle;delete g._realTitle;}});
+/* The example game wears the real Sunday game's photo as well as its name, so the picture matches (Joseph, 29 Dec 2026). */
+function tourMockOn(){if(tourMock)return;tourMock=true;const g=tourTestGame();if(g&&g._realTitle==null){g._realTitle=g.title;g.title=TOUR_MOCK_TITLE;
+  const sun=games.find(x=>!x.test&&!x.one&&!x.cancelled&&x.title===TOUR_MOCK_TITLE&&x.img)||{};g._realImg=g.img;g.img=sun.img||'t-sunday';}try{renderHome();}catch(e){}}
+function tourMockOff(){if(!tourMock)return;tourMock=false;games.forEach(g=>{if(g._realTitle!=null){g.title=g._realTitle;delete g._realTitle;}if('_realImg' in g){g.img=g._realImg;delete g._realImg;}});
   try{renderHome();}catch(e){}try{if(tab==='calendar')renderCalendar();}catch(e){}if(current&&current.test&&stack.length){stack=[];goTab('home');}}
 function tourOpenTest(want){const g=tourTestGame();if(!g)return null;const top=stack[stack.length-1];
   if(!(top&&top.type==='game'&&top.id===g.id&&current&&current.id===g.id)){stack=[];goTab('home');openGame(g.id);}
