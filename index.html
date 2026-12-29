@@ -5588,7 +5588,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612292300"></script>
-<script src="campa-live.js?v=202612291500"></script>
+<script src="campa-live.js?v=202612300100"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -8355,8 +8355,10 @@ function openPollSheet(g){shareOpener=document.activeElement;const P=g.poll;cons
    <div class="set-group" style="margin:0 0 16px"><div class="toggle"><span>People can pick more than one</span><button type="button" class="switch" role="switch" id="pMulti" aria-checked="${!!(P&&P.multi)}" aria-label="People can pick more than one"></button></div><div class="toggle"><span>Show who voted<small>Off shows totals only</small></span><button type="button" class="switch" role="switch" id="pShow" aria-checked="${P?!!P.show:true}" aria-label="Show who voted"></button></div><div class="toggle"><span>Close the poll<small>5:00pm the day before the game</small></span><button type="button" class="switch" role="switch" id="pClose" aria-checked="${P?!!P.closes:true}" aria-label="Close the poll the day before"></button></div></div>
    <button type="button" class="btn btn-primary btn-block" id="pPost">${P?'Save poll':'Post poll'}</button>`;
   const box=document.getElementById('pOpts');
-  const wire=()=>box.querySelectorAll('[data-prm]').forEach(b=>b.onclick=()=>{if(box.children.length<=2){toast('A poll needs at least 2 options.');return;}b.parentElement.remove();});
-  wire();
+  /* Post poll stays pale until there's a question and 2 options (Joseph Spanti, 29 Dec 2026). */
+  const pReady=()=>{const pb=document.getElementById('pPost');if(!pb)return;const d=!(document.getElementById('pQ').value.trim()&&[...box.querySelectorAll('[data-popt]')].filter(x=>x.value.trim()).length>=2);pb.disabled=d;pb.setAttribute('aria-disabled',String(d));};
+  const wire=()=>box.querySelectorAll('[data-prm]').forEach(b=>b.onclick=()=>{if(box.children.length<=2){toast('A poll needs at least 2 options.');return;}b.parentElement.remove();pReady();});
+  wire();document.getElementById('shareBody').oninput=pReady;pReady();
   document.getElementById('pAdd').onclick=()=>{if(box.children.length>=6){toast('Up to 6 options.');return;}box.insertAdjacentHTML('beforeend',row('',box.children.length));wire();box.lastElementChild.querySelector('input').focus();};
   /* Suggested questions removed (Joseph, 7 Dec 2026): they took space and weren't needed. */
   document.getElementById('pPost').onclick=()=>{const q=document.getElementById('pQ').value.trim();const ts=[...box.querySelectorAll('[data-popt]')].map(x=>x.value.trim()).filter(Boolean);
@@ -11669,7 +11671,9 @@ const VIEWS={
       ${v.step?'':'<p class="hint" style="margin:0 0 16px">Card, Apple Pay and Google Pay go through Campa. You still get the full $15 from each player, paid out on Mondays.</p>'}
       <div class="vfoot gpfoot"><button type="button" class="btn btn-primary btn-block" id="gpSave">Save PayID</button></div>`,
       after(){const vi=document.getElementById('gpVal'),ni=document.getElementById('gpName'),pv=document.getElementById('gpPrev');
-        const prev=()=>{pv.innerHTML=`Players will see<br><b>Pay ${esc(ni.value.trim()||'your name')} · PayID ${esc(vi.value.trim()||PT[1])}</b><br>Reference: <b>THU-MIXER-MIA</b>, so you can match each payment`;};
+        /* Save stays pale until the PayID and the name are both in (Joseph Spanti, 29 Dec 2026). */
+        const prev=()=>{pv.innerHTML=`Players will see<br><b>Pay ${esc(ni.value.trim()||'your name')} · PayID ${esc(vi.value.trim()||PT[1])}</b><br>Reference: <b>THU-MIXER-MIA</b>, so you can match each payment`;
+          const sb=document.getElementById('gpSave'),d=!(vi.value.trim()&&ni.value.trim());if(sb&&!sb.classList.contains('is-loading')){sb.disabled=d;sb.setAttribute('aria-disabled',String(d));}};
         prev();vi.oninput=prev;ni.oninput=prev;
         document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{v.pt=b.dataset.pt;route();});
         document.getElementById('gpSave').onclick=e=>{const value=vi.value.trim(),name=ni.value.trim();if(!value){toast(`Add your ${PT[0]}.`);vi.focus();return;}if(!name){toast('Add the name on the account.');ni.focus();return;}
@@ -11913,6 +11917,8 @@ const VIEWS={
           document.getElementById('editAct').innerHTML='<button type="button" class="btn btn-ghost" id="egCancel">Cancel</button><button type="button" class="btn btn-primary" id="egSave">Save</button>';
           document.getElementById('egSave').onclick=()=>form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{cancelable:true}));
           document.getElementById('egCancel').onclick=()=>{bar.classList.add('hidden');delete bar.dataset.on;pop();};}
+        /* Save goes pale if the group name is cleared (Joseph Spanti, 29 Dec 2026). */
+        {const sv=document.getElementById('egSave');if(sv&&on){const d=!clean(new FormData(form).get('name')||'');sv.disabled=d;sv.setAttribute('aria-disabled',String(d));}}
         if(!on)delete bar.dataset.on;};
       draw=((orig)=>()=>{orig();sync();})(draw);
       draw();
@@ -14209,8 +14215,14 @@ const TERMS_VER='1.0';  // bump when the documents change; acceptance is stored 
    (Joseph, 8 Dec 2026). */
 const DOB_MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const leapYr=y=>(y%4===0&&y%100!==0)||y%400===0;
-function dobDays(m,y){if(!m)return 31;const n=+m;if(n===2)return !y?29:(leapYr(+y)?29:28);
-  return [31,28,31,30,31,30,31,31,30,31,30,31][n-1]||31;}
+function dobDays(m,y){if(!m)return 31;const n=+m;const len=n===2?(!y?29:(leapYr(+y)?29:28)):([31,28,31,30,31,30,31,31,30,31,30,31][n-1]||31);
+  const t=dobTop();return (+y===t.y&&n===t.m)?Math.min(len,t.d):len;}
+/* The wheel stops at the youngest birthday allowed (Joseph Spanti, 29 Dec 2026): today, MIN_AGE years ago.
+   Nobody can pick an age under 18, so the under-18 warning never shows, and in that last year the months
+   and days stop at today too. It moves on by itself each day. */
+function dobTop(){const t=new Date(),y=t.getFullYear()-MIN_AGE,m=t.getMonth()+1;
+  const len=m===2?(leapYr(y)?29:28):[31,28,31,30,31,30,31,31,30,31,30,31][m-1];return {y,m,d:Math.min(t.getDate(),len)};}
+function dobMonths(y){const t=dobTop();return +y===t.y?t.m:12;}
 /* Provisional floor (Joseph, 9 Dec 2026): 18 and over, "for the time being". One constant,
    because the real number is a policy call that lands in the terms and privacy policy. */
 const MIN_AGE=18;
@@ -14232,11 +14244,11 @@ function dobCol(k,lab,val,opts){
   return `<div class="dw-col" data-dw="${k}" data-at="${at}" role="spinbutton" tabindex="0" aria-label="${lab}"
     aria-valuemin="1" aria-valuemax="${opts.length}" aria-valuenow="${items[at][0]}" aria-valuetext="${esc(String(items[at][1]))}">
     <ul aria-hidden="true">${items.map((o,i)=>`<li data-v="${o[0]}"${i===at?' aria-selected="true"':''}>${o[1]}</li>`).join('')}</ul></div>`;}
-function dobWheelHtml(dob){const YN=new Date().getFullYear();
+function dobWheelHtml(dob){const YN=dobTop().y;
   return `<div class="dobwheel" role="group" aria-labelledby="onbTitle" id="dobWheel">
     <div class="dw-cols">
       ${dobCol('d','Day',dob.d,[...Array(dobDays(dob.m,dob.y))].map((_,i)=>[i+1,i+1]))}
-      ${dobCol('m','Month',dob.m,DOB_MO_SHORT.map((t,i)=>[i+1,t]))}
+      ${dobCol('m','Month',dob.m,DOB_MO_SHORT.slice(0,dobMonths(dob.y)).map((t,i)=>[i+1,t]))}
       ${dobCol('y','Year',dob.y,[...Array(101)].map((_,i)=>[YN-i,YN-i]))}
     </div>
     <div class="dw-band" aria-hidden="true"></div></div>`;}
@@ -14426,7 +14438,9 @@ function obRender(){
      Australian order. It opens on today, which is nobody's birthday, so an untouched
      wheel cannot pass as an answer. */
   if(key==='dob'){
-    if(!(ob.dob&&ob.dob.y)){const t=new Date();ob.dob={d:String(t.getDate()),m:String(t.getMonth()+1),y:String(t.getFullYear())};}
+    /* Opens on the youngest birthday allowed. It's a real, allowed date, so Continue is ready straight away
+       for someone who has just turned 18 (Joseph Spanti, 29 Dec 2026). */
+    if(!(ob.dob&&ob.dob.y)){const t=dobTop();ob.dob={d:String(t.d),m:String(t.m),y:String(t.y)};ob.dobSet=true;}
     const dob=ob.dob,full=dob.d&&dob.m&&dob.y;
     const age=full?dobAge(dob):null;
     const ahead=!!(full&&age!==null&&age<0);
@@ -14510,7 +14524,7 @@ function obRender(){
   /* Centre the map on the suburb they picked, clamped so the image always covers the
      panel. The map asset spans about 17km, so the ring is a proportional device, not a
      surveyed overlay: the label carries the real distance. */
-  dobInit();
+  dobInit();obReady();
   const amp=el.querySelector('.armapimg');
   if(amp){
     const LL=Object.assign({'Coolangatta':[-28.1680,153.5360],'Surfers Paradise':[-28.0023,153.4145]},
@@ -14716,6 +14730,11 @@ function dobMark(col,i){const ls=[...col.querySelectorAll('li')];
    new month cannot hold is never on the wheel to begin with. */
 function dobApply(){
   const w=document.getElementById('dobWheel');if(!w)return;
+  {const moCol=w.querySelector('[data-dw="m"]'),nm=dobMonths(ob.dob.y);
+   if(moCol&&moCol.querySelectorAll('li').length!==nm){
+    const m2=Math.max(1,Math.min(+ob.dob.m||1,nm));
+    moCol.querySelector('ul').innerHTML=DOB_MO_SHORT.slice(0,nm).map((t,i)=>`<li data-v="${i+1}">${t}</li>`).join('');
+    moCol.setAttribute('aria-valuemax',nm);ob.dob.m=String(m2);dobMark(moCol,m2-1);dobGo(moCol,m2-1,false,true);}}
   const dayCol=w.querySelector('[data-dw="d"]'),n=dobDays(ob.dob.m,ob.dob.y);
   const have=dayCol.querySelectorAll('li').length-1;
   if(have!==n){
@@ -14733,6 +14752,21 @@ function dobApply(){
     lab.innerHTML=dobNote(age,ahead,ob.dobSet,under);}
   const cta=[...document.querySelectorAll('#onb .onb-nav .btn-primary')].pop();
   if(cta){cta.disabled=!ok;cta.setAttribute('aria-disabled',String(!ok));}}
+/* Continue and Sign in stay pale until the step is filled in, the same as every other step
+   (Joseph Spanti, 29 Dec 2026): a real-looking email, a password on Welcome back, and 8 characters
+   on Create a password. Checked on every keystroke and twice a second too, because a password
+   manager's autofill doesn't always say it typed anything, and a pale button must never trap
+   someone whose details are already in. */
+const OB_EMAIL_OK=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+function obReady(){
+  const em=document.getElementById('obEmail'),pw=document.getElementById('obPw');
+  if(!em&&!pw){clearInterval(obReady._t);obReady._t=0;return;}
+  if(!obReady._t)obReady._t=setInterval(obReady,500);
+  const cta=[...document.querySelectorAll('#onb .onb-nav .btn-primary')].pop();if(!cta||ob._busy)return;
+  const ok=(!em||OB_EMAIL_OK(em.value))&&(!pw||(em?pw.value.length>0:pw.value.length>=8));
+  if(cta.disabled===!ok)return;
+  cta.disabled=!ok;cta.setAttribute('aria-disabled',String(!ok));}
+['input','change','keyup'].forEach(t=>document.getElementById('onb').addEventListener(t,e=>{if(e.target&&(e.target.id==='obEmail'||e.target.id==='obPw'))obReady();}));
 function dobInit(){
   const w=document.getElementById('dobWheel');if(!w)return;
   w.querySelectorAll('.dw-col').forEach(col=>{
