@@ -1046,7 +1046,10 @@ fieldset.q legend{font-weight:700;font-size:var(--text-sm);padding:0 4px}
 .phone.kbup .share-pop:not(.hidden){padding-bottom:16px}
 /* Sign-in and sign-up steps: the page stops at the top of the keyboard, so Back and Continue ride on it
    (Joseph Spanti, 23 Dec 2026, option A, as the Message pop-up does). */
-.phone.kbup .onb{bottom:var(--kb,0px);box-shadow:0 0 0 100vmax var(--bg-primary)} /* the shadow keeps the screen behind hidden under the keyboard */
+.phone.kbup .onb{bottom:var(--kb,0px);box-shadow:0 0 0 100vmax var(--bg-primary)}
+/* While typing, the small link line (New to Campa? Sign up and the like) steps aside so the box you're typing in fits above Back and Continue on short phones. It's back as soon as the keyboard closes (29 Dec 2026). */
+.phone.kbup .onb-foot>.onb-skip{display:none}
+.phone.kbup .onb-foot{padding-top:12px} /* the shadow keeps the screen behind hidden under the keyboard */
 #sportPickBg{z-index:12}
 #sportPickPop{z-index:13}
 /* ---- Overlay headers: one pattern for every popup ----
@@ -12102,7 +12105,15 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
   const fit=()=>{raf=0;const ph=document.querySelector('.phone');if(!ph)return;const a=document.activeElement;
     const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet,.onb');
     const kb=typing?Math.max(0,Math.round(ph.getBoundingClientRect().bottom-(vv.offsetTop+vv.height))):0;
-    ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);};
+    ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);
+    if(kb>0&&a.closest('.onb'))requestAnimationFrame(()=>showField(a));};
+  /* Sign-up and sign-in: the box you're typing in stays in view, above the Back and Continue bar that rides
+     the keyboard. On short Android screens it ended up hidden behind the bar (Joseph's Samsung, 29 Dec 2026). */
+  const showField=a=>{const o=a.closest('.onb');if(!o||document.activeElement!==a)return;const f=o.querySelector('.onb-foot'),fld=a.closest('.field')||a;
+    const r=fld.getBoundingClientRect(),ob=o.getBoundingClientRect();
+    const bottom=Math.min(f?f.getBoundingClientRect().top:ob.bottom,vv.offsetTop+vv.height)-12,hd=o.querySelector('.onb-top'),top=Math.max(hd?hd.getBoundingClientRect().bottom:ob.top,vv.offsetTop)+8;
+    const ir=a.getBoundingClientRect();   /* the box itself first; its label too when there's room */
+    if(r.bottom>bottom)o.scrollTop+=Math.min(r.bottom-bottom,Math.max(r.top-top,ir.bottom-bottom));else if(r.top<top)o.scrollTop-=Math.min(top-r.top,bottom-ir.bottom);};
   const q=()=>{if(!raf)raf=requestAnimationFrame(fit);};
   vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
   document.addEventListener('focusin',()=>{q();setTimeout(q,350);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
