@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b306 · 29 Dec 2026
+
 - Walkthrough: the example Sunday Social Tennis game shows the real Sunday photo, not the test game's photo of one player (Joseph, 29 Dec 2026).
 
 ## trial-b305 · 29 Dec 2026
