@@ -4,7 +4,13 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b314 · 29 Dec 2026
+
 - Campa admin only (Joseph, 29 Dec 2026, Board 3 option C and Board 4 option B): Alerts gets Yours and Admin tabs, and the Admin tab holds app problems and your copies of host alerts. Settings gets an Admin hub card under your name, which opens Numbers (paid spots against the 2,800 goal, sign-ups, each game, and where people stop before paying), Problems, Admin alerts and Games. The app now notes when something goes wrong and counts three steps on the way to paying, with no names. Players and hosts see nothing new. The privacy policy has one new sentence. Works the same before the database step: the hub says it isn't set up yet.
+
+## trial-b313 · 29 Dec 2026
+
+- Sign-up and sign-in: Back and Continue (and Get started on the first screen) sit above the iPhone's home bar, as the bottom menu does, instead of on it in the home screen app (Joseph, 29 Dec 2026).
 
 ## trial-b312 · 29 Dec 2026
 
