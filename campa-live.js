@@ -378,6 +378,9 @@ window.addEventListener("load", function () {
       const bankTo = g.host_id === who.id && !adminMe ? "you" : (ag.poster ? String(ag.poster).split(" ")[0] : "") || null;
       window.LIVE_PAYEE_NAME = bankTo; ag._payee = bankTo;
     }
+    /* Wording for players names the main host they see ("Cameron lets you choose"), never the hidden Campa admin,
+       who is the game's host in the database (Joseph Spanti, 29 Dec 2026, BACKLOG 435). */
+    if (!adminMe && ag.poster) hostFirst = String(ag.poster).split(" ")[0] || hostFirst;
     ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
@@ -542,7 +545,11 @@ window.addEventListener("load", function () {
     if ((v === "out" || v === "maybe" || v === "in") && inNow) {
       const cut0 = (row && row.credit_cutoff_hours) || 24;
       const early = row && Date.now() < new Date(row.starts_at).getTime() - cut0 * 36e5;
-      const askWay = row && row.dropout_policy === "choice" && mine && mine.paid && early;
+      /* Credit or a refund is only a choice when money was paid. A spot paid fully with Campa credit comes back as
+         credit, so no refund is offered (Joseph Spanti, 29 Dec 2026, BACKLOG 436). */
+      const choice = row && row.dropout_policy === "choice" && mine && mine.paid && early;
+      const cashIn = !!mine && mine.pay_method !== "credit" && cashOf(mine, row) > 0;
+      const askWay = choice && cashIn;
       /* Late from a full game: the money comes back only if someone from the waitlist takes the spot and pays
          (Joseph Spanti, 21 Dec 2026). The database decides, and its answer is what the screen says. */
       const paidLate = row && mine && mine.paid && mine.status === "in" && row.price_cents > 0 && !early;
@@ -608,7 +615,8 @@ window.addEventListener("load", function () {
         /* A held bank transfer spot: the money went straight to the host, so say how to get it back (Joseph, 29 Dec 2026, option A). */
         : mine && !mine.paid && mine.pay_method === "payid" && row && row.price_cents > 0
           ? `Already sent your ${amtS}? Message ${esc((g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst)} from this game's chat to get it back.` : "";
-      if (typeof inlineDrop === "function") inlineDrop(() => go(), g, why); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
+      const dropGo = () => go(choice && !cashIn ? "credit" : undefined);
+      if (typeof inlineDrop === "function") inlineDrop(dropGo, g, why); else if (confirm("Drop out of this game? Your spot goes to someone else.")) go();
       return;
     }
     if (v === "maybe") { toast("Maybe isn't used in this trial. Tap I'm in when you're sure."); return; }

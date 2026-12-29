@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b328 · 29 Dec 2026
+
+- Dropping out names the host players see ("Cameron lets you choose"), never the Campa admin (BACKLOG 435).
+- A spot paid fully with Campa credit comes back as credit: no "Refund my money" choice, and a cancelled game's alert no longer offers a refund that can't happen (BACKLOG 436).
+
 ## trial-b327 · 29 Dec 2026
 
 - Bar B (iOS 26, three dots on the right) is redrawn as a loaded page: a light pill with the reload arrow, instead of the loading X on a dark pill.
