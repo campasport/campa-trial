@@ -314,6 +314,8 @@ window.addEventListener("load", function () {
       const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
       const nm = (h) => { const f = safe(h.f), l = safe(h.l).slice(0, 1).toUpperCase(); const k = known.find((n) => { const [a, b] = n.split(" "); return a === f && (!b || !l || b[0] === l); }); return k || (l ? `${f} ${l}.` : f) || "Host"; };
       const names = [...new Set(d.hb.map(nm))];
+      /* Cameron first while James is away (Joseph, 29 Dec 2026). Only the order shown changes, never who hosts. */
+      const ci = names.indexOf("Cameron"); if (ci > 0) names.unshift(...names.splice(ci, 1));
       ag.poster = names[0]; ag.hosts = names.slice(1).map((n) => ({ n, st: "yes" }));
     }
     /* Bank transfers go to the main host's PayID (or the waiting host invite's), so players see the main host's name
