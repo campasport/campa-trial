@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b307 · 29 Dec 2026
+
+- Walkthrough: Google's map starts loading as soon as the walkthrough opens, so Every pin is a game goes straight to Google's map with no picture map and switch first. The picture still shows if Google isn't ready yet (Joseph, 29 Dec 2026).
+
 ## trial-b306 · 29 Dec 2026
 
 - Walkthrough: the example Sunday Social Tennis game shows the real Sunday photo, not the test game's photo of one player (Joseph, 29 Dec 2026).

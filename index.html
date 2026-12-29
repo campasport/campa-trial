@@ -11089,9 +11089,10 @@ const VIEWS={
         window.__liftMapSkel=liftSkel;
         const img0=inner.querySelector('.mapimg');
         const onPicture=()=>{if(img0.complete&&img0.naturalWidth)liftSkel();else img0.addEventListener('load',liftSkel,{once:true});};
-        /* The walkthrough shows the picture map at once, never the live one (Joseph Spanti, 21 Dec 2026). */
-        const still=!!window.__tourStill;
-        if(still||!(GMAP_KEY&&!window.__gmBad))onPicture();
+        /* The walkthrough shows the picture map at once while Google's map loads, and goes straight to Google's map,
+           with no picture first, when it has loaded already: the walkthrough starts loading it (Joseph, 29 Dec 2026). */
+        const still=!!window.__tourStill,gReady=!!(GMAP_KEY&&!window.__gmBad&&window.google&&google.maps&&google.maps.Map);
+        if((still&&!gReady)||!(GMAP_KEY&&!window.__gmBad))onPicture();
         /* One wait (Joseph Spanti, 19 Dec 2026): the skeleton now stays until Google's map has drawn its tiles
            and the game pins are on it, instead of lifting at 1.5s to show a map without pins. If Google's map
            can't load, the picture map shows instead; 10s at most either way. */
@@ -11252,12 +11253,15 @@ const VIEWS={
             onRemove(){if(this.div)this.div.remove();}}
           const ov=new Pins();ov.setMap(map);
           // The picture map stays underneath until Google's map has faded in, then is hidden.
-          const reveal=()=>{if(box.classList.contains('gin'))return;ov.draw();box.classList.add('gin');
+          const reveal=()=>{if(box.classList.contains('gin'))return;ov.draw();
+            /* The walkthrough frames the pins before the map fades in, so it never jumps in front of you. */
+            if(still){box._ready=true;try{if(typeof tourAt!=='undefined'&&tourAt>=0)tourMapFrame();}catch(e){}}
+            box.classList.add('gin');
             if(still)[60,450].forEach(ms=>setTimeout(()=>{if(typeof tourAt!=='undefined'&&tourAt>=0)tourMapFrame();},ms));requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(liftSkel,250)));setTimeout(()=>sc.classList.add('gon'),400);};
           G.event.addListenerOnce(map,'tilesloaded',reveal);
           setTimeout(reveal,8000);
           panBy=(l,t)=>map.panBy(l,t);
-          if(still)window.__tourGm={map,box,shown:()=>box.classList.contains('gin')};
+          if(still)window.__tourGm={map,box,shown:()=>box.classList.contains('gin')||!!box._ready};
           document.getElementById('zIn').onclick=()=>map.setZoom(map.getZoom()+1);
           document.getElementById('zOut').onclick=()=>map.setZoom(map.getZoom()-1);
           document.getElementById('recentre').onclick=()=>{map.panTo(LL(ME));map.setZoom(12);};
@@ -15556,7 +15560,7 @@ function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();to
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tourPlace);visualViewport.removeEventListener('scroll',tourPlace);}}
-function tourStart(){clearOverlays();const tb=document.getElementById('tabs');if(tb)tb.classList.remove('mini');try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
+function tourStart(){clearOverlays();/* Google's map starts loading now, so it's usually ready by the map step (Joseph, 29 Dec 2026). */try{if(GMAP_KEY&&!window.__gmBad)loadGmaps().catch(()=>{});}catch(e){}const tb=document.getElementById('tabs');if(tb)tb.classList.remove('mini');try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}
