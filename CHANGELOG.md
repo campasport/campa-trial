@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b330 · 29 Dec 2026
+
+- The "are you a person" check on sign-in now comes up in Campa's own sheet from the bottom ("One quick check") instead of floating over the heading. If the check fails, the sheet says why it can happen, with Try again and Email hello@playcampa.com (BACKLOG 434).
+
 ## trial-b329 · 29 Dec 2026
 
 - The "Turn on notifications" question after signing in now shows on phones only, as agreed. Computers go straight to Home; alerts can still be turned on in Settings › Alerts (Joseph, 29 Dec 2026).

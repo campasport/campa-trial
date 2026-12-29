@@ -100,29 +100,68 @@
     });
     return tsLoad;
   }
+  /* The check shows in Campa's own sheet from the bottom, never floating over the heading, and a failed check says
+     why with Try again and the email to write to (Joseph Spanti, 29 Dec 2026, option B on both boards, BACKLOG 434).
+     The sheet is built once, above the sign-in screen. While Cloudflare decides by itself it stays out of sight
+     (not display:none, so the check can load), and it only comes up if a tick is needed. */
+  function botSheet(title, body) {
+    let bg = document.getElementById("botBg"), pop = document.getElementById("botPop");
+    if (!pop) {
+      const host = (document.getElementById("payPop") || document.body.firstElementChild).parentElement;
+      bg = document.createElement("div"); bg.id = "botBg"; bg.className = "sheet-bg";
+      pop = document.createElement("div"); pop.id = "botPop"; pop.className = "share-pop"; pop.tabIndex = -1;
+      pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "botTitle");
+      pop.innerHTML = '<div class="sheet-grip" aria-hidden="true"></div><div class="share-head"><h2 id="botTitle"></h2></div>'
+        + '<div class="popbody" id="botBody"></div><button type="button" id="botX" aria-label="Close" tabindex="-1" hidden></button>';
+      host.append(bg, pop);
+      bg.onclick = () => document.getElementById("botX").click();
+      pop.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("botX").click(); });
+    }
+    document.getElementById("botTitle").textContent = title;
+    document.getElementById("botBody").innerHTML = body;
+    bg.classList.remove("hidden"); pop.classList.remove("hidden");
+    return { bg, pop, x: document.getElementById("botX") };
+  }
+  const botWait = (on) => ["botBg", "botPop"].forEach((i) => { const e = document.getElementById(i); if (e) e.classList.toggle("bot-wait", on); });
+  function botHide() {
+    ["botBg", "botPop"].forEach((i) => { const e = document.getElementById(i); if (e) e.classList.add("hidden"); });
+    botWait(false); const b = document.getElementById("botBody"); if (b) b.innerHTML = "";
+  }
   async function botCheck() {
     if (!TS_KEY) return undefined;
     await tsScript();
     return new Promise((ok, no) => {
-      let box = document.getElementById("tsBox");
-      if (!box) {
-        box = document.createElement("div"); box.id = "tsBox";
-        box.style.cssText = "position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999";
-        document.body.appendChild(box);
-      }
-      let id = null;
-      const done = (fn, v) => { try { if (id !== null) window.turnstile.remove(id); } catch (e) {} fn(v); };
-      id = window.turnstile.render(box, {
-        sitekey: TS_KEY, appearance: "interaction-only", action: "signin",
-        callback: (t) => done(ok, t), "error-callback": () => done(no, "captcha"), "timeout-callback": () => done(no, "captcha"),
-      });
+      const sh = botSheet("One quick check", '<p class="bot-say">Tick the box so we know you\u2019re a person.</p><div id="tsBox"></div>'
+        + '<button type="button" class="btn btn-secondary btn-block" id="botNo">Cancel</button>');
+      botWait(true);
+      let id = null, fin = false;
+      const done = (fn, v) => { if (fin) return; fin = true; try { if (id !== null) window.turnstile.remove(id); } catch (e) {} botHide(); fn(v); };
+      sh.x.onclick = document.getElementById("botNo").onclick = () => done(no, "cancelled");
+      try {
+        id = window.turnstile.render(document.getElementById("tsBox"), {
+          sitekey: TS_KEY, appearance: "interaction-only", action: "signin", theme: "light", size: "flexible",
+          "before-interactive-callback": () => { if (fin) return; botWait(false); try { sh.pop.focus({ preventScroll: true }); } catch (e) {} },
+          callback: (t) => done(ok, t), "error-callback": () => done(no, "captcha"), "timeout-callback": () => done(no, "captcha"),
+        });
+      } catch (e) { done(no, "captcha"); }
     });
+  }
+  /* The check failed: say why it can happen and what to do next. Try again runs the same step again. */
+  function botFail(retry) {
+    const sh = botSheet("We couldn\u2019t check you\u2019re a person",
+      '<p class="bot-say">This can happen with a VPN, an ad blocker or private browsing. Turn it off and try again.</p>'
+      + '<button type="button" class="btn btn-primary btn-block" id="botAgain">Try again</button>'
+      + '<a class="btn btn-secondary btn-block" style="text-decoration:none" href="mailto:hello@playcampa.com?subject=' + encodeURIComponent("Can't sign in to Campa") + '">Email hello@playcampa.com</a>');
+    sh.x.onclick = botHide;
+    document.getElementById("botAgain").onclick = () => { botHide(); if (typeof retry === "function") retry(); };
+    try { sh.pop.focus({ preventScroll: true }); } catch (e) {}
   }
 
   const api = {
     live,
     db,
     WORDS,
+    botFail,
     async sendCode(email) {
       const captchaToken = await botCheck();
       const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true, captchaToken } });
@@ -232,7 +271,10 @@
 // ---------------------------------------------------------------------------
 /* A sign-in or sign-up error, in plain words. When sign-in emails aren't working, the email sits on its own line and
    can be tapped, and the message stays long enough to use it (Joseph Spanti, 27 Dec 2026, UX writing audit 21). */
-function obSayErr(k) {
+function obSayErr(k, retry) {
+  /* Cancel on the bot check sheet says nothing more; a failed check gets its own sheet (29 Dec 2026, BACKLOG 434). */
+  if (k === "cancelled") return;
+  if (k === "captcha" && CampaAuth.botFail) { CampaAuth.botFail(retry); return; }
   toast(CampaAuth.WORDS[k] || CampaAuth.WORDS.generic, "warn");
   if (k !== "not_authorised") return;
   const t = document.getElementById("toast"), m = t && t.querySelector(".tmsg");
@@ -305,7 +347,7 @@ async function obAuthSend(resend) {
     if (resend) { toast("New code sent."); return; }
     ob._busy = false; ob.step = obStepIdx("code"); obRender();
   } catch (k) {
-    obBusy(false); obSayErr(k);
+    obBusy(false); obSayErr(k, () => obAuthSend(resend));
   } finally { if (rb && rb.isConnected) { rb.disabled = false; rb.innerHTML = rt; } }
 }
 
@@ -347,7 +389,7 @@ async function obAuthPassword() {
     if (p) { obIntoApp(p, true); return; }
     ob.returning = false; ob.step = obStepIdx("terms"); obRender();
   } catch (k) {
-    obBusy(false); obSayErr(k);
+    obBusy(false); obSayErr(k, obAuthPassword);
   }
 }
 
