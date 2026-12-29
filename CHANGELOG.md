@@ -2,6 +2,10 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
+## trial-b327 · 29 Dec 2026
+
+- A fresh version number for campa-live.js, so phones that already had Campa open load the Alerts page's saving straight away instead of up to 10 minutes later.
+
 ## trial-b326 · 29 Dec 2026
 
 - Settings › Alerts: the Game alerts and Email me game alerts switches are now one Alerts row with Edit. It opens an Alerts page: Phone alerts and Emails at the top, then a switch for each kind of alert (a spot opening, time or place changes, the 2-hour reminder, courts, @mentions, private messages, and for hosts bank transfers to check and drop-outs). Your game is cancelled is always on (Joseph, 29 Dec 2026, option A).
