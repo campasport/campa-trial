@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b311 · 29 Dec 2026
+
+- Venue page: the address and Directions sit in a grey box like Settings' rows, with a right chevron, so it's clear you can tap it to get directions (Joseph, 29 Dec 2026).
+
 ## trial-b310 · 29 Dec 2026
 
 - Money holes closed (BACKLOG 376, Joseph approved all 29 Dec 2026). The server now refuses: dropping out of a cancelled game for a second credit, a card payment putting someone in after their spot had gone (Campa records it and refunds it instead, and the player and admin are told), spending the same credit twice at once, a refund for someone no longer in the game, a co-host removing the Paid to person, a host marking or refunding their own spot, a refund on top of credit already given, removing or cancelling after the game has started (only Campa can), and card payout set-up for anyone but the Campa admin. Hosts are only offered Refund and Mark as paid where the server allows it, and the new refusals have clear wording. Database step and the pay-for-game, stripe-webhook and host-onboarding functions went live the same day.
