@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b302 · 29 Dec 2026
+
 - Walkthrough, Every pin is a game: the map is the same Google map as Games near you, not the plain picture, with the game pins in the open space above the tour card (Joseph, 29 Dec 2026).
 - Games near you: a slow first load of Google's map no longer adds its script a second time, which could stop the map working (found while testing, 29 Dec 2026).
 
