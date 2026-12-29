@@ -670,7 +670,7 @@ window.addEventListener("load", function () {
   /* Campa credit history (27 Dec 2026, option A). Empty until the credit history SQL has been run. */
   /* Receipt and alert emails come from the campa-emails Edge Function. Off until it's deployed (TO-DO), so the app
      doesn't offer Email me a copy before it can send one. */
-  const EMAILS_LIVE = false;
+  const EMAILS_LIVE = true;   /* On 29 Dec 2026: campa-emails deployed, RESEND_API_KEY saved, receipt trigger run, a test alert email delivered. */
   L.emailsLive = () => EMAILS_LIVE;
   (async () => {
     const row = document.getElementById("setEmailRow"), sw = document.getElementById("setEmailSw");

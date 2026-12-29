@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b316 · 29 Dec 2026
+
+- Campa's emails are on (designs of 27 Dec 2026): a receipt by email after a card, Apple Pay or Google Pay payment, Email me a copy on the receipt, and the Settings switch Email me game alerts. Website players without phone alerts get an email when a spot opens, their game is cancelled, or 2 hours before. They come from Campa <noreply@playcampa.com>, and only Campa's own database can ask for them (pen test 415).
+
 ## trial-b315 · 29 Dec 2026
 
 - Sign-up, date of birth (Joseph, 29 Dec 2026, his idea): the year wheel stops at the year someone turns 18, so nobody can pick an age under 18 and the warning never shows. It opens on the youngest birthday allowed, with Continue ready for someone who has just turned 18, and moves on by itself each day.
