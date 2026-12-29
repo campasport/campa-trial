@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Campa admin only (Joseph, 29 Dec 2026, Board 3 option C and Board 4 option B): Alerts gets Yours and Admin tabs, and the Admin tab holds app problems and your copies of host alerts. Settings gets an Admin hub card under your name, which opens Numbers (paid spots against the 2,800 goal, sign-ups, each game, and where people stop before paying), Problems, Admin alerts and Games. The app now notes when something goes wrong and counts three steps on the way to paying, with no names. Players and hosts see nothing new. The privacy policy has one new sentence. Works the same before the database step: the hub says it isn't set up yet.
+
 ## trial-b312 · 29 Dec 2026
 
 - Pen test fixes, app side (Joseph, 29 Dec 2026, "Fix all of this!!"): other people's last names load as one letter once the database step has run; hidden games follow the database's own hidden list; the Campa admin gets a two-step sign-in box in Settings (code from an authenticator app) and has no admin or host tools until it's done; sending a code and password sign-in can carry Cloudflare's bot check once a key is added; Campa won't run inside another site's frame. Works the same before and after the database step.
