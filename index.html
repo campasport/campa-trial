@@ -9413,7 +9413,7 @@ const HS_STEP='img/hs/';
 const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
   A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26,49.8)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',89.6,49)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',89.6,47.9)],share:1},
   C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',49,68.2)]},
   D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49)]}};
 const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17,48.9)];
@@ -9430,7 +9430,7 @@ function alertIOSStep(){stopDeck();
   if(!b){
     body.innerHTML=`<p class="lead notiflead">Apple only sends alerts once ${BRAND} is on your home screen. It takes a few taps.</p>
       <p class="hsq"><b>Which Safari bar do you see?</b><span>Look at the bottom of your screen and tap the one you see.</span></p>
-      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
+      <div class="hsopts">${Object.entries(HS_BARS).map(([k,o])=>`<button type="button" class="hsopt" data-hsbar="${k}"><span class="hshd"><span class="hslt">${k}</span><span><b>${o.c}</b>${o.s?`<small>${o.s}</small>`:''}</span></span>${o.img.map(i=>`<img src="${i.includes('/')?i:HS_PIC+i}" alt="" loading="lazy">`).join('')}</button>`).join('')}</div>`;
     splitSheet(`<button type="button" class="btn btn-ghost btn-block" id="alertBack">Back</button>`);
     body.querySelectorAll('[data-hsbar]').forEach(x=>x.onclick=()=>{hsBar=x.dataset.hsbar;try{localStorage.setItem('campaHsBar',hsBar);}catch(e){}alertIOSStep();});
   }else{

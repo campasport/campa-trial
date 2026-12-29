@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Bar B (iOS 26, three dots on the right) is redrawn as a loaded page: a light pill with the reload arrow, instead of the loading X on a dark pill.
 - The home screen steps fit more on one screen: a taller pop-up, shorter pictures with less blank space, a one-line intro, and Back beside Done.
 - A fresh version number for campa-live.js, after the Alerts page's saving in trial-b326.
 
