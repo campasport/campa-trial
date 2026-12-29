@@ -2,7 +2,7 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
-## Unreleased
+## trial-b324 · 29 Dec 2026
 
 - Sign-up's Turn on notifications button runs the full width, like Continue on the other steps (Joseph, 29 Dec 2026).
 
