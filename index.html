@@ -9368,8 +9368,13 @@ const isIOSWeb=()=>((/iP(hone|od|ad)/.test(navigator.userAgent)&&!isIOSStandalon
 const IOS_STEPS=`<div class="iossteps"><b>On iPhone, one extra step</b><span>Apple only sends alerts from web apps saved to your Home Screen.</span><ol><li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open ${BRAND} from your Home Screen and tap Turn on</li></ol></div>`;
 /* Signing in on a phone that can get alerts but hasn't been asked: ask once (Joseph Spanti, 29 Dec 2026). This is the
    second half of sign-up in iPhone Safari: add Campa to the home screen, open it there, sign in, and the question comes up. */
+/* Phones only (Joseph Spanti, 29 Dec 2026): on a computer the alerts would land on the computer, not the phone
+   people take to the game, so computers skip this question. They can still turn alerts on in Settings › Alerts or
+   from a game's Get game alerts bar. An iPad says Macintosh but has a touch screen, so it counts as handheld. */
+const isHandheld=()=>/Android|iPhone|iPod|iPad|Mobi/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function alertAskOnce(){try{
   if(!pushLive()||!CampaPush.possible()||notifOn)return;
+  if(!isHandheld())return;
   if(!('Notification' in window)||Notification.permission!=='default')return;
   if(typeof tourAt!=='undefined'&&tourAt>=0)return;
   if(localStorage.getItem('campaAlertAsked'))return;
