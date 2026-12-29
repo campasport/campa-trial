@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b332 · 29 Dec 2026
+
 - Campa's questions opened from a sheet (Refund this player?, Record the refund?, Remove a player, Payment not received, Remove a co-host, the PayID form) now show on top of the sheet instead of hidden behind it, and Escape closes only the question. Found in the live payment run-through, 29 Dec 2026.
 
 ## trial-b331 · 29 Dec 2026
