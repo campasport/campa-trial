@@ -104,6 +104,14 @@ window.addEventListener("load", function () {
     no_way_to_pay: "The game you're copying has no way to pay set up, so the copy has to be free.",
     bad_details: "Something in the form couldn't be saved. Check the venue and cover, then try again.",
     bad_night: "How the night runs couldn't be saved. Check each row, then try again.",
+    /* Money holes (29 Dec 2026): what the server now refuses. */
+    not_a_cohost: "They aren't a co-host of this game.",
+    not_yourself: "You can't do that for your own spot. Another host can.",
+    has_credit_instead: "They already have this money back as Campa credit, so it can't be refunded as well.",
+    cancel_after_start: "The game has started, so only Campa can cancel it now. Email hello@playcampa.com.",
+    remove_after_start: "The game has started, so a paid player can't be removed with credit now. Email hello@playcampa.com if you need to.",
+    spot_gone: "That payment came through after your spot had gone, so Campa will refund it to your card.",
+    admin_only: "Card payments are set up by Campa.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -1564,7 +1572,7 @@ window.addEventListener("load", function () {
       const h = hmHold("l" + GID, rows.map((b) => b.id), Object.fromEntries(rows.map((b) => [b.id, stOf(b)])));
       return h.sort(rows, (b) => b.id).map((b) => Object.assign(b, { _fst: h.st(b.id) })); };
     const ready = hostAcct && hostAcct.no_dashboard && hostAcct.charges_enabled;
-    const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid);
+    const refunds = list.filter((b) => b.refund_requested && !b.refunded_at && b.paid && notMe(b));
     const sec = document.createElement("section");
     sec.id = "liveHost"; sec.className = "livehost";
     const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
@@ -1597,7 +1605,7 @@ window.addEventListener("load", function () {
     refunds.forEach((b) => { const amt = cashOf(b, row) + cancelFeeOf(b, row), card = b.pay_method === "card";
       jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
         `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
-    const checking = going.filter((b) => !b.paid && b.pay_method === "payid");
+    const checking = going.filter((b) => !b.paid && b.pay_method === "payid" && notMe(b));
     if (checking.length) { const ns = checking.map(nm1), who2 = ns.length > 2 ? `${ns.slice(0, 2).join(", ")} and ${ns.length - 2} more` : ns.join(" and ");
       jobs.push({ short: `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, html: hmJob(HM_I.bank, `${checking.length} transfer${checking.length === 1 ? "" : "s"} to check`, `${esc(who2)} paid by PayID. Confirm once it's in your account.`,
         `<button type="button" class="btn btn-secondary btn-sm" data-hmgo="check">Check</button>`) }); }
@@ -1648,7 +1656,7 @@ window.addEventListener("load", function () {
           const st = b.paid ? "paid" : b.pay_method === "payid" ? "check" : "wait";
           const word2 = !b.paid && b.pay_method === "payid" && b.not_received_at ? '<em class="ptag bad">Not received</em>' : "";
           return hmPlayer({ st: b._fst || st, name: b._n, open: `data-lkeb="${b.id}"`, face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${money(row.price_cents / 100)} · ${how}${extra}${word2}`,
-            btn: st === "check" ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="btn btn-sm hmok paidon" data-lmark="${b.id}" data-to="false" aria-pressed="true" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">${typeof LH_TK === "string" ? LH_TK : ""}Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
+            btn: st === "check" && notMe(b) ? `<button type="button" class="btn btn-sm hmok" data-lmark="${b.id}" data-to="true">Confirm</button>` : st === "check" ? "" : b.paid ? (b.pay_method === "payid" ? `<button type="button" class="btn btn-sm hmok paidon" data-lmark="${b.id}" data-to="false" aria-pressed="true" aria-label="${esc(b._n)} has paid. Tap to mark as not paid">${typeof LH_TK === "string" ? LH_TK : ""}Paid</button>` : '<em class="ptag">Paid</em>') : '<em class="ptag chk">Paying</em>', keb: b.user_id !== who.id,
             after: b.not_received_at && !b.paid ? `<p class="lhnr">Their spot is released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)} unless it arrives.</p>` : "" });
         }).join("")}${list.filter((b) => b.status === "waitlist").sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((b, i) => hmPlayer({ st: "wl", name: b._n, open: "", face: `<span class="lhav">${ini(b._n)}</span>`, sub: `${wlOrd(i + 1)} on the waitlist`, keb: false })).join("")}<p class="hmnone hidden">No player matches that.</p></div>` : '<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`],
       credit: () => ["Campa credit", credList.length ? `<p class="hmlead">Credit people have to use on a future game.</p><div class="hmbox">${credList.map((c) => `<div class="lhtx"><span class="lhav">${ini(c.first_name)}</span><div class="main"><b>${esc(c.first_name)} ${esc((c.last_name || "").slice(0, 1))}.</b><span>${esc(giftLine(c.user_id))}</span></div><div class="lhright"><b>${money(c.balance_cents / 100)}</b></div></div>`).join("")}</div><p class="hint">To give someone credit, open them in Players.</p>`
@@ -1711,6 +1719,14 @@ window.addEventListener("load", function () {
   /* Refunds inside Campa (Joseph Spanti, 14 Dec 2026). Card: back to the player's card, and
      the host's share comes back from the host's Stripe balance. PayID: the host sends it by
      bank transfer, then records it here. If the game is still on, the player's spot is freed. */
+  /* Money holes (29 Dec 2026): the server only lets a host refund a player still in a game that's on, or one who
+     asked for a refund, never someone who already has the money back as credit, and never their own spot (the
+     Campa admin can). A host can't mark their own payment either. The app offers only what the server allows. */
+  function notMe(b) { return !b || b.user_id !== who.id || !!adminMe; }
+  function canRefund(b) {
+    return !!b && b.paid && !b.refunded_at && b.pay_method !== "credit" && notMe(b)
+      && (b.refund_requested || (b.status === "in" && !row.cancelled));
+  }
   async function doRefund(b) {
     if (!b) return;
     const amt = cashOf(b, row) + cancelFeeOf(b, row);
@@ -1725,7 +1741,7 @@ window.addEventListener("load", function () {
     } catch (e) { toast(word(e), "warn"); }
   }
   async function refundPlayer() {
-    const paid = list.filter((b) => b.paid && !b.refunded_at && b.user_id !== who.id && b.pay_method !== "credit");
+    const paid = list.filter((b) => canRefund(b) && b.user_id !== who.id);
     if (!paid.length) { toast("Nobody has paid yet, so there's nothing to refund.", "warn"); return; }
     const pick = prompt("Who are you refunding? Type the number:\n" + paid.map((b, i) => `${i + 1}. ${b._n} (${b.pay_method === "card" ? "card" : "PayID"}, ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)})`).join("\n"), "1");
     if (pick == null) return;
@@ -1741,10 +1757,10 @@ window.addEventListener("load", function () {
     const st = b.paid ? "Paid" : b.pay_method === "payid" ? (b.not_received_at ? "Not received" : "To check") : "Paying";
     const amt = cashOf(b, row) + cancelFeeOf(b, row);
     const acts = [
-      b.pay_method === "payid" && !b.paid && b.status === "in" ? ["paid", "Mark as paid", "The transfer has arrived", ico('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>')] : null,
+      b.pay_method === "payid" && !b.paid && b.status === "in" && !row.cancelled && notMe(b) ? ["paid", "Mark as paid", "The transfer has arrived", ico('<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>')] : null,
       dmReady && b.user_id !== who.id ? ["msg", "Message", "Just the two of you", ico('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/>')] : null,
       b.user_id !== who.id ? ["give", "Give credit", "Campa credit for a future game", ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')] : null,
-      b.paid && !b.refunded_at && b.pay_method !== "credit" ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
+      canRefund(b) ? ["refund", `Refund ${money(amt / 100)}`, b.pay_method === "card" ? "Back to their card" : "You send it by bank transfer, then record it", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')] : null,
       b.pay_method === "payid" && b.paid ? ["unpaid", "Mark as not paid", "If the transfer didn't arrive", ico('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>')] : null,
       b.pay_method === "payid" && !b.paid && b.status === "in" ? (b.not_received_at ? ["nrundo", "Undo not received", "Tell them their spot is safe", ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')]
         : ["nr", "Payment not received", `Reminds them; their spot is released after ${row.unpaid_hours || 24} hours`, ico('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>')]) : null,
@@ -2641,6 +2657,7 @@ window.addEventListener("load", function () {
     // The database's own names for these, and the two host alerts that came with phone alerts (29 Dec 2026).
     game_cancelled: "Game cancelled", game_changed: "Game changed", courts_shared: "Courts are out",
     transfer_check: "Bank transfer to check", dropped_out: "Someone dropped out",
+    card_refund_due: "Card payment to refund", card_problem: "Card refund needed",
   };
   const BELL = '<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
