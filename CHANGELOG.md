@@ -4,6 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b321 · 29 Dec 2026
+
+- Dropping out of a held bank transfer spot says "Already sent your $15? Message Cameron from this game's chat to get it back."
+- The card form's "Loading the secure card form" wheel stays until the card boxes are really drawn, so the space is never blank, and Pay stays pale until then.
+- Back on the card form fades and Pay turns pale with "Letting go of your spot" while the held spot is let go.
+- Get paid in Settings shows only to hosts and the Campa admin.
+- More space between the game box and Card number on the card form.
+
 ## trial-b320 · 29 Dec 2026
 
 - You're all set says "Pick a live game on Home and tap Pay & play. Your games show in Calendar." instead of "We found tennis games near you", because sign-up doesn't ask where you are.
