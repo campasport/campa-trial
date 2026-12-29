@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- You're all set says "Pick a live game on Home and tap Pay & play. Your games show in Calendar." instead of "We found tennis games near you", because sign-up doesn't ask where you are.
+
 ## trial-b319 · 29 Dec 2026
 
 - Walkthrough: the map step shows only the flat picture of Google's map, never the live map, so it opens straight away. Google's map pictures come as JPG, a little smaller, and Google's map code waits until the walkthrough ends to download, and the game pins sit well above the tour card (Joseph, 29 Dec 2026).
