@@ -15374,7 +15374,7 @@ function tourMapFrame(){const sc=document.getElementById('mapScroll'),cd=documen
   const gm=window.__tourGm&&document.body.contains(window.__tourGm.box)&&window.__tourGm.shown()?window.__tourGm:null;
   const pins=[...(gm?gm.box:sc).querySelectorAll('.pin')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());if(!pins.length)return;
   const ch=document.getElementById('mapChips'),s=(gm?gm.box:sc).getBoundingClientRect(),c=cd.getBoundingClientRect();
-  const top=Math.max(s.top,ch&&ch.offsetParent?ch.getBoundingClientRect().bottom:s.top)+12,bot=Math.min(s.bottom,c.top)-16;
+  const top=Math.max(s.top,ch&&ch.offsetParent?ch.getBoundingClientRect().bottom:s.top)+12,bot=Math.min(s.bottom,c.top)-96;/* plenty of room above the tour card (Joseph, 29 Dec 2026) */
   const l=Math.min(...pins.map(r=>r.left)),r=Math.max(...pins.map(r=>r.right)),t=Math.min(...pins.map(r=>r.top)),b=Math.max(...pins.map(r=>r.bottom));
   const dy=Math.round((t+b)/2-(top+bot)/2),dx=Math.round((l+r)/2-(s.left+s.right)/2),inner=document.getElementById('mapInner');
   /* Google map: no edge to run into. One move, with no animation, so a later check never moves it twice. */
