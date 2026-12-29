@@ -8712,7 +8712,7 @@ function renderDetail(){setTimeout(fixHeads,0);
     ${isSched(g)?`<div class="schednote"><span class="badge-s new">Scheduled</span><p>The invite for this week goes out <b>${sendText(g)}</b>. Players can't see or reply to it until then.</p>${isHost(g)?'<button type="button" class="btn btn-secondary btn-sm" id="sendNow">Send invite now</button>':''}</div>`:''}
     ${nightHTML(g)}
     <div class="gprog">
-    ${g.cancelled||isPast(g)||g.in.length<g.cap?'':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
+    ${g.cancelled||isPast(g)||g.in.length<g.cap?'':g.mine==='in'/* the player holding a spot isn't told to join the waitlist (Joseph, 29 Dec 2026, BACKLOG 446) */?'<p class="rule">Full. You have a spot.</p>':`<p class="rule">Full. Join the waitlist${payOf(g).mode!=='free'?", it's free":''}. If someone drops out, everyone on the list is told at the same time and the first to claim the spot${payOf(g).mode!=='free'?' and pay':''} gets it. Nobody is added or charged automatically.</p>`}
     </div>
     <div class="drule"></div>
     ${g.poll?pollHTML(g)+'<div class="drule"></div>':''}
