@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b308 · 29 Dec 2026
+
+- Android opening screen (Campa opened from the home screen): one even green behind the white logo, with no lighter square around it. The background now uses the logo's own green (Joseph, 29 Dec 2026).
+
 ## trial-b307 · 29 Dec 2026
 
 - Walkthrough: Google's map starts loading as soon as the walkthrough opens, so Every pin is a game goes straight to Google's map with no picture map and switch first. The picture still shows if Google isn't ready yet (Joseph, 29 Dec 2026).
