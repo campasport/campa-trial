@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b303 · 29 Dec 2026
+
 - Walkthrough: the bottom menu keeps its labels the whole way through. It shrank to icons once a step scrolled a screen and stayed that way (Joseph, 29 Dec 2026).
 - Walkthrough, Your games turn green: Home moves up so the green card sits at the top and the info box sits below it, never over the card's photo (Joseph, 29 Dec 2026).
 
