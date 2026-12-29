@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b334 · 29 Dec 2026
+
+- Manage game › To do says who sends each refund: "Tap Refund and Campa sends it back to their card" for card payments, "Send each one, then mark it" only for bank transfers. Refund rows name the player with the dot after the initial ("Refund Test A. $15"), as everywhere else.
+
 ## trial-b333 · 29 Dec 2026
 
 - Settings › Email shows the email you sign in with. It could show an older one after an email change (the admin account showed the old campasport.com.au address) (BACKLOG 437, Joseph, 29 Dec 2026).
