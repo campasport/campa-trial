@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b335 · 29 Dec 2026
+
+- Manage game: co-hosts see Campa, never the Campa admin's name, as Paid to for card money. Payments says "Card to Campa · PayID to Cameron", the Hosts list shows only the real hosts, and a co-host can't move Paid to off Campa. Needs the database change `2026-12-29-cohosts-see-campa-not-admin.sql`; until it runs, nothing changes.
+
 ## trial-b334 · 29 Dec 2026
 
 - Manage game › To do says who sends each refund: "Tap Refund and Campa sends it back to their card" for card payments, "Send each one, then mark it" only for bank transfers. Refund rows name the player with the dot after the initial ("Refund Test A. $15"), as everywhere else.

@@ -178,7 +178,9 @@ window.addEventListener("load", function () {
   const peopleIn = {}; // who is in each of your games, for Community › People
   const inAll = {}; // everyone booked into each live game and its weekday, for the nights people play (23 Dec 2026)
   const inGame = {}, bookedAt = {}; let liveGroup = null; // who is in each live game, when you joined, and the group, for the chats (21 Dec 2026)
-  let hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
+  let campaPaysCard = false, hostsList = [], groupName = "Social Tennis Gold Coast", payeeId = null;
+  /* Campa as Paid to, as other hosts see it: never the admin's name (BACKLOG 443, 29 Dec 2026). */
+  const CAMPA_HOST = { user_id: null, first_name: "Campa", last_name: "", is_creator: false, is_payee: true, has_payid: false, card_ready: true };
 
   async function fn(name, body) {
     if (name === "pay-for-game" && body && body.mode === "in_app") step("start_pay", "card", body.game_id);
@@ -260,7 +262,11 @@ window.addEventListener("load", function () {
       try { await db.rpc("roll_game_forward", { p_game: gid }); } catch (e) {}
       return fetchGame(gid, true);
     }
-    const hl = (hlR && !hlR.error && hlR.data) || [];
+    /* The Campa admin comes back to other hosts with no id and the name Campa, only when Campa is Paid to for card money
+       (BACKLOG 443, 29 Dec 2026, "Campa, not your name"). It's never listed as a host. */
+    const hlRaw = (hlR && !hlR.error && hlR.data) || [];
+    const campaPays = hlRaw.some((x) => !x.user_id && x.is_payee);
+    const hl = hlRaw.filter((x) => x.user_id);
     /* The admin account is only a host once two-step sign-in is done (pen test 411, 29 Dec 2026). */
     const host = !adminTwoStep && (g.host_id === who.id || hl.some((x) => x.user_id === who.id) || !!adminMe);
     const payee = g.payee_id || g.host_id;
@@ -280,13 +286,13 @@ window.addEventListener("load", function () {
       window.CampaPhotos ? CampaPhotos.learn((bk || []).map((b) => ({ id: b.user_id, name: nameOf(b) }))
         .concat(hl.map((x) => ({ id: x.user_id, name: nameOf({ user_id: x.user_id, profiles: x }) }))), [g.cover_photo]).catch(() => {}) : null,
     ]);
-    return { g, bk: bk || [], hl, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true }, hb: hbR && !hbR.error && Array.isArray(hbR.data) ? hbR.data : null };
+    return { g, bk: bk || [], hl, campaPays, host, payee, c: cR && cR.data, ha: haR && haR.data, hp: hpR && hpR.data, gr: grR && grR.data, pl: plR && plR.data, nt: ntR && ntR.data, cl: clR && clR.data, gn: gnR && gnR.data, po: poR || { error: true }, hb: hbR && !hbR.error && Array.isArray(hbR.data) ? hbR.data : null };
   }
   function applyGame(d) {
     const g = d.g;
     row = g; list = d.bk;
     payeeId = d.payee;
-    hostsList = d.hl;
+    hostsList = d.hl; campaPaysCard = !!d.campaPays;
     isHostLive = d.host;
     if (typeof GENDER !== "undefined") (d.gn || []).forEach((r) => { if (r && r.user_id) GENDER[r.user_id] = r.gender === "woman" ? "w" : r.gender === "man" ? "m" : ""; });
     window.__campaIsHost = isHostLive; window.__campaLiveOn = true;
@@ -431,7 +437,7 @@ window.addEventListener("load", function () {
     if (!e || (e.gid === GID && e.app === APP_ID)) return false;
     GID = e.gid; APP_ID = e.app;
     row = null; list = []; payid = null; playerRows = null; myNote = null; courtDraft = null; loaded = false;
-    hostsList = []; myCredit = 0; payeeId = null; credGifts = [];
+    hostsList = []; campaPaysCard = false; myCredit = 0; payeeId = null; credGifts = [];
     try { courtEditing = false; swapPick = null; seeRound = 0; } catch (x) {}
     /* A host's own courts come back with the game (21 Dec 2026): they were dropped on every switch between live games. */
     try { courtDraft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (x) { courtDraft = null; }
@@ -1678,7 +1684,7 @@ window.addEventListener("load", function () {
     const pct = going.length ? Math.round((paidList.length / going.length) * 100) : 0;
     const ini = (n) => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
     const hName = (h) => h.user_id === who.id ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
-    const payee = hostsList.find((h) => h.is_payee);
+    const payee = campaPaysCard ? CAMPA_HOST : hostsList.find((h) => h.is_payee);
     const hostsSub = hostsList.length > 1 ? `${hostsList.map(hName).join(", ")} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : "Just you. Add a co-host for when you're away.";
     const cardSub = ready ? "On · paid out Mondays" : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Being checked" : "Not set up";
     /* The host area as a short summary (Joseph Spanti, 23 Dec 2026, option D): the money card, Message all players,
@@ -1709,6 +1715,9 @@ window.addEventListener("load", function () {
     ];
     const payTo = payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst;
     const ways = [row.accepts_payid && "PayID", row.accepts_card && "card"].filter(Boolean).join(" and ") || "No way to pay chosen yet";
+    /* With Campa as Paid to, card money goes to Campa and bank transfers to the main host, so the row says both. */
+    const bankName = window.LIVE_PAYEE_NAME === "you" ? "you" : window.LIVE_PAYEE_NAME || hostFirst;
+    const paySub = campaPaysCard && row.accepts_card ? (row.accepts_payid ? `Card to Campa · PayID to ${bankName}` : "Card · paid to Campa") : `${ways} · paid to ${payTo}`;
     const polName = { credit: "They get Campa credit", refund: "They get a refund", choice: "Their choice of credit or a refund" }[row.dropout_policy];
     const credTotal = credList.reduce((t, c) => t + (c.balance_cents || 0), 0);
     const credSub = !credList.length ? "Nobody has credit to use" : credList.length === 1 ? `${esc(credList[0].first_name)} ${esc((credList[0].last_name || "").slice(0, 1))}. has ${money(credList[0].balance_cents / 100)} to use` : `${credList.length} players have ${money(credTotal / 100)} to use`;
@@ -1720,7 +1729,7 @@ window.addEventListener("load", function () {
     /* V1 with H1 (Joseph Spanti, 23 Dec 2026): each row says only what the summary and stats don't, with an apricot count when it needs you. */
     sec.innerHTML = `${hmW2Top(o)}
       ${hmW2Row(`data-hm="players"${toCheck ? ' data-hmfil="check"' : ""}`, "users", "Players", hmPlayersSub(o), "", toCheck)}
-      ${hmW2Row('data-hm="pay"', "bank", "Payments", `${ways} · paid to ${esc(payTo)}`)}
+      ${hmW2Row('data-hm="pay"', "bank", "Payments", esc(paySub))}
       ${hmW2Row(`data-hm="${refunds.length ? "todo" : "drop"}"`, "undo", "Drop-outs", `${polName || "Not chosen yet, they get credit"}${refunds.length ? ` · ${refunds.length} refund${refunds.length === 1 ? "" : "s"} to send` : `, up to ${row.credit_cutoff_hours || 24} hours before`}`, "", refunds.length)}
       ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
       ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
@@ -2223,17 +2232,17 @@ window.addEventListener("load", function () {
     const me = who && who.id;
     const nm = (h) => h.user_id === me ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
     const av = (h) => `<span class="lhav">${esc((h.first_name || "?").slice(0, 1).toUpperCase())}</span>`;
-    const role = (h) => h.is_creator ? "Made the game" : "Co-host";
-    const pay = hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
+    const role = (h) => !h.user_id ? "Card payments, paid out to hosts on Mondays" : h.is_creator ? "Made the game" : "Co-host";
+    const pay = campaPaysCard ? CAMPA_HOST : hostsList.find((h) => h.is_payee) || hostsList.find((h) => h.is_creator);
     /* Bank transfers use the main host's own PayID, else a waiting host invite's, else the Paid to's (25 Dec 2026), so warn only when there is none. */
     const mainH = hostsList.find((h) => h.is_creator);
     const noPayid = !!(pay && row && row.accepts_payid && !payid && !pay.has_payid && !(mainH && mainH.has_payid));
-    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 && (adminMe || (mainH && mainH.user_id === me)) ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
+    const payRow = pay ? `<div class="lhtx">${av(pay)}<div class="main"><b>${esc(nm(pay))}</b><span${noPayid ? ' class="ptno"' : ""}>${noPayid ? "No PayID yet" : esc(role(pay))}</span></div>${hostsList.length > 1 && pay.user_id && (adminMe || (mainH && mainH.user_id === me)) ? '<button type="button" class="btn btn-secondary btn-sm" id="ptEdit" aria-label="Edit who players pay">Edit</button>' : ""}</div>` : "";
     /* Only the main host, or the Campa admin, changes Paid to (Joseph Spanti, 26 Dec 2026, design 3 option A). */
-    const ptOnly = pay && hostsList.length > 1 && !adminMe && !(mainH && mainH.user_id === me) ? `<p class="hint" style="margin:8px 2px 0">Only ${mainH ? esc(nm(mainH)) : "the main host"} can change who players pay.</p>` : "";
+    const ptOnly = pay && pay.user_id && hostsList.length > 1 && !adminMe && !(mainH && mainH.user_id === me) ? `<p class="hint" style="margin:8px 2px 0">Only ${mainH ? esc(nm(mainH)) : "the main host"} can change who players pay.</p>` : "";
     const warn = !noPayid ? "" : pay.user_id === me
       ? `<button type="button" class="ptwarn" id="ptGetpaid">${LH_WARN}<span>Add your PayID in Settings, Get paid, so players can pay you by bank transfer.</span></button>`
-      : `<div class="ptwarn">${LH_WARN}<span>${esc(nm(pay))} hasn't added a PayID yet, so players can't pay by bank transfer.</span></div>`;
+      : `<div class="ptwarn">${LH_WARN}<span>${esc(nm(pay.user_id || !mainH ? pay : mainH))} hasn't added a PayID yet, so players can't pay by bank transfer.</span></div>`;
     const rows = hostsList.map((h) => `<div class="lhtx">${av(h)}<div class="main"><b>${esc(nm(h))}</b><span>${esc(role(h))}</span></div>${!h.is_creator ? `<button type="button" class="lhkeb" data-hkeb="${h.user_id}" aria-haspopup="dialog" aria-label="More for ${esc(nm(h))}">${LH_I.kebab}</button>` : ""}</div>`).join("");
     return {
       title: "Hosts",
