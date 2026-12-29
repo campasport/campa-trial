@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b305 · 29 Dec 2026
+
+- Sign-in and sign-up: the box you're typing in now stays in view above Back and Continue when the keyboard is open. On short Android phones it was hidden behind them. While typing, the small link line (New to Campa? Sign up and the like) steps aside to make room (Joseph's Samsung, 29 Dec 2026).
+
 ## trial-b304 · 29 Dec 2026
 
 - Walkthrough: no See what you pay step. The pay sheet is shown once, on Choose how to pay (Joseph, 29 Dec 2026).
