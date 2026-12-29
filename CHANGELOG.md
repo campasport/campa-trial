@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b329 · 29 Dec 2026
+
 - The "Turn on notifications" question after signing in now shows on phones only, as agreed. Computers go straight to Home; alerts can still be turned on in Settings › Alerts (Joseph, 29 Dec 2026).
 
 ## trial-b328 · 29 Dec 2026
