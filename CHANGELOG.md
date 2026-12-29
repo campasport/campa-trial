@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b331 · 29 Dec 2026
+
+- Need help? on the sign-in screen opens the new Help page at www.playcampa.com/help, and Campa can't connect has See Help next to the email. Settings › Help and feedback is ready for Ask a question, a Help chat with Campa's help bot that can pass a problem to Campa by email with your game and phone attached. The button only shows once the bot is switched on, so nothing changes there yet (Joseph, 29 Dec 2026, option C, BACKLOG 441).
+
 ## trial-b330 · 29 Dec 2026
 
 - The "are you a person" check on sign-in now comes up in Campa's own sheet from the bottom ("One quick check") instead of floating over the heading. If the check fails, the sheet says why it can happen, with Try again and Email hello@playcampa.com (BACKLOG 434).
