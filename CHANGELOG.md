@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Walkthrough: the example Sunday Social Tennis game shows the real Sunday photo, not the test game's photo of one player (Joseph, 29 Dec 2026).
+
 ## trial-b305 · 29 Dec 2026
 
 - Sign-in and sign-up: the box you're typing in now stays in view above Back and Continue when the keyboard is open. On short Android phones it was hidden behind them. While typing, the small link line (New to Campa? Sign up and the like) steps aside to make room (Joseph's Samsung, 29 Dec 2026).
