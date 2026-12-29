@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b318 · 29 Dec 2026
+
 - You're all set, at the end of sign-up, shows a new photo: a player at a social night under the lights (Joseph's pick).
 
 ## trial-b317 · 29 Dec 2026
