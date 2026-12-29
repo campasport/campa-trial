@@ -35,6 +35,6 @@ window.CAMPA_CONFIG = {
   // Bot check on sending codes and password sign-in (pen test 412, 29 Dec 2026): the Cloudflare Turnstile SITE key
   // Joseph makes. Public by design. Its secret half goes only into Supabase › Authentication › Attack Protection.
   // Empty = no bot check. Add the key here and release BEFORE turning CAPTCHA on in Supabase, or sign-in stops.
-  turnstileSiteKey: "",
+  turnstileSiteKey: "0x4AAAAAAHHRm3Hg3D7CNDUD", // widget "Campa sign-in", hostname app.playcampa.com, Managed (29 Dec 2026)
   stripePublishableKey: "pk_live_51UlKTtAtOj0YFjsH1culvZAMfhoIuutKGABP19X2hWDbH38nv5hymfdmHQn2SeJZoMppmPOtjj4PMZA4hdCDUCdB00ZbnOMRZ5",
 };
