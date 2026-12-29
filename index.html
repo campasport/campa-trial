@@ -2700,7 +2700,7 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .hssteps li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
 .hsn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-700);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .hst{flex:1 1 0;display:flex;flex-direction:column;padding-top:2px}.hst small{color:var(--text-tertiary);font-size:var(--text-sm)}
-.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:4px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:15/4;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.hsim{position:relative;display:block;flex:0 0 calc(100% - 36px);max-width:290px;margin:4px 0 0 36px}.hsim img{display:block;width:100%;aspect-ratio:15/4;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}.hsim.short img{aspect-ratio:20/3}
 .hsring{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:2.5px solid var(--apricot-400);border-radius:50%;pointer-events:none}
 .iossteps{background:var(--bg-secondary);border-radius:var(--radius-xl);padding:12px 16px;margin:12px 0 16px;font-size:var(--text-sm);display:flex;flex-direction:column;gap:4px}.iossteps>span{color:var(--text-tertiary)}.iossteps ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
 .alertlist{margin:12px 0 8px}
@@ -9410,14 +9410,15 @@ function stopDeck(){const t=document.getElementById('npcTrack');if(t&&t._stop)t.
    sends alerts to a web app opened from the home screen, so the last step is to open it from there. */
 const HS_PIC='https://www.playcampa.com/assets/install/steps/';
 const HS_STEP='img/hs/';
-const hsIm=(src,x,y,size)=>`<span class="hsim"><img src="${HS_STEP+src}" alt="" loading="lazy">${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
+/* short: a one-row picture (a bar or a menu row) cropped to its middle 180 of 320 rows (or from row `short` down), so more steps fit on screen (Joseph, 29 Dec 2026). */
+const hsIm=(src,x,y,size,short)=>`<span class="hsim${short?' short':''}"><img src="${HS_STEP+src}" alt="" loading="lazy"${short>1?` style="object-position:50% ${(short/140*100).toFixed(1)}%"`:''}>${x!=null?`<span class="hsring" style="left:${x}%;top:${y}%${size?`;width:${size}%;height:auto;aspect-ratio:1`:''}"></span>`:''}</span>`;
 const HS_BARS={
-  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','Next to the address, at the bottom',hsIm('b1.jpg',26,49.8)],share:1},
-  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/c-j26.jpg'],first:['Tap the three dots','At the bottom right',hsIm('j26.jpg',89.6,47.9)],share:1},
-  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','In the row of buttons at the bottom',hsIm('b3.jpg',49,68.2)]},
-  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','In the row of buttons at the bottom',hsIm('b4bot.jpg',48.6,49)]}};
-const HS_SHARE=['Tap Share','In the menu that opened',hsIm('i-menu.jpg',17,48.9)];
-const HS_TAIL=[['Tap View More','The down arrow, bottom right',hsIm('i-vm.jpg',79.1,33.9,16.9)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.3,48)],['Tap Add','Top right',hsIm('i-add.jpg',87.7,40.2)],
+  A:{c:'Lines icon on the left',s:'Newest iPhones (iOS 27)',img:['c-b1.jpg'],first:['Tap the lines icon','',hsIm('b1.jpg',26,49.7,0,1)],share:1},
+  B:{c:'Three dots on the right',s:'iOS 26',img:['img/hs/c-j26.jpg'],first:['Tap the three dots','',hsIm('j26.jpg',89.6,46.3,0,1)],share:1},
+  C:{c:'Share right in the bar',s:'Older iPhones too',img:['b3.jpg'],first:['Tap Share','',hsIm('b3.jpg',49,68.2)]},
+  D:{c:'Address at the top, buttons at the bottom',s:'',img:['c-b4top.jpg','c-b4bot.jpg'],first:['Tap Share at the bottom','',hsIm('b4bot.jpg',48.6,48.2,0,1)]}};
+const HS_SHARE=['Tap Share','',hsIm('i-menu.jpg',17,48,0,1)];
+const HS_TAIL=[['Tap View More','',hsIm('i-vm.jpg',79.1,33.9,16.9)],['Tap Add to Home Screen',"Scroll down a little if you can't see it",hsIm('i-ahs.jpg',9.3,46.4,0,1)],['Tap Add in the top right corner','',hsIm('i-add.jpg',87.7,49.2,0,40)],
   /* Open it and sign in: the home screen app keeps its own sign-in, and asks about alerts by itself (Joseph, 29 Dec 2026). */
   [`Open ${BRAND} from your home screen and sign in`,`${BRAND} then asks to send you alerts. Tap Allow.`,hsIm('i-home.jpg')]];
 let hsBar=null;try{hsBar=localStorage.getItem('campaHsBar');}catch(e){}
@@ -9437,7 +9438,7 @@ function alertIOSStep(){stopDeck();
     const list=[b.first,...(b.share?[HS_SHARE]:[]),...HS_TAIL];
     body.innerHTML=`<p class="lead notiflead">Do these steps in Safari, on this page.</p>
       <div class="hspicked"><span class="hslt">${hsBar}</span><span><small>Your Safari bar</small><b>${b.c}</b></span><button type="button" class="btn btn-secondary btn-sm" id="hsChange">Change</button></div>
-      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b><small>${h}</small></span>${pic||''}</li>`).join('')}</ol>`;
+      <ol class="hssteps">${list.map(([t,h,pic],i)=>`<li><span class="hsn">${i+1}</span><span class="hst"><b>${t}</b>${h?`<small>${h}</small>`:''}</span>${pic||''}</li>`).join('')}</ol>`;
     /* Back and Done side by side, as in sign-up, so more steps fit on one screen (Joseph, 29 Dec 2026). */
     splitSheet(`<div class="onb-nav"><button type="button" class="btn btn-secondary" id="alertBack">${obIcon(OBI.back)}Back</button><button type="button" class="btn btn-primary" id="alertDone">Done</button></div>`);
     document.getElementById('hsChange').onclick=()=>{hsBar=null;alertIOSStep();};
