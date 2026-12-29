@@ -47,6 +47,7 @@
     terms_missing: "Agree to the terms to carry on.",
     bad_login: "That email and password don't match. Try again, or email yourself a code instead.",
     weak_password: "Use at least 8 characters for your password.",
+    leaked_password: "That password is too common or has been in a data leak. Try another.",
     same_password: "That's your current password. Pick a new one, or carry on with it.",
     email_taken: "That email is already on another Campa account. Use a different one.",
     bad_email: "Check the email address.",
@@ -64,6 +65,11 @@
     /* Same password first: Supabase's "New password should be different from the old password" also contains
        "password should be", so it was read as too short and the Set a new password screen got stuck (23 Dec 2026). */
     if (/same_password/.test(c) || /different from the old/.test(m)) return "same_password";
+    /* Leaked or common passwords (BACKLOG 447, Joseph Spanti, 29 Dec 2026): with Prevent use of leaked passwords on,
+       Supabase refuses one with code weak_password and reason "pwned" ("Password is known to be weak and easy to
+       guess"). That isn't about length, so it gets its own words. Short passwords keep the 8-character line. */
+    const why = [].concat((e.reasons) || (e.weak_password && e.weak_password.reasons) || []).map(String);
+    if (why.includes("pwned") || /known to be weak|easy to guess|pwned|leak/.test(m)) return "leaked_password";
     if (/weak_password/.test(c) || /password should be at least|password is known/.test(m)) return "weak_password";
     /* Change your email (25 Dec 2026): before the "invalid" check below, which would read these as a bad code. */
     if (/email_exists/.test(c) || /already been registered|already registered/.test(m)) return "email_taken";
