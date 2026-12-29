@@ -11486,7 +11486,7 @@ const VIEWS={
       <h2 class="sec">About you</h2>
       <form id="profForm">
         <label class="field req"><span>Display name</span><input name="name" value="${esc(me.name)}" autocomplete="nickname" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
-        <label class="field" hidden><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
+        <label class="field" hidden style="display:none"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
         <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only the hosts of games you join use this, to help arrange courts, like mixed doubles. It's never shown to anyone. You can skip it.</p>
         <label class="field"><span>Short bio <em class="count" id="bioCount">${me.bio.length}/140</em></span><textarea name="bio" maxlength="140">${esc(me.bio)}</textarea></label>
