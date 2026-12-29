@@ -2,6 +2,10 @@
 
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
+## Unreleased
+
+- Sign-up's Turn on notifications button runs the full width, like Continue on the other steps (Joseph, 29 Dec 2026).
+
 ## trial-b323 · 29 Dec 2026
 
 - Settings › Location and the Location field in Your profile are hidden until TRIAL really saves a location: there was nowhere to keep it, so it was forgotten when Campa closed (Joseph, 29 Dec 2026). Location comes back with BACKLOG 429.
