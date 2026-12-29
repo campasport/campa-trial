@@ -12569,6 +12569,8 @@ function placeTabPill(animate){/* pill retired, see the .tabpill rule */ return;
 /* Shrink on scroll (iOS 26): scrolling down folds the labels away, scrolling up or touching the bar brings them back */
 (function(){const nav=document.getElementById('tabs');if(!nav)return;let last=new WeakMap();
   document.addEventListener('scroll',ev=>{const t=ev.target;if(!(t instanceof Element)||nav.contains(t))return;const y=t.scrollTop,p=last.get(t)??y;last.set(t,y);const d=y-p;
+    /* Never during the walkthrough: it scrolls screens itself, and the bar showed only icons from then on (Joseph, 29 Dec 2026). */
+    const tw=document.getElementById('tour');if(tw&&!tw.classList.contains('hidden')){nav.classList.remove('mini');return;}
     if(d>6&&y>80)nav.classList.add('mini');else if(d<-6||y<40)nav.classList.remove('mini');},true);
   nav.addEventListener('pointerdown',()=>nav.classList.remove('mini'));
   /* The bar folding its labels away changes its height, which is precisely when the
@@ -15271,6 +15273,13 @@ function tourMapFrame(){const sc=document.getElementById('mapScroll'),cd=documen
   if(inner&&dy>0){const room=sc.scrollHeight-sc.clientHeight-sc.scrollTop;if(dy>room)inner.style.marginBottom=((parseFloat(inner.style.marginBottom)||0)+dy-room)+'px';}
   sc.scrollBy({left:dx,top:dy,behavior:'auto'});}
 function tourMapOff(){const inner=document.getElementById('mapInner');if(inner)inner.style.marginBottom='';window.__tourGm=null;}
+/* Scrolls a target up to just under its screen's sticky top bar, so the tour card can sit below it. */
+function tourScrollTop(sel){const el=[...document.querySelectorAll(sel)].find(e=>e.getBoundingClientRect().width>0);if(!el)return;
+  let sc=el.parentElement;while(sc&&sc!==document.body){const o=getComputedStyle(sc).overflowY;if((o==='auto'||o==='scroll')&&sc.scrollHeight>sc.clientHeight)break;sc=sc.parentElement;}
+  if(!sc||sc===document.body)return;const scr=el.closest('.screen')||sc,s=sc.getBoundingClientRect();let top=s.top;
+  scr.querySelectorAll('*').forEach(n=>{if(n.contains(el))return;const ps=getComputedStyle(n).position;if(ps!=='sticky'&&ps!=='fixed')return;const b=n.getBoundingClientRect();
+    if(b.height&&b.top<s.top+innerHeight*0.15&&b.bottom<innerHeight*0.5)top=Math.max(top,b.bottom);});
+  const d=el.getBoundingClientRect().top-(top+12);if(Math.abs(d)>2)sc.scrollTop+=d;tourPlace();}
 function tourAfter(ms,fn){const at=tourAt;tourDemoT.push(setTimeout(()=>{if(tourAt===at)try{fn();}catch(e){}},ms));}
 function tourFinger(x,y,cls){const t=document.getElementById('tour');if(!t)return;let f=t.querySelector('.tourfinger');
   if(!f){f=document.createElement('div');f.className='tourfinger';f.setAttribute('aria-hidden','true');t.appendChild(f);}
@@ -15325,10 +15334,13 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
-  {sel:'#h-games .ecard.mine:not(.pend):not(.is-test)', t:'Your games turn green', html:()=>tourKey(),
+  {sel:'#h-games .ecard.mine:not(.pend):not(.is-test)', t:'Your games turn green', html:()=>tourKey(), keepScroll:true,
    b:'Any game you are playing or hosting has a green card and a label, so you can tell it apart from the rest.',
    cta:'Next',
-   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();}},
+   /* Home moves up so the green card sits near the top and the info box goes below it, never over the card's photo
+      (Joseph, 29 Dec 2026). */
+   before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();tourGreenOn();
+     [120,450,900].forEach(ms=>tourAfter(ms,()=>tourScrollTop('#h-games .ecard.mine:not(.pend):not(.is-test)')));}},
   /* Tapping Map or Next both open the map (Joseph Spanti, 21 Dec 2026). */
   {sel:'#mapBtn', t:'Or find games on the map',
    b:'The Map button shows the same games as pins, so you can pick one near home or work.',
@@ -15530,7 +15542,7 @@ function tourEnd(){tourAt=-1;tourTapTarget=null;tourPayShut();tourSheetShut();to
   window.removeEventListener('resize',tourPlace);
   window.removeEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tourPlace);visualViewport.removeEventListener('scroll',tourPlace);}}
-function tourStart(){clearOverlays();try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
+function tourStart(){clearOverlays();const tb=document.getElementById('tabs');if(tb)tb.classList.remove('mini');try{new Image().src=AREA_MAP_SRC;}catch(e){}/* the walkthrough's map picture, ready before its step */tourAt=-1;document.getElementById('tour').classList.remove('hidden');
   window.addEventListener('resize',tourPlace);
   window.addEventListener('scroll',tourPlace,true);
   if(window.visualViewport){visualViewport.addEventListener('resize',tourPlace);visualViewport.addEventListener('scroll',tourPlace);}
