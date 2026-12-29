@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Walkthrough: the map step shows only the flat picture of Google's map, never the live map, so it opens straight away. Google's map pictures come as JPG, a little smaller, and Google's map code waits until the walkthrough ends to download (Joseph, 29 Dec 2026).
+
 ## trial-b318 · 29 Dec 2026
 
 - You're all set, at the end of sign-up, shows a new photo: a player at a social night under the lights (Joseph's pick).
