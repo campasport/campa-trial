@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Walkthrough, Every pin is a game: the map is the same Google map as Games near you, not the plain picture, with the game pins in the open space above the tour card (Joseph, 29 Dec 2026).
+- Games near you: a slow first load of Google's map no longer adds its script a second time, which could stop the map working (found while testing, 29 Dec 2026).
+
 ## trial-b301 · 29 Dec 2026
 
 - Bottom menu: 20px either side, so Home and Settings sit a touch in from the corners, and 11px labels on every phone, so Community and Calendar have room between them. Nothing else in the app moves (Joseph, 29 Dec 2026, B2).
