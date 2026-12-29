@@ -1684,9 +1684,14 @@ window.addEventListener("load", function () {
     /* The host area as a short summary (Joseph Spanti, 23 Dec 2026, option D): the money card, Message all players,
        then one Settings-style box. Each row opens a pop-up with everything for that part; a player opens their own. */
     const nm1 = (b) => String(b._n || "").replace(/\.$/, "");
+    /* To do's line over refunds says who sends them: Campa sends card refunds, the host sends bank transfer ones
+       (real payment run-through, 29 Dec 2026). */
+    const todoLead = () => { const c = refunds.filter((b) => b.pay_method === "card").length, t = refunds.length - c;
+      return !t ? "Tap Refund and Campa sends it back to their card." : !c ? "Send each one, then mark it."
+        : "Tap Refund for card payments. Send bank transfers yourself, then mark them."; };
     const jobs = [];
     refunds.forEach((b) => { const amt = cashOf(b, row) + cancelFeeOf(b, row), card = b.pay_method === "card";
-      jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
+      jobs.push({ short: `Refund ${nm1(b)}`, html: hmJob(I.refund.replace('class="i"', 'class="i srowic"'), `Refund ${esc(b._n || "")} ${money(amt / 100)}`, card ? "Goes back to their card." : "They asked for a refund. Send it by bank transfer, then mark it.",
         `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`) }); });
     const checking = going.filter((b) => !b.paid && b.pay_method === "payid" && notMe(b));
     if (checking.length) { const ns = checking.map(nm1), who2 = ns.length > 2 ? `${ns.slice(0, 2).join(", ")} and ${ns.length - 2} more` : ns.join(" and ");
@@ -1696,7 +1701,7 @@ window.addEventListener("load", function () {
     /* Needs you lists every job on its own row, refunds first, then each transfer to check (23 Dec 2026). */
     const needRows = [
       ...refunds.map((b) => { const amt = cashOf(b, row) + cancelFeeOf(b, row), card = b.pay_method === "card";
-        return hmNeedRow("$", `Refund ${esc(nm1(b))} ${money(amt / 100)}`, card ? "Goes back to their card" : "They asked. Send it, then mark it",
+        return hmNeedRow("$", `Refund ${esc(b._n || "")} ${money(amt / 100)}`, card ? "Goes back to their card" : "They asked. Send it, then mark it",
           `<button type="button" class="btn btn-sm hmok" data-lrefund="${b.id}">${card ? "Refund" : "Mark refunded"}</button>`); }),
       ...checking.map((b) => hmNeedRow("$", `${esc(nm1(b))} paid ${money((row.price_cents - (b.credit_used_cents || 0)) / 100)}`,
         b.not_received_at ? `PayID · not received, spot released ${relUntil(new Date(b.not_received_at).getTime() + (row.unpaid_hours || 24) * 36e5)}` : "PayID · check it arrived",
@@ -1729,7 +1734,7 @@ window.addEventListener("load", function () {
     courtsUnderManage();
     /* The pop-ups. Each is drawn fresh from the latest data, so a refresh can redraw one that's open. */
     const SHEETS = {
-      todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : "Send each one, then mark it."}</p><div class="hmneed">${needRows.join("")}</div>`
+      todo: () => [checking.length && !refunds.length ? "Confirm payments" : "To do", needRows.length ? `<p class="hmlead">${checking.length ? "Confirm each transfer once it's in your account." : todoLead()}</p><div class="hmneed">${needRows.join("")}</div>`
         : '<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>'],
       players: () => ["Players", `${hmTotals([[going.length, "Going", "all"], [paidList.length, "Paid", "paid"], [toCheck, "To check", "check"], [waitN, "Waiting", waitN ? "wl" : ""]])}
         ${going.length >= 10 ? `<label class="search lhsearch">${I.search}<input type="search" class="hmq" placeholder="Search ${going.length} players" aria-label="Search players" autocomplete="off"></label>` : ""}
