@@ -786,16 +786,17 @@ window.addEventListener("load", function () {
        set up after Face ID, so there's no second screen. Card and PayID sit under "or pay another way". */
     const wal = row.accepts_card && price > 0 ? (apple ? "apple" : google ? "google" : null) : null;
     const walName = wal === "apple" ? "Apple Pay" : "Google Pay";
-    /* Bank transfer first and picked to start with, then Card; Apple Pay or Google Pay stays at the very top on phones
-       (Joseph Spanti, 29 Dec 2026). */
-    if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
+    /* Card first, then Bank transfer, with nothing picked to start: the pay button stays pale ("Choose a way to pay")
+       until a way is picked, and picking Bank transfer scrolls down to its PayID box. Apple Pay or Google Pay stays at the
+       very top on phones (Joseph Spanti, 30 Dec 2026, option C; replaces Bank transfer first and picked of 29 Dec). */
     if (row.accepts_card) methods.push(["card", "Card", "Visa, Mastercard or Amex. You're in as soon as it goes through."]);
+    if (row.accepts_payid) methods.push(["payid", "Bank transfer (PayID)", `Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
     /* Campa credit is a switch, as Uber Eats does it, on to start with (Joseph Spanti, 22 Dec 2026).
        Every way to pay stays in view. When credit covers the whole game nothing below is picked,
        and picking one turns the switch off, so the credit is kept. When it covers part, the
        rest is paid below. */
     const fullCr = price > 0 && myCredit >= price;
-    let pm = fullCr ? null : row.accepts_payid ? "payid" : wal ? null : methods[0] ? methods[0][0] : null;
+    let pm = null;
     step("tap_pay", null, GID);   // Join and pay opened for this game
     let useCredit = myCredit > 0;
     const Q = { el: null, amt: 0, base: 0 };   // the wallet button's amount, kept in step with the credit switch
@@ -806,31 +807,12 @@ window.addEventListener("load", function () {
       <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal ? `<div id="lpWal" class="lpwal"><div class="lpexpress"><div id="lpQuickLoad">${payLoad(`Loading ${walName}`, 1)}</div><div id="lpQuickIn" class="cwait"></div></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>` : ""}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k, l, s2]) => `<button type="button" role="radio" data-lpm="${k}" aria-checked="${k === pm}"><span class="pmic${k === "apple" || k === "google" ? " wal" : ""}">${k === "apple" ? APPLE_I : k === "google" ? GOOGLE_I : k === "card" ? '<svg class="i sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>' : '<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join("")}</div>
       <div class="lpsum" id="lpSum" hidden></div>
       <div id="lpPayid" class="hidden"></div></div>`;
-    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint" id="lpDrop"></p>`;
+    f.innerHTML = `<p class="hint" id="lpErr" role="alert" style="color:#B42318;font-weight:500;margin:0 0 8px;text-align:left" hidden></p><button class="btn btn-primary btn-block" id="lpGo"></button>`;
     f.classList.remove("hidden");
     document.getElementById("payPop").classList.add("pop-split");
     const go = document.getElementById("lpGo");
     const draw = async () => {
       const r = rest(), covered = r === 0;
-      /* The drop-out line follows the game's own drop-out setting (Joseph Spanti, 23 Dec 2026). Paid all in
-         credit, it comes back as credit whatever the setting. PayID has no service fee, so nothing to say about it. */
-      const dl = document.getElementById("lpDrop");
-      if (dl) {
-        const pol = row.dropout_policy, onFee = !(useCredit && covered) && pm !== "payid";
-        const head = `Can't make it? Drop out at least ${cut} hours before and `;
-        /* Already inside the cut-off, "drop out at least 24 hours before" can't be done: say what happens instead (Joseph Spanti, 23 Dec 2026). */
-        const late = Date.now() >= new Date(row.starts_at).getTime() - cut * 36e5;
-        /* A game set to no money back for late drop-outs says so before you pay (BACKLOG 449). */
-        const lateNone = row.late_dropout === "none", after = lateNone ? " After that, your money doesn't come back." : "";
-        dl.textContent = late
-          ? (lateNone ? `It starts in less than ${cut} hours, so if you drop out your money doesn't come back.`
-            : `It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.` + (onFee ? " The service fee isn't refunded." : ""))
-          : ((useCredit && covered) || (pol !== "refund" && pol !== "choice")
-          ? head + "what you paid comes back as Campa credit."
-          : pol === "refund"
-            ? head + `${hostFirst} refunds the game price.` + (onFee ? " The service fee isn't refunded." : "")
-            : head + "choose Campa credit or a refund of the game price.") + after;
-      }
       const cr = document.getElementById("lpCredit");
       if (cr) {
         cr.setAttribute("aria-checked", String(useCredit));
@@ -876,10 +858,11 @@ window.addEventListener("load", function () {
         if (!payid) go.disabled = true;
         box.querySelectorAll("[data-lcopy]").forEach((x) => x.onclick = () => { try { navigator.clipboard.writeText(x.dataset.lcopy); } catch (e) {} x.classList.add("done"); toast("PayID copied."); });
       }
+      if (typeof payMore === "function") requestAnimationFrame(payMore);
     };
-    /* Choosing PayID brings its details, reference included, into view (21 Dec 2026). */
-    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = async () => { pm = x.dataset.lpm; if (fullCr) useCredit = false; await draw(); if (pm === "payid") { const bx = document.getElementById("lpPayid"); if (bx && !bx.classList.contains("hidden")) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
-    const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; if (fullCr) pm = useCredit ? null : methods[0] ? methods[0][0] : null; draw(); };
+    /* Picking Bank transfer scrolls down to show it ticked, with its PayID box under it (Joseph Spanti, 30 Dec 2026, option C). */
+    b.querySelectorAll("[data-lpm]").forEach((x) => x.onclick = async () => { pm = x.dataset.lpm; if (fullCr) useCredit = false; await draw(); if (pm === "payid" && typeof payScrollTo === "function") payScrollTo(x); });
+    const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; if (fullCr) pm = null; draw(); };
     go.onclick = async () => {
       go.disabled = true;
       const covered = rest() === 0;
@@ -914,10 +897,10 @@ window.addEventListener("load", function () {
         toast(`Spot held. ${org} confirms once your ${money(rest() / 100)} arrives.`);
       } catch (e) { go.disabled = false; await draw(); const er = document.getElementById("lpErr"); if (er) { er.textContent = word(e); er.hidden = false; } }
     };
-    /* The wallet button at the top. If this phone can't use it, it goes and Card is picked instead. */
+    /* The wallet button at the top. If this phone can't use it, it goes, and nothing below is picked (30 Dec 2026). */
     const quickOff = () => {
       const w = document.getElementById("lpWal"); if (w) w.hidden = true;
-      if (!pm && !fullCr) { pm = methods[0] ? methods[0][0] : null; draw(); }
+      if (typeof payMore === "function") requestAnimationFrame(payMore);
     };
     async function quickWallet() {
       const mine = document.getElementById("lpQuickIn");
@@ -940,6 +923,7 @@ window.addEventListener("load", function () {
         if (!(v === true || !!(v && v.available))) { quickOff(); return; }
         const l = document.getElementById("lpQuickLoad"); if (l) l.remove();
         mine.classList.remove("cwait"); mine.classList.add("cin");
+        if (typeof payMore === "function") setTimeout(payMore, 300);   // the wallet button changes the height
         /* Stripe can say a wallet is ready and then never draw its button. */
         setTimeout(() => { if (mine.isConnected && mine.getBoundingClientRect().height < 30 && !(L.card && L.card.paying)) quickOff(); }, 5000);
       };

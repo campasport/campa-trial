@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b339 · 30 Dec 2026
+
+- Pay & play shows the PayID details more clearly. Card comes first, then Bank transfer (PayID), with nothing picked when the sheet opens: the pay button stays pale and says "Choose a way to pay" until a way is picked. Picking Bank transfer scrolls the sheet down so it shows ticked, with the PayID box under it. The drop-out line under the pay button is gone (the game's Things to know still says it), the sheet reaches nearly to the top, and while there's more below, a small "PayID details" or "More" button sits above the pay button with a fade, as in the Manage game menu. Apple Pay and Google Pay stay at the very top. The walkthrough shows the sheet the same way (BACKLOG 451).
+
 ## trial-b338 · 30 Dec 2026
 
 - Hosts play free in their own games. A host of a game, main host or co-host, sees I'm playing in place of Pay & play: one tap takes the spot with no pay sheet, no payment and no fee, and Can't play lets it go with nothing about money. The host uses one of the game's spots, shows in Players, Payments and the courts as "Host, free", and stays out of the money collected and To check. The Campa admin still pays like a player unless he is a real host of the game. The test game does the same. Needs the database change `Campa TRIAL hosts play free and late drop-outs 30 Dec 2026.sql`, run 30 Dec 2026 (BACKLOG 448).
