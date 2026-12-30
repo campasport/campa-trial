@@ -7105,10 +7105,12 @@ function wkLabel(w){if(w===0)return 'This week';if(w===1)return 'Next week';cons
    Keep it single-source: the two drifted apart once and hosted games fell out of the calendar. */
 function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includes(g.mine)||hostsIt(g));}
 /* Hidden games (Joseph Spanti): Sundays only since 28 Dec 2026 (James: Wednesdays are trying another app), so
-   Wed 6 (2003) and Wed 13 (2006) are hidden, except from anyone who has booked them. Since 29 Dec 2026 both live
-   Sundays show, 10 and 17 Jan (James: "Cameron will host both Sundays 10th and 17th"), and the preview nights aren't
-   loaded at all (see OFF in trialFreshPlayer). Nothing is deleted: take an id out of LATER to show it again. */
-const LATER=new Set([2003,2006]);
+   Wed 6 (2003) and Wed 13 (2006) are hidden, except from anyone who has booked them. Since 30 Dec 2026 only Sunday 10
+   shows: Cameron wanted one option for now, so Sunday 17 (9) is hidden in the database too. All three start hidden
+   here, so a hidden game never flashes up while the live data is loading; the database's games.listed then shows
+   any that are listed (campa-live.js applyGame). The preview nights aren't loaded at all (see OFF in trialFreshPlayer).
+   Nothing is deleted. */
+const LATER=new Set([2003,2006,9]);
 /* True while the walkthrough shows the test game as an example game (see tourMockOn). */
 let tourMock=false;
 const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&(!testOk()||tourMock));   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
@@ -9642,7 +9644,7 @@ function dropGameLocal(id,mine){const i=games.findIndex(x=>x.id===id);if(i<0)ret
 /* Sandbox only (no database key): ?demo&hostdemo makes you a host of Sunday 17 Jan, with nobody in it, so Delete this
    game can be tried as its host would see it. It does nothing on the live app. */
 window.addEventListener('load',()=>{if((window.CampaAuth&&CampaAuth.live)||!/[?&]demo\b/.test(location.search)||!/[?&]hostdemo\b/.test(location.search))return;
-  const g=games.find(x=>x.id===9);if(!g)return;g.hosts=[...(g.hosts||[]).filter(h=>h.n!=='You'),{n:'You',st:'yes',hide:true}];try{render();}catch(e){}});
+  const g=games.find(x=>x.id===9);if(!g)return;LATER.delete(9);/* Sunday 17 starts hidden (30 Dec 2026): show it for this demo */g.hosts=[...(g.hosts||[]).filter(h=>h.n!=='You'),{n:'You',st:'yes',hide:true}];try{render();}catch(e){}});
 async function deleteGameDemo(g){if(!g||!gameEmpty(g))return;
   if(!(await askDeleteGame(g)))return;
   dropGameLocal(g.id,true);toast('Game deleted.');}
