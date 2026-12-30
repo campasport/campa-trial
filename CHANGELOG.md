@@ -4,7 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Pay & play, Bank transfer: the line under the PayID box is shorter and centred, two lines: "Pay in your bank app, then tap I've sent it. Cameron confirms your spot once it arrives." (BACKLOG 458).
+- Pay & play, Bank transfer: the line under the PayID box is two even lines, left-aligned like the rest of the sheet: "Pay in your bank app, then tap I've sent $15 below. Cameron confirms your spot once the money arrives." It names the button's own words and amount (BACKLOG 458).
 - The ⋮ Manage game menu is taller, so more of it shows, and has Repeat every week as a switch under Duplicate game, with Undo (BACKLOG 456).
 - Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Needs the database change `2026-12-30-delete-a-game.sql`; until it runs, live games show no Delete (BACKLOG 450).
 

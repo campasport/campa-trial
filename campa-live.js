@@ -885,7 +885,7 @@ window.addEventListener("load", function () {
         const ref = `${(typeof me !== "undefined" && me.first) || ""} ${(typeof me !== "undefined" && me.last) || ""}`.trim() || "Your name";
         box.innerHTML = payid
           ? `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(r / 100)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(payid)}</b><button type="button" class="copybtn" data-lcopy="${esc(payid)}" aria-label="Copy PayID"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
-             <p class="hint" style="margin:8px 0 0;text-align:center">Pay in your bank app, then tap I've sent it. ${esc(org)} confirms your spot once it arrives.</p>`
+             <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent ${money(r / 100)} below. ${esc(org)} confirms your spot once the money arrives.</p>`
           : `<p class="hint">${esc(org)} hasn't added a PayID yet. Pay by card, or check back soon.</p>`;
         if (!payid) go.disabled = true;
         box.querySelectorAll("[data-lcopy]").forEach((x) => x.onclick = () => { try { navigator.clipboard.writeText(x.dataset.lcopy); } catch (e) {} x.classList.add("done"); toast("PayID copied."); });
