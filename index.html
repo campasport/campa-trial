@@ -111,7 +111,6 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason,m
 .hmn{min-width:22px;height:22px;border-radius:11px;background:var(--action);color:var(--text-on-brand);font-size:12px;line-height:22px;text-align:center;padding:0 6px;flex:none;font-weight:700}
 .hmfaces{display:flex;margin-top:8px}.hmfaces i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--green-100);color:var(--green-700);border:2px solid var(--bg-secondary);display:grid;place-items:center;font-size:11px;font-weight:700;margin-left:-6px}.hmfaces i:first-child{margin-left:0}.hmfaces i.more{background:var(--grey-200);color:var(--text-secondary);width:auto;min-width:28px;padding:0 6px;border-radius:14px}
 .hmcx{display:block;margin:20px auto 8px;background:none;border:0;color:var(--alert);font:600 var(--text-md)/1.4 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.hmcx.hmdel{margin-top:16px;margin-bottom:4px}.hmdelhint{margin:2px 0 16px;text-align:center}
 .hmlead{margin:0 0 12px;color:var(--text-secondary);font-size:var(--text-sm)}
 .hmsec{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-family:var(--body);font-variation-settings:normal;line-height:1.2;font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)}
 .hmsec em{font-style:normal;letter-spacing:0;background:var(--apricot-200);color:var(--apricot-800);border-radius:99px;padding:2px 8px}
@@ -5632,7 +5631,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612310200"></script>
+<script src="campa-live.js?v=202612310300"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -9622,9 +9621,9 @@ function dropFx(){
 /* Delete a game (Joseph Spanti, 30 Dec 2026, BACKLOG 450, TRIAL). A host can delete a game only while nobody has a
    spot: it then disappears for everyone, on Home, Calendar, Previous games and its link, and nobody is told because
    nobody was in it. Once someone has a spot the host cancels instead, which handles the alerts, credit and refunds.
-   It asks first in red, with a plain way out, as every hard-to-undo host action does. */
+   It asks first in red, with a plain way out, as every hard-to-undo host action does. Delete game is only in the
+   three-dot Manage game menu, under Cancel game; the page keeps Cancel this game alone (Joseph, 30 Dec 2026). */
 const gameEmpty=g=>!!g&&!(g.in||[]).length&&!(g.wait||[]).length&&!(g.maybe||[]).length&&!['in','wait','maybe','offered'].includes(g.mine);
-function hmDelBtn(can){return can?'<button type="button" class="hmcx hmdel" data-hmdelete>Delete this game</button><p class="hint hmdelhint">Nobody has a spot, so you can delete it</p>':'';}
 function askDeleteGame(g){return askBox('Delete this game?',`<b>Are you sure?</b> This can\u2019t be undone and completely removes <b>${esc(g.title)}</b>, ${esc(longDate(g))} \u00b7 ${esc(g.time)}, for everyone.<br><br>Nobody has a spot, so nobody is told.`,'Delete game','Keep the game',true);}
 /* Takes a deleted game out of the app: every list drops it, and a link or alert that still points at it opens
    "This game was removed". */
@@ -9684,7 +9683,7 @@ function hostPayments(g){const m=hmDemo(g);
   ${hn.length>1?'':hmDash('data-hm="hosts"','host','Add a co-host','They can confirm payments and edit the game')}
   ${g.poll||g.cancelled?'':hmDash('data-hmpoll="1"','poll','Add a poll','Ask players a quick question')}
   ${hmTail(o)}
-  ${g.cancelled?'':'<button type="button" class="hmcx" data-hmcancel>Cancel this game</button>'}${hmDelBtn(gameEmpty(g))}</div>`;}
+  ${g.cancelled?'':'<button type="button" class="hmcx" data-hmcancel>Cancel this game</button>'}</div>`;}
 /* Who has paid and what needs the host, on a sample game. */
 function hmDemo(g){const p=payOf(g),each=dueOf(g),venue=p.mode==='venue';
   const payers=g.in.filter(n=>!(n==='You'&&ownGame(g)));
@@ -9730,7 +9729,6 @@ function hmDemoBind(g){const box=document.querySelector('#detail [data-hmdemo]')
   const pl=box.querySelector('[data-hmpoll]');if(pl)pl.onclick=()=>openPollSheet(g);
   const ma=document.querySelector('#detail [data-hmall]');if(ma)ma.onclick=()=>hmMessageAll(g.id);hmShareBind(box);
   const cx=document.querySelector('#detail [data-hmcancel]');if(cx)cx.onclick=()=>openCancelSheet(g);
-  const dx=document.querySelector('#detail [data-hmdelete]');if(dx)dx.onclick=()=>deleteGameDemo(g);
   const o=document.querySelector('#shareBody .hmsheet');if(o&&hmSheetOpen(o.dataset.hmk))hmDemoSheet(g,o.dataset.hmk);}
 const LH_TK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 /* The host area as a short summary (Joseph Spanti, 23 Dec 2026, option D). The game page shows the money card,
@@ -13676,7 +13674,7 @@ const DOCS={
     <p>Players can message you from the game. You can message one player from the three-dot menu in Payments.</p>
     <h3>Calling it off</h3>
     <p>Tap Cancel this game at the bottom of Manage game. Everyone is told, and everyone who paid gets Campa credit.</p>
-    <p>If nobody has a spot yet, you can tap Delete this game instead. It disappears for everyone, and nobody is told.</p>
+    <p>If nobody has a spot yet, you can delete the game instead: open the Manage game menu (the three dots at the top right) and tap Delete game. It disappears for everyone, and nobody is told.</p>
     <h3>Stuck?</h3>
     <p>Email hello@playcampa.com.</p>`},
   guidelines:{title:'Community guidelines',noDraft:true,body:`<p>Campa works because people turn up, pay and play fair. These apply to everyone, hosts included.</p>

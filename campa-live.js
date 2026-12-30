@@ -1799,7 +1799,7 @@ window.addEventListener("load", function () {
       ${hostsList.length > 1 ? "" : hmDash('data-lhost="hosts"', "host", "Add a co-host", "They can confirm payments and edit the game")}
       ${pollsOn && !row.cancelled && !(agNow() || {}).poll ? hmDash('data-lhost="poll"', "poll", "Add a poll", "Ask players a quick question") : ""}
       ${hmTail(o)}
-      ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}${hmDelBtn(canDelete())}`;
+      ${row.cancelled ? '<p class="hint" style="margin:16px 0 0"><b>Game cancelled.</b> Everyone who paid got credit. Anyone can ask for a refund instead.</p>' : '<button type="button" class="hmcx" data-lhost="cancel">Cancel this game</button>'}`;
     d.appendChild(sec);
     courtsUnderManage();
     /* The pop-ups. Each is drawn fresh from the latest data, so a refresh can redraw one that's open. */
@@ -1863,7 +1863,6 @@ window.addEventListener("load", function () {
     const ma = sec.querySelector('[data-lhost="msgall"]'); if (ma) ma.onclick = () => hmMessageAll(APP_ID);
     const pl = sec.querySelector('[data-lhost="poll"]'); if (pl) pl.onclick = () => { const a = agNow(); if (a) openPollSheet(a); };
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
-    const dx = sec.querySelector("[data-hmdelete]"); if (dx) dx.onclick = deleteGame;
     const rp = sec.querySelector('[data-lhost="repeat"]');
     /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
        fades under a spinner until it's saved (Joseph, 15 Dec 2026). */
@@ -1978,7 +1977,7 @@ window.addEventListener("load", function () {
       toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
     } catch (e) { toast(word(e), "warn"); }
   }
-  /* Delete this game (Joseph Spanti, 30 Dec 2026, BACKLOG 450): for the game's hosts and the Campa admin, only while
+  /* Delete game, in the three-dot Manage game menu only (Joseph Spanti, 30 Dec 2026, BACKLOG 450): for the game's hosts and the Campa admin, only while
      nobody has a spot (in, holding a spot while paying, or waiting) and no refund is still to send. It shows once the
      database has the delete step (games.deleted_at). The database checks again, so a spot taken a moment ago still
      stops it. A cancelled game people were in keeps their spots on record, so it can't be deleted. */
