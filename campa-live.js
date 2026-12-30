@@ -145,6 +145,9 @@ window.addEventListener("load", function () {
     remove_after_start: "The game has started, so a paid player can't be removed with credit now. Email hello@playcampa.com if you need to.",
     spot_gone: "That payment came through after your spot had gone, so Campa will refund it to your card.",
     admin_only: "Card payments are set up by Campa.",
+    /* Delete a game (BACKLOG 450, 30 Dec 2026): what the server refuses. */
+    has_players: "Someone has a spot in this game now, so it can't be deleted. Cancel it instead.",
+    refund_owing: "A refund for this game is still to send, so it can't be deleted yet.",
     generic: "Something went wrong. Try again.",
   };
   const word = (e) => {
@@ -247,6 +250,9 @@ window.addEventListener("load", function () {
       db.from("host_accounts").select("*").eq("user_id", who.id).maybeSingle().then((r) => r, () => ({ data: undefined })),
       db.rpc("game_hosted_by", { p_game: gid }).then((r) => r, () => ({ data: null })),
     ]);
+    /* A deleted game (Joseph Spanti, 30 Dec 2026, BACKLOG 450): the database no longer gives its row to anyone, so a
+       clean answer with no game means a host deleted it. A failed request is never read that way. */
+    if (who && !ge && (!g || g.deleted_at)) { dropGame(gid); return null; }
     if (ge || be || !g) return null;
     /* Not received (Joseph, 17 Dec 2026): a flagged PayID spot whose time is up goes back to the
        waitlist the next time anyone opens the game. The server only applies the rule. */
@@ -454,8 +460,32 @@ window.addEventListener("load", function () {
      its own (5001 and up), used in its links. It isn't written into the app, so it starts from the game it was copied
      from ("root": photos, place, key points), then takes what the host changed. After that it's a live game like any
      other. If the database doesn't have the columns yet, none of this runs and nothing is asked for. */
-  const ROOTS = {};
-  LIVE.forEach((e) => { const g = games.find((x) => x.id === e.app); if (g) ROOTS[e.gid] = Object.assign({}, g); });
+  const ROOTS = {}, ROOT_APP = {};
+  LIVE.forEach((e) => { const g = games.find((x) => x.id === e.app); if (g) { ROOTS[e.gid] = Object.assign({}, g); ROOT_APP[e.gid] = e.app; } });
+  /* Deleted games (Joseph Spanti, 30 Dec 2026, BACKLOG 450). A host can delete a game nobody has a spot in. It leaves
+     the app for everyone: taken out of the games here, so Home, Calendar, Previous games, chats and alerts drop it, and
+     a link to it opens "This game was removed". Its row stays in the database. The phone remembers which games have
+     gone, so one written into the app (the first Sundays) doesn't flash up before the database has answered; if Campa
+     ever brings one back, the phone forgets it and it shows again the next time the app opens. ROOTS keeps what a
+     deleted game looked like, so games copied from it still find their photos and key points. */
+  const goneMem = () => { try { const v = JSON.parse(localStorage.getItem("campa.gamesGone") || "[]"); return Array.isArray(v) ? v : []; } catch (x) { return []; } };
+  const goneSet = (m) => { try { localStorage.setItem("campa.gamesGone", JSON.stringify(m.slice(-60))); } catch (x) {} };
+  function dropGame(gid, mine) {
+    const i = LIVE.findIndex((e) => e.gid === gid); if (i < 0) return false;
+    const app = LIVE[i].app;
+    LIVE.splice(i, 1);
+    { const k = window.__campaLiveApps.indexOf(app); if (k >= 0) window.__campaLiveApps.splice(k, 1); }
+    { const m = goneMem(); if (!m.includes(gid)) { m.push(gid); goneSet(m); } }
+    delete peopleIn[gid]; delete inAll[gid]; delete inGame[gid];
+    if (GID === gid) { if (LIVE.length) switchTo(LIVE[0].app); else { row = null; list = []; loaded = false; } }
+    try { if (typeof dropGameLocal === "function") dropGameLocal(app, !!mine); } catch (x) {}
+    return true;
+  }
+  { const was = goneMem().filter((gid) => LIVE.some((e) => e.gid === gid));
+    was.forEach((gid) => dropGame(gid));
+    if (was.length) db.from("games").select("id").in("id", was).then((r) => {
+      if (r && !r.error && r.data && r.data.length) goneSet(goneMem().filter((gid) => !r.data.some((x) => x.id === gid)));
+    }, () => {}); }
   let copiesOn = false;
   try { copiesOn = localStorage.getItem("campa.copies") === "1"; } catch (x) {}
   const setCopies = (on) => { copiesOn = on; try { if (on) localStorage.setItem("campa.copies", "1"); else localStorage.removeItem("campa.copies"); } catch (x) {} };
@@ -471,7 +501,8 @@ window.addEventListener("load", function () {
   }
   function addCopy(r) {
     const no = r.app_no, det = r.details && typeof r.details === "object" ? r.details : {};
-    const root = LIVE.find((e) => e.gid === det.root) || LIVE.find((e) => e.gid === r.copied_from), from = root && ROOTS[root.gid];
+    /* The game it was copied from may have been deleted since, so this looks at what Campa remembers of it, not at the games showing. */
+    const rootGid = ROOTS[det.root] ? det.root : ROOTS[r.copied_from] ? r.copied_from : null, from = rootGid && ROOTS[rootGid];
     if (!from || !Number.isInteger(no) || no < 5001 || LIVE.some((e) => e.gid === r.id) || games.some((g) => g.id === no)) return false;
     const say = (t, n) => safe(t).slice(0, n), g = Object.assign({}, from, { id: no, in: [], wait: [], maybe: [], noreply: [], mine: null });
     if (det.place && det.place.name) {
@@ -488,9 +519,9 @@ window.addEventListener("load", function () {
         .map((x) => +x.w > 0 ? { src: x.src, w: +x.w, px: +x.px || 0, py: +x.py || 0 } : { src: x.src });
       g.photos = ps.length ? ps : null; g.photo = null; g.img = null;
     }
-    KNOW_OF[no] = KNOW_OF[root.app];
+    KNOW_OF[no] = KNOW_OF[ROOT_APP[rootGid]];
     PAY[no] = { mode: "venue", amt: r.price_cents / 100, pending: [] };
-    games.push(g); LIVE.push({ gid: r.id, app: no }); window.__campaLiveApps.push(no); ROOTS[r.id] = Object.assign({}, g);
+    games.push(g); LIVE.push({ gid: r.id, app: no }); window.__campaLiveApps.push(no); ROOTS[r.id] = Object.assign({}, g); ROOT_APP[r.id] = no;
     return true;
   }
   /* A link to a copied game, or coming back from paying for one, opens it once it's here. */
@@ -1944,6 +1975,24 @@ window.addEventListener("load", function () {
       toast(`Game cancelled. ${n || 0} paid player${n === 1 ? "" : "s"} got credit.`, "warn");
     } catch (e) { toast(word(e), "warn"); }
   }
+  /* Delete game, in the three-dot Manage game menu only (Joseph Spanti, 30 Dec 2026, BACKLOG 450): for the game's hosts and the Campa admin, only while
+     nobody has a spot (in, holding a spot while paying, or waiting) and no refund is still to send. It shows once the
+     database has the delete step (games.deleted_at). The database checks again, so a spot taken a moment ago still
+     stops it. A cancelled game people were in keeps their spots on record, so it can't be deleted. */
+  const canDelete = () => !!row && "deleted_at" in row && isHostLive
+    && !list.some((b) => b.status === "in" || b.status === "waitlist" || holding(b) || (b.refund_requested && !b.refunded_at));
+  async function deleteGame() {
+    const ag = agNow(), gid = GID; if (!ag || !canDelete()) return;
+    if (!(await askDeleteGame(ag))) return;
+    try {
+      await wait("Deleting the game", async () => {
+        await waitForSync();
+        const { error } = await db.rpc("host_delete_game", { p_game: gid });
+        if (error) throw error;
+      });
+      dropGame(gid, true); toast("Game deleted.");
+    } catch (e) { toast(word(e), "warn"); settle().catch(() => {}); }
+  }
   /* The TEST games' Payments edits the same PayID (Joseph Spanti, 24 Dec 2026). */
   L.setPayid = (after) => setPayid(after);
   function setPayid(after) {
@@ -2203,13 +2252,14 @@ window.addEventListener("load", function () {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
     /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
-    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, repeat: !!row.repeat_weekly });
+    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, del: canDelete(), repeat: !!row.repeat_weekly });
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
     if (k === "edit") push({ type: "editgame" });
     else if (k === "hosts") openHostsSheet();
     else if (k === "cancel") cancelGame();
+    else if (k === "delete") deleteGame();
     else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "poll" && pollsOn) openPollSheet(g);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
