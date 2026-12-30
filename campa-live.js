@@ -916,7 +916,7 @@ window.addEventListener("load", function () {
         buttonType: { applePay: "plain", googlePay: "plain" },
         paymentMethods: { applePay: wal === "apple" ? "always" : "never", googlePay: wal === "google" ? "always" : "never", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
       });
-      let answered = false;
+      let answered = false, drawn = false, redrawn = false;   // redrawn: also set once the button is tapped, so it's never redrawn mid-payment
       const answer = (pmx) => {
         if (answered || pmx === undefined) return;
         answered = true;
@@ -925,14 +925,27 @@ window.addEventListener("load", function () {
         const l = document.getElementById("lpQuickLoad"); if (l) l.remove();
         mine.classList.remove("cwait"); mine.classList.add("cin");
         if (typeof payMore === "function") setTimeout(payMore, 300);   // the wallet button changes the height
-        /* Stripe can say a wallet is ready and then never draw its button. */
-        setTimeout(() => { if (mine.isConnected && mine.getBoundingClientRect().height < 30 && !(L.card && L.card.paying)) quickOff(); }, 5000);
+        /* Stripe can say a wallet is ready and then never draw its button, so it goes if it hasn't drawn by 5 seconds.
+           Once it has drawn it stays: on iPhone Stripe's box can shrink for a moment when the sheet changes, which used to
+           take Apple Pay away as soon as Card or Bank transfer was tapped (Joseph Spanti, 30 Dec 2026). If it shrinks after
+           drawing, it's drawn again, once. */
+        try {
+          new ResizeObserver(() => {
+            if (!mine.isConnected) return;
+            if (mine.getBoundingClientRect().height >= 30) { drawn = true; return; }
+            if (!drawn || redrawn || (L.card && (L.card.paying || L.card.live))) return;
+            redrawn = true; drawn = false;
+            try { express.unmount(); express.mount("#lpQuickIn"); } catch (e) {}
+          }).observe(mine);
+        } catch (e) {}
+        setTimeout(() => { if (mine.isConnected && !drawn && mine.getBoundingClientRect().height < 30 && !(L.card && L.card.paying)) quickOff(); }, 5000);
       };
       express.on("availablepaymentmethodschange", (ev) => answer(ev ? ev.paymentMethods : undefined));
       express.on("ready", (ev) => answer(ev ? ev.availablePaymentMethods : undefined));
       express.on("loaderror", () => { answered = true; quickOff(); });
       /* The phone's sheet shows the game and the service fee, adding up to what's charged. */
       express.on("click", (ev) => {
+        redrawn = true;
         if (L.card && (L.card.paying || L.card.live)) return;
         const partial = rest() > 0 && useCredit && rest() < price;
         ev.resolve({ lineItems: [{ name: partial ? `${g.title}, ${longDate(g)} (after your credit)` : `${g.title}, ${longDate(g)}`, amount: Q.base }, { name: "Service fee", amount: Q.amt - Q.base }] });
