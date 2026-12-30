@@ -118,6 +118,8 @@ window.addEventListener("load", function () {
     poll_options_count: "A poll needs 2 to 6 options.",
     not_unpaid: "That player has already paid, or isn't paying by PayID.",
     bad_policy: "Pick credit, refund or the player's choice.",
+    players_have_spots: "A player already has a spot under the current rule, so this game can't change to no money back.",
+    free_spot: "A host's free spot has nothing to pay or refund.",
     too_few_spots: "There are more players in than that. Spots can't go below the number already in.",
     bad_spots: "Spots can be 2 to 200.",
     bad_time: "Pick a time that hasn't passed yet.",
@@ -371,6 +373,8 @@ window.addEventListener("load", function () {
        the names written into the app stay. A name the app knows ("Cameron", "James D.") keeps its photo. */
     ag._admin = !!adminMe;
     /* A real host of this game (main host or co-host, not the Campa admin's own access) plays free (BACKLOG 448). */
+    /* Late drop-outs are the host's choice for each game (Joseph Spanti, 30 Dec 2026, BACKLOG 449). */
+    ag.lateNone = g.late_dropout === "none";
     ag.playsFree = g.price_cents > 0 && !!who && (g.host_id === who.id || hostsList.some((h) => h.user_id === who.id));
     if (d.hb && d.hb.length) {
       const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
@@ -816,13 +820,16 @@ window.addEventListener("load", function () {
         const head = `Can't make it? Drop out at least ${cut} hours before and `;
         /* Already inside the cut-off, "drop out at least 24 hours before" can't be done: say what happens instead (Joseph Spanti, 23 Dec 2026). */
         const late = Date.now() >= new Date(row.starts_at).getTime() - cut * 36e5;
+        /* A game set to no money back for late drop-outs says so before you pay (BACKLOG 449). */
+        const lateNone = row.late_dropout === "none", after = lateNone ? " After that, your money doesn't come back." : "";
         dl.textContent = late
-          ? `It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.` + (onFee ? " The service fee isn't refunded." : "")
-          : (useCredit && covered) || (pol !== "refund" && pol !== "choice")
+          ? (lateNone ? `It starts in less than ${cut} hours, so if you drop out your money doesn't come back.`
+            : `It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.` + (onFee ? " The service fee isn't refunded." : ""))
+          : ((useCredit && covered) || (pol !== "refund" && pol !== "choice")
           ? head + "what you paid comes back as Campa credit."
           : pol === "refund"
             ? head + `${hostFirst} refunds the game price.` + (onFee ? " The service fee isn't refunded." : "")
-            : head + "choose Campa credit or a refund of the game price.";
+            : head + "choose Campa credit or a refund of the game price.") + after;
       }
       const cr = document.getElementById("lpCredit");
       if (cr) {
@@ -1753,7 +1760,7 @@ window.addEventListener("load", function () {
     sec.innerHTML = `${hmW2Top(o)}
       ${hmW2Row(`data-hm="players"${toCheck ? ' data-hmfil="check"' : ""}`, "users", "Players", hmPlayersSub(o), "", toCheck)}
       ${hmW2Row('data-hm="pay"', "bank", "Payments", esc(paySub))}
-      ${hmW2Row(`data-hm="${refunds.length ? "todo" : "drop"}"`, "undo", "Drop-outs", `${polName || "Not chosen yet, they get credit"}${refunds.length ? ` · ${refunds.length} refund${refunds.length === 1 ? "" : "s"} to send` : `, up to ${row.credit_cutoff_hours || 24} hours before`}`, "", refunds.length)}
+      ${hmW2Row(`data-hm="${refunds.length ? "todo" : "drop"}"`, "undo", "Drop-outs", `${polName || "Not chosen yet, they get credit"}${refunds.length ? ` · ${refunds.length} refund${refunds.length === 1 ? "" : "s"} to send` : `, up to ${row.credit_cutoff_hours || 24} hours before${row.late_dropout === "none" ? ". After that, no money back" : ""}`}`, "", refunds.length)}
       ${credList.length ? hmW2Row('data-hm="credit"', "gift", "Campa credit", credSub) : ""}
       ${row.cancelled ? "" : hmW2Row(`data-lhost="repeat" role="switch" aria-checked="${!!row.repeat_weekly}"`, "repeat", "Repeat every week", row.repeat_weekly ? "On. Next week’s game opens once this one is over." : "Off", '<span class="lsw" aria-hidden="true"><i></i></span>')}
       ${hmW2Row('data-lhost="hosts"', "host", "Hosts", esc(hostsLine))}
@@ -1789,7 +1796,7 @@ window.addEventListener("load", function () {
         <button type="button" class="lhset" data-lhost="payid2"><span class="lhic sm">${I.payid}</span><div class="main"><b>Your PayID</b><span class="mono">${hostAcct && hostAcct.payid ? esc(hostAcct.payid) : "Not set"}</span></div>${edBtn(hostAcct && hostAcct.payid ? "Edit" : "Add")}</button>
         ${youGetRow(row.price_cents / 100)}
         </div>${youGetPanel(row.price_cents / 100)}<p class="hint">${row.accepts_payid ? "Bank transfer players stay held until you tap Confirm. " : ""}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`],
-      drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.")],
+      drop: () => ["When someone drops out", hmPolicy(row.dropout_policy, "data-lpol", row.credit_cutoff_hours || 24, "Not chosen yet. Until you choose, they get credit.", row.late_dropout === "none" ? "none" : "waitlist", "data-llate")],
     };
     /* Give someone credit: pick a player, then Give [name] credit (Joseph Spanti, 24 Dec 2026). */
     const openGive = () => hmGivePick(going.filter((b) => !who || b.user_id !== who.id).map((b) => ({ id: b.user_id, name: b._n, face: `<span class="lhav">${ini(b._n)}</span>`,
@@ -1801,6 +1808,11 @@ window.addEventListener("load", function () {
     function bind(root) {
       /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
       root.querySelectorAll("[data-lmark]").forEach((x) => x.onclick = () => { const b = list.find((r) => String(r.id) === x.dataset.lmark); markPaidUndo(x.dataset.lmark, x.dataset.to === "true", b ? nm1(b) : "", x); });
+      /* Late drop-outs: money back if the spot is filled from the waitlist, or no money back (BACKLOG 449). */
+      root.querySelectorAll("[data-llate]").forEach((x) => x.onclick = () => {
+        const k = x.dataset.llate; if (x.getAttribute("aria-pressed") === "true") return;
+        act(() => db.rpc("host_set_late_dropout", { p_game: GID, p_rule: k }), k === "none" ? "Saved. Late drop-outs get no money back." : "Saved. Late drop-outs get money back if the spot is filled from the waitlist.");
+      });
       root.querySelectorAll("[data-lpol]").forEach((x) => x.onclick = () => {
         const k = x.dataset.lpol, names = { credit: "Players get credit for a future night.", refund: "Players get their money back. You'll be told who to refund.", choice: "Players choose credit or a refund." };
         root.querySelectorAll("[data-lpol]").forEach((y) => y.setAttribute("aria-pressed", String(y === x)));
