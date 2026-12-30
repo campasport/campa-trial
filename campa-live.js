@@ -1831,15 +1831,15 @@ window.addEventListener("load", function () {
     const pl = sec.querySelector('[data-lhost="poll"]'); if (pl) pl.onclick = () => { const a = agNow(); if (a) openPollSheet(a); };
     const cx = sec.querySelector('[data-lhost="cancel"]'); if (cx) cx.onclick = cancelGame;
     const rp = sec.querySelector('[data-lhost="repeat"]');
-    /* Saving the repeat switch takes a moment, so the switch flips straight away and the screen
-       fades under a spinner until it's saved (Joseph, 15 Dec 2026). */
+    /* The page switch works like the one in the ⋮ Manage game menu (Joseph Spanti, 31 Dec 2026, option A, replaces the
+       spinner of 15 Dec): it flips straight away, saves without covering the screen, and the message offers Undo for 5 seconds. */
     if (rp) rp.onclick = async () => {
-      if (document.querySelector(".lbusy")) return;
+      if (rp._busy) return;
       const on = !row.repeat_weekly;
       rp.setAttribute("aria-checked", String(on));
-      const done = busy(on ? "Turning on repeat" : "Turning off repeat");
-      try { await act(() => db.rpc("host_set_repeat", { p_game: GID, p_on: on }), on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off."); }
-      finally { done(); if (rp.isConnected) rp.setAttribute("aria-checked", String(!!row.repeat_weekly)); }
+      rp._busy = true;
+      try { await L.setRepeat(on, true); }
+      finally { rp._busy = false; if (rp.isConnected) rp.setAttribute("aria-checked", String(!!row.repeat_weekly)); }
     };
     /* A pop-up that's open is redrawn with the new numbers, keeping the host's filter, search and place. */
     const open = document.querySelector("#shareBody .hmsheet");

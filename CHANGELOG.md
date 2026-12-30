@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b345 · 31 Dec 2026
+
+- Manage game on a live game's page: the Repeat every week switch works like the one in the ⋮ menu. It flips straight away, the screen doesn't dim, and the message offers Undo for 5 seconds (BACKLOG 459).
+- The two live Sundays start at 44 spots, as in the database, so 92 no longer shows for a moment while Campa loads (BACKLOG 460).
+
 ## trial-b344 · 31 Dec 2026
 
 - The ⋮ Manage game menu is taller, so more of it shows, and has Repeat every week as a switch under Duplicate game, with Undo (BACKLOG 456).
