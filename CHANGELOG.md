@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Sunday 10 Jan's card and page show the group's night photo on the blue courts, and the hidden Sunday 17 Jan takes Sunday 10's old photo (BACKLOG 462).
+
 ## trial-b346 · 31 Dec 2026
 
 - Edit courts on a phone: a dragged player follows the finger smoothly instead of trailing and jumping, court names and other text can't be selected while dragging, and a swipe that starts on a player scrolls the page (a player lifts after a short hold) Holding a player near the top or bottom edge scrolls the courts, so a player can go to any court (BACKLOG 461).
