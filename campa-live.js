@@ -392,7 +392,8 @@ window.addEventListener("load", function () {
     }
     /* Wording for players names the main host they see ("Cameron lets you choose"), never the hidden Campa admin,
        who is the game's host in the database (Joseph Spanti, 29 Dec 2026, BACKLOG 435). */
-    if (!adminMe && ag.poster) hostFirst = String(ag.poster).split(" ")[0] || hostFirst;
+    /* The Campa admin sees the same wording as players, so a check from his account matches what they see (Joseph Spanti, 30 Dec 2026). */
+    if (ag.poster) hostFirst = String(ag.poster).split(" ")[0] || hostFirst;
     ag._hostDm = hc && hc.user_id !== who.id ? { id: hc.user_id, gid: g.id, name: `${safe(hc.first_name) || "Host"} ${hc.last_name ? safe(hc.last_name).slice(0, 1).toUpperCase() + "." : ""}`.trim() } : null;
     if (d.gr && d.gr.name) groupName = safe(d.gr.name);
     if (payid === null && g.accepts_payid) { const want = GID; db.rpc("game_payid", { p_game: want }).then((q) => { if (q && !q.error && q.data && GID === want) payid = q.data; }).catch(() => {}); }
@@ -1161,7 +1162,7 @@ window.addEventListener("load", function () {
       layout: { type: "tabs" },
       wallets: { applePay: "never", googlePay: "never", link: "never" },
       paymentMethodOrder: ["card"],
-      business: { name: hostFirst },
+      business: { name: "Campa" },   // card money is paid to Campa, never the host (DECISIONS, 22 Dec 2026)
       /* Stripe guesses the country and sometimes says United Kingdom, which then asks for a postcode. */
       /* No Country box (Joseph Spanti, 21 Dec 2026): Stripe guessed it from the internet connection, and a wrong guess
          asked for a postcode. Stripe reads where a card is from by its number. pay() sends Australia instead. */
