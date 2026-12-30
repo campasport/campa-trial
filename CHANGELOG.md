@@ -4,9 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Pay & play: Apple Pay and Google Pay stay at the top after you tap Card or Bank transfer, instead of disappearing (BACKLOG 457).
 - The ⋮ Manage game menu is taller, so more of it shows, and has Repeat every week as a switch under Duplicate game, with Undo (BACKLOG 456).
 - Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Needs the database change `2026-12-30-delete-a-game.sql`; until it runs, live games show no Delete (BACKLOG 450).
+
+## trial-b342 · 31 Dec 2026
+
+- Pay & play: Apple Pay and Google Pay stay at the top after you tap Card or Bank transfer, instead of disappearing (BACKLOG 457).
 
 ## trial-b341 · 30 Dec 2026
 
