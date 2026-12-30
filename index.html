@@ -3550,6 +3550,14 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
    never the one being dropped on. Letting the pointer through resolves the target. */
 .plr.dragging{cursor:grabbing;z-index:5;position:relative;pointer-events:none;
   background:var(--bg-primary);box-shadow:0 8px 20px rgba(2,30,24,.18)}
+/* Edit courts on a phone (Joseph Spanti, 31 Dec 2026, BACKLOG 461). The dragged player follows the finger with no easing,
+   so it no longer trails behind and jumps. Nothing in the editor (court names included) can be selected as text, and
+   iPhone's press-and-hold menu stays away. A swipe that starts on a player scrolls the page: a player only lifts
+   after a short hold without moving. */
+.plr.dragging{transition:none;will-change:transform}
+#editTeams,#editTeams *,.teams.editing,.teams.editing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.teams.editing .plr{touch-action:pan-y}
+body.plrdrag,body.plrdrag *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 /* Totals sit on their own footer row, aligned to the columns above them. */
 .courtfoot{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;margin-top:8px;
   padding-top:8px;box-shadow:inset 0 1px 0 var(--grey-100)}
@@ -10406,7 +10414,8 @@ let teamLitMs=600;
 function litFade(sel,done,ms){clearTimeout(litFade._t);litFade._t=setTimeout(()=>{document.querySelectorAll(sel).forEach(x=>{x.classList.add('litfade');x.classList.remove('lit');setTimeout(()=>x.classList.remove('litfade'),350);});if(done)done();},ms==null?600:ms);}
 function wireTeamSwap(host){
   if(teamLit.size)litFade('.plr.lit',()=>{teamLit=new Set();},teamLitMs);teamLitMs=600;
-  const HOLD=160, SLOP=10;
+  /* A player lifts after a short hold without moving; moving first scrolls the page instead (Joseph Spanti, 31 Dec 2026, BACKLOG 461, was 160ms). */
+  const HOLD=250, SLOP=10;
   const lit=(...r)=>{teamLit=new Set(r.map(x=>x.n+'|'+x.ri));};
   host.querySelectorAll('[data-zone]').forEach(z=>{
     z.onclick=e=>{
@@ -10445,8 +10454,13 @@ function wireTeamSwap(host){
         Object.assign(ghost.style,{left:home.left+'px',top:home.top+'px',width:home.width+'px',height:home.height+'px'});
         document.body.appendChild(ghost);
         el.classList.add('dragging');
+        /* No text gets selected while a player is moving, and anything already selected is let go. */
+        document.body.classList.add('plrdrag');try{const sel=window.getSelection();if(sel)sel.removeAllRanges();}catch(_){}
       };
       t=setTimeout(start,HOLD);
+      /* Once a player is lifted, the finger moves the player, never the page (iPhone needs this as well as touch-action). */
+      const tm=ev=>{if(live&&ev.cancelable)ev.preventDefault();};
+      el.addEventListener('touchmove',tm,{passive:false});
       const at=(x,y)=>rs.findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
       const hitZone=(x,y)=>zones.find(o=>x>=o.r.left&&x<=o.r.right&&y>=o.r.top&&y<=o.r.bottom)||null;
       const nudge=(o,a,b)=>{o.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';o.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px)`;o.style.zIndex='4';};
@@ -10508,6 +10522,7 @@ function wireTeamSwap(host){
         if(live&&!done){el.classList.add('litfade');setTimeout(()=>{el.classList.remove('grab');setTimeout(()=>el.classList.remove('litfade'),350);},200);}
         else if(!live)setTimeout(()=>el.classList.remove('grab'),0);
         if(ghost){ghost.remove();ghost=null;}
+        document.body.classList.remove('plrdrag');el.removeEventListener('touchmove',tm);
         window.removeEventListener('pointermove',move);
         window.removeEventListener('pointerup',up);
         window.removeEventListener('pointercancel',up);
