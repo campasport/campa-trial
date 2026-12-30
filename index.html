@@ -5631,7 +5631,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612300300"></script>
+<script src="campa-live.js?v=202612310100"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -6850,7 +6850,9 @@ function kpWire(k0,changed){const L=document.getElementById('kpList'),S=document
   L.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('textarea')){e.preventDefault();add(e.target.closest('.kprow'));}};
   S.value=k0.sum||'';(k0.pts||[]).forEach(p=>A.before(row(p)));fit();left();
   return {read,fit,check(){return false;}};}
-function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);const gr=(grp&&grp.rules)||[];const notes=g.notes||NOTES[g.id]||[];
+function goodToKnow(g){const grp=groups.find(x=>x.name===g.group);
+  /* A game set to no money back for late drop-outs says so in its rules (Joseph Spanti, 30 Dec 2026, BACKLOG 449). */
+  const gr=((grp&&grp.rules)||[]).map(r=>g.lateNone&&/^With less than 24 hours to go/.test(r)?'With less than 24 hours to go, your money doesn\'t come back if you drop out':r);const notes=g.notes||NOTES[g.id]||[];
   /* How the night runs adds its own ticks after the host's points (22 Dec 2026). */
   const k=knowOf(g),pts=k.pts.concat(nightTicks(g),gr.filter(r=>!k.pts.includes(r)&&!(k.skip&&k.skip.test(r))));
   const ds=k.sum?`<div class="dawrap ksum"><p class="dbody dabout clamp" id="dAbout">${esc(k.sum)}</p><button type="button" class="dmore hidden" id="dAboutMore" aria-expanded="false" aria-controls="dAbout"><span class="dmtx">See more</span></button></div>`:'';
@@ -8340,6 +8342,8 @@ function sentHTML(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>`<span class
 /* Paid on one line (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): the tick and a bold "Paid" start the
    detail line instead of wrapping under the price, e.g. "✓ Paid to Joseph by bank transfer". */
 function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
+  /* A host playing in their own game pays nothing (Joseph Spanti, 30 Dec 2026, BACKLOG 448, TRIAL). */
+  if(g.mine==='in'&&p.mode!=='free'&&(p.how==='free'||p.how==='host'))return '<b class="paidmark">'+TICK+'Free</b> · Hosts play free';
   if(!(g.mine==='in'&&p.mode!=='free'&&iPaid(g)&&!iPending(g)))return d;
   const m='<b class="paidmark">'+TICK+'Paid</b>';
   if(p.mode==='venue')return d.replace(/^Paid /,m+' ');
@@ -8832,7 +8836,7 @@ function removeMe(g){
 }
 /* The host's own place in their game is never a payment, so dropping it is never a refund.
    Games they post start with them marked paid, and dropping out used to credit them money. */
-const ownGame=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You';
+const ownGame=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||isHost(g);
 function leaveGame(g,prev){
   const p=payOf(g);
   if(prev==='in'&&(p.paid||[]).includes('You')&&p.mode!=='venue'&&!ownGame(g)){
@@ -8873,7 +8877,7 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));
 window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
-  const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
+  const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g)||!!g.playsFree; /* live hosts play free (BACKLOG 448) */
   const amt=paid?money(dueOf(g)):'Free';
   const btn=(v,label,cls='btn-primary')=>`<button class="btn ${cls} btn-md" data-v="${v}">${label}</button>`;
   const link=(v,label)=>`<button class="link" data-v="${v}">${label}</button>`;
@@ -8896,7 +8900,7 @@ function drawRsvp(g){
          "Going" can beside "6 going". The bar has the width for the venue, so
          it answers when and where without the player scrolling. */
       confirmed=true;
-      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${isHost(g)?' class="hp"':''}>${isHost(g)?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
+      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${host?' class="hp"':''}>${host?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
       act=link('out',host?"Can't play":"Can't make it");
     } else if(pend){
       /* Waiting on the host. Same construction as the confirmed state, apricot
@@ -8936,7 +8940,7 @@ function drawRsvp(g){
     /* The price always sits on the left; the button stays short. */
     const payBtn=!host&&paid&&!iPaid(g);
     info=host?`<b>Hosting</b><span>${g.in.length} of ${g.cap} in</span>`:price;
-    act=host&&left<=0?'':btn('in',host?"I'm playing too":payBtn?'Pay &amp; play':"I'm in");
+    act=host&&left<=0?'':btn('in',host?"I'm playing":payBtn?'Pay &amp; play':"I'm in");
     sub=g.mine==='maybe'?`You said maybe earlier. That doesn't hold a spot. ${link('maybe','Remove')}`:'';
   }
   {const ri=document.getElementById('rInfo'), ra=document.getElementById('rAct');
@@ -9533,9 +9537,9 @@ function reply(v){
   removeMe(g);
   /* The money goes to the group's host. When that is you, "I'm playing too" opened a
      payment sheet asking you to pay yourself, by PayID to your own account. */
-  if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(groups.find(x=>x.name===g.group)||{}).organiser==='You'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
+  if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(isHost(g)||(groups.find(x=>x.name===g.group)||{}).organiser==='You')&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
     p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how='host';
-    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing too. As the host, there's nothing for you to pay.");render();return;}
+    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing. As a host, there's nothing for you to pay.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)){if(prev)reAdd(g,prev);openPay(g,'join');return;}
   if(v==='in'){
@@ -9667,24 +9671,27 @@ function hmDemo(g){const p=payOf(g),each=dueOf(g),venue=p.mode==='venue';
 function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   if(k==='todo'){t=m.check.length?'Confirm payments':'To do';h=m.check.length?`<p class="hmlead">Confirm each one once it's in your account.</p><div class="hmneed">${m.check.map(n=>hmNeedRow('$',`${esc(n)} paid ${money(m.each)}`,(m.p.nr||[]).includes(n)?'PayID · not received, reminder sent':'PayID · check it arrived',`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`)).join('')}</div>`:'<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>';}
   else if(k==='players'){t='Players';const all=[...m.check,...m.paid],hold=hmHold('d'+g.id,all,Object.fromEntries(all.map(n=>[n,m.paid.includes(n)?'paid':'check']))),rows=hold.sort(all,n=>n);
-    h=`${hmTotals([[m.payers.length,'Going','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting',(g.wait||[]).length?'wl':'']])}
+    /* The host playing free shows as Host, free, as on a live game (BACKLOG 448). */
+    const meIn=g.in.includes('You')&&ownGame(g);
+    h=`${hmTotals([[m.payers.length+(meIn?1:0),'Going','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting',(g.wait||[]).length?'wl':'']])}
     ${m.payers.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${m.payers.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
-    ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
+    ${rows.length||meIn?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:hold.st(n)||(ok?'paid':'check'),name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${!ok&&late?'<em class="ptag bad">Not received</em>':''}`,
-        btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+        btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${meIn?hmPlayer({st:'free',name:'You',open:'',face:`<div class="avatar sm">${ini('You')}${face('You')}</div>`,sub:'Host, free',keb:false}):''}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
   else if(k==='give'){hmGivePick([...m.check,...m.paid].filter(n=>n!=='You').map(n=>({name:n,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${m.paid.includes(n)?'Paid':'To check'}`})),
       r=>creditSheet({name:r.name,price:m.each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${String(r.name).replace(/\.$/,'')}. They'll get an alert.`),50);}}));return;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
   /* Payments in the TEST games matches a live game's, with Your PayID and Edit. The PayID is the host's own, for all
      their games, so editing it here is real, not test (Joseph Spanti, 24 Dec 2026). */
   else if(k==='pay'){t='Payments';const pid=tourPayidNow();h=`<div class="hmbox"><div class="lhset"><span class="lhic sm">${LH_I.hosts}</span><div class="main"><b>Players pay ${esc(testHosts(g).payee)}</b><span>Hosts and Paid to</span></div></div><div class="lhset"><span class="lhic sm">${HM_I.credit.replace(' srowic','')}</span><div class="main"><b>Card payments</b><span>Through Campa · paid out Mondays</span></div></div><button type="button" class="lhset" data-hmpayid="1"><span class="lhic sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><div class="main"><b>Your PayID</b><span class="mono">${pid?esc(pid):'Not set'}</span></div>${edBtn(pid?'Edit':'Add')}</button>${youGetRow(m.each)}</div>${youGetPanel(m.each)}<p class="hint">${m.venue?'Players only count as In once you confirm their transfer. ':''}Card payments are paid out on Mondays. Your PayID is the same for all your games.</p>`;}
-  else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'');}
+  else if(k==='drop'){t='When someone drops out';h=hmPolicy(g._pol||'choice','data-hmpol',24,'',g._late||'waitlist','data-hmlate');}
   else return;
   hmSheet(k,t,h,b=>{b.querySelectorAll('[data-markpaid]').forEach(x=>x.onclick=()=>hmDemoPaid(g,x.dataset.markpaid));
     b.querySelectorAll('[data-unmark]').forEach(x=>x.onclick=()=>hmDemoUnmark(g,x.dataset.unmark));
     b.querySelectorAll('[data-hmgo]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'players',x.dataset.hmgo));
     b.querySelectorAll('[data-hmgive]').forEach(x=>x.onclick=()=>hmDemoSheet(g,'give'));
     b.querySelectorAll('[data-hmpayid]').forEach(x=>x.onclick=()=>{closeShare();setTimeout(()=>hmEditPayid(g),280);});
+    b.querySelectorAll('[data-hmlate]').forEach(x=>x.onclick=()=>{g._late=x.dataset.hmlate;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});
     b.querySelectorAll('[data-hmpol]').forEach(x=>x.onclick=()=>{g._pol=x.dataset.hmpol;hmDemoSheet(g,'drop');renderDetail();toast('Saved for this test game only.');});});
   if(f){const c=document.querySelector(`#shareBody [data-hmf="${f}"]`);if(c)c.click();}}
 /* Confirm and Paid both offer Undo in the message for 5 seconds (option C, Joseph Spanti, 24 Dec 2026). */
@@ -9745,14 +9752,18 @@ function hmW2Top(o){const pct=o.inN?Math.round(o.paid/o.inN*100):0;
     <span class="hmct"><span class="lab">Collected</span><b class="amt">${money(o.got)}${o.owed>o.got?`<small>of ${money(o.owed)}</small>`:''}</b></span></div>
   <div class="hmstats">${st('Spots left',String(o.left),o.left>0?`of ${o.cap}`:'Full')}${st('To check',money(o.checkAmt||0),o.toCheck?`${o.toCheck} payment${o.toCheck===1?'':'s'}`:'All checked',o.toCheck>0)}${st('Waitlist',String(o.waitN),'waiting')}</div>
   <p class="hmmh">Manage</p>`;}
-function hmPlayersSub(o){return o.toCheck?`${o.toCheck} transfer${o.toCheck===1?'':'s'} to check`:!o.inN?'Nobody has joined yet':o.paid>=o.inN?'Everyone has paid':`${o.inN-o.paid} still paying`;}
+function hmPlayersSub(o){return o.toCheck?`${o.toCheck} transfer${o.toCheck===1?'':'s'} to check`:!o.inN?(o.freeN?'Only hosts so far, playing free':'Nobody has joined yet'):o.paid>=o.inN?'Everyone has paid':`${o.inN-o.paid} still paying`;}
 function hmTail(o){return `${o.cancelled?'':`<button type="button" class="btn btn-primary btn-block hmsharebig" data-hmshare>${HM_SV(HM_W.share)}Share game</button>`}`;}
 function hmShareBind(root){root.querySelectorAll('[data-hmshare]').forEach(x=>x.onclick=()=>{if(current)openShare({type:'game',id:current.id});});}
 function hmFrac(done,total){return `<b class="hmfrac" aria-label="${done} of ${total} paid">${done}/${total}</b>`;}
 /* When someone drops out: one full-width switch, the same as the Rounds switch on a game. */
-function hmPolicy(sel,attr,hrs,none){const W={credit:'Campa credit for a future game',refund:'Their money back',choice:'They pick credit or a refund'};
+function hmPolicy(sel,attr,hrs,none,late,lateAttr){const W={credit:'Campa credit for a future game',refund:'Their money back',choice:'They pick credit or a refund'};
   return `<p class="hmlead">Players who drop out up to ${hrs} hours before the game get:</p><div class="hmseg" role="group" aria-label="What they get">${[['credit','Credit'],['refund','Refund'],['choice','Their choice']].map(([k,l])=>`<button type="button" ${attr}="${k}" aria-pressed="${sel===k}">${l}</button>`).join('')}</div>
-  <p class="hint">${sel?W[sel]+'.':none}</p><p class="hint">With less than ${hrs} hours to go, they get the game price back only if the game was full and someone from the waitlist takes the spot.</p>`;}
+  <p class="hint">${sel?W[sel]+'.':none}</p>${lateAttr?
+  /* Late drop-outs are the host's choice for each game (Joseph Spanti, 30 Dec 2026, BACKLOG 449). */
+  `<p class="hmlead" style="margin-top:20px">With less than ${hrs} hours to go:</p><div class="hmseg" role="group" aria-label="Late drop-outs">${[['waitlist','Money back if filled'],['none','No money back']].map(([k,l])=>`<button type="button" ${lateAttr}="${k}" aria-pressed="${late===k}">${l}</button>`).join('')}</div>
+  <p class="hint">${late==='none'?'Nothing comes back, even if someone takes the spot.':'They get the game price back only if the game was full and someone from the waitlist takes the spot.'} Players see this before they pay.</p>`
+  :`<p class="hint">With less than ${hrs} hours to go, they get the game price back only if the game was full and someone from the waitlist takes the spot.</p>`}`;}
 /* Give someone credit opens a list of everyone in the game, A to Z, with search once there are 10 or more. Tapping a name
    opens Give [name] credit (Joseph Spanti, 24 Dec 2026, 4 taps down to 2). rows: [{name, sub, face}]. */
 function hmGivePick(rows,onPick){rows=rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -9816,7 +9827,7 @@ const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="tru
   refund:i('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),undo:i('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
   check:i('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),remove:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>')};})();
 /* The three-dot menu for one player in host Payments (Joseph Spanti, 17 Dec 2026). */
-const PAY_ST={Paid:['ok','<path d="M20 6 9 17l-5-5"/>'],'To check':['wait','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],Paying:['wait','<path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/>'],'Not received':['late','<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>']};
+const PAY_ST={Paid:['ok','<path d="M20 6 9 17l-5-5"/>'],'Host, free':['ok','<path d="M20 6 9 17l-5-5"/>'],'To check':['wait','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],Paying:['wait','<path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/>'],'Not received':['late','<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>']};
 function payLine(amt,how,st){const s=PAY_ST[st]||PAY_ST['To check'];return `<div class="lhwho"><div><b class="lhmoney">${amt}</b><span class="lhhow">${how}</span></div><span class="lhst ${s[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${s[1]}</svg>${st}</span></div>`;}
 function openPlayerPay(g,n){if(!g)return;const back=hmBackHere((k,f)=>hmDemoSheet(g,k,f));const p=payOf(g),each=dueOf(g),ok=(p.paid||[]).includes(n),venue=p.mode==='venue',nm=n==='You'?'You':n;
   shareOpener=document.activeElement;
@@ -10786,7 +10797,7 @@ const VIEWS={
           <div id="refBox"><p class="fsub">If a player drops out</p>
           <label class="field"><span>24 hours or more before</span><select name="refAs" id="refAs">${opts([['choice','Their choice: credit or a refund'],['credit','Campa credit'],['refund','A refund']],'choice')}</select></label>
           <div id="refMore"><input type="hidden" name="refHrs" value="24"><input type="hidden" name="refLate" value="fill"></div>
-          <p class="hint" style="margin:-4px 0 16px">With less than 24 hours to go, players get the game price back only if someone from the waitlist takes their spot. Players see this before they pay. If you cancel, everyone who paid gets Campa credit and can ask for a refund.</p></div>
+          <p class="hint" style="margin:-4px 0 16px">With less than 24 hours to go, players get the game price back only if someone from the waitlist takes their spot, unless you choose no money back in Manage game, Drop-outs. Players see this before they pay. If you cancel, everyone who paid gets Campa credit and can ask for a refund.</p></div>
           </div></div>
         </div>
         ${kpHTML()}
@@ -13462,7 +13473,7 @@ function lateDropSheet(o){
   payOpener=document.activeElement;
   document.getElementById('payTitle').textContent=back?`You may lose your ${amt}`:`You\u2019ll lose your ${amt}`;
   document.getElementById('payBody').innerHTML=`<div class="dropwarn ${back?'fill':'none'}"><b>${when}</b><span>${back?`You get your ${amt} back only if someone from the waitlist takes your spot and pays. ${how}${fee}`.replace(/ {2,}/g,' ')
-      :left<=0?`It\u2019s too late for anyone to take your spot, so the ${amt} you paid doesn\u2019t come back.`:`It\u2019s inside ${o.cut} hours and ${T.full?'nobody is on the waitlist':'the game isn\u2019t full'}, so the ${amt} you paid doesn\u2019t come back.`}</span></div>`
+      :T.late_rule==='none'?`${host} has set no money back inside ${o.cut} hours, so the ${amt} you paid doesn\u2019t come back, even if someone takes your spot.`:left<=0?`It\u2019s too late for anyone to take your spot, so the ${amt} you paid doesn\u2019t come back.`:`It\u2019s inside ${o.cut} hours and ${T.full?'nobody is on the waitlist':'the game isn\u2019t full'}, so the ${amt} you paid doesn\u2019t come back.`}</span></div>`
     +(ask?`<div class="field" id="ldWay" role="radiogroup" aria-label="If your spot is taken"><span>If your spot is taken</span><div class="paymethods">${[['credit','Campa credit','Added straight away for your next game'],['refund','A refund',`${host} will be asked to send it`]].map(([k,l,t],i)=>`<button type="button" role="radio" data-ldw="${k}" aria-checked="${!i}"><span class="pmt"><b>${l}</b><small>${t}</small></span></button>`).join('')}</div></div>`:'')
     +`<button class="btn btn-danger-solid btn-block" id="ldOk">${back?'Drop out anyway':'Drop out without a refund'}</button><button class="btn btn-secondary btn-block" id="ldNo">Keep my spot</button>`;
   let way=pol==='refund'?'refund':'credit';
@@ -13612,7 +13623,7 @@ const DOCS={
     <h3>When a game is full</h3>
     <p>Join the waitlist. When a spot opens, everyone waiting is told at once, and the first to pay gets it. Nobody is added or charged by themselves.</p>
     <h3>If you can't make it</h3>
-    <p>Tap Can't make it on the game. 24 hours or more before, you get Campa credit or a refund, as the host has set. With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot. The service fee isn't refunded.</p>
+    <p>Tap Can't make it on the game. 24 hours or more before, you get Campa credit or a refund, as the host has set. With less than 24 hours to go, it depends on the game, and the host sets it: either your money doesn't come back, or you get the game price back only if the game was full and someone from the waitlist takes your spot. The game says which under Things to know, and the pay sheet says it before you pay. The service fee isn't refunded.</p>
     <h3>If the host cancels</h3>
     <p>Everyone who paid gets Campa credit, and can ask for a refund instead.</p>`},
   hcourts:{title:'How courts are sorted',noDraft:true,body:`<p>Once enough people are in, Campa sorts everyone into courts by level, so the two sides on each court are close.</p>
@@ -15715,7 +15726,7 @@ const TOUR_STEPS=[
      const at=tourAt;for(let ms=150;ms<=2400;ms+=150)setTimeout(()=>{if(tourAt===at)tourPlace();},ms);}},
   /* Shows the game page as it looks once you have a spot, with Can't make it lit (walkthrough check, Joseph Spanti, 29 Dec 2026). */
   {sel:'#rsvpBar', t:'If you can\u2019t make it',
-   b:'Once you have a spot, the game page shows Can\u2019t make it. Tap it 24 hours or more before and what you paid comes back as Campa credit or a refund, whichever the host has set. Inside 24 hours, you get it back only if the game was full and someone from the waitlist takes your spot.',
+   b:'Once you have a spot, the game page shows Can\u2019t make it. Tap it 24 hours or more before and what you paid comes back as Campa credit or a refund, whichever the host has set. Inside 24 hours, the host sets what happens: either nothing comes back, or you get it back only if the game was full and someone from the waitlist takes your spot.',
    cta:'Next',
    before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
@@ -15757,7 +15768,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){const g=tourOpenTest('#detail .hmcard');if(g)tourSheet(()=>hmDemoSheet(g,'players','check'));}},
   {host:true, get sel(){return tourSheetSel('#shareBody .hmsheet');}, lite:true, keepScroll:true, t:'Payments and drop-outs',
-   b:'Payments under Manage shows how players pay you. Drop-outs sets what players get if they drop out 24 hours or more before: Campa credit, a refund, or their choice. With less than 24 hours to go, they get the game price back only if the game was full and someone from the waitlist takes the spot.',
+   b:'Payments under Manage shows how players pay you. Drop-outs sets what players get if they drop out 24 hours or more before: Campa credit, a refund, or their choice. You also choose what happens with less than 24 hours to go: the game price back only if the game was full and someone from the waitlist takes the spot, or no money back.',
    cta:'Next',
    before(){const g=tourOpenTest('#detail .hmcard');if(g)tourSheet(()=>hmDemoSheet(g,'drop'));}},
   /* Add a co-host lives in Hosts since 24 Dec 2026, so the highlight runs from Hosts down to Add a poll (walkthrough check, Joseph Spanti, 29 Dec 2026). */
