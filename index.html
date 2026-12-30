@@ -8342,6 +8342,8 @@ function sentHTML(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>`<span class
 /* Paid on one line (Joseph Spanti, 17 Dec 2026, MAIN and TRIAL): the tick and a bold "Paid" start the
    detail line instead of wrapping under the price, e.g. "✓ Paid to Joseph by bank transfer". */
 function paidLine(g){const d=priceParts(g)[1],p=payOf(g);
+  /* A host playing in their own game pays nothing (Joseph Spanti, 30 Dec 2026, BACKLOG 448, TRIAL). */
+  if(g.mine==='in'&&p.mode!=='free'&&(p.how==='free'||p.how==='host'))return '<b class="paidmark">'+TICK+'Free</b> · Hosts play free';
   if(!(g.mine==='in'&&p.mode!=='free'&&iPaid(g)&&!iPending(g)))return d;
   const m='<b class="paidmark">'+TICK+'Paid</b>';
   if(p.mode==='venue')return d.replace(/^Paid /,m+' ');
@@ -8834,7 +8836,7 @@ function removeMe(g){
 }
 /* The host's own place in their game is never a payment, so dropping it is never a refund.
    Games they post start with them marked paid, and dropping out used to credit them money. */
-const ownGame=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You';
+const ownGame=g=>(groups.find(x=>x.name===g.group)||{}).organiser==='You'||isHost(g);
 function leaveGame(g,prev){
   const p=payOf(g);
   if(prev==='in'&&(p.paid||[]).includes('You')&&p.mode!=='venue'&&!ownGame(g)){
@@ -9535,7 +9537,7 @@ function reply(v){
   removeMe(g);
   /* The money goes to the group's host. When that is you, "I'm playing too" opened a
      payment sheet asking you to pay yourself, by PayID to your own account. */
-  if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(groups.find(x=>x.name===g.group)||{}).organiser==='You'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
+  if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(isHost(g)||(groups.find(x=>x.name===g.group)||{}).organiser==='You')&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
     p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how='host';
     g.in.push('You');g.mine='in';replyFx('in');toast("You're playing. As a host, there's nothing for you to pay.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
