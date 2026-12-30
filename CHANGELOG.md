@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b346 · 31 Dec 2026
+
+- Edit courts on a phone: a dragged player follows the finger smoothly instead of trailing and jumping, court names and other text can't be selected while dragging, and a swipe that starts on a player scrolls the page (a player lifts after a short hold). Holding a player near the top or bottom edge scrolls the courts, so a player can go to any court (BACKLOG 461).
+
 ## trial-b345 · 31 Dec 2026
 
 - Manage game on a live game's page: the Repeat every week switch works like the one in the ⋮ menu. It flips straight away, the screen doesn't dim, and the message offers Undo for 5 seconds (BACKLOG 459).

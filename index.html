@@ -3550,6 +3550,14 @@ body.liveedit #courtNames{display:none}.lteams .plr{cursor:default}.lteams .plr.
    never the one being dropped on. Letting the pointer through resolves the target. */
 .plr.dragging{cursor:grabbing;z-index:5;position:relative;pointer-events:none;
   background:var(--bg-primary);box-shadow:0 8px 20px rgba(2,30,24,.18)}
+/* Edit courts on a phone (Joseph Spanti, 31 Dec 2026, BACKLOG 461). The dragged player follows the finger with no easing,
+   so it no longer trails behind and jumps. Nothing in the editor (court names included) can be selected as text, and
+   iPhone's press-and-hold menu stays away. A swipe that starts on a player scrolls the page: a player only lifts
+   after a short hold without moving. */
+.plr.dragging{transition:none;will-change:transform}
+#editTeams,#editTeams *,.teams.editing,.teams.editing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.teams.editing .plr{touch-action:pan-y}
+body.plrdrag,body.plrdrag *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 /* Totals sit on their own footer row, aligned to the columns above them. */
 .courtfoot{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;margin-top:8px;
   padding-top:8px;box-shadow:inset 0 1px 0 var(--grey-100)}
@@ -10382,7 +10390,8 @@ let teamLitMs=600;
 function litFade(sel,done,ms){clearTimeout(litFade._t);litFade._t=setTimeout(()=>{document.querySelectorAll(sel).forEach(x=>{x.classList.add('litfade');x.classList.remove('lit');setTimeout(()=>x.classList.remove('litfade'),350);});if(done)done();},ms==null?600:ms);}
 function wireTeamSwap(host){
   if(teamLit.size)litFade('.plr.lit',()=>{teamLit=new Set();},teamLitMs);teamLitMs=600;
-  const HOLD=160, SLOP=10;
+  /* A player lifts after a short hold without moving; moving first scrolls the page instead (Joseph Spanti, 31 Dec 2026, BACKLOG 461, was 160ms). */
+  const HOLD=250, SLOP=10;
   const lit=(...r)=>{teamLit=new Set(r.map(x=>x.n+'|'+x.ri));};
   host.querySelectorAll('[data-zone]').forEach(z=>{
     z.onclick=e=>{
@@ -10407,7 +10416,7 @@ function wireTeamSwap(host){
     };
     el.onpointerdown=e=>{
       if(e.button)return;
-      const sx=e.clientX, sy=e.clientY, mine=chipRef(el); let live=false, t=null, order=null, rs=null, i0=-1, j=-1, zones=null, home=null, ghost=null, ztgt=null;
+      const sx=e.clientX, sy=e.clientY, mine=chipRef(el); let live=false, t=null, order=null, rs=null, i0=-1, j=-1, zones=null, home=null, ghost=null, ztgt=null, gr=null, lx=sx, ly=sy, sc=null, s0=0, raf=0;
       /* The player turns light green as soon as it's pressed, and stays green while it's dragged (Joseph Spanti, 24 Dec 2026). */
       el.classList.add('grab');
       /* Every slot is measured once, before anything moves, so the players sliding aside never move the targets. */
@@ -10421,28 +10430,49 @@ function wireTeamSwap(host){
         Object.assign(ghost.style,{left:home.left+'px',top:home.top+'px',width:home.width+'px',height:home.height+'px'});
         document.body.appendChild(ghost);
         el.classList.add('dragging');
+        /* No text gets selected while a player is moving, and anything already selected is let go. */
+        document.body.classList.add('plrdrag');try{const sel=window.getSelection();if(sel)sel.removeAllRanges();}catch(_){}
+        /* Holding a player near the top or bottom of the courts scrolls them, so a player can go to any court (Joseph Spanti, 31 Dec 2026, BACKLOG 461). */
+        sc=scroller(host); s0=top0(); gr=home; raf=requestAnimationFrame(edge);
       };
+      /* The courts' scrolling box (or the page), and how far it has scrolled since the player was lifted. Every slot was measured
+         before the drag, so a point under the finger is moved by that much before it's compared with them. */
+      const scroller=n=>{for(let p=n.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+1)return p;}return document.scrollingElement||document.documentElement;};
+      const top0=()=>sc?sc.scrollTop:0, dS=()=>top0()-s0;
+      const edge=()=>{if(!live)return;raf=requestAnimationFrame(edge);
+        const pg=sc===document.scrollingElement||sc===document.documentElement, b=pg?{top:0,bottom:innerHeight}:sc.getBoundingClientRect();
+        const t1=Math.max(b.top,0), b1=Math.min(b.bottom,innerHeight), E=Math.min(80,(b1-t1)/4);
+        let v=0;if(ly<t1+E)v=-Math.min(1,(t1+E-ly)/E);else if(ly>b1-E)v=Math.min(1,(ly-(b1-E))/E);
+        if(!v)return;const was=sc.scrollTop;sc.scrollTop=was+Math.sign(v)*Math.max(1,Math.round(v*v*16));
+        if(sc.scrollTop!==was)place();};
       t=setTimeout(start,HOLD);
-      const at=(x,y)=>rs.findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
-      const hitZone=(x,y)=>zones.find(o=>x>=o.r.left&&x<=o.r.right&&y>=o.r.top&&y<=o.r.bottom)||null;
+      /* Once a player is lifted, the finger moves the player, never the page (iPhone needs this as well as touch-action). */
+      const tm=ev=>{if(live&&ev.cancelable)ev.preventDefault();};
+      el.addEventListener('touchmove',tm,{passive:false});
+      const at=(x,y)=>{y+=dS();return rs.findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);};
+      const hitZone=(x,y)=>{y+=dS();return zones.find(o=>x>=o.r.left&&x<=o.r.right&&y>=o.r.top&&y<=o.r.bottom)||null;};
+      const ghostAt=()=>{if(ghost&&gr)Object.assign(ghost.style,{left:gr.left+'px',top:(gr.top-dS())+'px'});};
       const nudge=(o,a,b)=>{o.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';o.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px)`;o.style.zIndex='4';};
       const rest=o=>{o.style.transform='';o.style.zIndex='';};
       /* Everyone between the player's old spot and the new one slides one place to make room. */
       const preview=()=>{
         order.forEach((o,x)=>{if(x===i0)return;
           if(j>=0&&i0<j&&x>i0&&x<=j)nudge(o,rs[x],rs[x-1]);else if(j>=0&&j<i0&&x>=j&&x<i0)nudge(o,rs[x],rs[x+1]);else rest(o);});
-        const r=j>=0?rs[j]:home; Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px'});
+        gr=j>=0?rs[j]:home; ghostAt();
       };
       const move=ev=>{
         if(!live){ if(Math.abs(ev.clientX-sx)>SLOP||Math.abs(ev.clientY-sy)>SLOP){clearTimeout(t);cleanup();} return; }
-        ev.preventDefault();
-        el.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;
-        const k=at(ev.clientX,ev.clientY), nj=k===i0?-1:k;
-        const z=k>=0?null:hitZone(ev.clientX,ev.clientY);
+        ev.preventDefault(); lx=ev.clientX; ly=ev.clientY; place();
+      };
+      /* The player stays under the finger, and the slot and court under it are found again, after a move or a scroll. */
+      function place(){
+        el.style.transform=`translate(${lx-sx}px,${ly-sy+dS()}px)`; ghostAt();
+        const k=at(lx,ly), nj=k===i0?-1:k;
+        const z=k>=0?null:hitZone(lx,ly);
         if(ztgt&&ztgt!==z){ztgt.el.classList.remove('zover');ztgt=null;}
         if(z&&z!==ztgt){ztgt=z;ztgt.el.classList.add('zover');haptic('tap');}
         if(nj!==j){j=nj;preview();if(j>=0)haptic('tap');}
-      };
+      }
       const up=ev=>{
         clearTimeout(t);
         if(live){
@@ -10461,7 +10491,7 @@ function wireTeamSwap(host){
               const to={ri:+z.el.dataset.ri,ci:+z.el.dataset.ci,sd:z.el.dataset.sd};
               if(movePlayer(mine,to)){
                 haptic('tap');cleanup(true); teamPick=null; lit({n:mine.n,ri:to.ri}); teamLitMs=200; paintTeams();
-                flipChips([{n:mine.n,ri:to.ri,from:home}]);
+                flipChips([{n:mine.n,ri:to.ri,from:new DOMRect(home.left,home.top-dS(),home.width,home.height)}]);
                 return;
               }
               if(to.sd!=='BENCH'&&zoneOf(to)&&zoneOf(to).indexOf(mine.n)<0)
@@ -10484,6 +10514,8 @@ function wireTeamSwap(host){
         if(live&&!done){el.classList.add('litfade');setTimeout(()=>{el.classList.remove('grab');setTimeout(()=>el.classList.remove('litfade'),350);},200);}
         else if(!live)setTimeout(()=>el.classList.remove('grab'),0);
         if(ghost){ghost.remove();ghost=null;}
+        cancelAnimationFrame(raf);
+        document.body.classList.remove('plrdrag');el.removeEventListener('touchmove',tm);
         window.removeEventListener('pointermove',move);
         window.removeEventListener('pointerup',up);
         window.removeEventListener('pointercancel',up);
