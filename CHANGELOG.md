@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b338 · 30 Dec 2026
+
+- Hosts play free in their own games. A host of a game, main host or co-host, sees I'm playing in place of Pay & play: one tap takes the spot with no pay sheet, no payment and no fee, and Can't play lets it go with nothing about money. The host uses one of the game's spots, shows in Players, Payments and the courts as "Host, free", and stays out of the money collected and To check. The Campa admin still pays like a player unless he is a real host of the game. The test game does the same. Needs the database change `Campa TRIAL hosts play free and late drop-outs 30 Dec 2026.sql`, run 30 Dec 2026 (BACKLOG 448).
+- Late drop-outs are the host's choice for each game. Manage game › Drop-outs has a second switch, "With less than 24 hours to go": Money back if filled (the rule until now, where every game starts) or No money back. Things to know, the pay sheet's small print, the Can't make it pop-up and the help page say which applies before a player pays. A game can't change to No money back once a paying player has a spot. Duplicate game and Repeat every week carry the choice forward (BACKLOG 449).
+
 ## trial-b337 · 29 Dec 2026
 
 - A password that is too common or has been in a data leak gets its own message: "That password is too common or has been in a data leak. Try another." Short passwords still say to use at least 8 characters. Ready for Supabase's leaked-password blocking.
