@@ -2222,11 +2222,24 @@ window.addEventListener("load", function () {
   }
   /* Manage game, from the three dots on a live game (Joseph Spanti, 22 Dec 2026, TRIAL): only for its hosts, and only
      what really saves. Guests, reminders, attendance and photos stay out until they do. Polls show once the polls SQL is in (24 Dec 2026). */
+  /* Repeat every week from the ⋮ Manage game menu (Joseph Spanti, 30 Dec 2026, option A): the switch has already flipped,
+     it saves without covering the screen, and the message offers Undo for 5 seconds. */
+  const menuRepeat = (v) => { const sw = document.querySelector('#shareBody [data-gmo="repeat"]'); if (sw) sw.setAttribute("aria-checked", String(v)); };
+  async function setRepeat(on, undoable) {
+    menuRepeat(on);
+    try { await waitForSync(); const { error } = await db.rpc("host_set_repeat", { p_game: GID, p_on: on }); if (error) throw error; await settle(); }
+    catch (e) { menuRepeat(!on); toast(word(e), "warn"); return false; }
+    const m = on ? "Repeats every week. Next week’s game opens once this one is over." : "Repeat turned off.";
+    if (undoable) toastUndo(m, () => setRepeat(!on, false)); else toast(m);
+    return true;
+  }
+  L.setRepeat = setRepeat;
+  L.repeatOn = () => !!(row && row.repeat_weekly);
   L.hostMenu = (g) => {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
     /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
-    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, del: canDelete() });
+    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, del: canDelete(), repeat: !!row.repeat_weekly });
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }

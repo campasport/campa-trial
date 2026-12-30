@@ -1346,6 +1346,9 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* Join and pay sits a little taller so PayID details and the button fit without scrolling (Joseph, 15 Dec 2026). */
 /* Join and pay reaches to 12px from the top, clear of the status bar on the home screen app, and never shorter than 96% (Joseph Spanti, 30 Dec 2026). */
 #payPop{max-height:max(96%,calc(100% - 12px - env(safe-area-inset-top,0px)))}
+/* The Manage game menu reaches 12px from the top, like the pay sheet, so more of its rows show (Joseph Spanti, 30 Dec 2026). */
+#sharePop.gmtall{max-height:max(96%,calc(100% - 12px - env(safe-area-inset-top,0px)))}
+.sheetopt.gmrep .gmrl{flex:1}.sheetopt.gmrep[aria-checked="true"] .lsw{background:var(--action,#287D6B)}.sheetopt.gmrep[aria-checked="true"] .lsw i{left:21px}
 /* More below in Join and pay: the bottom fades and the Manage game menu's chip sits just above the pay button (Joseph Spanti, 30 Dec 2026). */
 #payBody.lpmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
 #payPop .mmchip.lpchip{bottom:auto}
@@ -5635,7 +5638,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612312030"></script>
+<script src="campa-live.js?v=202612312100"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -13821,7 +13824,7 @@ function setAreaLabel(a){const n=document.getElementById('setArea');if(n)n.textC
    8 Dec 2026) and the header space went to search. */
 document.getElementById('filtPop').addEventListener('click',e=>{if(e.target.closest('[data-area]')){closeFilt();push({type:'location'});}});
 document.getElementById('setAreaBtn').addEventListener('click',()=>push({type:'location'}));
-function closeShare(){{const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop','hspop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
+function closeShare(){{document.getElementById('sharePop').classList.remove('gmtall');const b=document.getElementById('shareBody');b.classList.remove('mmore','mmend');b.style.removeProperty('max-height');document.querySelector('#sharePop .mmchip')?.remove();}shareBackTo(null);document.getElementById('sharePop').classList.remove('cmpop','hspop');if(openCustomSport._cancel){const c=openCustomSport._cancel;openCustomSport._cancel=null;setTimeout(()=>c(),0);}stopDeck();const lb=document.getElementById('locBtn');if(lb)lb.classList.remove('open');document.getElementById('shareBg').classList.add('hidden');
   const pop=document.getElementById('sharePop');pop.classList.add('hidden');
   pop.classList.remove('pop-split','pop-scrolls');
   const f=document.getElementById('shareFoot');f.innerHTML='';f.classList.add('hidden');
@@ -16114,7 +16117,7 @@ function openGamePhotos(g){
 /* Hosts of a live game get Manage game too, with only what really works for one (Joseph Spanti, 22 Dec 2026, TRIAL).
    The live code says what that is; everyone else keeps the menu they had. */
 /* A host's game menu: game actions first, then the same parts as the host area, with the same names and icons. */
-function HM_MENU(g,o={}){return [['share','Share game'],!g.cancelled&&['edit','Edit game'],o.dup!==false&&['dup','Duplicate game'],!g.cancelled&&['msg','Message all players'],o.poll&&!g.cancelled&&['poll',g.poll?'Edit poll':'Add a poll'],['players','Players'],['pay','Payments'],!g.cancelled&&['credit','Give credit'],['drop','Drop-outs'],['hosts','Hosts'],!g.cancelled&&['cancel','Cancel game',true],o.del&&['delete','Delete game',true]].filter(Boolean);}
+function HM_MENU(g,o={}){return [['share','Share game'],!g.cancelled&&['edit','Edit game'],o.dup!==false&&['dup','Duplicate game'],o.repeat!=null&&!g.cancelled&&['repeat','Repeat every week'],!g.cancelled&&['msg','Message all players'],o.poll&&!g.cancelled&&['poll',g.poll?'Edit poll':'Add a poll'],['players','Players'],['pay','Payments'],!g.cancelled&&['credit','Give credit'],['drop','Drop-outs'],['hosts','Hosts'],!g.cancelled&&['cancel','Cancel game',true],o.del&&['delete','Delete game',true]].filter(Boolean);}
 /* A long Manage game menu shows there is more (Joseph Spanti, 24 Dec 2026, option C): the sheet stops halfway through a row,
    the bottom fades, and an "N more" chip scrolls down when tapped. It goes once you scroll, and comes back at the top. */
 function menuMore(){const b=document.getElementById('shareBody'),pop=document.getElementById('sharePop');
@@ -16130,14 +16133,16 @@ function menuMore(){const b=document.getElementById('shareBody'),pop=document.ge
     pop.appendChild(chip);paint();b.addEventListener('scroll',paint,{passive:true});});}
 function openGameMenu(){const g=current;if(!g)return;shareOpener=document.activeElement;const host=isHost(g),liveM=window.CampaLive&&CampaLive.hostMenu?CampaLive.hostMenu(g):null;
   /* TEST ONLY games show the same host menu as a live game, matching the host area (Joseph Spanti, 23 Dec 2026). */
-  const testM=!liveM&&host&&g.test?HM_MENU(g,{poll:true,del:gameEmpty(g)}):null,M=liveM||testM,HMK={msg:'msg',players:'ppl',pay:'pay',credit:'credit',drop:'drop',hosts:'hosts'};
+  const testM=!liveM&&host&&g.test?HM_MENU(g,{poll:true,del:gameEmpty(g),repeat:!!g.repeatDemo}):null,M=liveM||testM,HMK={msg:'msg',players:'ppl',pay:'pay',credit:'credit',drop:'drop',hosts:'hosts'};
   const I={share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',photos:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',guest:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',attend:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',nudge:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',pay:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',players:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',hosts:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',cancel:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',delete:'<path d="M10.3 3.9 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/>',report:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',group:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',poll:'<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>'};
-  const opt=(k,l,danger)=>`<button type="button" class="sheetopt${danger?' danger':''}" data-gmo="${k}">${M&&HMK[k]?HM_I[HMK[k]].replace('class="i srowic"','class="i"'):`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`}${l}</button>`;
+  /* Repeat every week is a switch in the menu, the same as in Manage game on the page (Joseph Spanti, 30 Dec 2026, option A). */
+  const rOn=liveM&&CampaLive.repeatOn?CampaLive.repeatOn():!!g.repeatDemo;
+  const opt=(k,l,danger)=>k==='repeat'?`<button type="button" class="sheetopt gmrep" data-gmo="repeat" role="switch" aria-checked="${rOn}">${HM_I.repeat.replace('class="i srowic"','class="i"')}<span class="gmrl">${l}</span><span class="lsw" aria-hidden="true"><i></i></span></button>`:`<button type="button" class="sheetopt${danger?' danger':''}" data-gmo="${k}">${M&&HMK[k]?HM_I[HMK[k]].replace('class="i srowic"','class="i"'):`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`}${l}</button>`;
   document.getElementById('shareTitle').textContent=host||liveM?'Manage game':'Game options';
   document.getElementById('shareBody').innerHTML=M?M.map(([k,l,red])=>opt(k,l,red)).join(''):host
     ?(isSched(g)?opt('send','Send invite now'):'')+(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('edit','Edit game')+opt('msg','Message all players')+opt('poll',g.poll?'Edit poll':'Add a poll')+((g.noreply||[]).length?opt('nudge',`Remind ${g.noreply.length} who ${g.noreply.length===1?"hasn't":"haven't"} replied`):'')+opt('guest','Add a guest')+opt('attend','Attendance')+opt('dup','Duplicate game')+(g.cancelled?'':opt('cancel','Cancel game',true))+(gameEmpty(g)?opt('delete','Delete game',true):'')
     :(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('group','Go to group')+opt('report','Report game',true);
-  document.querySelectorAll('#shareBody [data-gmo]').forEach(b=>b.onclick=()=>{const k=b.dataset.gmo;closeShare();
+  document.querySelectorAll('#shareBody [data-gmo]').forEach(b=>b.onclick=()=>{const k=b.dataset.gmo;if(k==='repeat'){gmRepeat(b,g,!!liveM);return;}closeShare();
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
       else if(liveM)CampaLive.hostDo(k,g);
       else if(testM&&k==='msg')hmMessageAll(g.id);
@@ -16152,7 +16157,13 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
       else if(k==='dup')push({type:'create-game',edit:Object.assign({},g,{id:undefined,in:[],maybe:[],wait:[],hosts:(g.hosts||[]).map(h=>Object.assign({},h))}),dKnow:knowOf(g),dupOf:g.id,groupname:g.group});
       else{orgTool(g,k);const p=document.getElementById('otPanel');if(p&&p.innerHTML.trim())p.scrollIntoView({behavior:'smooth',block:'center'});}},280);});
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});
-  if(M)menuMore();}
+  if(M){document.getElementById('sharePop').classList.add('gmtall');menuMore();}}
+/* The switch flips straight away, the menu stays open, and the message offers Undo for 5 seconds. Live games save it;
+   the test game only remembers it until the page reloads, like everything else in it. */
+async function gmRepeat(b,g,live){if(b._busy)return;const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));haptic('tap');
+  if(live){b._busy=true;try{await CampaLive.setRepeat(on,true);}finally{b._busy=false;}return;}
+  const set=v=>{g.repeatDemo=v;const r=document.querySelector('#shareBody [data-gmo="repeat"]');if(r)r.setAttribute('aria-checked',String(v));};set(on);
+  toastUndo(on?'Repeats every week. Next week\u2019s game opens once this one is over.':'Repeat turned off.',()=>set(!on));}
 document.getElementById('gameMenuBtn').addEventListener('click',openGameMenu);
 
 /* Every notification gets a chevron. Rows with a decision (accept or decline) open a pop-up; the rest go to the related screen. */
