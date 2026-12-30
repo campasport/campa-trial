@@ -8873,7 +8873,7 @@ function placeFab(){const fab=document.getElementById('chatFab'),ph=document.que
 window.addEventListener('resize',()=>requestAnimationFrame(placeFab));
 window.addEventListener('load',()=>requestAnimationFrame(placeFab));
 function drawRsvp(g){
-  const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g);
+  const p=payOf(g),paid=p.mode!=='free',left=g.cap-g.in.length-(g.offered&&g.offered.who!=='You'?1:0),host=isHost(g)||!!g.playsFree; /* live hosts play free (BACKLOG 448) */
   const amt=paid?money(dueOf(g)):'Free';
   const btn=(v,label,cls='btn-primary')=>`<button class="btn ${cls} btn-md" data-v="${v}">${label}</button>`;
   const link=(v,label)=>`<button class="link" data-v="${v}">${label}</button>`;
@@ -8896,7 +8896,7 @@ function drawRsvp(g){
          "Going" can beside "6 going". The bar has the width for the venue, so
          it answers when and where without the player scrolling. */
       confirmed=true;
-      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${isHost(g)?' class="hp"':''}>${isHost(g)?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
+      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${host?' class="hp"':''}>${host?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
       act=link('out',host?"Can't play":"Can't make it");
     } else if(pend){
       /* Waiting on the host. Same construction as the confirmed state, apricot
@@ -8936,7 +8936,7 @@ function drawRsvp(g){
     /* The price always sits on the left; the button stays short. */
     const payBtn=!host&&paid&&!iPaid(g);
     info=host?`<b>Hosting</b><span>${g.in.length} of ${g.cap} in</span>`:price;
-    act=host&&left<=0?'':btn('in',host?"I'm playing too":payBtn?'Pay &amp; play':"I'm in");
+    act=host&&left<=0?'':btn('in',host?"I'm playing":payBtn?'Pay &amp; play':"I'm in");
     sub=g.mine==='maybe'?`You said maybe earlier. That doesn't hold a spot. ${link('maybe','Remove')}`:'';
   }
   {const ri=document.getElementById('rInfo'), ra=document.getElementById('rAct');
@@ -9535,7 +9535,7 @@ function reply(v){
      payment sheet asking you to pay yourself, by PayID to your own account. */
   if(v==='in'&&p.mode!=='free'&&!iPaid(g)&&(groups.find(x=>x.name===g.group)||{}).organiser==='You'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)){
     p.paid=(p.paid||[]).filter(n=>n!=='You').concat('You');p.pending=(p.pending||[]).filter(n=>n!=='You');p.how='host';
-    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing too. As the host, there's nothing for you to pay.");render();return;}
+    g.in.push('You');g.mine='in';replyFx('in');toast("You're playing. As a host, there's nothing for you to pay.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)&&reclaimSpot(g)){g.in.push('You');g.mine='in';replyFx('in');toast("You're back in. Your earlier payment still covers it.");render();return;}
   if(v==='in'&&g.in.length<g.cap-(g.offered&&g.offered.who!=='You'?1:0)&&p.mode!=='free'&&!iPaid(g)&&!iPending(g)){if(prev)reAdd(g,prev);openPay(g,'join');return;}
   if(v==='in'){
@@ -9667,11 +9667,13 @@ function hmDemo(g){const p=payOf(g),each=dueOf(g),venue=p.mode==='venue';
 function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   if(k==='todo'){t=m.check.length?'Confirm payments':'To do';h=m.check.length?`<p class="hmlead">Confirm each one once it's in your account.</p><div class="hmneed">${m.check.map(n=>hmNeedRow('$',`${esc(n)} paid ${money(m.each)}`,(m.p.nr||[]).includes(n)?'PayID · not received, reminder sent':'PayID · check it arrived',`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`)).join('')}</div>`:'<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>';}
   else if(k==='players'){t='Players';const all=[...m.check,...m.paid],hold=hmHold('d'+g.id,all,Object.fromEntries(all.map(n=>[n,m.paid.includes(n)?'paid':'check']))),rows=hold.sort(all,n=>n);
-    h=`${hmTotals([[m.payers.length,'Going','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting',(g.wait||[]).length?'wl':'']])}
+    /* The host playing free shows as Host, free, as on a live game (BACKLOG 448). */
+    const meIn=g.in.includes('You')&&ownGame(g);
+    h=`${hmTotals([[m.payers.length+(meIn?1:0),'Going','all'],[m.paid.length,'Paid','paid'],[m.check.length,'To check','check'],[(g.wait||[]).length,'Waiting',(g.wait||[]).length?'wl':'']])}
     ${m.payers.length>=10?`<label class="search lhsearch">${LH_I.search}<input type="search" class="hmq" placeholder="Search ${m.payers.length} players" aria-label="Search players" autocomplete="off"></label>`:''}
-    ${rows.length?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
+    ${rows.length||meIn?`<div class="hmbox hmlist">${rows.map(n=>{const ok=m.paid.includes(n),late=(m.p.nr||[]).includes(n),nm=n==='You'?'You':n;
       return hmPlayer({st:hold.st(n)||(ok?'paid':'check'),name:nm,open:`data-lhkeb="${esc(n)}"`,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${ok&&!m.venue?'Card':'PayID'}${!ok&&late?'<em class="ptag bad">Not received</em>':''}`,
-        btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
+        btn:ok?(m.venue?`<button type="button" class="btn btn-sm hmok paidon" data-unmark="${esc(n)}" aria-pressed="true" aria-label="${esc(nm)} has paid. Tap to mark as not paid">${LH_TK}Paid</button>`:'<em class="ptag">Paid</em>'):`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`,keb:n!=='You'});}).join('')}${meIn?hmPlayer({st:'free',name:'You',open:'',face:`<div class="avatar sm">${ini('You')}${face('You')}</div>`,sub:'Host, free',keb:false}):''}${(g.wait||[]).map((n,i)=>hmPlayer({st:'wl',name:n,open:'',face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${wlOrd(i+1)} on the waitlist`,keb:false})).join('')}<p class="hmnone hidden">No player matches that.</p></div>`:'<p class="hmnone">Nobody has joined yet. Players show here as they join.</p>'}`;}
   else if(k==='give'){hmGivePick([...m.check,...m.paid].filter(n=>n!=='You').map(n=>({name:n,face:`<div class="avatar sm">${ini(n)}${face(n)}</div>`,sub:`${money(m.each)} · ${m.paid.includes(n)?'Paid':'To check'}`})),
       r=>creditSheet({name:r.name,price:m.each,give:c=>{setTimeout(()=>toast(`${money(c/100)} credit given to ${String(r.name).replace(/\.$/,'')}. They'll get an alert.`),50);}}));return;}
   else if(k==='credit'){t='Campa credit';h=hmCreditEmpty();}
@@ -9745,7 +9747,7 @@ function hmW2Top(o){const pct=o.inN?Math.round(o.paid/o.inN*100):0;
     <span class="hmct"><span class="lab">Collected</span><b class="amt">${money(o.got)}${o.owed>o.got?`<small>of ${money(o.owed)}</small>`:''}</b></span></div>
   <div class="hmstats">${st('Spots left',String(o.left),o.left>0?`of ${o.cap}`:'Full')}${st('To check',money(o.checkAmt||0),o.toCheck?`${o.toCheck} payment${o.toCheck===1?'':'s'}`:'All checked',o.toCheck>0)}${st('Waitlist',String(o.waitN),'waiting')}</div>
   <p class="hmmh">Manage</p>`;}
-function hmPlayersSub(o){return o.toCheck?`${o.toCheck} transfer${o.toCheck===1?'':'s'} to check`:!o.inN?'Nobody has joined yet':o.paid>=o.inN?'Everyone has paid':`${o.inN-o.paid} still paying`;}
+function hmPlayersSub(o){return o.toCheck?`${o.toCheck} transfer${o.toCheck===1?'':'s'} to check`:!o.inN?(o.freeN?'Only hosts so far, playing free':'Nobody has joined yet'):o.paid>=o.inN?'Everyone has paid':`${o.inN-o.paid} still paying`;}
 function hmTail(o){return `${o.cancelled?'':`<button type="button" class="btn btn-primary btn-block hmsharebig" data-hmshare>${HM_SV(HM_W.share)}Share game</button>`}`;}
 function hmShareBind(root){root.querySelectorAll('[data-hmshare]').forEach(x=>x.onclick=()=>{if(current)openShare({type:'game',id:current.id});});}
 function hmFrac(done,total){return `<b class="hmfrac" aria-label="${done} of ${total} paid">${done}/${total}</b>`;}
@@ -9816,7 +9818,7 @@ const LH_I=(()=>{const i=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="tru
   refund:i('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),undo:i('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
   check:i('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),remove:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h6"/>')};})();
 /* The three-dot menu for one player in host Payments (Joseph Spanti, 17 Dec 2026). */
-const PAY_ST={Paid:['ok','<path d="M20 6 9 17l-5-5"/>'],'To check':['wait','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],Paying:['wait','<path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/>'],'Not received':['late','<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>']};
+const PAY_ST={Paid:['ok','<path d="M20 6 9 17l-5-5"/>'],'Host, free':['ok','<path d="M20 6 9 17l-5-5"/>'],'To check':['wait','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],Paying:['wait','<path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/>'],'Not received':['late','<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>']};
 function payLine(amt,how,st){const s=PAY_ST[st]||PAY_ST['To check'];return `<div class="lhwho"><div><b class="lhmoney">${amt}</b><span class="lhhow">${how}</span></div><span class="lhst ${s[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${s[1]}</svg>${st}</span></div>`;}
 function openPlayerPay(g,n){if(!g)return;const back=hmBackHere((k,f)=>hmDemoSheet(g,k,f));const p=payOf(g),each=dueOf(g),ok=(p.paid||[]).includes(n),venue=p.mode==='venue',nm=n==='You'?'You':n;
   shareOpener=document.activeElement;
