@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b341 · 30 Dec 2026
+
+- Sign in: "Forgot it, or never set one? Email me a code" and "Need help?" are 14px instead of 16px (BACKLOG 454).
+- Sunday 17 Jan no longer shows for a moment while Campa is loading: it stays hidden until the database says it's listed (BACKLOG 455).
+
 ## trial-b340 · 30 Dec 2026
 
 - Pay & play: the line under Apple Pay or Google Pay is one line, "$16.30 in total ($15 plus $1.30 service fee)", without "You're in straight away" (BACKLOG 452).
