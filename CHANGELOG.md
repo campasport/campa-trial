@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b342 · 31 Dec 2026
+
+- Pay & play: Apple Pay and Google Pay stay at the top after you tap Card or Bank transfer, instead of disappearing (BACKLOG 457).
+
 ## trial-b341 · 30 Dec 2026
 
 - Sign in: "Forgot it, or never set one? Email me a code" and "Need help?" are 14px instead of 16px (BACKLOG 454).
