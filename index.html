@@ -5638,7 +5638,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612312130"></script>
+<script src="campa-live.js?v=202612312201"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -13389,7 +13389,7 @@ function demoLivePay(g,p){
     go.disabled=!covered&&!pm;
     if(!covered&&pm==='payid'){const ref=`${(typeof me!=='undefined'&&me.first)||''} ${(typeof me!=='undefined'&&me.last)||''}`.trim()||(typeof me!=='undefined'&&me.name)||'Your name';
       box.innerHTML=`<div class="bankbox payidbox"><div><span>Amount</span><b>${m(r)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-lcopy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
-        <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. Your spot is held straight away. You're confirmed once ${esc(org)} sees the money arrive.</p>`;
+        <p class="hint" style="margin:8px 0 0;text-align:center">Pay in your bank app, then tap I've sent it. ${esc(org)} confirms your spot once it arrives.</p>`;
       box.querySelectorAll('[data-lcopy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.lcopy);}catch(e){}x.classList.add('done');toast('PayID copied.');});}
     requestAnimationFrame(payMore);};
   /* What joining does to the demo's own data. paidC is what came off the card or wallet, credC what came off credit. */
