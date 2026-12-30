@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Hosts can delete a game. Delete this game sits under Cancel this game in Manage game, and Delete game (with an exclamation mark) is the last row of the three-dot menu, for the game's hosts and the Campa admin, only while nobody has a spot. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Needs the database change `2026-12-30-delete-a-game.sql`; until it runs, live games show no Delete (BACKLOG 450).
+
 ## trial-b338 · 30 Dec 2026
 
 - Hosts play free in their own games. A host of a game, main host or co-host, sees I'm playing in place of Pay & play: one tap takes the spot with no pay sheet, no payment and no fee, and Can't play lets it go with nothing about money. The host uses one of the game's spots, shows in Players, Payments and the courts as "Host, free", and stays out of the money collected and To check. The Campa admin still pays like a player unless he is a real host of the game. The test game does the same. Needs the database change `Campa TRIAL hosts play free and late drop-outs 30 Dec 2026.sql`, run 30 Dec 2026 (BACKLOG 448).
