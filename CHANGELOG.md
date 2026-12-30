@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Pay & play: Apple Pay and Google Pay stay at the top after you tap Card or Bank transfer, instead of disappearing (BACKLOG 457).
 - The ⋮ Manage game menu is taller, so more of it shows, and has Repeat every week as a switch under Duplicate game, with Undo (BACKLOG 456).
 - Sunday 17 Jan no longer shows for a moment while Campa is loading: it stays hidden until the database says it's listed (BACKLOG 455).
 - Sign in: "Forgot it, or never set one? Email me a code" and "Need help?" are 14px instead of 16px (BACKLOG 454).
