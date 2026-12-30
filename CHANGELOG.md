@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b348 · 31 Dec 2026
+
+- Edit courts: holding a player near the bottom scrolls the courts as soon as the player is just above the Cancel and Save courts buttons, instead of only once the finger is over or under them (BACKLOG 463).
+
 ## trial-b347 · 31 Dec 2026
 
 - Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Uses the database change `2026-12-30-delete-a-game.sql`, run 31 Dec 2026 (BACKLOG 450).
