@@ -5646,7 +5646,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612312350"></script>
+<script src="campa-live.js?v=202612312355"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -10465,7 +10465,11 @@ function wireTeamSwap(host){
       const top0=()=>sc?sc.scrollTop:0, dS=()=>top0()-s0;
       const edge=()=>{if(!live)return;raf=requestAnimationFrame(edge);
         const pg=sc===document.scrollingElement||sc===document.documentElement, b=pg?{top:0,bottom:innerHeight}:sc.getBoundingClientRect();
-        const t1=Math.max(b.top,0), b1=Math.min(b.bottom,innerHeight), E=Math.min(80,(b1-t1)/4);
+        let t1=Math.max(b.top,0), b1=Math.min(b.bottom,innerHeight);
+        /* The bottom band ends at the top of the Cancel and Save courts bar, which sits over the bottom of the list, so the
+           courts start scrolling while the held player is still above the buttons (Joseph Spanti, 31 Dec 2026, BACKLOG 463). */
+        {const f=sc.querySelector&&sc.querySelector('.vfoot'),fr=f&&f.getBoundingClientRect();if(fr&&fr.height&&fr.top>t1&&fr.top<b1)b1=fr.top;}
+        const E=Math.min(80,(b1-t1)/4);
         let v=0;if(ly<t1+E)v=-Math.min(1,(t1+E-ly)/E);else if(ly>b1-E)v=Math.min(1,(ly-(b1-E))/E);
         if(!v)return;const was=sc.scrollTop;sc.scrollTop=was+Math.sign(v)*Math.max(1,Math.round(v*v*16));
         if(sc.scrollTop!==was)place();};

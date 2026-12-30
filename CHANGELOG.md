@@ -4,18 +4,21 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Edit courts: holding a player near the bottom scrolls the courts as soon as the player is just above the Cancel and Save courts buttons, instead of only once the finger is over or under them (BACKLOG 463).
+
+## trial-b347 · 31 Dec 2026
+
+- Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Uses the database change `2026-12-30-delete-a-game.sql`, run 31 Dec 2026 (BACKLOG 450).
 - Sunday 10 Jan's card and page show the group's night photo on the blue courts, and the hidden Sunday 17 Jan takes Sunday 10's old photo (BACKLOG 462).
 
 ## trial-b346 · 31 Dec 2026
 
-- Edit courts on a phone: a dragged player follows the finger smoothly instead of trailing and jumping, court names and other text can't be selected while dragging, and a swipe that starts on a player scrolls the page (a player lifts after a short hold) Holding a player near the top or bottom edge scrolls the courts, so a player can go to any court (BACKLOG 461).
-
-- Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Needs the database change `2026-12-30-delete-a-game.sql`; until it runs, live games show no Delete (BACKLOG 450).
+- Edit courts on a phone: a dragged player follows the finger smoothly instead of trailing and jumping, court names and other text can't be selected while dragging, and a swipe that starts on a player scrolls the page (a player lifts after a short hold). Holding a player near the top or bottom edge scrolls the courts, so a player can go to any court (BACKLOG 461).
 
 ## trial-b345 · 31 Dec 2026
 
 - Manage game on a live game's page: the Repeat every week switch works like the one in the ⋮ menu. It flips straight away, the screen doesn't dim, and the message offers Undo for 5 seconds (BACKLOG 459).
-- The two live Sundays start at 44 spots, as in the database, so 92 no longer shows on the sandbox or for a moment while Campa loads (BACKLOG 460).
+- The two live Sundays start at 44 spots, as in the database, so 92 no longer shows for a moment while Campa loads (BACKLOG 460).
 
 ## trial-b344 · 31 Dec 2026
 
@@ -36,8 +39,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b340 · 30 Dec 2026
 
-- Signed in as the Campa admin, player wording now names the main host (Cameron), the same as players see, instead of the admin ("Joseph refunds"). The card form's small print names Campa, which the card money is paid to (BACKLOG 453).
 - Pay & play: the line under Apple Pay or Google Pay is one line, "$16.30 in total ($15 plus $1.30 service fee)", without "You're in straight away" (BACKLOG 452).
+- Signed in as the Campa admin, player wording now names the main host (Cameron), the same as players see, instead of the admin ("Joseph refunds"). The card form's small print names Campa, which the card money is paid to (BACKLOG 453).
 
 ## trial-b339 · 30 Dec 2026
 
