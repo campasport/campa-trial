@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b343 · 31 Dec 2026
+
+- Pay & play, Bank transfer: the line under the PayID box is two even lines, left-aligned like the rest of the sheet: "Pay in your bank app, then tap I've sent $15 below. Cameron confirms your spot once the money arrives." It names the button's own words and amount (BACKLOG 458).
+
 ## trial-b342 · 31 Dec 2026
 
 - Pay & play: Apple Pay and Google Pay stay at the top after you tap Card or Bank transfer, instead of disappearing (BACKLOG 457).
