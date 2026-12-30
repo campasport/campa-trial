@@ -4,8 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Pay & play shows the PayID details more clearly. Card comes first, then Bank transfer (PayID), with nothing picked when the sheet opens: the pay button stays pale and says "Choose a way to pay" until a way is picked. Picking Bank transfer scrolls the sheet down so it shows ticked, with the PayID box under it. The drop-out line under the pay button is gone (the game's Things to know still says it), the sheet reaches nearly to the top, and while there's more below, a small "PayID details" or "More" button sits above the pay button with a fade, as in the Manage game menu. Apple Pay and Google Pay stay at the very top. The walkthrough shows the sheet the same way (BACKLOG 451).
 - Hosts can delete a game. Delete game (with an exclamation mark) is the last row of the three-dot Manage game menu, under Cancel game, for the game's hosts and the Campa admin, only while nobody has a spot. The game page keeps Cancel this game alone. It asks first in red: "Are you sure? This can't be undone and completely removes" the game. The game then disappears for everyone, from Home, Calendar, Previous games and its link, and an old link or alert opens "This game was removed". Its record stays with Campa. A game someone has booked can't be deleted: cancel it instead, as before. Games copied from a deleted game keep their photos and details. The Running your night help page explains it. Needs the database change `2026-12-30-delete-a-game.sql`; until it runs, live games show no Delete (BACKLOG 450).
+
+## trial-b339 · 30 Dec 2026
+
+- Pay & play shows the PayID details more clearly. Card comes first, then Bank transfer (PayID), with nothing picked when the sheet opens: the pay button stays pale and says "Choose a way to pay" until a way is picked. Picking Bank transfer scrolls the sheet down so it shows ticked, with the PayID box under it. The drop-out line under the pay button is gone (the game's Things to know still says it), the sheet reaches nearly to the top, and while there's more below, a small "PayID details" or "More" button sits above the pay button with a fade, as in the Manage game menu. Apple Pay and Google Pay stay at the very top. The walkthrough shows the sheet the same way (BACKLOG 451).
 
 ## trial-b338 · 30 Dec 2026
 
