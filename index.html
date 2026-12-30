@@ -1344,7 +1344,11 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .calsticky{display:flow-root;position:sticky;top:-16px;z-index:6;background:var(--bg-primary);margin:0 -16px;padding:0 16px 8px;box-shadow:0 6px 16px -6px rgba(2,30,24,.10),0 1px 0 var(--grey-100)}
 .share-pop{max-height:86%;overflow-y:auto;scrollbar-width:none}
 /* Join and pay sits a little taller so PayID details and the button fit without scrolling (Joseph, 15 Dec 2026). */
-#payPop{max-height:96%}   /* a little taller again so the PayID reference shows (21 Dec 2026) */
+/* Join and pay reaches to 12px from the top, clear of the status bar on the home screen app, and never shorter than 96% (Joseph Spanti, 30 Dec 2026). */
+#payPop{max-height:max(96%,calc(100% - 12px - env(safe-area-inset-top,0px)))}
+/* More below in Join and pay: the bottom fades and the Manage game menu's chip sits just above the pay button (Joseph Spanti, 30 Dec 2026). */
+#payBody.lpmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
+#payPop .mmchip.lpchip{bottom:auto}
 /* Join and pay a touch tighter (Joseph Spanti, 21 Dec 2026): 12px inside each way to pay and each PayID row. */
 #payPop .paymethods{margin:12px 0 8px}
 #payPop .paymethods button{padding:12px 16px}
@@ -13344,11 +13348,11 @@ function demoLivePay(g,p){
   const t=document.getElementById('payTitle'),b=document.getElementById('payBody'),f=document.getElementById('payFoot');
   t.textContent='Pay & play';
   const wal=price>0?(/Android/i.test(navigator.userAgent||'')?'google':'apple'):null,walName=wal==='google'?'Google Pay':'Apple Pay';
-  /* Bank transfer first and picked to start with, then Card, as the live sheet (Joseph Spanti, 29 Dec 2026). */
+  /* Card first, then Bank transfer, with nothing picked to start, as the live sheet (Joseph Spanti, 30 Dec 2026, option C). */
   const methods=[['card','Card','Visa, Mastercard or Amex. You\u2019re in as soon as it goes through.']];
-  if(p.bank)methods.unshift(['payid','Bank transfer (PayID)',`Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
+  if(p.bank)methods.push(['payid','Bank transfer (PayID)',`Pay in your bank app. No service fee. ${esc(org)} confirms it once it arrives.`]);
   const fullCr=price>0&&myCredit>=price;
-  let pm=fullCr?null:p.bank?'payid':wal?null:methods[0][0],useCredit=myCredit>0;
+  let pm=null,useCredit=myCredit>0;
   const rest=()=>Math.max(0,price-(useCredit?Math.min(myCredit,price):0));
   const pid=(org==='Joseph'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
   b.innerHTML=`<div class="lpv"><div class="th">${ico(g.sport)}${picSm(g)}</div><div class="main"><b>${esc(g.title)}</b><span>${longDate(g)} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span><span>${m(price)} a spot</span></div></div>
@@ -13356,18 +13360,11 @@ function demoLivePay(g,p){
     <div id="lpMethods"><p class="lphead" id="lpRestHead" hidden></p>${wal?`<div id="lpWal" class="lpwal"><div class="lpexpress"><button type="button" class="lpdemowal" id="lpDemoWal" aria-label="Pay with ${walName}">${wal==='apple'?DEMO_APPLE_I:DEMO_GOOGLE_I}<span>Pay</span></button></div><p class="hint lpwalnote" id="lpWalNote"></p><div class="lpor" id="lpWalOr">or pay another way</div></div>`:''}<div class="paymethods" role="radiogroup" aria-label="Pay with">${methods.map(([k,l,s2])=>`<button type="button" role="radio" data-lpm="${k}" aria-checked="${k===pm}"><span class="pmic">${k==='card'?DEMO_CARD_I:'<svg class="i sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M12 3 3 8h18Z"/><path d="M9 21v-7M15 21v-7"/></svg>'}</span><span class="pmt"><b>${l}</b><small>${s2}</small></span><span class="pmamt" data-lamt="${k}"></span></button>`).join('')}</div>
     <div class="lpsum" id="lpSum" hidden></div>
     <div id="lpPayid" class="hidden"></div></div>`;
-  f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo"></button><p class="hint" id="lpDrop"></p>`;
+  f.innerHTML=`<button class="btn btn-primary btn-block" id="lpGo"></button>`;
   f.classList.remove('hidden');
   document.getElementById('payPop').classList.add('pop-split');
   const go=document.getElementById('lpGo');
   const draw=()=>{const r=rest(),covered=r===0;
-    const dl=document.getElementById('lpDrop');
-    if(dl){const pol=r0.as,onFee=!(useCredit&&covered)&&pm!=='payid',head=`Can't make it? Drop out at least ${cut} hours before and `,late=hoursUntil(g)<cut;
-      dl.textContent=pol==='none'?'No refunds if you drop out. If the game is cancelled, everyone is refunded in full.'
-        :late?(r0.late==='fill'?`It starts in less than ${cut} hours, so if you drop out you get your money back only if someone from the waitlist takes your spot.`+(onFee?' The service fee isn\u2019t refunded.':''):`It starts in less than ${cut} hours, so if you drop out your money doesn\u2019t come back.`)
-        :(useCredit&&covered)||(pol!=='card'&&pol!=='choice')?head+'what you paid comes back as Campa credit.'
-        :pol==='card'?head+`${org} refunds the game price.`+(onFee?' The service fee isn\u2019t refunded.':'')
-        :head+'choose Campa credit or a refund of the game price.';}
     const cr=document.getElementById('lpCredit');
     if(cr){cr.setAttribute('aria-checked',String(useCredit));
       document.getElementById('lpCreditSub').textContent=useCredit?(covered?`${m(Math.min(myCredit,price))} of your ${m(myCredit)} covers this game`:`${m(myCredit)} off, ${m(r)} left to pay`):`You have ${m(myCredit)}. Turn on to use it.`;}
@@ -13388,7 +13385,8 @@ function demoLivePay(g,p){
     if(!covered&&pm==='payid'){const ref=`${(typeof me!=='undefined'&&me.first)||''} ${(typeof me!=='undefined'&&me.last)||''}`.trim()||(typeof me!=='undefined'&&me.name)||'Your name';
       box.innerHTML=`<div class="bankbox payidbox"><div><span>Amount</span><b>${m(r)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-lcopy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div><span>Reference</span><b>${esc(ref)}</b></div></div>
         <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. Your spot is held straight away. You're confirmed once ${esc(org)} sees the money arrive.</p>`;
-      box.querySelectorAll('[data-lcopy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.lcopy);}catch(e){}x.classList.add('done');toast('PayID copied.');});}};
+      box.querySelectorAll('[data-lcopy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.lcopy);}catch(e){}x.classList.add('done');toast('PayID copied.');});}
+    requestAnimationFrame(payMore);};
   /* What joining does to the demo's own data. paidC is what came off the card or wallet, credC what came off credit. */
   const joinIn=(how,paid,paidC,credC)=>{
     if(credC>0)wallet.credits[g.group]=Math.max(0,Math.round((creditFor(g)-credC/100)*100)/100);
@@ -13396,8 +13394,8 @@ function demoLivePay(g,p){
     p.how=how;if(paid)p.paid=[...(p.paid||[]).filter(n=>n!=='You'),'You'];else p.pending=[...(p.pending||[]).filter(n=>n!=='You'),'You'];
     if(!g.in.includes('You'))g.in.push('You');g.wait=(g.wait||[]).filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';g.chargeFailed=false;};
   const done=(btn,label,msg)=>btnDone(btn,label,()=>{closePay();render();try{replyFx('in');}catch(e){}toast(msg);});
-  b.querySelectorAll('[data-lpm]').forEach(x=>x.onclick=()=>{pm=x.dataset.lpm;if(fullCr)useCredit=false;draw();if(pm==='payid'){const bx=document.getElementById('lpPayid');if(bx&&!bx.classList.contains('hidden'))bx.scrollIntoView({block:'nearest',behavior:'smooth'});}});
-  const crb=document.getElementById('lpCredit');if(crb)crb.onclick=()=>{useCredit=!useCredit;if(fullCr)pm=useCredit?null:methods[0][0];draw();};
+  b.querySelectorAll('[data-lpm]').forEach(x=>x.onclick=()=>{pm=x.dataset.lpm;if(fullCr)useCredit=false;draw();if(pm==='payid')payScrollTo(x);});
+  const crb=document.getElementById('lpCredit');if(crb)crb.onclick=()=>{useCredit=!useCredit;if(fullCr)pm=null;draw();};
   /* The walkthrough picks a way to pay on its locked example without scrolling the sheet. */
   demoLivePay.pick=k=>{if(!methods.some(x=>x[0]===k))return false;pm=k;if(fullCr)useCredit=false;draw();return true;};
   /* The wallet button: the phone's sheet would open here. With the credit covering the game it pays the full price and the credit is kept. */
@@ -13615,7 +13613,28 @@ function payLeaveAsk(onLeave){const f=document.getElementById('payFoot');if(!f||
   document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.pointerId===mid){mid=null;end(false);}});
 })();
 function tryClosePay(){if(payGuard&&payGuard(true)===false)return;closePay();}
-function closePay(){payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
+/* Join and pay shows there is more below (Joseph Spanti, 30 Dec 2026): the Manage game menu's small chip, just above the pay
+   button, says "PayID details" when Bank transfer is picked and its box is out of view, otherwise "More". Tapping it scrolls down.
+   It goes once you scroll, and the bottom fades while there's more. Only on the ways to pay, never on the card step or in the walkthrough. */
+function payMore(){const b=document.getElementById('payBody'),pop=document.getElementById('payPop'),f=document.getElementById('payFoot');if(!b||!pop)return;
+  let chip=pop.querySelector('.lpchip');
+  if(!chip){chip=document.createElement('button');chip.type='button';chip.className='mmchip lpchip';chip.hidden=true;
+    chip.onclick=()=>{const pb=document.querySelector('#payBody [data-lpm="payid"][aria-checked="true"]');if(pb)payScrollTo(pb);else b.scrollTo({top:b.scrollHeight,behavior:'smooth'});haptic('tap');};pop.appendChild(chip);}
+  if(!b._lpm){b._lpm=1;const again=()=>{if(pop.querySelector('.lpchip'))requestAnimationFrame(payMore);};b.addEventListener('scroll',again,{passive:true});
+    /* The card step and every redraw replace what's in the sheet, so look again each time. */
+    try{new MutationObserver(again).observe(b,{childList:true});}catch(e){}}
+  const m=document.getElementById('lpMethods'),go=document.getElementById('lpGo');
+  const on=!pop.classList.contains('hidden')&&!pop.inert&&!!m&&!m.hidden&&!!go&&!go.hidden&&!!f&&!f.classList.contains('hidden')&&f.offsetParent!==null;
+  const more=on&&b.scrollHeight-b.clientHeight-b.scrollTop>2;
+  const box=document.getElementById('lpPayid'),pid=on&&box&&!box.classList.contains('hidden')&&box.firstElementChild&&box.getBoundingClientRect().top>b.getBoundingClientRect().bottom-40;
+  chip.innerHTML='<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+(pid?'PayID details':'More');
+  chip.hidden=!more||b.scrollTop>8;b.classList.toggle('lpmore',more);
+  if(on)chip.style.top=(f.offsetTop-44)+'px';}
+/* Scrolls Join and pay so a way to pay sits at the top, with its details under it. */
+function payScrollTo(el){const b=document.getElementById('payBody');if(!b||!el)return;
+  const t=b.scrollTop+el.getBoundingClientRect().top-b.getBoundingClientRect().top-12;
+  b.scrollTo({top:Math.max(0,Math.min(t,b.scrollHeight-b.clientHeight)),behavior:'smooth'});}
+function closePay(){{const b=document.getElementById('payBody');if(b)b.classList.remove('lpmore');document.querySelector('#payPop .lpchip')?.remove();}payGuard=null;payBackTo(null);document.getElementById('payBg').classList.add('hidden');
   const pop=document.getElementById('payPop');pop.classList.add('hidden');
   document.getElementById('payBg').classList.remove('cftop');pop.classList.remove('cftop');
   /* The split layout is set per open, because one of the two pay sheets keeps its
@@ -15435,7 +15454,7 @@ let tourPaid=false;
 /* Shows every way to pay for the example only, then the game's own settings go straight back. */
 function tourPayOpen(g){const was=PAY[g.id];let lp=false;try{PAY[g.id]={mode:'fixed',amt:payOf(g).amt,bank:true,paid:[],pending:[]};demoLivePay.pick=null;tourPaySheet(g);
     /* The demo's pay sheet is laid out as the live one (24 Dec 2026): it picks Bank transfer itself and keeps its own wording. */
-    lp=!!document.getElementById('lpGo');if(lp&&demoLivePay.pick)demoLivePay.pick('payid');}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
+    lp=!!document.getElementById('lpGo');}catch(e){return;}finally{PAY[g.id]=was;}document.getElementById('payPop').inert=true;tourPaid=true;
   if(lp)return;
   /* Same fee and drop-out wording as the real pay pop-up. */
   /* The walkthrough picks Bank transfer, which has no service fee while it goes straight to the host's PayID,
