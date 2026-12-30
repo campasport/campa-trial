@@ -5635,7 +5635,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612302345"></script>
-<script src="campa-live.js?v=202612311930"></script>
+<script src="campa-live.js?v=202612312000"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -13374,7 +13374,7 @@ function demoLivePay(g,p){
     b.querySelectorAll('[data-lpm]').forEach(y=>y.setAttribute('aria-checked',y.dataset.lpm===pm));
     const box=document.getElementById('lpPayid');box.classList.toggle('hidden',covered||pm!=='payid');
     if(wal){const wb=covered?price:r,wf=fee(wb);
-      document.getElementById('lpWalNote').textContent=covered?`${m(wb+wf)} in total (${m(wb)} plus a ${m(wf)} service fee). Your credit stays for later.`:`${m(wb+wf)} in total (${m(wb)} plus a ${m(wf)} service fee). You're in straight away.`;
+      document.getElementById('lpWalNote').textContent=covered?`${m(wb+wf)} in total (${m(wb)} plus ${m(wf)} service fee). Your credit stays for later.`:`${m(wb+wf)} in total (${m(wb)} plus ${m(wf)} service fee)`;
       document.getElementById('lpWalOr').hidden=covered;}
     const base=covered?price:r;
     b.querySelectorAll('[data-lamt]').forEach(y=>{y.textContent=m(y.dataset.lamt==='card'?base+fee(base):base);});
