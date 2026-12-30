@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b340 · 30 Dec 2026
+
+- Pay & play: the line under Apple Pay or Google Pay is one line, "$16.30 in total ($15 plus $1.30 service fee)", without "You're in straight away" (BACKLOG 452).
+- Signed in as the Campa admin, player wording now names the main host (Cameron), the same as players see, instead of the admin ("Joseph refunds"). The card form's small print names Campa, which the card money is paid to (BACKLOG 453).
+
 ## trial-b339 · 30 Dec 2026
 
 - Pay & play shows the PayID details more clearly. Card comes first, then Bank transfer (PayID), with nothing picked when the sheet opens: the pay button stays pale and says "Choose a way to pay" until a way is picked. Picking Bank transfer scrolls the sheet down so it shows ticked, with the PayID box under it. The drop-out line under the pay button is gone (the game's Things to know still says it), the sheet reaches nearly to the top, and while there's more below, a small "PayID details" or "More" button sits above the pay button with a fade, as in the Manage game menu. Apple Pay and Google Pay stay at the very top. The walkthrough shows the sheet the same way (BACKLOG 451).
