@@ -833,8 +833,8 @@ window.addEventListener("load", function () {
         const wb = covered ? price : r, wf = svcFee(wb), wAmt = wb + wf;
         const note = document.getElementById("lpWalNote");
         if (note) note.textContent = covered
-          ? `${money(wAmt / 100)} in total (${money(wb / 100)} plus a ${money(wf / 100)} service fee). Your credit stays for later.`
-          : `${money(wAmt / 100)} in total (${money(wb / 100)} plus a ${money(wf / 100)} service fee). You're in straight away.`;
+          ? `${money(wAmt / 100)} in total (${money(wb / 100)} plus ${money(wf / 100)} service fee). Your credit stays for later.`
+          : `${money(wAmt / 100)} in total (${money(wb / 100)} plus ${money(wf / 100)} service fee)`;   // one line, no "You're in straight away" (Joseph Spanti, 30 Dec 2026)
         const or = document.getElementById("lpWalOr"); if (or) or.hidden = covered;
         if (Q.el && Q.amt !== wAmt) { try { Q.el.update({ amount: wAmt }); } catch (e) {} }
         Q.amt = wAmt; Q.base = wb;
