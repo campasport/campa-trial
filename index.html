@@ -7230,9 +7230,11 @@ function wxLoad(ll){const k=wxKey(ll);if(WX_DATA[k]||WX_ASK[k]||(WX_FAIL[k]&&Dat
 const WX_TZ=10;
 function wxStart(g){const m=/^(\d+):(\d+)(am|pm)$/.exec(g.time)||[0,8,0,'am'],d=gameDate(g);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),(+m[1]%12)+(m[3]==='pm'?12:0)-WX_TZ,+m[2]);}
 const wxPt=e=>{const wind=e.w==null?null:Math.round(e.w*3.6);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),r:e.r,c:wxCond(e.s,wind||0)};};
+/* A forecast is only looked for from 14 days before a game (Joseph, 1 Jan 2027). Inside that, it shows as soon as the forecast reaches the game's start, never a made-up one. */
+const WX_DAYS=14;
 const wxOf=g=>{if(g.cancelled||['badminton','basketball','volleyball'].includes(g.sport))return null;
+  const at=wxStart(g);if(at<Date.now()-36e5||at>Date.now()+WX_DAYS*864e5)return null;
   const ll=wxLL(g),ts=WX_DATA[wxKey(ll)];if(!ts){wxLoad(ll);return null;}
-  const at=wxStart(g);if(at<Date.now()-36e5)return null;
   let best=null;for(const e of ts){if(e.t==null)continue;const dd=Math.abs(e.at-at);if(dd<=3*36e5&&(!best||dd<Math.abs(best.at-at)))best=e;}
   if(!best)return null;const w=wxPt(best),h0=(w.sky=wxSky(best,at,ll,w.wind||0),0)||Math.floor(at/36e5)*36e5;
   const hrs=[0,1,2].map(i=>ts.find(e=>e.at===h0+i*36e5&&e.h1));
