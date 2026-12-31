@@ -7868,7 +7868,7 @@ function welcomeCard(list){
   if(games.some(g=>!g.preview&&!g.test&&(g.mine==='in'||isHost(g))))return '';
   const live=list.find(g=>!g.preview&&!g.test&&!g.cancelled);if(!live)return '';
   const first=String(me.first||me.name||'').trim().split(/\s+/)[0].replace(/\.$/,'');
-  return `<div class="wcard" id="welcomeCard"><div class="wcpic wclogo"><img src="img/logo/campa-symbol-white.svg?v=2" alt="" width="36" height="36"></div><div class="main"><b>Welcome${first?', '+esc(first):' to Campa'}</b><span>Pick a live game below, pay and you're in. Your games show in Calendar.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
+  return `<div class="wcard" id="welcomeCard"><div class="wcpic wclogo"><img src="img/logo/campa-symbol-white.svg?v=2" alt="" width="36" height="36"></div><div class="main"><b>Welcome${first?', '+esc(first):' to Campa'}</b><span>Pick a game below and pay to play. You'll also find it in Calendar and Community.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
 function welcomeOff(){try{localStorage.setItem('campaWelcome','off');}catch(e){}const c=document.getElementById('welcomeCard');if(c)c.remove();}
 function renderHome(){renderChips();renderWeek();renderMyGames();renderList();renderFilt();renderSaved();renderPlayed();renderWho();}
 /* The Games tab holds both lists. filt.who decides which of the two sections is on show:

@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b356 · 31 Dec 2026
+
+- The welcome card says "Pick a game below and pay to play. You'll also find it in Calendar and Community."
+
 ## trial-b355 · 31 Dec 2026
 
 - Cameron's profile banner is a player on a blue court, and Sunday 10 Jan's photo sits a little higher so the boy on the shoulders is only half in view.
