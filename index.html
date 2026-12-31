@@ -5013,7 +5013,10 @@ html.mzlock body{touch-action:pan-x pan-y}html.mzlock #gmap{touch-action:none}
 .homesticky .cats .cat{padding-top:8px!important}
 .calbar{margin-top:11px}
 /* Every location pin is dark green, like the game page map (Joseph Spanti, 19 Dec 2026). */
-.dirpin{background:var(--green-800)!important}
+/* Getting there matches the game page map (Joseph Spanti, 31 Dec 2026): the same teardrop pin, tip on the venue, the same corners and the same name and address text. */
+.dirpin{width:34px!important;height:38px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 38'%3E%3Cpath d='M31 15c0 10.5-14 21-14 21S3 25.5 3 15a14 14 0 0 1 28 0Z' fill='%230E322B' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='15' r='5.25' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.dirpin>svg{display:none}
+#shareBody>.dirmap{border-radius:var(--radius-2xl)}
+.diraddr{gap:2px;margin:2px 0 12px}.diraddr b{font-size:var(--text-md);line-height:22px;font-weight:600}.diraddr span{font-size:var(--text-sm);line-height:var(--lh-sm);color:var(--text-tertiary)}
 /* Wordmark a touch smaller and a touch heavier (Joseph Spanti, 19 Dec 2026, MAIN and TRIAL): a thin stroke in
    the same colour thickens the outlined letters without changing the typeface. */
 .intro-brand .wordmark{height:16.5px}
@@ -9207,7 +9210,7 @@ function openDirections(g){shareOpener=document.activeElement;
   const IC={apple:'<svg class="i" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',google:'<svg class="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',waze:'<svg class="i" viewBox="0 0 24 24"><path d="M14 17H5a3 3 0 0 1-3-3c0-6 4.5-10 10-10s10 4 10 9c0 2-1 4-3 4"/><circle cx="8" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',copy:'<svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'};
   document.getElementById('shareTitle').textContent='Getting there';
   document.getElementById('shareBody').innerHTML=`<div class="dirmap" aria-hidden="true">${venueMapHTML(g,260)}<span class="dirpin"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></div>
-    <p class="diraddr"><b>${esc(name)}</b><span>${esc(addr)}</span>${g.venueNote?`<small>${esc(g.venueNote)}</small>`:''}</p>
+    <p class="diraddr"><b>${esc(name)}</b><span>${esc(addrText(g))}</span>${g.venueNote?`<small>${esc(g.venueNote)}</small>`:''}</p>
     <a class="sheetopt" href="https://maps.apple.com/?address=${q}${llq}" target="_blank" rel="noopener">${IC.apple}Apple Maps</a>
     <a class="sheetopt" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${IC.google}Google Maps</a>
     <a class="sheetopt" href="https://waze.com/ul?q=${q}${llq}&navigate=yes" target="_blank" rel="noopener">${IC.waze}Waze</a>
@@ -9233,7 +9236,7 @@ function dirLive(g){
     const el=document.createElement('div');el.className='dirg';el.setAttribute('role','application');el.setAttribute('aria-label','Map of '+(v.name||'the venue'));
     box.appendChild(el);
     let at=new G.LatLng(+ll[0],+ll[1]);
-    const map=new G.Map(el,{center:at,zoom:15,minZoom:4,maxZoom:20,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
+    const map=new G.Map(el,{center:at,zoom:14,minZoom:4,maxZoom:20,disableDefaultUI:true,gestureHandling:'greedy',clickableIcons:false,keyboardShortcuts:false});
     const pin=box.querySelector('.dirpin');
     class Pin extends G.OverlayView{
       onAdd(){if(pin)this.getPanes().overlayMouseTarget.appendChild(pin);}
@@ -9248,7 +9251,7 @@ function dirLive(g){
       box.appendChild(c);
       const [zi,zo]=c.querySelectorAll('.mapctl button');
       zi.onclick=()=>map.setZoom(map.getZoom()+1);zo.onclick=()=>map.setZoom(map.getZoom()-1);
-      c.querySelector('.maploc').onclick=()=>{map.panTo(at);map.setZoom(15);};};
+      c.querySelector('.maploc').onclick=()=>{map.panTo(at);map.setZoom(14);};};
     G.event.addListenerOnce(map,'tilesloaded',()=>setTimeout(show,addr?700:0));
     if(addr&&G.Geocoder){try{new G.Geocoder().geocode({address:addr,region:'au'},(r,s)=>{if(s==='OK'&&r&&r[0]){at=r[0].geometry.location;if(shown){map.setCenter(at);ov.draw();}}show();});}catch(e){}}
   }).catch(()=>{});}
