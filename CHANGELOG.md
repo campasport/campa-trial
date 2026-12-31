@@ -8,6 +8,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - Your profile keeps only what Campa saves: first name, last name and gender, now saved to the account as you go (before, changes only stayed on the phone). Bio, travel distance, play style, Looking for, playing up or down a level and when you play are gone, and nobody starts with the sample bio, style or times any more. Finish your profile counts your sports, a photo and gender (BACKLOG 465).
 - Privacy and blocking: the two switches that saved nothing (Show my name on shared game links, Let discoverable groups find me) are gone (BACKLOG 465).
 - Running your night says to message one player from their three-dot menu in Players, not Payments. The walkthrough's Settings step no longer mentions Location, which is hidden (BACKLOG 465).
+- The Welcome to Campa card on Home shows the Campa globe in white on dark Campa green, like the app icon, instead of a small copy of the game photo underneath (BACKLOG 466).
 
 ## trial-b348 · 31 Dec 2026
 

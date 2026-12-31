@@ -1250,6 +1250,8 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 .wcard .wcpic{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:14px;overflow:hidden;background:var(--grey-100)}
 .wcard .wcpic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
 .wcard .wcpic img{width:100%;height:100%;object-fit:cover}
+/* The Campa globe in white on dark Campa green, like the app icon (Joseph Spanti, 31 Dec 2026, option B, BACKLOG 466). */
+.wcard .wcpic.wclogo{background:var(--green-800,#0E322B)}.wcard .wcpic.wclogo>img{inset:14px;width:36px;height:36px;object-fit:contain}
 .wcard .main b{display:block;font-size:var(--text-md,17px);margin-bottom:2px}
 .wcard .main span{display:block;font-size:var(--text-sm);line-height:1.4;color:var(--text-secondary)}
 .wcard .wcx{position:absolute;top:6px;right:6px;width:28px;height:28px}
@@ -7858,7 +7860,7 @@ function welcomeCard(list){
   if(games.some(g=>!g.preview&&!g.test&&(g.mine==='in'||isHost(g))))return '';
   const live=list.find(g=>!g.preview&&!g.test&&!g.cancelled);if(!live)return '';
   const first=String(me.first||me.name||'').trim().split(/\s+/)[0].replace(/\.$/,'');
-  return `<div class="wcard" id="welcomeCard"><div class="wcpic">${picSm(live)}</div><div class="main"><b>Welcome to Campa${first?', '+esc(first):''}</b><span>Pick a live game below, pay and you're in. Your games show in Calendar.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
+  return `<div class="wcard" id="welcomeCard"><div class="wcpic wclogo"><img src="img/logo/campa-symbol-white.svg" alt="" width="36" height="36"></div><div class="main"><b>Welcome to Campa${first?', '+esc(first):''}</b><span>Pick a live game below, pay and you're in. Your games show in Calendar.</span></div><button type="button" class="icon-btn wcx" aria-label="Close welcome" onclick="welcomeOff()"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`;}
 function welcomeOff(){try{localStorage.setItem('campaWelcome','off');}catch(e){}const c=document.getElementById('welcomeCard');if(c)c.remove();}
 function renderHome(){renderChips();renderWeek();renderMyGames();renderList();renderFilt();renderSaved();renderPlayed();renderWho();}
 /* The Games tab holds both lists. filt.who decides which of the two sections is on show:
