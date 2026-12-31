@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The welcome card says "Welcome, [first name]" so it fits on one line, and its globe's lines are a touch thicker.
 
 ## trial-b353 · 31 Dec 2026
 
