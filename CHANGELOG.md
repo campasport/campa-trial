@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The welcome card says "Pick a game below, pay and you're in. It's also in Calendar and Community."
 
 ## trial-b355 · 31 Dec 2026
 
