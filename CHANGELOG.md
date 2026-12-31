@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A new sun-on-the-horizon icon shows around sunrise and sunset, and the moon only once it is dark. Golden hour starts a little earlier.
+
 ## trial-b358 · 1 Jan 2027
 
 - The Forecast pop-up opens with a sky card: a real sky photo that matches the forecast for the game's start (day, golden hour, blue hour or night; clear through to storms and fog), with drifting clouds and drawn rain, a storm flash and stars. The forecast now uses Gold Coast time whatever the phone's clock is set to.
