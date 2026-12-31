@@ -5277,7 +5277,8 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="pagehead"><h1 class="page">Home</h1>
       <div class="hdact">
       <button class="icon-btn hfilt" id="filtBtn" aria-label="Sort and filter" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="filtBadge"></span></button>
-      <button class="icon-btn" aria-label="Create" id="createBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <!-- Hidden for the trial: a blank New game only saved on that phone. Hosts make games with Duplicate game and Repeat every week (Joseph Spanti, 31 Dec 2026, BACKLOG 465). -->
+      <button class="icon-btn" aria-label="Create" id="createBtn" hidden style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
       </div>
     </div>
     <!-- trial: no tab row, no sport filter. One sport, one group. -->
@@ -5415,6 +5416,8 @@ window.SPLASH_PHOTO='img/splash.webp';
     <!-- Only switches that do something (Joseph Spanti, 27 Dec 2026, option A): Only tell me about my games, Sync my games to my phone calendar and Game reminders moved but saved nothing, so they are gone. The reminder has its own switch on the Alerts page. -->
     <p class="hint" style="margin:-4px 20px 20px">You only hear about games you've joined or are waiting on. Add games to your phone's calendar from Calendar.</p>
     <div class="set-group">
+      <!-- Campa credit, always there with your balance, even $0 (Joseph Spanti, 31 Dec 2026, option A). Opens the credit page. -->
+      <button class="toggle" data-openwallet style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Campa credit<small><span data-mycredit>$0.00</span> · Used first on your next paid game</small></span></button>
       <button class="toggle" data-view="levels" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6M9 20V8M15 20v-9M21 20V4"/></svg><span>Sports and levels<small>Your level for each sport</small></span></button>
       <button class="toggle" data-view="oneinv" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>1 on 1 invites<small id="setOne">Off</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
       <button class="toggle" data-view="wallet" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Payments and wallet<small>Cards, credit and payouts</small></span></button>
@@ -11629,7 +11632,7 @@ const VIEWS={
         <div class="egrow"><label class="field req"><span>First name</span><input name="first" maxlength="40" value="${esc(me.first||me.name.split(' ')[0]||'')}" autocomplete="given-name" aria-required="true"></label>
         <label class="field req"><span>Last name</span><input name="last" maxlength="40" value="${esc(me.last||me.name.split(' ').slice(1).join(' ')||'')}" autocomplete="family-name" aria-required="true"></label></div>
         <p class="reqnote"><b>*</b> Required</p>
-        <p class="hint" style="margin:-4px 0 12px">Games show your first name and last initial.</p>
+        <p class="hint" id="shownAs" style="margin:-4px 0 12px">Shown as <b>${esc(shownAs(me.first||me.name.split(' ')[0]||'',me.last||me.name.split(' ').slice(1).join(' ')||''))}</b> on games and in Community.</p>
         <label class="field" hidden style="display:none"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
         <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only the hosts of games you join use this, to help arrange courts, like mixed doubles. It's never shown to anyone. You can skip it.</p>
@@ -11644,7 +11647,7 @@ const VIEWS={
         const save=async ch=>{if(!(window.CampaAuth&&CampaAuth.live)){syncMe();return;}
           try{const p=await CampaAuth.updateBasics(ch);if(p)applyProfile(p);syncMe();}
           catch(k){toast((CampaAuth.WORDS&&CampaAuth.WORDS[k])||'Your change didn\u2019t save. Try again.','warn');}};
-        f.oninput=()=>{const d=new FormData(f);me.area=d.get('area');};
+        f.oninput=()=>{const d=new FormData(f);me.area=d.get('area');const sa=document.querySelector('#shownAs b');if(sa)sa.textContent=shownAs(d.get('first'),d.get('last'));};
         f.onsubmit=e=>e.preventDefault();
         f.elements.first.onchange=f.elements.last.onchange=()=>{const a=f.elements.first.value.trim(),b=f.elements.last.value.trim();if(!a||!b){toast('Add your first and last name.','warn');return;}save({first:a,last:b});};
         f.elements.gender.onchange=()=>{me.gender=f.elements.gender.value;save({gender:me.gender});};
@@ -11869,12 +11872,13 @@ const VIEWS={
         document.getElementById('ecCancel').onclick=()=>{leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(g,false);pop();};
         document.getElementById('ecSave').onclick=()=>{leaveCourtEdit(true);const live=window.__onCourtEditEnd&&window.__onCourtEditEnd(g,true);pop();if(live)return;setTimeout(()=>toast(`${noun[0].toUpperCase()+noun.slice(1)} saved. ${g.courtsPushed?'Players still see the old draw until you share the changes.':'Players see them once you share.'}`),380);};}};},
   /* Only the player's real credit. The full wallet stays hidden in TRIAL until its cards and payouts are real (21 Dec 2026). */
-  /* Campa credit history under the total (Joseph Spanti, 27 Dec 2026, option A): newest first, what it was, when and how much.
+  /* Campa credit history under the total (Joseph Spanti, 27 Dec 2026, option A; oldest first with Balance at the bottom since 31 Dec 2026): what it was, when and how much.
      Credit from a bank transfer game only works with that host, so those entries are tagged. Live rows come from my_credit_history(). */
   mycredit(){return {title:'Campa credit',html:`<div class="walletcard"><span>Campa credit</span><b data-mycredit>${money(creditTotal())}</b><small>Used first on your next paid game.</small></div><div id="credHist"></div>`,
     after(){const box=document.getElementById('credHist');const L=window.CampaLive;
       const show=rows=>{if(!box.isConnected)return;if(!rows||!rows.length){box.innerHTML=`<p class="hint" style="margin-top:14px">Credit from drop-outs, cancelled games and hosts shows here, with where it came from.</p>`;return;}
-        box.innerHTML=`<h2 class="sec">History</h2><div class="list">${rows.map(creditRowHTML).join('')}</div>`;};
+        /* Oldest first, ending in the balance, like a receipt (Joseph Spanti, 31 Dec 2026, option P2). */
+        box.innerHTML=`<h2 class="sec">History</h2><div class="list">${rows.slice().reverse().map(creditRowHTML).join('')}</div><div class="list" style="margin-top:10px"><div class="row" style="cursor:default"><div class="main"><b>Balance</b><span>What you have now</span></div><div class="end"><strong data-mycredit style="font-size:18px">${money(creditTotal())}</strong></div></div></div>`;};
       if(L&&L.creditHistory){box.innerHTML='<div class="list"><div class="row skel" style="height:58px"></div><div class="row skel" style="height:58px"></div></div>';L.creditHistory().then(show,()=>show(null));}else show(null);}};},
   wallet(){const hosted=games.filter(isHost).filter(g=>payOf(g).mode!=='free');
     return {title:'Payments and wallet',html:`
@@ -12250,7 +12254,10 @@ function dataCopySheet(opener){
     <a class="btn btn-primary btn-block" id="dlEmail" style="text-decoration:none" href="mailto:hello@playcampa.com?${q}">Email my data</a>`;
   document.getElementById('dlEmail').onclick=()=>setTimeout(closeShare,300);
   document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});}
+/* First name and last initial, as games show it: "Joseph S." (Joseph Spanti, 31 Dec 2026). */
+function shownAs(a,b){a=String(a||'').trim().split(/\s+/)[0]||'';b=String(b||'').trim();return (a+(b?' '+b[0].toUpperCase()+'.':'')).trim();}
 function syncMe(){
+  document.querySelectorAll('[data-mycredit]').forEach(x=>{x.textContent=money(creditTotal());});
   const lv=Object.entries(me.levels).map(([k,v])=>`${label(k)} ${lvlName(v)}`).slice(0,2).join(', ');
   document.getElementById('setName').textContent=me.name;
   document.getElementById('setSub').textContent=`${me.area}${lv?' · '+lv:''}`;

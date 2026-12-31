@@ -4,7 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- The + on Home opens Create (New group, New community), as decided on 24 Dec. On the live app, a game can no longer be posted from scratch, because it was only saved on that phone and nobody else saw it. Hosts still make later weeks with Duplicate game, and Edit game is unchanged. The empty Home screen no longer offers Create a game on the live app (BACKLOG 465).
+- Settings has a Campa credit row with your balance, always there (even $0). It opens the credit page, now oldest first with the Balance at the bottom (BACKLOG 469).
+- Your profile shows "Shown as Joseph S." under your names, so you can see how games show you (BACKLOG 465).
+- The + on Home is hidden for the trial: a blank New game only saved on that phone. Hosts still make games with Duplicate game and Repeat every week (BACKLOG 465).
 - Your profile keeps only what Campa saves: first name, last name and gender, now saved to the account as you go (before, changes only stayed on the phone). Bio, travel distance, play style, Looking for, playing up or down a level and when you play are gone, and nobody starts with the sample bio, style or times any more. Finish your profile counts your sports, a photo and gender (BACKLOG 465).
 - Privacy and blocking: the two switches that saved nothing (Show my name on shared game links, Let discoverable groups find me) are gone (BACKLOG 465).
 
