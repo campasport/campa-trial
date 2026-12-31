@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b350 · 31 Dec 2026
+
+- Running your night says to message one player from their three-dot menu in Players, not Payments (BACKLOG 465).
+- The walkthrough's Settings step says "Your name, photo and sports" (Location is hidden), and Finish your profile counts only what saves: your sports, a photo and gender (BACKLOG 465).
+
 ## trial-b349 · 31 Dec 2026
 
 - The Welcome to Campa card on Home shows the Campa globe in white on dark Campa green, like the app icon, instead of a small copy of the game photo underneath (BACKLOG 466).

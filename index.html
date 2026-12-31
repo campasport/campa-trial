@@ -12262,8 +12262,9 @@ function syncMe(){
      One gentle nudge here until they have been answered (Joseph, 5 Dec 2026). */
   /* Finish your profile (Joseph, 5 Dec 2026): its own light-green card under the profile
      card, with a completion ring, like LinkedIn's profile strength. Optional questions only. */
-  {const items=[!!me.area,Object.keys(me.levels).length>0,!!(me.bio&&me.bio.trim()),me.avail.length>0,!!me.gender,!!me.style];
-   const done=items.filter(Boolean).length,pct=Math.round(done/items.length*100),miss=[!me.avail.length?'when you play':'',!me.gender?'gender':'',!(me.bio&&me.bio.trim())?'a short bio':''].filter(Boolean);
+  /* Counts only what Your profile really saves: your sports, a photo and gender (Joseph Spanti, 31 Dec 2026, BACKLOG 465). */
+  {const pic=!!FACE_SRC[me.name],items=[Object.keys(me.levels).length>0,pic,!!me.gender];
+   const done=items.filter(Boolean).length,pct=Math.round(done/items.length*100),miss=[!pic?'a photo':'',!me.gender?'gender':''].filter(Boolean);
    const nd=document.getElementById('pfNudge');if(nd){nd.classList.toggle('hidden',!miss.length);
     document.getElementById('pfRing').innerHTML=`<i style="width:${pct}%"></i>`;
     document.getElementById('pfNudgeT').textContent=`Your profile is ${pct}% done`;
@@ -13733,7 +13734,7 @@ const DOCS={
     <h3>Next week</h3>
     <p>Open the Manage game menu (the three dots at the top right) and tap Duplicate game. It's filled in for one week later, with nobody in it.</p>
     <h3>Messages</h3>
-    <p>Players can message you from the game. You can message one player from the three-dot menu in Payments.</p>
+    <p>Players can message you from the game. You can message one player from their three-dot menu in Players.</p>
     <h3>Calling it off</h3>
     <p>Tap Cancel this game at the bottom of Manage game. Everyone is told, and everyone who paid gets Campa credit.</p>
     <p>If nobody has a spot yet, you can delete the game instead: open the Manage game menu (the three dots at the top right) and tap Delete game. It disappears for everyone, and nobody is told.</p>
@@ -15818,7 +15819,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and Location, and the alerts about your games.':'Your name, photo and Location.';},
+   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and sports, and the alerts about your games.':'Your name, photo and sports.';},/* Location is hidden until it saves (31 Dec 2026, BACKLOG 465) */
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */
