@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Getting there matches the game page map: the teardrop pin, the same corners, one zoom step further out, and the venue name and address in the same size, colour and wording.
 
 ## trial-b352 · 31 Dec 2026
 
