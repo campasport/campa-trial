@@ -6,7 +6,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 - The Forecast pop-up opens with a sky card: a real sky photo that matches the forecast for the game's start (day, golden hour, blue hour or night; clear through to storms and fog), with drifting clouds and drawn rain, a storm flash and stars. The forecast now uses Gold Coast time whatever the phone's clock is set to.
 
-## trial-b356 · 1 Jan 2027
+## trial-b356 · 31 Dec 2026
 
 - The welcome card says "Pick a game below and pay to play. You'll also find it in Calendar and Community."
 
