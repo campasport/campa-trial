@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b354 · 31 Dec 2026
+
+- The welcome card says "Welcome, [first name]" so it fits on one line, and its globe's lines are a touch thicker.
+
 ## trial-b353 · 31 Dec 2026
 
 - Getting there matches the game page map: the teardrop pin, the same corners, one zoom step further out, and the venue name and address in the same size, colour and wording.
