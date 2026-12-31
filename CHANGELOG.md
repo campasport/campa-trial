@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b355 · 31 Dec 2026
+
+- Cameron's profile banner is a player on a blue court, and Sunday 10 Jan's photo sits a little higher so the boy on the shoulders is only half in view.
+
 ## trial-b354 · 31 Dec 2026
 
 - The welcome card says "Welcome, [first name]" so it fits on one line, and its globe's lines are a touch thicker.
