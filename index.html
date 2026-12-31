@@ -5275,7 +5275,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="pagehead"><h1 class="page">Home</h1>
       <div class="hdact">
       <button class="icon-btn hfilt" id="filtBtn" aria-label="Sort and filter" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="filtBadge"></span></button>
-      <button class="icon-btn" aria-label="Create a game" id="createBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <button class="icon-btn" aria-label="Create" id="createBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
       </div>
     </div>
     <!-- trial: no tab row, no sport filter. One sport, one group. -->
@@ -5420,7 +5420,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="toggle" data-view="starred" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.6 5.1.75a.6.6 0 0 1 .33 1.02l-3.7 3.6.87 5.08a.6.6 0 0 1-.87.63L12 16.5l-4.56 2.4a.6.6 0 0 1-.87-.64l.87-5.07-3.7-3.6a.6.6 0 0 1 .34-1.03l5.1-.74z"/></svg><span>Starred messages<small>Messages you starred in group chats</small></span></button>
       <button class="toggle" data-view="follows" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Following and followers<small id="setFollow">2 following · 9 followers</small></span></button>
       <button class="toggle" data-view="contactset" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Contact sharing<small id="setContact">On request</small></span><span class="btn btn-secondary btn-sm edbtn">Edit</span></button>
-      <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Who sees you, blocked people</small></span></button>
+      <button class="toggle" data-view="privacy" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy and blocking<small>Blocked people, your data, delete account</small></span></button>
       <button class="toggle" id="startTour" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m14.5 9.5-2 5-5 2 2-5z"/></svg><span>Show me around<small>A walkthrough of each screen</small></span></button><button class="toggle" id="replayOnb" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Replay sign-up<small>See the welcome screens again</small></span></button>
       <!-- Community guidelines (Joseph Spanti, 27 Dec 2026, option A): a row above Help and feedback that opens five short points. Nothing to agree to. -->
       <button class="toggle" onclick="openDoc('guidelines')" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;cursor:pointer"><svg class="i srowic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Community guidelines<small>How we play together</small></span></button>
@@ -5645,7 +5645,7 @@ window.SPLASH_PHOTO='img/splash.webp';
   again();
 })();
 </script>
-<script src="campa-auth.js?v=202612302345"></script>
+<script src="campa-auth.js?v=202612312359"></script>
 <script src="campa-live.js?v=202612312355"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
@@ -6295,8 +6295,9 @@ const chats={
 function chatKey(k){if(!k)return k;if(k.startsWith('ann-'))return 'grp-'+k.slice(4);return k;}
 const AREAS=['Gold Coast','Brisbane','Sunshine Coast','Tweed Coast'];
 let me={name:'Joseph S.',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:['Lou'],
-  bio:'Saturday doubles regular. Keen to get better at padel.',radius:'15',style:'Mixed',goals:['Regular group','Meeting new people'],
-  avail:['Mon-Eve','Wed-Eve','Sat-Morn','Sun-Morn'],flex:true,
+  /* No sample bio, play style, goals or times (Joseph Spanti, 31 Dec 2026, BACKLOG 465): real players started with them, and Your profile can't save them. */
+  bio:'',radius:'15',style:'',goals:[],
+  avail:[],flex:false,
   info:{tennis:{years:'5 to 10 years',format:'Doubles',hand:'Right'},padel:{years:'Under 1 year',format:'Doubles',hand:'Right'},pickleball:{years:'1 to 2 years',format:'Doubles',hand:'Right'}}};
 /* ---- One level scale for every sport ----
    Five rungs, same labels everywhere, because a filter or a court allocation cannot work
@@ -7420,8 +7421,8 @@ function renderList(){renderPrev();
     `<button class="btn btn-primary btn-md" data-view="location">Edit location</button>`);return;}
   setHTML(el,list.length?welcomeCard(list)+list.map(g=>{let h='';const w=g.test?'Test games':g.preview?'Preview games':'Live games';if(w!==lw){h=`<h2 class="sec">${w}</h2>`;lw=w;}return h+ecard(g);}).join('')
     :emptyState(EI.search,`No ${sport==='all'?'':label(sport).toLowerCase()+' '}games found`,
-       (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':'Nothing is on yet. Start one and invite your group.',
-       ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`));
+       (filtCount()||query||sport!=='all')?'Try a different day or sport, or clear your filters.':window.__campaLiveOn?'Nothing is on yet. New games show here.':'Nothing is on yet. Start one and invite your group.',
+       ((filtCount()||query||sport!=='all')?`<button class="btn btn-secondary btn-md" id="gameClear">Clear search and filters</button>`:'')+(window.__campaLiveOn?'':`<button class="btn btn-primary btn-md" data-view="create-game">Create a game</button>`)));
   if(query){const gs=groups.filter(g=>g.name.toLowerCase().includes(query)||g.sport.includes(query));
     if(gs.length){el.innerHTML+='<h2 class="sec">Groups</h2><div class="list">'+gs.map(g=>`<button class="row" data-group="${esc(g.name)}"><div class="gthumb">${picSm(g)}<span class="gsport">${ico(g.sport,'i sm')}</span></div><div class="main"><b class="nmt">${esc(g.name)}</b><span>${g.member?'Member':'Not joined'} · ${mem(g.members)}</span></div></button>`).join('')+'</div>';}}
   if(mapRefresh&&document.getElementById('mapInner'))mapRefresh();
@@ -10620,7 +10621,11 @@ function navFx(dir,change){
 }
 /* Views that rise from the bottom (a modal on iPhone) rather than slide in from the side. */
 const NAV_UP=['map','location'];
-function push(v){if(v.type==='game'){const x=games.find(y=>y.id===v.id);if(x)x._cvisit=(x._cvisit||0)+1;}navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
+/* On the live app a game can't be posted from scratch: it would only be saved on that phone (Joseph Spanti, 31 Dec 2026,
+   BACKLOG 465). Every way to a blank New game opens the Create menu instead (New group, New community). Hosts make later
+   weeks with Duplicate game, and Edit game still opens the same form, filled in. */
+function push(v){if(v.type==='create-game'&&window.__campaLiveOn&&!v.edit&&v.dupOf==null&&!v.liveDup&&!v.liveEdit){openCreateMenu();return;}
+  if(v.type==='game'){const x=games.find(y=>y.id===v.id);if(x)x._cvisit=(x._cvisit||0)+1;}navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
 function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit){leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(current,false);}}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
 function route(){setTimeout(fixHeads,0);
   if(!stack.length){mapZoomLock(false);goTab(tab);return;}
@@ -11616,38 +11621,31 @@ const VIEWS={
 
       <h2 class="sec">About you</h2>
       <form id="profForm">
-        <label class="field req"><span>Display name</span><input name="name" value="${esc(me.name)}" autocomplete="nickname" aria-required="true"></label><p class="reqnote"><b>*</b> Required</p>
+        <!-- Only what Campa really saves (Joseph Spanti, 31 Dec 2026, BACKLOG 465): first and last name and gender, saved to
+             the account as you go. Bio, travel distance, play style, Looking for, playing up or down a level and when you
+             play are gone until the database can keep them; before, they only lived on the phone and started with a sample. -->
+        <div class="egrow"><label class="field req"><span>First name</span><input name="first" maxlength="40" value="${esc(me.first||me.name.split(' ')[0]||'')}" autocomplete="given-name" aria-required="true"></label>
+        <label class="field req"><span>Last name</span><input name="last" maxlength="40" value="${esc(me.last||me.name.split(' ').slice(1).join(' ')||'')}" autocomplete="family-name" aria-required="true"></label></div>
+        <p class="reqnote"><b>*</b> Required</p>
+        <p class="hint" style="margin:-4px 0 12px">Games show your first name and last initial.</p>
         <label class="field" hidden style="display:none"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
         <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only the hosts of games you join use this, to help arrange courts, like mixed doubles. It's never shown to anyone. You can skip it.</p>
-        <label class="field"><span>Short bio <em class="count" id="bioCount">${me.bio.length}/140</em></span><textarea name="bio" maxlength="140">${esc(me.bio)}</textarea></label>
-        <label class="field"><span>How far will you travel?</span><select name="radius">${opts([['5','Up to 5 km'],['10','Up to 10 km'],['15','Up to 15 km'],['25','Up to 25 km'],['50','Up to 50 km'],['100','Up to 100 km']],me.radius)}</select></label>
       </form>
-
-      <h2 class="sec">How you like to play</h2>
-      <div class="seg2 vibeseg stylepick" role="radiogroup" aria-label="Play style" id="stylePick">${['Social','Mixed','Competitive'].map(x=>`<button type="button" role="radio" data-style="${x}" aria-checked="${me.style===x}">${x}</button>`).join('')}</div>
-      <p class="hint" style="margin:12px 0 8px">Looking for</p>
-      <div class="chips" style="flex-wrap:wrap;margin:0;padding:0" id="goalPick">${['Casual hits','Regular group','Match practice','Coaching','Meeting new people'].map(x=>`<button type="button" class="chip" data-goal="${x}" aria-pressed="${me.goals.includes(x)}">${x}</button>`).join('')}</div>
-      <div class="toggle" style="padding:16px 0 0"><span>Happy to play up or down a level<small>Helps hosts fill uneven numbers</small></span><button type="button" class="switch" role="switch" aria-checked="${me.flex}" aria-label="Happy to play up or down a level" id="flexSw"></button></div>
-
-      <h2 class="sec">When you can usually play</h2>
-      <div class="avail" role="group" aria-label="Usual availability">
-        <span></span>${D.map(d=>`<span class="ah">${d[0]}</span>`).join('')}
-        ${P.map(([pk,pl])=>`<span class="al">${pl}</span>${D.map(d=>`<button type="button" data-av="${d}-${pk}" aria-pressed="${me.avail.includes(d+'-'+pk)}" aria-label="${d} ${pl.toLowerCase()}"></button>`).join('')}`).join('')}
-      </div>
-      <p class="hint" style="margin:8px 0 0">We use this to suggest games. It's not shown to other players.</p>
 
       <button class="btn btn-primary btn-block" id="profSave" style="margin-top:24px">Done</button>
       <p class="hint" style="margin:8px 0 0;text-align:center">Changes save as you go.</p>
       <div style="height:20px"></div></div>`,
       after(){
         const f=document.getElementById('profForm');
-        f.oninput=()=>{const d=new FormData(f);me.name=d.get('name').trim()||me.name;me.area=d.get('area');me.bio=d.get('bio');me.radius=d.get('radius');me.gender=d.get('gender');document.getElementById('bioCount').textContent=me.bio.length+'/140';syncMe();};
+        /* Saved to the account as you go: a name when you leave its box, gender when you pick one. On the sandbox it stays on the phone. */
+        const save=async ch=>{if(!(window.CampaAuth&&CampaAuth.live)){syncMe();return;}
+          try{const p=await CampaAuth.updateBasics(ch);if(p)applyProfile(p);syncMe();}
+          catch(k){toast((CampaAuth.WORDS&&CampaAuth.WORDS[k])||'Your change didn\u2019t save. Try again.','warn');}};
+        f.oninput=()=>{const d=new FormData(f);me.area=d.get('area');};
         f.onsubmit=e=>e.preventDefault();
-        document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{me.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-checked',x===b));});
-        document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{const g=b.dataset.goal,on=!me.goals.includes(g);me.goals=on?[...me.goals,g]:me.goals.filter(x=>x!==g);b.setAttribute('aria-pressed',on);});
-        document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const k=b.dataset.av,on=!me.avail.includes(k);me.avail=on?[...me.avail,k]:me.avail.filter(x=>x!==k);b.setAttribute('aria-pressed',on);});
-        document.getElementById('flexSw').onclick=e=>{me.flex=!me.flex;e.currentTarget.setAttribute('aria-checked',me.flex);};
+        f.elements.first.onchange=f.elements.last.onchange=()=>{const a=f.elements.first.value.trim(),b=f.elements.last.value.trim();if(!a||!b){toast('Add your first and last name.','warn');return;}save({first:a,last:b});};
+        f.elements.gender.onchange=()=>{me.gender=f.elements.gender.value;save({gender:me.gender});};
         document.getElementById('profSave').onclick=()=>{syncMe();pop();};
       }};},
   /* New or edit community. Only groups you host can go in; a group already in another
@@ -12097,11 +12095,9 @@ const VIEWS={
         toast('Group updated.'); pop();};
     }};},
   privacy(){return {title:'Privacy and blocking',html:`
-      <div class="set-group">
-        <div class="toggle"><span>Show my name on shared game links<small>Off means people outside your groups see "1 player"</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Show my name on shared links"></button></div>
-        <div class="toggle"><span>Let discoverable groups find me<small>Suggest you to nearby hosts</small></span><button class="switch" role="switch" aria-checked="false" aria-label="Let groups find me"></button></div>
-      </div>
-      <h2 class="sec">Blocked</h2>
+      <!-- Show my name on shared game links and Let discoverable groups find me are gone (Joseph Spanti, 31 Dec 2026,
+           BACKLOG 465): neither saved, and the app doesn't do what they described. -->
+      <h2 class="sec" style="margin-top:4px">Blocked</h2>
       <div class="list" id="blockList">${blockRows()||'<p class="hint notice">No one blocked.</p>'}</div>
       <button class="btn btn-secondary btn-block" id="dl">Download my data</button>
       <button class="btn btn-danger btn-block" id="del">Delete account</button>`,
@@ -12260,8 +12256,9 @@ function syncMe(){
      One gentle nudge here until they have been answered (Joseph, 5 Dec 2026). */
   /* Finish your profile (Joseph, 5 Dec 2026): its own light-green card under the profile
      card, with a completion ring, like LinkedIn's profile strength. Optional questions only. */
-  {const items=[!!me.area,Object.keys(me.levels).length>0,!!(me.bio&&me.bio.trim()),me.avail.length>0,!!me.gender,!!me.style];
-   const done=items.filter(Boolean).length,pct=Math.round(done/items.length*100),miss=[!me.avail.length?'when you play':'',!me.gender?'gender':'',!(me.bio&&me.bio.trim())?'a short bio':''].filter(Boolean);
+  /* Counts only what Your profile really saves: your sports, a photo and gender (Joseph Spanti, 31 Dec 2026, BACKLOG 465). */
+  {const pic=!!FACE_SRC[me.name],items=[Object.keys(me.levels).length>0,pic,!!me.gender];
+   const done=items.filter(Boolean).length,pct=Math.round(done/items.length*100),miss=[!pic?'a photo':'',!me.gender?'gender':''].filter(Boolean);
    const nd=document.getElementById('pfNudge');if(nd){nd.classList.toggle('hidden',!miss.length);
     document.getElementById('pfRing').innerHTML=`<i style="width:${pct}%"></i>`;
     document.getElementById('pfNudgeT').textContent=`Your profile is ${pct}% done`;
@@ -13731,7 +13728,7 @@ const DOCS={
     <h3>Next week</h3>
     <p>Open the Manage game menu (the three dots at the top right) and tap Duplicate game. It's filled in for one week later, with nobody in it.</p>
     <h3>Messages</h3>
-    <p>Players can message you from the game. You can message one player from the three-dot menu in Payments.</p>
+    <p>Players can message you from the game. You can message one player from their three-dot menu in Players.</p>
     <h3>Calling it off</h3>
     <p>Tap Cancel this game at the bottom of Manage game. Everyone is told, and everyone who paid gets Campa credit.</p>
     <p>If nobody has a spot yet, you can delete the game instead: open the Manage game menu (the three dots at the top right) and tap Delete game. It disappears for everyone, and nobody is told.</p>
@@ -14404,7 +14401,8 @@ document.getElementById('fxAll').addEventListener('click',()=>{const vis=fxVisib
 window.FX_READY=true;renderFilt();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('filtPop').classList.contains('hidden'))closeFilt();});
 
-document.getElementById('createBtn').addEventListener('click',()=>push({type:'create-game'}));
+/* The + on Home opens Create: New group and New community (Joseph Spanti, 24 Dec 2026, audit F35; 31 Dec 2026, BACKLOG 465). */
+document.getElementById('createBtn').addEventListener('click',()=>openCreateMenu());
 document.getElementById('newGroup').addEventListener('click',openCreateMenu);
 document.getElementById('rsvpBar').addEventListener('click',e=>{const b=e.target.closest('[data-v]');
   if(!b)return;
@@ -15816,7 +15814,7 @@ const TOUR_STEPS=[
    cta:'Next',
    before(){tourDropOn();}},
   {sel:'#tabs [data-tab="settings"]', show:true, t:'Settings is where you change your details',
-   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and Location, and the alerts about your games.':'Your name, photo and Location.';},
+   b(){return (WEB_ALERTS&&alertCanAsk())||emailBackup()?'Your name, photo and sports, and the alerts about your games.':'Your name, photo and sports.';},/* Location is hidden until it saves (31 Dec 2026, BACKLOG 465) */
    cta:'Next',
    before(){stack=[];goTab('settings');}},
   /* Where to find the walkthrough again (Joseph Spanti, 21 Dec 2026). */

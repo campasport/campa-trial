@@ -251,6 +251,18 @@
       if (error) throw rpcErr(error);
       return data;
     },
+    /* Your profile: change your first name, last name or gender after sign-up (Joseph Spanti, 31 Dec 2026, BACKLOG 465).
+       save_profile is the sign-up save. It is sent again with everything else exactly as saved now, so only what changed
+       changes; the date of birth can't change and the terms stay as accepted. */
+    async updateBasics(ch) {
+      const cur = await api.myProfile();
+      if (!cur) throw "not_signed_in";
+      return api.saveProfile({
+        first: "first" in ch ? ch.first : cur.first_name, last: "last" in ch ? ch.last : cur.last_name,
+        handle: cur.handle, level: cur.tennis_level, dob: cur.date_of_birth,
+        gender: "gender" in ch ? (ch.gender || null) : cur.gender, terms: cur.terms_version,
+      });
+    },
     /* Your sports and levels (Joseph Spanti, 24 Dec 2026). Needs "Campa TRIAL your sports 24 Dec 2026.sql". */
     async mySports() {
       const { data, error } = await db.rpc("my_sports");

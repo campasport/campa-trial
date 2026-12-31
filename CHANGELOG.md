@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The + on Home opens Create (New group, New community), as decided on 24 Dec. On the live app, a game can no longer be posted from scratch, because it was only saved on that phone and nobody else saw it. Hosts still make later weeks with Duplicate game, and Edit game is unchanged. The empty Home screen no longer offers Create a game on the live app (BACKLOG 465).
+- Your profile keeps only what Campa saves: first name, last name and gender, now saved to the account as you go (before, changes only stayed on the phone). Bio, travel distance, play style, Looking for, playing up or down a level and when you play are gone, and nobody starts with the sample bio, style or times any more. Finish your profile counts your sports, a photo and gender (BACKLOG 465).
+- Privacy and blocking: the two switches that saved nothing (Show my name on shared game links, Let discoverable groups find me) are gone (BACKLOG 465).
+- Running your night says to message one player from their three-dot menu in Players, not Payments. The walkthrough's Settings step no longer mentions Location, which is hidden (BACKLOG 465).
+
 ## trial-b348 · 31 Dec 2026
 
 - Edit courts: holding a player near the bottom scrolls the courts as soon as the player is just above the Cancel and Save courts buttons, instead of only once the finger is over or under them (BACKLOG 463).
