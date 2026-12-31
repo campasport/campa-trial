@@ -6299,7 +6299,7 @@ const chats={
    joined from a shared link). Old announcement links land in the group's chat. */
 function chatKey(k){if(!k)return k;if(k.startsWith('ann-'))return 'grp-'+k.slice(4);return k;}
 const AREAS=['Gold Coast','Brisbane','Sunshine Coast','Tweed Coast'];
-let me={name:'Joseph S.',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:['Lou'],
+let me={name:'Joseph S.',first:'Joseph',last:'Spanti',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:['Lou'],
   /* No sample bio, play style, goals or times (Joseph Spanti, 31 Dec 2026, BACKLOG 465): real players started with them, and Your profile can't save them. */
   bio:'',radius:'15',style:'',goals:[],
   avail:[],flex:false,
@@ -11629,10 +11629,9 @@ const VIEWS={
         <!-- Only what Campa really saves (Joseph Spanti, 31 Dec 2026, BACKLOG 465): first and last name and gender, saved to
              the account as you go. Bio, travel distance, play style, Looking for, playing up or down a level and when you
              play are gone until the database can keep them; before, they only lived on the phone and started with a sample. -->
-        <div class="egrow"><label class="field req"><span>First name</span><input name="first" maxlength="40" value="${esc(me.first||me.name.split(' ')[0]||'')}" autocomplete="given-name" aria-required="true"></label>
-        <label class="field req"><span>Last name</span><input name="last" maxlength="40" value="${esc(me.last||me.name.split(' ').slice(1).join(' ')||'')}" autocomplete="family-name" aria-required="true"></label></div>
-        <p class="reqnote"><b>*</b> Required</p>
-        <p class="hint" id="shownAs" style="margin:-4px 0 12px">Shown as <b>${esc(shownAs(me.first||me.name.split(' ')[0]||'',me.last||me.name.split(' ').slice(1).join(' ')||''))}</b> on games and in Community.</p>
+        <!-- One Your name row with Edit, like Email in Settings (Joseph Spanti, 31 Dec 2026, option B): your full name and what
+             other players see sit together, so nobody thinks the shown name is a separate thing to change. -->
+        <div class="set-group" style="margin:0 0 16px"><div class="toggle"><span>Your name<small id="pfFull">${esc(myFull())}</small><small>Other players see <b id="pfShown" style="font-weight:700;color:var(--ink,#0E322B)">${esc(shownAs(myFirst(),myLast()))}</b></small></span><button type="button" class="btn btn-secondary btn-sm" id="pfNameEd">Edit</button></div></div>
         <label class="field" hidden style="display:none"><span>Location</span><select name="area">${opts(AREAS.map(a=>[a,a]),me.area)}</select></label>
         <label class="field"><span>Gender (optional)</span><select name="gender" aria-describedby="genderHint">${opts([['','Choose'],['woman','Woman'],['man','Man'],['nonbinary','Non-binary'],['none','Prefer not to say']],me.gender||'')}</select></label>
         <p class="hint" id="genderHint" style="margin:-4px 0 12px">Only the hosts of games you join use this, to help arrange courts, like mixed doubles. It's never shown to anyone. You can skip it.</p>
@@ -11644,12 +11643,13 @@ const VIEWS={
       after(){
         const f=document.getElementById('profForm');
         /* Saved to the account as you go: a name when you leave its box, gender when you pick one. On the sandbox it stays on the phone. */
-        const save=async ch=>{if(!(window.CampaAuth&&CampaAuth.live)){syncMe();return;}
-          try{const p=await CampaAuth.updateBasics(ch);if(p)applyProfile(p);syncMe();}
-          catch(k){toast((CampaAuth.WORDS&&CampaAuth.WORDS[k])||'Your change didn\u2019t save. Try again.','warn');}};
-        f.oninput=()=>{const d=new FormData(f);me.area=d.get('area');const sa=document.querySelector('#shownAs b');if(sa)sa.textContent=shownAs(d.get('first'),d.get('last'));};
+        const save=async ch=>{if(!(window.CampaAuth&&CampaAuth.live)){syncMe();return true;}
+          try{const p=await CampaAuth.updateBasics(ch);if(p)applyProfile(p);syncMe();return true;}
+          catch(k){toast((CampaAuth.WORDS&&CampaAuth.WORDS[k])||'Your change didn\u2019t save. Try again.','warn');return false;}};
+        f.oninput=()=>{const d=new FormData(f);me.area=d.get('area');};
         f.onsubmit=e=>e.preventDefault();
-        f.elements.first.onchange=f.elements.last.onchange=()=>{const a=f.elements.first.value.trim(),b=f.elements.last.value.trim();if(!a||!b){toast('Add your first and last name.','warn');return;}save({first:a,last:b});};
+        document.getElementById('pfNameEd').onclick=e=>nameSheet(e.currentTarget,async(a,b)=>{if(!await save({first:a,last:b}))return false;if(!(window.CampaAuth&&CampaAuth.live)){me.first=a;me.last=b;me.name=shownAs(a,b);syncMe();}
+          const x=document.getElementById('pfFull'),y=document.getElementById('pfShown');if(x)x.textContent=myFull();if(y)y.textContent=shownAs(myFirst(),myLast());});
         f.elements.gender.onchange=()=>{me.gender=f.elements.gender.value;save({gender:me.gender});};
         document.getElementById('profSave').onclick=()=>{syncMe();pop();};
       }};},
@@ -12255,6 +12255,24 @@ function dataCopySheet(opener){
   document.getElementById('dlEmail').onclick=()=>setTimeout(closeShare,300);
   document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});}
 /* First name and last initial, as games show it: "Joseph S." (Joseph Spanti, 31 Dec 2026). */
+function myFirst(){return me.first||me.name.split(' ')[0]||'';}
+function myLast(){return me.last||me.name.split(' ').slice(1).join(' ')||'';}
+function myFull(){return (myFirst()+' '+myLast()).trim();}
+/* Your name sheet, from Your profile's Edit: first and last name, a live preview of what other players see, then Save.
+   Save stays pale until both names are filled in (Joseph Spanti, 31 Dec 2026, option B). */
+function nameSheet(opener,onSave){
+  shareOpener=opener||document.activeElement;document.getElementById('shareTitle').textContent='Your name';shareBackTo(null);
+  document.getElementById('shareBody').innerHTML=`<form id="nmForm" novalidate><div class="egrow"><label class="field req"><span>First name</span><input name="first" maxlength="40" value="${esc(myFirst())}" autocomplete="given-name" aria-required="true"></label>
+    <label class="field req"><span>Last name</span><input name="last" maxlength="40" value="${esc(myLast())}" autocomplete="family-name" aria-required="true"></label></div>
+    <div style="display:flex;align-items:center;gap:12px;background:var(--green-50,#EAF5EF);border:1px solid var(--green-200,#BFE0CC);border-radius:16px;padding:12px 14px;margin:6px 0 12px"><div style="font-size:13px;color:var(--muted,#5D605D);flex:1">Other players will see<div id="nmShown" style="font-weight:700;font-size:17px;color:var(--ink,#0E322B);margin-top:2px">${esc(shownAs(myFirst(),myLast()))}</div></div></div>
+    <p class="hint" style="margin:0 0 16px">Use your real name, so your hosts and other players know who you are.</p>
+    <button class="btn btn-primary btn-block" id="nmSave" type="submit">Save</button></form>`;
+  const f=document.getElementById('nmForm'),btn=document.getElementById('nmSave');
+  const sync=()=>{const a=f.elements.first.value.trim(),b=f.elements.last.value.trim();document.getElementById('nmShown').textContent=shownAs(a,b)||'\u00a0';btn.disabled=!(a&&b);btn.setAttribute('aria-disabled',String(!(a&&b)));};
+  f.oninput=sync;sync();
+  f.onsubmit=async e=>{e.preventDefault();const a=f.elements.first.value.trim(),b=f.elements.last.value.trim();if(!a||!b)return;btn.disabled=true;
+    try{if(await onSave(a,b)===false)return;closeShare();toast('Name saved.');}finally{btn.disabled=false;}};
+  document.getElementById('shareBg').classList.remove('hidden');const p=document.getElementById('sharePop');p.classList.remove('hidden');p.focus({preventScroll:true});}
 function shownAs(a,b){a=String(a||'').trim().split(/\s+/)[0]||'';b=String(b||'').trim();return (a+(b?' '+b[0].toUpperCase()+'.':'')).trim();}
 function syncMe(){
   document.querySelectorAll('[data-mycredit]').forEach(x=>{x.textContent=money(creditTotal());});
