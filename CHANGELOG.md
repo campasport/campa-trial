@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b351 · 31 Dec 2026
+
+- The + on Home is hidden for the trial: a blank New game only saved on that phone. Hosts still make games with Duplicate game and Repeat every week (BACKLOG 465).
+- Settings has a Campa credit row with your balance, always there (even $0). It opens the credit page, now oldest first with the Balance at the bottom (BACKLOG 469).
+- Privacy and blocking: the two switches that saved nothing are gone until they work (BACKLOG 465, back later as 468).
+
 ## trial-b350 · 31 Dec 2026
 
 - Running your night says to message one player from their three-dot menu in Players, not Payments (BACKLOG 465).
