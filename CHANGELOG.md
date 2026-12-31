@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b357 · 1 Jan 2027
+
+- Settings: your name box is Campa green, so it stands apart from the settings under it. The Campa admin's Admin hub is grey until the authenticator code is in, then light green.
+
 ## trial-b356 · 31 Dec 2026
 
 - The welcome card says "Pick a game below and pay to play. You'll also find it in Calendar and Community."

@@ -1331,6 +1331,18 @@ img[src*="t-sunday-17"]{object-position:50% 58%}
 /* Settings lead cards (Hosting, profile): the Home outline, so they stand out from the plain settings sections. 15px side padding keeps content aligned with the borderless cards. */
 /* Hosting card removed from Settings (Joseph, 5 Dec 2026): host to-dos live in Alerts, the hub opens from Home. */
 #tab-settings .setprofile{border:1px solid var(--border-secondary);padding-left:15px;padding-right:15px}
+/* The name box is Campa green, so the way to your profile stands apart from the settings under it (Joseph Spanti, 1 Jan 2027, option B). */
+#tab-settings .setprofile{background:var(--green-800);border-color:var(--green-800)}
+#tab-settings .setprofile .row,#tab-settings .setprofile .row:hover,#tab-settings .setprofile .row:active{background:transparent}
+#tab-settings .setprofile .row:focus-visible{outline:2px solid var(--green-200);outline-offset:2px}
+#tab-settings .setprofile .main b{color:#fff}
+#tab-settings .setprofile .main span{color:var(--green-100)}
+#tab-settings .setprofile .avatar{background:var(--green-100);color:var(--green-800);box-shadow:0 0 0 2px #fff}
+/* Admin hub: grey until the authenticator code is in, then light green, so it never sits as a second dark card under the name box (Joseph Spanti, 1 Jan 2027). */
+.admhub#admTwoStep{background:#EEF0F1;color:var(--green-800);border:1px solid var(--grey-100)}
+.admhub#admTwoStep small{color:var(--text-secondary)}
+.admhub#admHub{background:var(--green-50);color:var(--green-800);border:1px solid var(--green-200)}
+.admhub#admHub small{color:var(--green-600)}
 #tab-settings .row[data-view="profile"]{background:transparent;border:0;border-radius:0}
 .bookcta .sicon,.feed .sicon{width:40px;height:40px;border-radius:var(--radius-xl);background:var(--bg-brand-solid);color:var(--text-on-brand)}
 .soon{font-size:var(--text-xs);font-weight:700;background:var(--bg-primary);color:var(--fg-brand);border:1px solid var(--green-200);border-radius:var(--radius-full);padding:4px 8px;white-space:nowrap}
