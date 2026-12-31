@@ -4,8 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Settings: your name box is Campa green, so it stands apart from the settings under it. The Campa admin's Admin hub is grey until the authenticator code is in, then light green.
 - The Forecast pop-up opens with a sky card: a real sky photo that matches the forecast for the game's start (day, golden hour, blue hour or night; clear through to storms and fog), with drifting clouds and drawn rain, a storm flash and stars. The forecast now uses Gold Coast time whatever the phone's clock is set to.
+
+## trial-b357 · 1 Jan 2027
+
+- Settings: your name box is Campa green, so it stands apart from the settings under it. The Campa admin's Admin hub is grey until the authenticator code is in, then light green.
 
 ## trial-b356 · 31 Dec 2026
 
