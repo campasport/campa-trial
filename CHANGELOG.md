@@ -9,6 +9,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 - Privacy and blocking: the two switches that saved nothing (Show my name on shared game links, Let discoverable groups find me) are gone (BACKLOG 465).
 - Running your night says to message one player from their three-dot menu in Players, not Payments. The walkthrough's Settings step no longer mentions Location, which is hidden (BACKLOG 465).
 - The Welcome to Campa card on Home shows the Campa globe in white on dark Campa green, like the app icon, instead of a small copy of the game photo underneath (BACKLOG 466).
+- The Test game (hosts only) has 44 spots, like the real Sundays, instead of 92 (BACKLOG 467).
 
 ## trial-b348 · 31 Dec 2026
 
