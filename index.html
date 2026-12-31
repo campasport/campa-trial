@@ -6431,7 +6431,7 @@ function pfBanHTML(){const k=Object.keys(me.levels)[0]||'tennis';
   const cv=me.cover?`<img class="pf-cv" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()">`:(PHOTO[k]?`<img class="pf-cv" src="${PHOTO[k].srcs[0]}" alt="">`:'');
   return `<div class="pf-ban">${cv}
     <button type="button" class="pf-cam ban" data-pfcam="cover" aria-label="Change your banner photo">${PF_CAM}</button>
-    <div class="pf-in"><div class="pf-av"><div class="pf-face">${esc(me.name).slice(0,2).toUpperCase()}${face(me.name)}</div>
+    <div class="pf-in"><div class="pf-av"><div class="pf-face">${esc(myIni())}${face(me.name)}</div>
       <button type="button" class="pf-cam face" id="addPhoto" data-pfcam="face" aria-label="${FACE_SRC[me.name]?'Change':'Add'} your profile photo">${PF_CAM}</button></div>
       <div class="pf-nm"><b>${esc(me.name)}</b><span>${esc(me.area||'')}</span></div></div></div>`;}
 /* The banner camera opens the same choices the Cover photo section had. */
@@ -6457,7 +6457,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pff]');if(
 function profilePreview(){
   const ks=Object.keys(me.levels);
   return `<p class="hint" style="margin:8px 0 12px">This is how hosts and players in your groups see you.</p>
-  <div class="pcard"><div class="pcard-top">${me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()"><span class="shade"></span>`:ks[0]?photo(ks[0]):''}<div class="pcard-name"><div class="avatar xl">${esc(me.name).slice(0,2).toUpperCase()}${face(me.name)}</div><div><b>${esc(me.name)}</b><span>${esc(me.area)}</span></div></div></div>
+  <div class="pcard"><div class="pcard-top">${me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()"><span class="shade"></span>`:ks[0]?photo(ks[0]):''}<div class="pcard-name"><div class="avatar xl">${esc(myIni())}${face(me.name)}</div><div><b>${esc(me.name)}</b><span>${esc(me.area)}</span></div></div></div>
   <div class="pcard-body">
    ${me.bio?`<p class="pq">${esc(me.bio)}</p>`:''}
    <div class="pchips">${ks.map(k=>`<span class="pchip">${ico(k,'i sm')}${label(k)} <b>${lvlShow(me.levels[k],k)}</b></span>`).join('')}</div>

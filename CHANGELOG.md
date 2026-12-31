@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Your round photo without a picture shows your initials, JS, not the first two letters of your name, JO, on Your profile.
 - Your profile has one Your name row: your full name, "Other players see Joseph S." and Edit, which opens a small sheet with first and last name, a preview of what others see, and Save (option B, BACKLOG 465).
 - Your profile keeps only what Campa saves: first name, last name and gender, now saved to the account as you go (before, changes only stayed on the phone). Bio, travel distance, play style, Looking for, playing up or down a level and when you play are gone, and nobody starts with the sample bio, style or times any more. Finish your profile counts your sports, a photo and gender (BACKLOG 465).
 
