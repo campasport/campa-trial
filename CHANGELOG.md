@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b349 · 31 Dec 2026
+
+- The Welcome to Campa card on Home shows the Campa globe in white on dark Campa green, like the app icon, instead of a small copy of the game photo underneath (BACKLOG 466).
+- The Test game (hosts only) has 44 spots, like the real Sundays, instead of 92 (BACKLOG 467).
+
 ## trial-b348 · 31 Dec 2026
 
 - Edit courts: holding a player near the bottom scrolls the courts as soon as the player is just above the Cancel and Save courts buttons, instead of only once the finger is over or under them (BACKLOG 463).
