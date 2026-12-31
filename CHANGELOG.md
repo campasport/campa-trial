@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b352 · 31 Dec 2026
+
+- Your profile has one Your name row: your full name, "Other players see Joseph S." and Edit, which opens a small sheet with first and last name, a preview of what others see, and Save (option B, BACKLOG 465).
+- Your profile keeps only what Campa saves: your name and gender, saved to your account. Bio, travel distance, play style, Looking for, playing up or down a level and when you play are gone until they can be saved.
+- Your round photo without a picture shows your initials, JS, not the first two letters of your name, JO.
+
 ## trial-b351 · 31 Dec 2026
 
 - The + on Home is hidden for the trial: a blank New game only saved on that phone. Hosts still make games with Duplicate game and Repeat every week (BACKLOG 465).
