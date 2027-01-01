@@ -15968,6 +15968,8 @@ function tourSheetShut(){tourDemoStop();if(teamEdit)try{leaveCourtEdit(false);}c
   if(!tourSheetOn)return;tourSheetOn=false;
   try{if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();}catch(e){}
   try{if(!document.getElementById('sheet').classList.contains('hidden'))closeSheet();}catch(e){}}
+/* Players' own games show in the walkthrough only where the + is on (the demo, or the live app once switched on). */
+const pgLive=()=>!(window.CampaAuth&&CampaAuth.live)||!!(window.CampaLive&&CampaLive.playerGamesOn);
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way
@@ -15980,10 +15982,10 @@ const TOUR_STEPS=[
   {t:'How games are hosted',
    html(){const gs=tourNext2(),rows=[['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null]];
      if(!gs.length)rows.push(['game','Sunday Social Tennis',2,true,null]);gs.forEach((g,i)=>rows.push(['game',g.title,2,i===gs.length-1,longDate(g)]));return tourTree(rows);},
-   b:'Most games belong to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups. Players can post their own games too.',
+   b:()=>(pgLive()?'Most games belong':'Every game belongs')+' to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.'+(pgLive()?' Players can post their own games too.':''),
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', show:true, t:'Home is for finding games',
-   b:'Every game you can join, soonest first. Tap one to see the details, who is playing and how to pay. The filter button picks a day, your level or the closest games. The + posts a game of your own.',
+   b:()=>'Every game you can join, soonest first. Tap one to see the details, who is playing and how to pay. The filter button picks a day, your level or the closest games.'+(pgLive()?' The + posts a game of your own.':''),
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
