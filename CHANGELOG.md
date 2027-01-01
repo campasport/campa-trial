@@ -4,6 +4,15 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b360 · 1 Jan 2027
+
+- Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A sun-on-the-horizon icon shows around sunrise and sunset.
+- Forecast sky card: the sky photo is now a still picture, cropped so the words sit on open sky and the cloud sits on the right. It no longer drifts.
+- Forecast sky card: rain still falls, and its drops now vary in size, weight, shape and brightness. The night stars still twinkle.
+- Forecast sky card: storms at golden hour and after dark use real photos with lightning in them.
+- Forecast sky card: clear skies are a brighter blue and step by cloud cover: clear, a few thin wisps, a few small clouds, then more cloud.
+- Forecast sky card: fog is a photo of swirling mist.
+
 ## trial-b359 · 1 Jan 2027
 
 - Community: a person's menu only lists games you can see. Hidden games (Sun 17, the Wednesdays) no longer add extra View game rows, and their chats stay out of Messages and its count, unless you booked them (BACKLOG 475).

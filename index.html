@@ -2800,16 +2800,14 @@ nav.tabs.mini button .badge{transform:scale(.85)}
 .dbanner .btags{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}.dbanner .btags .tag{position:static}.dbanner .wxtag{background:var(--bg-primary);display:inline-flex;align-items:center;gap:4px}.wxtag .i{width:14px;height:14px;margin:0}.wxtag.wet{color:var(--alert)}
 .dbanner button.wxtag{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:var(--text-xs)}.wxnow{display:flex;align-items:center;gap:12px;margin:0 0 16px}.wxnow .i{width:40px;height:40px}.wxnow b{font-family:var(--display);font-size:var(--display-xs)}.wxnow span{display:flex;flex-direction:column;font-weight:600}.wxnow small{font-weight:400;color:var(--text-secondary);font-size:var(--text-sm)}.wxhours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}.wxhours>div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg-secondary);border:1px solid var(--border-secondary);border-radius:var(--radius-xl);padding:12px 8px}.wxhours small{font-size:var(--text-xs);color:var(--text-secondary)}.wxhours .wxm{display:flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--text-secondary);white-space:nowrap}.wxhours .wxm svg.i{width:12px;height:12px;stroke-width:2.25;flex:none}.wxhours .wxm+.wxm{margin-top:-2px}
 .wxsky{position:relative;display:flex;align-items:center;border-radius:var(--radius-xl);padding:16px 20px;min-height:120px;overflow:hidden;color:#fff;isolation:isolate;margin:0 0 16px;background:var(--green-800)}
-.wxsky .wxs-strip{position:absolute;inset:0;z-index:-3;animation:wxFlow 64s linear infinite;will-change:transform}.wxsky.fast .wxs-strip{animation-duration:44s}.wxsky.slow .wxs-strip{animation-duration:95s}
-.wxsky .wxs-strip i,.wxsky .wxs-bg{position:absolute;top:0;width:100%;height:100%;background-size:cover;background-position:center}.wxsky .wxs-bg{left:0;z-index:-3}
-.wxsky .wxs-strip i{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
+.wxsky .wxs-bg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center}
 .wxsky .wxs-scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(2,30,25,.16),rgba(2,30,25,0) 45%)}.wxsky.deep .wxs-scrim{display:none}
 .wxsky .wxs-t{display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 10px rgba(2,30,25,.32)}.wxsky .wxs-t b{font-family:var(--display);font-variation-settings:'wdth' var(--wdth-title);font-weight:800;font-size:40px;line-height:1.05}.wxsky .wxs-t span{font-weight:600}.wxsky .wxs-t small{font-size:var(--text-sm);opacity:.9}
 .wxsky .wxs-rain{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .wxsky .wxs-stars{position:absolute;inset:0;z-index:-2}.wxsky .wxs-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.55);animation:wxTwinkle 3.6s ease-in-out infinite}
 .wxsky .wxs-flash{position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 140% at 78% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);opacity:0;animation:wxFlash 9s linear infinite}
-@keyframes wxFlow{from{transform:translateX(0)}to{transform:translateX(-80%)}}@keyframes wxTwinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}@keyframes wxFlash{0%,61%,100%{opacity:0}62%{opacity:.9}63.5%{opacity:.15}65%{opacity:.7}70%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.wxsky .wxs-strip,.wxsky .wxs-stars i,.wxsky .wxs-flash{animation:none}.wxsky .wxs-rain{display:none}}
+@keyframes wxTwinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}@keyframes wxFlash{0%,61%,100%{opacity:0}62%{opacity:.9}63.5%{opacity:.15}65%{opacity:.7}70%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wxsky .wxs-stars i,.wxsky .wxs-flash{animation:none}.wxsky .wxs-rain{display:none}}
 /* Your night: court, court-mates, rounds and a countdown for a game you're in. */
 .mynight{background:var(--bg-secondary);border:1px solid var(--border-secondary);border-radius:var(--radius-xl);padding:16px;margin:4px 0 16px}
 .mynight .nhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
@@ -7176,11 +7174,12 @@ function ygRow(g){const d=dayDate(dkey(g)),host=isHost(g);
    forecast is kept on the phone for 3 hours, as MET Norway asks, and nothing is made up. */
 const WX_LL={'Burleigh Waters':[-28.10,153.43],'Burleigh Heads':[-28.09,153.45],'Miami':[-28.07,153.44],'Palm Beach':[-28.12,153.47],'Carrara':[-28.02,153.37],'Helensvale':[-27.91,153.34],'Broadbeach':[-28.03,153.43],'Mermaid Beach':[-28.05,153.43],'Nerang':[-28.00,153.34],'Robina':[-28.07,153.39],'Southport':[-27.97,153.40]};
 const WX_GC=[-28.02,153.43]; // Gold Coast, for any place not in the list
-const WX_IC={Sunny:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',Clear:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/>',Showers:'<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/>',Windy:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'};
+const WX_IC={Sunny:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',Clear:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/>',Showers:'<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/>',Windy:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',Sunset:'<path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 7v2M4.9 10.9l1.4 1.4M19.1 10.9l-1.4 1.4M8 21.5h8"/>'};
 WX_IC.Rain=WX_IC.Storms=WX_IC.Showers;
-const wxIcon=w=>`<svg class="i" viewBox="0 0 24 24">${WX_IC[w.c]||'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>'}</svg>`;
+const wxIcon=w=>`<svg class="i" viewBox="0 0 24 24">${WX_IC[w.ic||w.c]||'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>'}</svg>`;
 const wxMm=r=>r==null?'':r>0&&r<1?r.toFixed(1):String(Math.round(r));
-function wxCond(code,wind){const night=/_night$/.test(code),c=code.replace(/_(day|night|polartwilight)$/,'');
+/* Day or night comes from the sun at the venue, not from the forecast's own label: its long-range blocks cover six hours and can call 4pm "night". */
+function wxCond(code,wind,night){const c=code.replace(/_(day|night|polartwilight)$/,'');
   if(/thunder/.test(c))return 'Storms';if(/snow|sleet/.test(c))return 'Snow';if(/showers/.test(c))return 'Showers';if(/rain/.test(c))return 'Rain';
   if(wind>=30)return 'Windy';if(c==='fog')return 'Fog';if(c==='partlycloudy')return 'Partly cloudy';if(c==='clearsky'||c==='fair')return night?'Clear':'Sunny';return 'Cloudy';}
 /* The sky behind the Forecast card: a real photo picked from the forecast. The light (day, golden hour, blue hour, night)
@@ -7189,29 +7188,32 @@ function wxCond(code,wind){const night=/_night$/.test(code),c=code.replace(/_(da
 function wxSun(ms,lat,lon){const R=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,
   dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),H=((18.697374558+24.06570982441908*d)%24*15+lon)*R-ra;
   return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(H))/R;}
-const WX_SKY={day:{clear:'01a',fair:'18a',partly:'02b',cloudy:'03b',light:'04b',showers:'04a',heavy:'05a',storms:'06a',fog:'19a'},
-  golden:{clear:'07b',fair:'08b',partly:'08b',cloudy:'09a',light:'10a',showers:'10a',heavy:'11a',storms:'12a',fog:'19a'},
-  blue:{clear:'21b',fair:'21b',partly:'13b',cloudy:'14a',light:'15c',showers:'15c',heavy:'15c',storms:'17a',fog:'14a'},
-  night:{clear:'16fm',fair:'16fm',partly:'13b',cloudy:'14a',light:'15c',showers:'15c',heavy:'15c',storms:'17a',fog:'14a'}};
-const WX_PALE=['01a','01d','18a','02b','03b','04b','19a','07b','08b','09a','21b'];
-function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>8?'day':el>-1?'golden':el>-7?'blue':'night';
+const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06as',fog:'19d'},
+  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'12c',fog:'19d'},
+  blue:{clear:'21bs',fair:'21bs',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'14as'},
+  night:{clear:'16fm',fair:'16fm',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'14as'}};
+const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07bs','08bs','09as','21bs','12c'];
+function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>10?'day':el>-1?'golden':el>-6?'blue':'night';
   const k=/thunder/.test(c)?'storms':/heavy/.test(c)?'heavy':/light/.test(c)?'light':/rain|sleet|snow/.test(c)?'showers':c==='fog'?'fog':c==='partlycloudy'?'partly':c==='fair'?'fair':c==='clearsky'?'clear':'cloudy';
-  let img=WX_SKY[light][k];if(img==='01a'&&e.cl!=null&&e.cl<5)img='01d';
-  return {img,light,k,rain:{light:1,showers:2,heavy:3,storms:3}[k]||0,flash:k==='storms',stars:img==='16fm',deep:!WX_PALE.includes(img),speed:wind>=30?'fast':wind<10||k==='clear'||k==='fog'?'slow':''};}
+  let img=WX_SKY[light][k];if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */
+  return {img,light,k,rain:{light:1,showers:2,heavy:3,storms:3}[k]||0,flash:k==='storms'&&light==='day',stars:img==='16fm',deep:!WX_PALE.includes(img)};}
 function wxSkyCard(w){const s=w.sky,u=`background-image:url(img/wx/${s.img}.webp)`;
-  return `<div class="wxsky${s.deep?' deep':''}${s.speed?' '+s.speed:''}">${s.stars?`<div class="wxs-bg" style="${u}"></div><div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
-    :`<div class="wxs-strip">${[-1,0,1,2].map(n=>`<i style="left:${n*80}%;${u}"></i>`).join('')}</div>`}${s.rain?`<canvas class="wxs-rain" data-lv="${s.rain}" aria-hidden="true"></canvas>`:''}${s.flash?'<div class="wxs-flash"></div>':''}<div class="wxs-scrim"></div><div class="wxs-t"><b>${w.t}°</b><span>${w.c}</span>${w.f!=null?`<small>Feels like ${w.f}°</small>`:''}</div></div>`;}
-/* Rain: far drops are small, faint and slow, near ones longer and brighter; each fades along its length, flickers, and comes in bursts. Stops when the sheet closes. */
+  return `<div class="wxsky${s.deep?' deep':''}"><div class="wxs-bg" style="${u}"></div>${s.stars?`<div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
+    :''}${s.rain?`<canvas class="wxs-rain" data-lv="${s.rain}" aria-hidden="true"></canvas>`:''}${s.flash?'<div class="wxs-flash"></div>':''}<div class="wxs-scrim"></div><div class="wxs-t"><b>${w.t}°</b><span>${w.c}</span>${w.f!=null?`<small>Feels like ${w.f}°</small>`:''}</div></div>`;}
+/* Rain: four kinds of drop so no two look alike. Far mist is tiny, faint and slow, and some of it is dots not streaks; mid drops are the ones you read as rain; near drops are long, fast and soft; a few very near ones are wide, blurred and barely there. Every drop has its own length, weight, slant, brightness and flicker, fades along its length, and comes in gusts. Stops when the sheet closes. */
 function wxRain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   document.querySelectorAll('#shareBody .wxs-rain').forEach(cv=>{const lv=+cv.dataset.lv-1,x=cv.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
-    cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);const N=[60,130,250][lv],zMax=[.6,.85,1][lv],D=[];
-    const spawn=(p,first)=>{p.z=Math.pow(Math.random(),1.5)*zMax;p.x=Math.random()*1.3-.05;p.y=first?Math.random()*1.3-.2:-.1-Math.random()*.25;
-      p.l=7+p.z*30+Math.random()*7;p.f=Math.random()*6.28;p.fr=9+Math.random()*14;p.w=.55+p.z*1.1;p.s=(1.7+p.z*3.1)*(.85+Math.random()*.3);p.o=(.13+p.z*.36)*(.55+Math.random()*.6);p.on=1;};
+    cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);const N=[120,220,380][lv],MIX=[[.62,.93,.995],[.52,.87,.985],[.44,.80,.975]][lv],D=[],R=(a,b)=>a+Math.random()*(b-a);
+    const spawn=(p,first)=>{const r=Math.random(),k=p.k=r<MIX[0]?0:r<MIX[1]?1:r<MIX[2]?2:3;p.x=R(-.05,1.25);p.y=first?R(-.2,1.1):R(-.35,-.1);
+      const big=Math.random()<.18?R(1.25,1.7):Math.random()<.2?R(.55,.8):1,br=Math.random()<.3?R(1.3,1.6):1.1;p.l=[R(2,11),R(8,30),R(24,70),R(50,105)][k]*big;p.w=[R(.35,.8),R(.5,1.4),R(.95,2.3),R(2.4,4.4)][k]*(big>1?1.2:big<1?.85:1);p.o=Math.min(.62,[R(.06,.22),R(.1,.42),R(.08,.3),R(.03,.09)][k]*br);p.s=[R(1.1,2),R(2.1,3.7),R(3.8,5.6),R(5.8,7.2)][k];
+      p.sl=R(-.035,.035);p.dot=k===0&&Math.random()<.3;p.c=225+(Math.random()*30|0);p.f=R(0,6.28);p.fr=R(7,22);p.on=1;};
     for(let i=0;i<N;i++){const p={};spawn(p,1);D.push(p);}
     let last=0;const tick=t=>{if(!cv.isConnected||cv.offsetParent===null)return;const dt=Math.min(40,t-last)/1000;last=t;const T=t/1000;x.clearRect(0,0,W,H);x.lineCap='round';
-      const gust=.72+.2*Math.sin(T/3.3)+.14*Math.sin(T/1.27+1),slant=.13+.07*Math.sin(T/5.1);
-      for(const p of D){p.y+=p.s*dt;p.x-=p.s*dt*slant*(H/W);if(p.y>1.15){spawn(p,0);p.on=Math.random()<gust?1:0;}if(!p.on)continue;
-        const px=p.x*W,py=p.y*H,tx=px+p.l*slant,ty=py-p.l,g=x.createLinearGradient(tx,ty,px,py);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,'+(p.o*(.55+.45*Math.sin(T*p.fr+p.f)))+')');
+      const gust=.72+.2*Math.sin(T/3.3)+.14*Math.sin(T/1.27+1),wind=.13+.07*Math.sin(T/5.1);
+      for(const p of D){const slant=wind+p.sl;p.y+=p.s*dt;p.x-=p.s*dt*slant*(H/W);if(p.y>1.2){spawn(p,0);p.on=Math.random()<gust?1:0;}if(!p.on)continue;
+        const px=p.x*W,py=p.y*H,al=p.o*(.55+.45*Math.sin(T*p.fr+p.f)),col='rgba('+p.c+','+(p.c+6>255?255:p.c+6)+',255,';
+        if(p.dot){x.fillStyle=col+al+')';x.beginPath();x.ellipse(px,py,p.w*.8,p.w*1.7,-slant,0,6.28);x.fill();continue;}
+        const tx=px+p.l*slant,ty=py-p.l,g=x.createLinearGradient(tx,ty,px,py);g.addColorStop(0,col+'0)');g.addColorStop(p.k>1?.6:.8,col+al+')');g.addColorStop(1,col+(al*(p.k>1?.25:.6))+')');
         x.strokeStyle=g;x.lineWidth=p.w;x.beginPath();x.moveTo(tx,ty);x.lineTo(px,py);x.stroke();}
       requestAnimationFrame(tick);};requestAnimationFrame(tick);});}
 const wxLL=g=>{const p=g.place;if(p&&p.lat!=null&&p.lng!=null)return [+p.lat,+p.lng];const v=VENUES.find(x=>x.name===g.venue);return WX_LL[g.venue]||(v&&WX_LL[v.area])||WX_GC;};
@@ -7229,16 +7231,17 @@ function wxLoad(ll){const k=wxKey(ll);if(WX_DATA[k]||WX_ASK[k]||(WX_FAIL[k]&&Dat
 /* Game times are Gold Coast time (Queensland, UTC+10, no daylight saving), whatever the phone's own clock is set to. */
 const WX_TZ=10;
 function wxStart(g){const m=/^(\d+):(\d+)(am|pm)$/.exec(g.time)||[0,8,0,'am'],d=gameDate(g);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),(+m[1]%12)+(m[3]==='pm'?12:0)-WX_TZ,+m[2]);}
-const wxPt=e=>{const wind=e.w==null?null:Math.round(e.w*3.6);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),r:e.r,c:wxCond(e.s,wind||0)};};
+/* Sunny until the sun sets at the venue, then Clear. The icon is the sun by day, a sun on the horizon around sunrise and sunset, and the moon only once it is dark. */
+const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
 /* A forecast is only looked for from 14 days before a game (Joseph, 1 Jan 2027). Inside that, it shows as soon as the forecast reaches the game's start, never a made-up one. */
 const WX_DAYS=14;
 const wxOf=g=>{if(g.cancelled||['badminton','basketball','volleyball'].includes(g.sport))return null;
   const at=wxStart(g);if(at<Date.now()-36e5||at>Date.now()+WX_DAYS*864e5)return null;
   const ll=wxLL(g),ts=WX_DATA[wxKey(ll)];if(!ts){wxLoad(ll);return null;}
   let best=null;for(const e of ts){if(e.t==null)continue;const dd=Math.abs(e.at-at);if(dd<=3*36e5&&(!best||dd<Math.abs(best.at-at)))best=e;}
-  if(!best)return null;const w=wxPt(best),h0=(w.sky=wxSky(best,at,ll,w.wind||0),0)||Math.floor(at/36e5)*36e5;
+  if(!best)return null;const w=wxPt(best,at,ll),h0=(w.sky=wxSky(best,at,ll,w.wind||0),0)||Math.floor(at/36e5)*36e5;
   const hrs=[0,1,2].map(i=>ts.find(e=>e.at===h0+i*36e5&&e.h1));
-  w.hrs=hrs.every(Boolean)?hrs.map((e,i)=>{const x=new Date(e.at+WX_TZ*36e5).getUTCHours();return Object.assign(wxPt(e),{h:(x%12||12)+(x<12?'am':'pm')});}):null;
+  w.hrs=hrs.every(Boolean)?hrs.map((e,i)=>{const x=new Date(e.at+WX_TZ*36e5).getUTCHours();return Object.assign(wxPt(e,e.at,ll),{h:(x%12||12)+(x<12?'am':'pm')});}):null;
   return w;};
 function wxTag(g){const w=wxOf(g);if(!w)return '';const wet=w.r>=1;
   return `<button type="button" class="tag wxtag${wet?' wet':''}" data-wx="${g.id}" aria-label="${wet?'Rain likely. ':''}Forecast ${w.t} degrees, ${w.c}${w.r!=null?`, ${wxMm(w.r)} millimetres of rain`:''}. Show details">${wxIcon(w).replace('class="i"','class="i sm"')}${w.t}°${wet?' · '+wxMm(w.r)+' mm rain':''}${INFO_I}</button>`;}
