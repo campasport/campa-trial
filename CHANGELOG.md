@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The privacy policy and terms no longer say "Draft for legal review", in Settings and on the public /privacy/ page (BACKLOG 495).
 - The group's photo gallery gets two new photos: the day group photo on the grass courts and four players on the blue court at night, both shrunk for quick loading (BACKLOG 494).
 - Forecast sky card: when it says Windy, a few leaves and fine dust blow across the photo in gusts (BACKLOG 492).
 - Forecast sky card: rain after dark has three photos, lightest to heaviest, in place of one; fog after dark is greyer and less blue; the clear night has six stars in place of seven; the clearest day shows the sun on the right; at golden hour Mostly cloudy and Cloudy have new photos (BACKLOG 491).

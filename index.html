@@ -13946,7 +13946,8 @@ function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g
    work from. It is not legal advice and it is not fit to publish: section 8 of the
    project rules puts legal and privacy documents behind both Joseph and a lawyer, and
    the banner at the top of each document says so to anyone who opens it. */
-const DOC_DRAFT_NOTE=`<p class="docnote"><b>Draft for legal review.</b> Written to describe how ${'Campa'} actually works so a lawyer has a starting point. Not final, and not legal advice.</p>`;
+/* No 'Draft for legal review' note on the privacy policy and terms: Campa is live and they read as final (Joseph Spanti, 2 Jan 2027). */
+const DOC_DRAFT_NOTE='';
 const DOCS={
   /* Help pages (Joseph Spanti, 27 Dec 2026, UX writing audit 13, option A): short, in the reading style, a start to refine later. */
   hpay:{title:'How paying and the waitlist work',noDraft:true,body:`<p>Tap Pay &amp; play on a game to take a spot.</p>
