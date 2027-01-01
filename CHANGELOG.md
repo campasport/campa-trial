@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b367 · 2 Jan 2027
+
+- Look and spacing fixes from the audit of 2 Jan 2027 (BACKLOG 497): every sign-up title has its icon, Turn on notifications has Back, Your profile's sports line and the courts note before sharing are the small grey hint, Get paid's preview box has a solid outline, numbers in boxes are 20px and Collected 30px, Community group rows' third line is plain grey, one line height for each text size everywhere, and the bottom bar button has 24px sides.
+
 ## trial-b366 · 2 Jan 2027
 
 - The Forecast pop-up shows Humidity under Wind (BACKLOG 487).
