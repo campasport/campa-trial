@@ -3,6 +3,7 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- Manage game › Hosts names the host when you're not one (the Campa admin on Cameron's game saw "Just you").
 
 - Look and spacing fixes from the audit of 2 Jan 2027 (BACKLOG 497, on the sandbox only, waiting on Joseph's go-live): every sign-up title has its icon, Turn on notifications has Back, two explanations are the small grey hint, Get paid's preview box has a solid outline, numbers in boxes are 20px and Collected 30px, Community group rows' third line is plain grey, one line height for each text size everywhere, and the bottom bar button has 24px sides.
 - Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
