@@ -7202,7 +7202,7 @@ function wxRain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
   document.querySelectorAll('#shareBody .wxs-rain').forEach(cv=>{const lv=+cv.dataset.lv-1,x=cv.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
     cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);const N=[120,220,380][lv],MIX=[[.62,.93,.995],[.52,.87,.985],[.44,.80,.975]][lv],D=[],R=(a,b)=>a+Math.random()*(b-a);
     const spawn=(p,first)=>{const r=Math.random(),k=p.k=r<MIX[0]?0:r<MIX[1]?1:r<MIX[2]?2:3;p.x=R(-.05,1.25);p.y=first?R(-.2,1.1):R(-.35,-.1);
-      p.l=[R(2,9),R(9,26),R(26,62),R(50,95)][k];p.w=[R(.35,.7),R(.55,1.25),R(1,2.1),R(2.4,4.2)][k];p.o=[R(.06,.22),R(.1,.42),R(.08,.3),R(.03,.09)][k];p.s=[R(1.1,2),R(2.1,3.7),R(3.8,5.6),R(5.8,7.2)][k];
+      const big=Math.random()<.18?R(1.25,1.7):Math.random()<.2?R(.55,.8):1,br=Math.random()<.3?R(1.3,1.6):1.1;p.l=[R(2,11),R(8,30),R(24,70),R(50,105)][k]*big;p.w=[R(.35,.8),R(.5,1.4),R(.95,2.3),R(2.4,4.4)][k]*(big>1?1.2:big<1?.85:1);p.o=Math.min(.62,[R(.06,.22),R(.1,.42),R(.08,.3),R(.03,.09)][k]*br);p.s=[R(1.1,2),R(2.1,3.7),R(3.8,5.6),R(5.8,7.2)][k];
       p.sl=R(-.035,.035);p.dot=k===0&&Math.random()<.3;p.c=225+(Math.random()*30|0);p.f=R(0,6.28);p.fr=R(7,22);p.on=1;};
     for(let i=0;i<N;i++){const p={};spawn(p,1);D.push(p);}
     let last=0;const tick=t=>{if(!cv.isConnected||cv.offsetParent===null)return;const dt=Math.min(40,t-last)/1000;last=t;const T=t/1000;x.clearRect(0,0,W,H);x.lineCap='round';
