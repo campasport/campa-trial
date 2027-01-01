@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
 - Forecast sky card: storms are one real storm cloud that gets darker as the storm gets heavier and later in the day, with a soft flash only when thunder is forecast (about every 12, 7 or 4 seconds). The lightning photos are gone. Rain on every rain card follows the millimetres for the hour (under 1, 1 to 4, over 4). Cloudy after dark has its darkest parts lifted, rain after dark is navy, and a brighter Cloudy shows under 97% cloud (BACKLOG 482).
 
 ## trial-b362 · 1 Jan 2027

@@ -133,6 +133,12 @@ window.addEventListener("load", function () {
     no_card_payment: "Couldn't find that card payment. Try again, or contact Campa.",
     too_far: "Pick a date in the next 8 weeks.",
     already_copied: "There's already a copy of this game on that day and time.",
+    /* Players post their own games (Joseph Spanti, 1 Jan 2027, BACKLOG 470). */
+    already_posted: "You've already posted this game for that day and time.",
+    too_many_games: "That's a lot of new games in one day. Try again tomorrow.",
+    needs_stripe_check: "Paid games need card payments set up first, in Get paid. Or make it free.",
+    needs_payid: "Add your PayID in Get paid first, or untick Bank transfer.",
+    bad_place: "That place couldn't be used. Pick another one.",
     too_many_copies: "That's a lot of new games in one day. Try again tomorrow.",
     no_way_to_pay: "The game you're copying has no way to pay set up, so the copy has to be free.",
     bad_details: "Something in the form couldn't be saved. Check the venue and cover, then try again.",
@@ -324,6 +330,9 @@ window.addEventListener("load", function () {
     ag.mine = !mine ? null : (mine.status === "in" || holding(mine)) ? "in" : mine.status === "waitlist" ? "wait" : mine.status === "cancelled" ? "out" : null;
     ag.cap = g.capacity;
     ag.cancelled = !!g.cancelled;
+    /* A player's own game (BACKLOG 470): no group, and whether Campa has checked it yet. */
+    ag.player = !!g.player_game; ag.review = g.review || null;
+    ag._admin = !!adminMe; // the Campa admin sees a waiting player game with Show it and Hide it
     if (g.title) ag.title = g.title;
     if (g.description) ag.desc = g.description;
     /* How the night runs, once a host has set it in Edit game or Duplicate game (22 Dec 2026). */
@@ -495,7 +504,7 @@ window.addEventListener("load", function () {
   let copiesRead = false;
   /* Coming copies, and played ones from the last 60 days for Previous games, each with its players. */
   async function newCopies() {
-    const { data, error } = await db.from("games").select("*").gte("app_no", 5001).gte("starts_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("app_no").limit(60);
+    const { data, error } = await db.from("games").select("*").gte("app_no", 5001).gte("starts_at", new Date(Date.now() - 60 * 864e5).toISOString()).order("app_no").limit(200);
     if (error) { if (/app_no/.test(error.message || "")) setCopies(false); return []; }
     const rows = (data || []).filter((r) => !LIVE.some((e) => e.gid === r.id));
     const got = await Promise.all(rows.map((r) => fetchGame(r.id).catch(() => null)));
@@ -505,13 +514,16 @@ window.addEventListener("load", function () {
   function addCopy(r) {
     const no = r.app_no, det = r.details && typeof r.details === "object" ? r.details : {};
     /* The game it was copied from may have been deleted since, so this looks at what Campa remembers of it, not at the games showing. */
-    const rootGid = ROOTS[det.root] ? det.root : ROOTS[r.copied_from] ? r.copied_from : null, from = rootGid && ROOTS[rootGid];
+    const rootGid = ROOTS[det.root] ? det.root : ROOTS[r.copied_from] ? r.copied_from : null;
+    /* A player's own game has no game to start from (BACKLOG 470): it starts from a plain tennis game with no group,
+       no photos or key points of its own, and the host's name, then takes what the host set. */
+    const from = rootGid ? ROOTS[rootGid] : r.player_game ? playerBase(r) : null;
     if (!from || !Number.isInteger(no) || no < 5001 || LIVE.some((e) => e.gid === r.id) || games.some((g) => g.id === no)) return false;
     const say = (t, n) => safe(t).slice(0, n), g = Object.assign({}, from, { id: no, in: [], wait: [], maybe: [], noreply: [], mine: null });
     if (det.place && det.place.name) {
       const name = say(det.place.name, 120), street = say(det.place.street, 120);
       g.place = { custom: true, name, street, address: street ? `${name}, ${street}` : name };
-      g.venue = say(det.place.area, 120) || name;
+      g.venue = (r.player_game && typeof suburbOf === "function" ? suburbOf(say(det.place.area, 120)) : say(det.place.area, 120)) || name;
     }
     if (det.level && say(det.level, 60) !== from.level) { g.level = say(det.level, 60); delete g.lvl; }
     if (/^[a-z]{2,20}$/.test(det.vibe || "")) g.vibe = det.vibe;
@@ -522,10 +534,16 @@ window.addEventListener("load", function () {
         .map((x) => +x.w > 0 ? { src: x.src, w: +x.w, px: +x.px || 0, py: +x.py || 0 } : { src: x.src });
       g.photos = ps.length ? ps : null; g.photo = null; g.img = null;
     }
-    KNOW_OF[no] = KNOW_OF[ROOT_APP[rootGid]];
+    if (rootGid) KNOW_OF[no] = KNOW_OF[ROOT_APP[rootGid]];
     PAY[no] = { mode: "venue", amt: r.price_cents / 100, pending: [] };
     games.push(g); LIVE.push({ gid: r.id, app: no }); window.__campaLiveApps.push(no); ROOTS[r.id] = Object.assign({}, g); ROOT_APP[r.id] = no;
     return true;
+  }
+  function playerBase(r) {
+    return { sport: "tennis", group: "", player: true, review: r.review || null, maybe: [], wait: [], mine: null, in: [], noreply: [],
+      title: safe(r.title || "Tennis").slice(0, 60), vibe: "social", level: "All levels", cap: r.capacity || 8, dur: 120,
+      poster: r.host_id && who && r.host_id === who.id ? "You" : "", hosts: [], desc: "", day: 0, week: 0, time: "",
+      venue: "", place: null, photos: [{ src: "img/ev/st-tennis-7.webp" }], photo: null, img: null };
   }
   /* A link to a copied game, or coming back from paying for one, opens it once it's here. */
   function openLate() {
@@ -2255,7 +2273,10 @@ window.addEventListener("load", function () {
     if (!g || !g.liveHost || g.id !== APP_ID || !loaded || !isHostLive) return null;
     const on = !row.cancelled;
     /* The same names, order and icons as the host area on the page (Joseph Spanti, 23 Dec 2026). */
-    return HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, del: canDelete(), repeat: !!row.repeat_weekly });
+    const m = HM_MENU({ cancelled: !on, poll: g.poll }, { dup: copiesOn, poll: pollsOn, del: canDelete(), repeat: !!row.repeat_weekly });
+    /* The Campa admin can hide or show any player's game from here too (BACKLOG 470). */
+    if (adminMe && row.player_game && Array.isArray(m)) m.push(row.review === "hidden" || (!row.listed && row.review === "waiting") ? ["adminshow", "Show this game"] : ["adminhide", "Hide this game", true]);
+    return m;
   };
   L.hostDo = (k, g) => {
     if (!g || g.id !== APP_ID || !loaded) { toast("One moment, loading this game…"); return; }
@@ -2263,6 +2284,8 @@ window.addEventListener("load", function () {
     else if (k === "hosts") openHostsSheet();
     else if (k === "cancel") cancelGame();
     else if (k === "delete") deleteGame();
+    else if (k === "adminshow") L.adminShow(g, true);
+    else if (k === "adminhide") confirmBox("Hide this game?", "Players can't find or join it. The host is told it isn't showing.", "Hide it", () => L.adminShow(g, false), true);
     else if (k === "msg") hmMessageAll(APP_ID);
     else if (k === "poll" && pollsOn) openPollSheet(g);
     else if (k === "players" && L.hostOpen) L.hostOpen("players");
@@ -2274,6 +2297,63 @@ window.addEventListener("load", function () {
         edit: Object.assign({}, g, { id: undefined, in: [], maybe: [], wait: [], hosts: undefined }),
         liveDup: { words: WORDS, hosts: names.join(", "), repeats: !!row.repeat_weekly && !row.cancelled, post: (f) => postCopy(row, hostsList, f) } });
     }
+  };
+  /* Players post their own games (Joseph Spanti, 1 Jan 2027, BACKLOG 470). The + on Home opens New game with this:
+     the places on Campa's list, whether this player has finished the Stripe check (paid games need it, decision 5
+     option B), and Post, which saves through player_post_game. A host's first game, and any game at a place new to
+     Campa, waits for the Campa admin's OK; until then only the host (and the admin) sees it. */
+  let placesList = null, placesAt = 0;
+  function loadPlaces() {
+    if (placesList && Date.now() - placesAt < 10 * 60e3) return;
+    placesAt = Date.now();
+    db.from("places").select("id,name,street,area,status").order("name").limit(300).then((r) => {
+      placesList = r && !r.error && r.data ? r.data.filter((p) => p.status === "ok").map((p) => ({ id: p.id, name: safe(p.name), street: safe(p.street || ""), area: safe(p.area || "") })) : [];
+    }, () => { placesList = []; });
+  }
+  L.places = () => { loadPlaces(); return placesList || []; };
+  const stripeReady = () => !!(hostAcct && hostAcct.stripe_account_id && hostAcct.charges_enabled && hostAcct.payouts_enabled && hostAcct.funds_flow === "held");
+  L.playerNew = () => { loadPlaces(); return { words: WORDS, hosts: "You", player: true, stripeReady, post: postPlayerGame }; };
+  async function postPlayerGame(f) {
+    const p = f.placeRef || {};
+    const place = p.id ? { id: p.id } : { google_place_id: String(p.gid || "").slice(0, 300), name: safe(p.name).slice(0, 80), street: safe(p.street || "").slice(0, 120),
+      area: safe(p.area || "").slice(0, 120), ...(typeof p.lat === "number" && typeof p.lng === "number" ? { lat: p.lat, lng: p.lng } : {}) };
+    const det = { level: f.level, vibe: f.vibe, dur: f.dur };
+    if (f.photos) det.photos = campaOnly(f.photos);
+    const ph0 = f.photos && f.photos[0], cover = ph0 && /^(data|blob):/.test(ph0.src || "") ? ph0 : undefined;
+    let nightLater = false, coverLater = false, waiting = false;
+    try {
+      const app = await wait("Posting your game", async () => {
+        const { data, error } = await db.rpc("player_post_game", { p_title: f.title, p_starts_at: f.startsAt, p_capacity: f.cap, p_price_cents: f.cents,
+          p_accepts_card: !!f.card, p_accepts_payid: !!f.bank, p_place: place, p_description: f.desc, p_details: det });
+        if (error) { if (/already_posted/.test(error.message || "")) { await waitForSync(); await syncAll(); } throw error; }
+        const r = Array.isArray(data) ? data[0] : data;
+        waiting = r.review === "waiting";
+        if (f.night) { const r2 = await db.rpc("host_set_night", { p_game: r.id, p_night: f.night }); if (!r2.error) r.details = Object.assign({}, r.details || {}, { night: f.night }); else nightLater = true; }
+        if (cover !== undefined && window.CampaPhotos) { try { await CampaPhotos.saveCover(r.id, cover); } catch (e) { coverLater = true; } }
+        const d = (await fetchGame(r.id).catch(() => null)) || { g: r, bk: [], hl: [], host: true, payee: r.host_id };
+        await waitForSync();
+        setCopies(true); addCopy(r); switchTo(r.app_no); applyGame(d);
+        return r.app_no;
+      });
+      renderHome(); try { renderPeople(); } catch (x) {}
+      stack.pop(); push({ type: "game", id: app });
+      if (waiting) { toast(PG_WAIT_MSG); return; }
+      toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : coverLater ? "Game posted. The cover from your phone didn't save: add it in Edit game." : "Game posted. Share it so people can join.", nightLater || coverLater ? "warn" : undefined);
+      setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
+    } catch (e) { toast(word(e), "warn"); }
+  }
+  /* The Campa admin shows or hides any player's game from the strip on its page (BACKLOG 470). */
+  L.adminShow = async (g, show) => {
+    const e = LIVE.find((x) => x.app === g.id); if (!e) return;
+    try {
+      await wait(show ? "Showing the game" : "Hiding the game", async () => {
+        const { error } = await db.rpc("admin_show_game", { p_game: e.gid, p_show: show }); if (error) throw error;
+        g.review = show ? "ok" : "hidden"; if (show) LATER.delete(g.id); else LATER.add(g.id);
+        if (row && e.gid === GID) { row.review = g.review; row.listed = show; }
+      });
+      toast(show ? "Game shown. The host has been told." : "Game hidden. The host has been told.");
+      try { window.renderDetail(); renderHome(); } catch (x) {}
+    } catch (err) { toast(word(err), "warn"); }
   };
   /* Post game: the database makes the copy, with its hosts and nobody in it, then the app adds it and opens it. */
   async function postCopy(src, hosts, f) {
@@ -2428,12 +2508,15 @@ window.addEventListener("load", function () {
       ? `<div class="walletcard"><span>Card payments</span><b>On</b><small>Paid out every Monday to your bank · <span class="gpst">Payouts on</span></small></div>`
       : st === "checking"
       ? `<div class="walletcard"><span>Card payments</span><b>Checking</b><small>Stripe is checking your details, usually within minutes. We'll switch card payments on as soon as it's done.</small></div>`
-      : `<p class="gplead">Let players pay you by card, Apple Pay or Google Pay when they join. Money goes to your bank every Monday. Stripe, Campa's payment partner, checks your identity, as the law requires. About 5 minutes, all inside Campa.</p>
+      : `<p class="gplead">Let players pay you by card, Apple Pay or Google Pay when they join. ${adminMe ? "Money goes to your bank every Monday." : "Campa holds the money until the game is played, then pays it to your bank on the Monday after."} Stripe, Campa's payment partner, checks your identity, as the law requires. About 5 minutes, all inside Campa.</p>
          <ul class="gptick">${[["Your legal name and date of birth", "As on your photo ID"], ["Your home address", ""], ["Your bank BSB and account number", "Where your payouts go"], ["Photo ID, only if Stripe asks", ""]].map(([a, b2]) => `<li>${TK}<span>${a}${b2 ? `<small>${b2}</small>` : ""}</span></li>`).join("")}</ul>
          <button type="button" class="btn btn-primary btn-block" id="gpSetup">${st === "started" ? "Carry on setting up" : "Set up card payments"}</button>`;
     /* Hosts set up only their PayID: card, Apple Pay and Google Pay go through Campa, which pays hosts their share.
        The card set-up stays for the Campa admin and anyone who has already started it (option B, Joseph Spanti, 25 Dec 2026). */
-    if (st === "none" && !adminMe) return {
+    /* Every host can set up card payments now (Joseph Spanti, 1 Jan 2027, BACKLOG 470, decision 5 option B): a player's own
+       paid game needs it. Their card money is held by Campa until the game is played (decision 4 option A). The PayID-only
+       page below stays for nobody, kept for reference until the live test shows the new one works. */
+    if (false && st === "none" && !adminMe) return {
       title: "Get paid",
       html: `<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>
         <h2 class="sec">Your PayID</h2>
@@ -3011,6 +3094,7 @@ window.addEventListener("load", function () {
   const AL = {
     not_received: "Payment not received", payment_ok: "Payment confirmed", released: "Spot released",
     refund_requested: "Refund asked for", refunded: "Refund sent", spot_open: "A spot opened",
+    game_review: "Game to check", game_shown: "Your game is up", game_hidden: "Game not showing",
     courts: "Courts are out", spot_filled: "Your money's coming back", removed: "Removed from a game", credit: "Credit added", cancelled: "Game cancelled", report: "New report",
     host_added: "You're a host", cohost_added: "You're a co-host", payee_changed: "Players now pay you",
     // The database's own names for these, and the two host alerts that came with phone alerts (29 Dec 2026).
@@ -3068,7 +3152,7 @@ window.addEventListener("load", function () {
         return;
       }
       const app = appFor(n.game_id), title = AL[n.kind] || (n.kind ? n.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Campa");
-      put(n, `<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""}${n.copy_for && adminMe ? ' data-adm="1"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
+      put(n, `<button class="row" data-kind="game"${app ? ` data-open="${app}"` : ""}${n.kind === "report" ? ' data-ctx="Campa"' : ""}${(n.copy_for || n.kind === "game_review") && adminMe ? ' data-adm="1"' : ""} data-nid="${esc(n.id)}"><div class="sicon">${BELL}</div><div class="main"><b>${esc(title)}</b><span>${esc(n.body || "")}</span>${n.copy_for ? adminLine(app, n.copy_for) : ""}</div><span class="ntime">${ago(n.created_at)}</span>${n.read ? "" : '<span class="unreaddot" aria-label="Unread"></span>'}</button>`);
     });
     if (!alertsWired) {
       alertsWired = true;
