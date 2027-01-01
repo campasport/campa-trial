@@ -381,6 +381,8 @@ window.addEventListener("load", function () {
     /* A real host of this game (main host or co-host, not the Campa admin's own access) plays free (BACKLOG 448). */
     /* Late drop-outs are the host's choice for each game (Joseph Spanti, 30 Dec 2026, BACKLOG 449). */
     ag.lateNone = g.late_dropout === "none";
+    /* The Payment for this game sheet reads the host's real drop-out choice (Joseph, 1 Jan 2027, audit 2). */
+    ag.dropPolicy = g.dropout_policy || null; ag.dropHrs = g.credit_cutoff_hours || 24;
     ag.playsFree = g.price_cents > 0 && !!who && (g.host_id === who.id || hostsList.some((h) => h.user_id === who.id));
     if (d.hb && d.hb.length) {
       const known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];

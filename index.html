@@ -5387,10 +5387,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <p class="hint" id="nNote">Swipe left to mark an alert read or unread, or delete it. Deleted alerts stay in Trash for 30 days.</p>
     <div id="nTrash" class="hidden">
       <p class="hint notice">Alerts you delete stay here for 30 days, then they're gone for good. Swipe left on one and tap Restore to bring it back.</p>
-      <div class="list" id="trashList">
-        <div class="row" style="cursor:default" data-imp="4"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="main"><b>Payment confirmed</b><span>Sat social doubles · deletes in 9 days</span></div></div>
-        <div class="row" style="cursor:default"><div class="sicon"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><div class="main"><b>Game details changed</b><span>Wed night hit · deletes in 2 days</span></div></div>
-      </div>
+      <div class="list" id="trashList"></div>
       <button class="btn btn-danger btn-block" id="emptyTrash"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Empty trash now</button>
     </div>
   </section>
@@ -7031,7 +7028,7 @@ function trashAdd(o){const t0=TRASH_EL.querySelector('#trashList');if(!t0||TRASH
   if(!t0.classList.contains('list'))t0.outerHTML='<div class="list" id="trashList"></div>';const t=TRASH_EL.querySelector('#trashList');
   const d=document.createElement('div');d.innerHTML=o.html;const r=d.firstElementChild,ic=r&&r.querySelector('.sicon,.avatar,.nthumb'),b=r&&r.querySelector('.main b'),sp=r&&r.querySelector('.main span');
   const tid='t'+(++trashSeq);TRASH_HTML.set(tid,o.html);t.insertAdjacentHTML('beforeend',trashRowHtml(ic?ic.outerHTML:'',b?b.textContent:'',sp?sp.textContent.split(' · ')[0]:'',tid,trashDaysLeft(o.at),o.nid));
-  const e=document.getElementById('emptyTrash');if(e)e.classList.remove('hidden');}
+  const e=TRASH_EL.querySelector('#emptyTrash');if(e)e.classList.remove('hidden');}
 function restoreNote(tw){const src=TRASH_SRC.get(tw.dataset.tid),list=document.getElementById('nList'),saved=TRASH_HTML.get(tw.dataset.tid);
   if(saved){TRASH_HTML.delete(tw.dataset.tid);if(tw.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(tw.dataset.nid,false);addNote(saved);}
   else if(src){TRASH_SRC.delete(tw.dataset.tid);src.style.opacity='';src.style.transition='';const r=src.querySelector('.swipe-row');if(r){r.style.transform='';if(r.dataset.nkey){NSEEN[r.dataset.nkey]=1;nSeenSave();}if(r.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(r.dataset.nid,false);}src.classList.remove('open');list.insertBefore(src,list.firstElementChild);}
@@ -7104,7 +7101,7 @@ function initSwipeList(list){if(!list)return;
   list.addEventListener('click',e=>{
     const b=e.target.closest('.sa');if(!b)return;e.stopPropagation();const w=b.closest('.swipe'),row=w.querySelector('.swipe-row');
     if(b.classList.contains('sa-del')){if(row.dataset.nkey){NSEEN[row.dataset.nkey]=2;nSeenSave();}if(row.dataset.nid&&window.__campaAlertGone)window.__campaAlertGone(row.dataset.nid,true);w.style.transition='opacity .2s';w.style.opacity='0';setTimeout(()=>{const t=TRASH_EL.querySelector('#trashList');
-      if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.nthumb,.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',sp?sp.textContent.split(' · ')[0]:'',tid,TRASH_DAYS,row.dataset.nid));const et=document.getElementById('emptyTrash');if(et)et.classList.remove('hidden');}
+      if(t){if(!t.classList.contains('list')){t.outerHTML='<div class="list" id="trashList"></div>';}const t2=TRASH_EL.querySelector('#trashList'),b2=row.querySelector('.main b'),sp=row.querySelector('.main span'),ic=row.querySelector('.nthumb,.sicon,.avatar'),tid='t'+(++trashSeq);TRASH_SRC.set(tid,w);t2.insertAdjacentHTML('afterbegin',trashRowHtml(ic?ic.outerHTML:'',b2?b2.textContent:'',sp?sp.textContent.split(' · ')[0]:'',tid,TRASH_DAYS,row.dataset.nid));const et=TRASH_EL.querySelector('#emptyTrash');if(et)et.classList.remove('hidden');}
       w.remove();updateNBadge();applyNoteFilter();toast('Moved to Trash.');},200);return;}
     const dot=row.querySelector('.unreaddot');if(dot){dot.remove();}else{row.insertAdjacentHTML('beforeend','<span class="unreaddot" role="img" aria-label="Unread"></span>');}
     swipeActs(w);set(w,0,true);updateNBadge();toast(dot?'Marked as read.':'Marked as unread.');});
@@ -7595,7 +7592,7 @@ const TRIAL_GAME=8;
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James D.';g.members=622;g.next='Sun 5:00pm';
-    g.about='Social tennis around the Gold Coast. The trial runs on Sundays at Burleigh: Sunday 10 and Sunday 17 January are open to join now.';
+    g.about='Social tennis around the Gold Coast, on Sundays at Burleigh.';/* no dates, so it never names a hidden game (Joseph, 1 Jan 2027, audit 6: "more generic and shorter") */
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
@@ -13380,6 +13377,16 @@ document.getElementById('mapBtn').addEventListener('click',()=>push({type:'map'}
 document.addEventListener('click',e=>{if(e.target.closest('#alertOn'))openAlertAsk();const d=e.target.closest('[data-dir]');if(d){const g=games.find(x=>x.id===+d.dataset.dir);if(g)openDirections(g);}});
 document.getElementById('shareBtn').addEventListener('click',()=>openShare({type:'game',id:current.id}));
 let payOpener=null;
+/* Payment for this game, on games paid to Campa or the host (Joseph, 1 Jan 2027, audit 2: "This needs to match what we have
+   implemented"). It says what really happens: the host's drop-out choice, no money back late when they chose that, and
+   credit when a game is cancelled, as Cancel this game does. */
+function venueDropText(g){const p=payOf(g),r=refOf(g),amt=money(p.amt),hrs=g.dropHrs||r.hrs;
+  const pol=g.dropPolicy||(r.as==='none'?'credit':r.as),lateNone=g.lateNone!=null?g.lateNone:r.late!=='fill';
+  const early=pol==='refund'?`your ${amt} back as a refund`:pol==='choice'?`your ${amt} back as Campa credit or a refund, your choice`:`your ${amt} back as Campa credit`;
+  return `Up to ${hrs} hours before, you get ${early}. After that, ${lateNone?'no money back.':`you get your ${amt} back only if someone from the waitlist takes your spot${p.takesCard?' (the service fee isn\'t refunded)':''}.`}`;}
+function venueCancelText(g){const p=payOf(g),amt=money(p.amt);
+  if(isHost(g))return p.takesCard?`Card players get ${money(p.amt+svcFee(p.amt))} back as Campa credit (the game and the service fee)${p.takesPayid?`, bank transfer players ${amt}`:''}. Anyone can ask for a refund instead.`:'Everyone who paid gets it back as Campa credit, and can ask for a refund instead.';
+  return p.takesCard?`Paid by card: you get ${money(p.amt+svcFee(p.amt))} back as Campa credit, the service fee included.${p.takesPayid?` Paid by bank transfer: ${amt} as Campa credit.`:''} You can ask for a refund instead.`:`You get your ${amt} back as Campa credit, or can ask for a refund instead.`;}
 function openPay(g,mode){
   payOpener=document.activeElement; const p=payOf(g); const pass0=wallet.passes[g.group];
   /* A pass with no games left is not a way to pay: it was offered, ticked by default,
@@ -13387,10 +13394,10 @@ function openPay(g,mode){
   const pass=pass0&&pass0.left>0?pass0:null;
   const t=document.getElementById('payTitle'), b=document.getElementById('payBody');
   if(mode==='info'){t.textContent='Payment for this game';
-    b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}</b></div>
-      <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):'Let the host know as early as you can.'}</b></div>
+    b.innerHTML=`<div class="paylines infolist"><div><span>Cost</span><b>${priceText(g,true).replace(/<\/?b>/g,'')}${p.mode==='venue'&&p.takesCard&&!isHost(g)&&p.amt>0&&!g.playsFree?` Card, Apple Pay and Google Pay add a ${money(svcFee(p.amt))} service fee${p.takesPayid?'. Bank transfer has none.':'.'}`:''}</b></div>
+      <div><span>Dropping out</span><b>${isHost(g)?'Players let you know, or drop out in the app.':p.mode!=='venue'?refText(g):venueDropText(g)}</b></div>
       <div><span>${isHost(g)?'Player spots':'Your spot'}</span><b>${isHost(g)?'A player is in once their payment is confirmed.':p.mode!=='venue'||['card','Campa credit'].includes(payWay(g))?'Only once your payment has gone through.':payWay(g)==='bank transfer'?'Only once the host confirms your transfer.':'Straight away if you pay by card. With a bank transfer, once the host confirms it.'}</b></div><div><span>Waitlist</span><b>${isHost(g)?'Free to join. Players are only charged if they claim a spot. When one opens, everyone waiting is told and the first to claim it gets it.':'Free to join. You\'re never charged unless you claim a spot. If one opens, everyone waiting is told and the first to claim it gets it.'}</b></div>
-      <div><span>Cancelled game</span><b>Everyone is refunded automatically.</b></div></div>
+      <div><span>Cancelled game</span><b>${p.mode==='venue'?venueCancelText(g):'Everyone is refunded automatically.'}</b></div></div>
       <button class="btn btn-primary btn-block" id="payOk">Got it</button>`;
     show2();document.getElementById('payOk').onclick=closePay;return;}
   if(p.mode==='venue'){t.textContent='Pay the host';const grp=groups.find(x=>x.name===g.group)||{};const org=grp.organiser||'the host';
@@ -14396,6 +14403,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElemen
 document.getElementById('emptyTrash').addEventListener('click',()=>confirmBox('Empty trash?','These alerts will be deleted for good.','Empty trash',()=>{document.querySelectorAll('#trashList .tsw[data-nid]').forEach(x=>{if(window.__campaAlertGone)window.__campaAlertGone(x.dataset.nid,'forever');});TRASH_HTML.clear();document.getElementById('trashList').outerHTML=`<div id="trashList">${emptyState('<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>','Trash is empty','Deleted alerts show here for 30 days.')}</div>`;document.getElementById('emptyTrash').classList.add('hidden');toast('Trash emptied.');},true));
 /* Trash is its own screen: the panel is kept in memory and shown inside the sub screen when opened. */
 const TRASH_EL=document.getElementById('nTrash');TRASH_EL.remove();TRASH_EL.classList.remove('hidden');initTrashSwipe();
+/* Trash starts empty: the two sample alerts it used to hold showed to every real player (Joseph, 1 Jan 2027, audit 3). */
+{const t=TRASH_EL.querySelector('#trashList');if(t&&!t.children.length){t.outerHTML=`<div id="trashList">${emptyState(EI.search,'Trash is empty','Deleted alerts show here for 30 days.')}</div>`;const e=TRASH_EL.querySelector('#emptyTrash');if(e)e.classList.add('hidden');}}
 document.addEventListener('click',e=>{if(!e.target.closest('#cardRemove'))return;confirmBox(`Remove ${wallet.card}?`,'You can add a card again any time, or pay with Apple Pay.','Remove card',()=>{wallet.card='';route();toast('Card removed.');},true);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nout]');if(!b)return;const g=games.find(x=>x.id==b.dataset.nout);if(!g)return;current=g;push({type:'game',id:g.id});setTimeout(()=>reply('out'),300);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pane-go]');if(b){const t=document.querySelector(`.ttabs [data-pane="${b.dataset.paneGo}"]`);if(t)t.click();}});
