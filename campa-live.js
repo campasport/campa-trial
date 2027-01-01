@@ -2747,7 +2747,10 @@ window.addEventListener("load", function () {
   const NIGHTS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   window.__campaPeople = () => {
     const by = {};
-    LIVE.forEach((e) => (peopleIn[e.gid] || []).forEach((p) => {
+    /* Games hidden from you (Sun 17, the Wednesdays) give no View game row and no night, as they're off Home (Joseph, 1 Jan 2027). */
+    const hid = (e) => { const ag = games.find((x) => x.id === e.app); return !!ag && typeof isLater === "function" && isLater(ag); };
+    const shown = LIVE.filter((e) => !hid(e)), shownGids = new Set(shown.map((e) => e.gid));
+    shown.forEach((e) => (peopleIn[e.gid] || []).forEach((p) => {
       const x = by[p.id] = by[p.id] || { id: p.id, name: p.name, games: [], host: false, can: false, gid: null };
       if (!x.games.some((y) => y.id === e.app)) x.games.push({ title: p.game, id: e.app });
       if (p.host) x.host = true;
@@ -2761,7 +2764,7 @@ window.addEventListener("load", function () {
       x.level = safe(p.tennis_level).slice(0, 30) || null;
     });
     Object.values(by).forEach((x) => {
-      const days = [...new Set(Object.values(inAll).filter((g) => g.ids.includes(x.id)).map((g) => g.day))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+      const days = [...new Set(Object.entries(inAll).filter(([gid, g]) => shownGids.has(gid) && g.ids.includes(x.id)).map(([, g]) => g.day))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
       x.nights = days.map((d) => NIGHTS[d]);
       x.follow = follows.has(x.id); x.canFollow = followsOn;
       x.sec = x.follow ? "f" : myLevel && x.level === myLevel && !x.shared ? "r" : "g";

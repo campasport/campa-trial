@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Community: a person's menu only lists games you can see. Hidden games (Sun 17, the Wednesdays) no longer add extra View game rows, and their chats stay out of Messages and its count, unless you booked them (BACKLOG 474).
 - Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A new sun-on-the-horizon icon shows around sunrise and sunset, and the moon only once it is dark. Golden hour starts a little earlier.
 
 ## trial-b358 · 1 Jan 2027

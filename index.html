@@ -12378,7 +12378,10 @@ function myChatKeys(scope){
 const liveMsgs=()=>!!window.__campaDmSend;
 /* Real game and group chats (Joseph Spanti, 21 Dec 2026, TRIAL): sent and loaded by campa-live.js. The test games stay on this phone. */
 const realChat=k=>!!(window.__campaChat&&window.__campaChat.real(k));
-const msgKeys=()=>liveMsgs()?myChatKeys().filter(k=>isDM(k)||realChat(k)):myChatKeys();
+/* A hidden game's chat (Sun 17, the Wednesdays) stays out of Messages and its count, as the game stays off Home,
+   unless you booked it (Joseph, 1 Jan 2027). */
+const hiddenChat=k=>{if(!k.startsWith('game-'))return false;const g=games.find(x=>'game-'+x.id===k);return !!g&&typeof isLater==='function'&&isLater(g);};
+const msgKeys=()=>(liveMsgs()?myChatKeys().filter(k=>isDM(k)||realChat(k)):myChatKeys()).filter(k=>!hiddenChat(k));
 function unreadTotal(){return msgKeys().reduce((a,k)=>a+(chats[k].muted?0:chats[k].unread||0),0);}   /* a muted chat keeps its dot but adds no number */
 function updateMsgBadge(){
   const n=unreadTotal(), fab=document.getElementById('chatFab');
