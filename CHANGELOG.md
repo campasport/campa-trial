@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast sky card: rain after dark has three photos, lightest to heaviest, in place of one; fog after dark is greyer and less blue; the clear night has six stars in place of seven; the clearest day shows the sun on the right; at golden hour Mostly cloudy and Cloudy have new photos (BACKLOG 491).
 - Forecast sky card at golden hour: the rain photo follows the millimetres for the hour (under 1, 1 to 4, over 4), lightest to heaviest, with a new darker photo for heavy rain (BACKLOG 490).
 - A host's card no longer says "undefined games hosted" when the count isn't known (BACKLOG 488).
 - Forecast sky card: a new Mostly cloudy step, for a partly cloudy sky with 60% cloud or more, by day and at golden hour. Golden hour now has six cloud steps, each with its own photo: Clear, two Mostly clear, Partly cloudy, Mostly cloudy and Cloudy (BACKLOG 489).
