@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b361 · 1 Jan 2027
+
+- Forecast sky card: fog has its own photo for each time of day (a pale sun through fog by day, grey fog in the late afternoon, a dark peak in fog after dark), and soft fog drifts slowly across each one.
+
 ## trial-b360 · 1 Jan 2027
 
 - Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A sun-on-the-horizon icon shows around sunrise and sunset.
