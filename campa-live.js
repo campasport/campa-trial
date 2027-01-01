@@ -235,7 +235,19 @@ window.addEventListener("load", function () {
       if (!r.error) { adminFor = who.id; adminMe = r.data && r.data.admin ? r.data : null; adminTwoStep = !!(r.data && r.data.two_step); window.campaAdmin = adminMe; drawAdminBox(); }
     }
     if (who) await nameCols();
+    if (who && pgOn === null) pgCheck();
     return who;
+  }
+  /* Players' own games switch on by themselves once the 1 Jan 2027 database change has been run (its places list is
+     there to read), so releasing dev before then can't show a + that fails or open card set-up on the old server code. */
+  let pgOn = null;
+  function pgCheck() {
+    pgOn = false;
+    db.from("places").select("id").limit(1).then((r) => {
+      pgOn = !!(r && !r.error); L.playerGamesOn = pgOn;
+      const b = document.getElementById("createBtn"); if (b) { b.hidden = !pgOn; b.style.display = pgOn ? "" : "none"; }
+      if (pgOn) loadPlaces();
+    }, () => { pgOn = false; });
   }
   /* Bookings come through game_bookings (access rules check, Joseph Spanti, 26 Dec 2026): everyone sees who's in,
      but how someone paid, credit, refunds and check-ins only come back for your own spot, or for every spot if you
@@ -523,7 +535,7 @@ window.addEventListener("load", function () {
     if (det.place && det.place.name) {
       const name = say(det.place.name, 120), street = say(det.place.street, 120);
       g.place = { custom: true, name, street, address: street ? `${name}, ${street}` : name };
-      g.venue = (r.player_game && typeof suburbOf === "function" ? suburbOf(say(det.place.area, 120)) : say(det.place.area, 120)) || name;
+      g.venue = (r.player_game && typeof placeSuburb === "function" ? placeSuburb(say(det.place.area, 120)) : say(det.place.area, 120)) || name;
     }
     if (det.level && say(det.level, 60) !== from.level) { g.level = say(det.level, 60); delete g.lvl; }
     if (/^[a-z]{2,20}$/.test(det.vibe || "")) g.vibe = det.vibe;
@@ -2312,7 +2324,7 @@ window.addEventListener("load", function () {
   }
   L.places = () => { loadPlaces(); return placesList || []; };
   const stripeReady = () => !!(hostAcct && hostAcct.stripe_account_id && hostAcct.charges_enabled && hostAcct.payouts_enabled && hostAcct.funds_flow === "held");
-  L.playerNew = () => { loadPlaces(); return { words: WORDS, hosts: "You", player: true, stripeReady, post: postPlayerGame }; };
+  L.playerNew = () => { if (!pgOn) return null; loadPlaces(); return { words: WORDS, hosts: "You", player: true, stripeReady, post: postPlayerGame }; };
   async function postPlayerGame(f) {
     const p = f.placeRef || {};
     const place = p.id ? { id: p.id } : { google_place_id: String(p.gid || "").slice(0, 300), name: safe(p.name).slice(0, 80), street: safe(p.street || "").slice(0, 120),
@@ -2516,7 +2528,7 @@ window.addEventListener("load", function () {
     /* Every host can set up card payments now (Joseph Spanti, 1 Jan 2027, BACKLOG 470, decision 5 option B): a player's own
        paid game needs it. Their card money is held by Campa until the game is played (decision 4 option A). The PayID-only
        page below stays for nobody, kept for reference until the live test shows the new one works. */
-    if (false && st === "none" && !adminMe) return {
+    if (!pgOn && st === "none" && !adminMe) return {
       title: "Get paid",
       html: `<p class="gplead">Players paying by bank transfer send your price straight to your PayID. You tick them off in Manage game.</p>
         <h2 class="sec">Your PayID</h2>

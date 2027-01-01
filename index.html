@@ -5686,7 +5686,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202612312359"></script>
-<script src="campa-live.js?v=202701011900"></script>
+<script src="campa-live.js?v=202701012230"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -6075,7 +6075,7 @@ function venueRowHTML(cur,name,place){const v=VENUES.find(x=>x.area===cur);const
    The sandbox can't reach Google (the key only works on the live address), so there a typed place stands in for it. */
 const PG_WAIT_MSG='Posted. Campa checks a host\u2019s first game before anyone else sees it. You\u2019ll get an alert when it\u2019s up.';
 /* Cards show the suburb alone, as the group's games do: "Burleigh Waters", not "Burleigh Waters QLD 4220". */
-const suburbOf=a=>String(a||'').replace(/\s+(ACT|NSW|NT|QLD|SA|TAS|VIC|WA)(\s+\d{4})?$/,'').trim();
+const placeSuburb=a=>String(a||'').replace(/\s+(ACT|NSW|NT|QLD|SA|TAS|VIC|WA)(\s+\d{4})?$/,'').trim();
 const PG_PLACES_DEMO=[{id:1,name:'GCA Tennis',street:'111 Christine Avenue',area:'Burleigh Waters QLD 4220'}];
 function openPlaceSearch(row){const form=row.closest('form')||document;
   const hid=form.querySelector('input[name="venue"]'),hidP=form.querySelector('input[name="venuePlace"]');
@@ -11351,7 +11351,8 @@ const VIEWS={
         if(night)base.night=night;
         /* The sandbox's own game: no group, waiting for Campa's check, and the host isn't booked in (hosts play free with I'm playing). */
         if(player){if(!base.place||!base.place.name){const vr=e.target.querySelector('[data-venuepick]');fieldError(vr,'Choose where it is.');return;}
-          Object.assign(base,{group:'',player:true,review:'waiting',poster:'You',hosts:[{n:'You',st:'yes'}],venue:suburbOf(base.place.area)||base.place.name});}
+          const pn=base.place.name,ps=base.place.street||'';
+          Object.assign(base,{group:'',player:true,review:'waiting',poster:'You',hosts:[{n:'You',st:'yes'}],venue:placeSuburb(base.place.area)||pn,place:{custom:true,name:pn,street:ps,address:ps?`${pn}, ${ps}`:pn}});}
         if(isEdit){Object.assign(v.edit,base);
           const pp=PAY[v.edit.id]||{mode:'free'},was=pp.mode==='split'?'fixed':pp.mode,wasAmt=pp.mode==='split'?dueOf(v.edit):pp.amt||0,amt=Math.max(0,+f.get('amt')||0);
           if(cost!==was||Math.abs(amt-wasAmt)>0.001)PAY[v.edit.id]=cost==='free'?{mode:'free'}:{mode:cost,amt,bank:costBank||undefined,paid:(pp.paid||[]).filter(x=>x==='You'),pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
@@ -14647,8 +14648,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElemen
 /* The + on Home opens Create: New group and New community (Joseph Spanti, 24 Dec 2026, audit F35; 31 Dec 2026, BACKLOG 465). */
 /* The + on Home opens New game for a game of your own (Joseph Spanti, 1 Jan 2027, BACKLOG 470). Games only: groups and
    communities come later. In the live app the game saves to Campa through CampaLive.playerNew. */
-function newPlayerGame(){if(window.__campaLiveOn&&!(window.CampaLive&&CampaLive.playerNew)){toast('One moment, Campa is still loading.');return;}
-  push({type:'create-game',player:true,liveNew:window.__campaLiveOn?CampaLive.playerNew():null});}
+function newPlayerGame(){const ln=window.__campaLiveOn&&window.CampaLive&&CampaLive.playerNew?CampaLive.playerNew():null;
+  if(window.__campaLiveOn&&!ln){toast('One moment, Campa is still loading.');return;}
+  push({type:'create-game',player:true,liveNew:ln});}
+/* In the live app the + waits until Campa knows players' games are switched on (campa-live.js, pgCheck). */
+if(window.CampaAuth&&CampaAuth.live){const b=document.getElementById('createBtn');b.hidden=true;b.style.display='none';}
 document.getElementById('createBtn').addEventListener('click',newPlayerGame);
 document.getElementById('newGroup').addEventListener('click',openCreateMenu);
 document.getElementById('rsvpBar').addEventListener('click',e=>{const b=e.target.closest('[data-v]');
