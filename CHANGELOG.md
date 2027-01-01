@@ -3,6 +3,8 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- People shows hosts as the game pages do ("Cameron", with his photo), shows everyone's own photo, and tapping a host opens their host page; Message is in the three dots. The walkthrough says so.
+- The Message pop-up goes straight above the keyboard on iPhone instead of jumping about while the keyboard comes up.
 - Manage game › Hosts names the host when you're not one (the Campa admin on Cameron's game saw "Just you").
 
 ## trial-b367 · 2 Jan 2027

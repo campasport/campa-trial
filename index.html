@@ -1666,7 +1666,7 @@ img.ph{transition:opacity .2s}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Sheets slide up to open and slide down to close; the dimmed backdrop fades with them. */
-.sheet,.share-pop{transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sheet,.share-pop{transition:transform .32s cubic-bezier(.2,.8,.2,1),bottom .22s ease,max-height .22s ease,visibility 0s}
 .sheet-bg{transition:opacity .28s ease,visibility 0s}
 .sheet.hidden,.share-pop.hidden{display:flex!important;transform:translateY(100%);visibility:hidden;pointer-events:none;transition:transform .26s cubic-bezier(.4,0,1,1),visibility 0s .26s}
 .share-pop.hidden{display:block!important}
@@ -12472,6 +12472,7 @@ function peopleList(){if(window.__campaPeople)return window.__campaPeople();if(l
     new Set([...hs,...(g.in||[])]).forEach(n=>{if(n==='You'||n===me.name)return;const x=by[n]=by[n]||{id:n,name:n,games:[],host:false,can:false};if(!x.games.some(y=>y.title===g.title))x.games.push({title:g.title,id:g.id});if(hs.has(n))x.host=true;if(hs.has(n)||isHost(g))x.can=true;});});
   return Object.values(by);}
 const pplChat=x=>{const c=chats['dm-'+x.id];return !!(c&&c.msgs.length);};
+/* Tapping a host opens their host page; Message is in the three-dot menu (Joseph, 2 Jan 2027). */
 /* Following, Your groups, Recommended (Joseph Spanti, 23 Dec 2026, option A). The live app says which section each person is in;
    on sample data, following is kept on this phone only and everyone else is in Your groups. */
 const pplFol=new Set();
@@ -12492,7 +12493,7 @@ async function pplFollow(x,on,undone){const nm=x.name.replace(/\.$/,'');
   toastUndo(on?`You're following ${nm}.`:`You've unfollowed ${nm}.`,()=>pplFollow(x,!on,true));}
 function renderPeople(){const el=document.getElementById('pplList');if(!el||window.__tourPpl)return;
   const q=document.getElementById('cpq').value.trim().toLowerCase(),all=peopleList().map(pplPrep).sort((a,b)=>a.name.localeCompare(b.name)),list=all.filter(x=>!q||(x.name+' '+x.games.map(g=>g.title).join(' ')).toLowerCase().includes(q));
-  const row=x=>{const no=isBlocked(x.id),ok=!no&&(x.can||pplChat(x)),t=ok?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${ok?` type="button" data-pperson="${esc(x.id)}" aria-label="Message ${esc(x.name)}"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${esc(pplSub(x))}</span></div></${t}>${!no&&x.canFollow?`<button type="button" class="btn btn-outline btn-sm followbtn pplfol" data-pfol="${esc(x.id)}" data-pname="${esc(x.name)}" aria-pressed="${!!x.follow}" aria-label="${x.follow?'Unfollow':'Follow'} ${esc(x.name)}">${followLabel(!!x.follow)}</button>`:''}<button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
+  const row=x=>{const no=isBlocked(x.id),hp=x.host&&HOSTS[x.name],t=hp?'button':'div';return `<div class="row pplrow"><${t} class="pplmain"${hp?` type="button" data-view="host" data-host="${esc(x.name)}" aria-label="${esc(x.name)}, host page"`:''}><div class="avatar">${ini(x.name)}${liveMsgs()&&!FACE_SRC[x.name]?'':face(x.name)}</div><div class="main"><b>${esc(x.name)}</b><span>${no?'Blocked \u00b7 ':''}${esc(pplSub(x))}</span></div></${t}>${!no&&x.canFollow?`<button type="button" class="btn btn-outline btn-sm followbtn pplfol" data-pfol="${esc(x.id)}" data-pname="${esc(x.name)}" aria-pressed="${!!x.follow}" aria-label="${x.follow?'Unfollow':'Follow'} ${esc(x.name)}">${followLabel(!!x.follow)}</button>`:''}<button type="button" class="lhkeb" data-pkeb="${esc(x.id)}" aria-haspopup="dialog" aria-label="More for ${esc(x.name)}">${LH_I.kebab}</button></div>`;};
   listSearch('cpq',all.length);
   const h=!all.length?emptyState(EI.users,'No people yet','When you join a game, the people in it show up here.'):!list.length?`<p class="hint notice" role="status">No one matches \u201c${esc(q)}\u201d.</p>`:[['f','Following'],['g','Your groups'],['r','Recommended']].map(([k,t])=>{const xs=list.filter(x=>x.sec===k);return xs.length?`<h2 class="sec pplsec">${t}</h2><div class="list">${xs.map(row).join('')}</div>`:'';}).join('')+`${all.some(x=>!x.can&&!pplChat(x))?'<p class="hint">You can message the hosts of your games, and anyone who has messaged you.</p>':''}`;
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
@@ -12502,7 +12503,7 @@ function pplMessage(x){if(x.gid&&window.__campaDmGame)window.__campaDmGame(x.id,
 document.getElementById('pplList').addEventListener('click',e=>{const fb=e.target.closest('[data-pfol]');if(fb){const x=peopleList().map(pplPrep).find(y=>String(y.id)===fb.dataset.pfol);if(x){fb.disabled=true;pplFollow(x,fb.getAttribute('aria-pressed')!=='true');}return;}
   const k=e.target.closest('[data-pkeb]'),b=k||e.target.closest('[data-pperson]');if(!b)return;
   const x=peopleList().map(pplPrep).find(y=>String(y.id)===(k?k.dataset.pkeb:b.dataset.pperson));if(!x)return;
-  if(!k){pplMessage(x);return;}
+  if(!k)return;
   const no=isBlocked(x.id),who=` data-ctname="${esc(x.name)}"`;
   personMenu(x.name,[...(!no&&(x.can||pplChat(x))?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
     ...(x.canFollow&&!no?[{t:x.follow?'Unfollow':'Follow',s:x.follow?'Move them back out of Following':'Show them at the top, under Following',ic:PM_I(x.follow?'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'),go:()=>pplFollow(x,!x.follow)}]:[]),
@@ -12535,9 +12536,17 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
 /* Keyboard: measure how much of the app it covers and lift the open pop-up or chat sheet by
    that much. Only while a text box inside one has focus (Joseph Spanti, 23 Dec 2026, BOTH). */
 (function(){const vv=window.visualViewport;if(!vv)return;let raf=0;
+  /* The Message pop-up jumped about while the keyboard came up: it slid up, iPhone scrolled the page to show the box,
+     then the pop-up rose once the keyboard had finished (Joseph's iPhone, 2 Jan 2027). Now a pop-up or chat sheet goes
+     straight to where the keyboard will be, from the last keyboard this phone measured (or a fair guess the first time),
+     so iPhone has nothing to scroll, and the real size settles it a moment later. */
+  let guessUntil=0;const KBK='campa_kb_h',touch=matchMedia('(pointer:coarse)').matches;
+  const guessKb=()=>{const v=+(localStorage.getItem(KBK)||0);return v>120&&v<innerHeight*.7?v:Math.round(innerHeight*.42);};
   const fit=()=>{raf=0;const ph=document.querySelector('.phone');if(!ph)return;const a=document.activeElement;
     const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet,.onb');
     const kb=typing?Math.max(0,Math.round(ph.getBoundingClientRect().bottom-(vv.offsetTop+vv.height))):0;
+    if(typing&&kb<60&&Date.now()<guessUntil)return;   /* the keyboard is still on its way: keep the guess */
+    if(kb>120)try{localStorage.setItem(KBK,String(kb+Math.round(vv.offsetTop)));}catch(e){}
     ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);
     if(kb>0&&a.closest('.onb'))requestAnimationFrame(()=>showField(a));};
   /* Sign-up and sign-in: the box you're typing in stays in view, above the Back and Continue bar that rides
@@ -12549,7 +12558,10 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
     if(r.bottom>bottom)o.scrollTop+=Math.min(r.bottom-bottom,Math.max(r.top-top,ir.bottom-bottom));else if(r.top<top)o.scrollTop-=Math.min(top-r.top,bottom-ir.bottom);};
   const q=()=>{if(!raf)raf=requestAnimationFrame(fit);};
   vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
-  document.addEventListener('focusin',()=>{q();setTimeout(q,350);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
+  document.addEventListener('focusin',e=>{const t=e.target,ph=document.querySelector('.phone');
+    if(touch&&ph&&!ph.classList.contains('kbup')&&t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')&&t.closest('.share-pop,.sheet')){
+      guessUntil=Date.now()+900;ph.style.setProperty('--kb',guessKb()+'px');ph.classList.add('kbup');}
+    q();setTimeout(q,350);setTimeout(q,950);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
 function openMsgPop(key,title){shareOpener=document.activeElement;
   document.getElementById('shareTitle').textContent='Message '+title;
   document.getElementById('shareBody').innerHTML=`<p class="mpnote">Just the two of you</p><textarea class="mptext" id="mpText" maxlength="1000" aria-label="Message to ${esc(title)}" placeholder="Write a message"></textarea><button type="button" class="btn btn-primary btn-block" id="mpSend" disabled>Send</button>`;
@@ -15954,7 +15966,7 @@ const TOUR_STEPS=[
    before(){stack=[];goTab('groups');commTab('g-hosts');tourPplOn();}},
   /* dock:'bottom': the card sits over the tab bar here, so the example message it explains shows in full (Joseph, 1 Jan 2027, audit 17). */
   {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, dock:'bottom', t:'Messages keeps your chats together',
-   b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
+   b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap the three dots next to a person under People, then Message. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-msg');tourMsgEg=true;renderMsgs();}},
   /* Groups gets its own screen: games live inside groups (Joseph Spanti, 24 Dec 2026). People and Invites stay in the Community step. */
