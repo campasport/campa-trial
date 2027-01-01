@@ -4,6 +4,9 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- The group's About tab loses the three 'Notifications for this group' switches, which saved nothing (BACKLOG 485). Its late drop-out rule now says it depends on the game, as the host has set, instead of promising money back when the waitlist fills the spot (BACKLOG 486).
+- Forecast pop-up: a Humidity row under Wind (BACKLOG 487).
+
 - Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
 - The group's photo gallery no longer shows the night group photo with the pink toy, and hidden games add no photos to it (BACKLOG 484).
 

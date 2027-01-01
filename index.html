@@ -7279,19 +7279,19 @@ const wxLL=g=>{const p=g.place;if(p&&p.lat!=null&&p.lng!=null)return [+p.lat,+p.
 const wxKey=ll=>ll.map(x=>x.toFixed(2)).join(',');
 const WX_DATA={},WX_ASK={},WX_FAIL={};
 function wxLoad(ll){const k=wxKey(ll);if(WX_DATA[k]||WX_ASK[k]||(WX_FAIL[k]&&Date.now()-WX_FAIL[k]<6e5))return;
-  try{const c=JSON.parse(localStorage.getItem('campaWx:'+k)||'null');if(c&&c.until>Date.now()){WX_DATA[k]=c.ts;return;}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('campaWx2:'+k)||'null');if(c&&c.until>Date.now()){WX_DATA[k]=c.ts;return;}}catch(e){}
   WX_ASK[k]=1;const q=k.split(',');
   fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${q[0]}&lon=${q[1]}`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
     const ts=((j.properties||{}).timeseries||[]).map(e=>{const d=e.data||{},i=(d.instant||{}).details||{},n1=d.next_1_hours,n6=d.next_6_hours,n=n1||n6||d.next_12_hours||{};
-      return {at:Date.parse(e.time),t:i.air_temperature,f:i.apparent_air_temperature,w:i.wind_speed,uv:i.ultraviolet_index_clear_sky,cl:i.cloud_area_fraction,s:(n.summary||{}).symbol_code||'',r:n1?n1.details.precipitation_amount:n6?n6.details.precipitation_amount:null,h1:!!n1};});
-    WX_DATA[k]=ts;try{localStorage.setItem('campaWx:'+k,JSON.stringify({until:Date.now()+3*36e5,ts}));}catch(e){}
+      return {at:Date.parse(e.time),t:i.air_temperature,f:i.apparent_air_temperature,w:i.wind_speed,hu:i.relative_humidity,uv:i.ultraviolet_index_clear_sky,cl:i.cloud_area_fraction,s:(n.summary||{}).symbol_code||'',r:n1?n1.details.precipitation_amount:n6?n6.details.precipitation_amount:null,h1:!!n1};});
+    WX_DATA[k]=ts;try{localStorage.setItem('campaWx2:'+k,JSON.stringify({until:Date.now()+3*36e5,ts}));}catch(e){}
     const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render();
   }).catch(()=>{WX_FAIL[k]=Date.now();}).finally(()=>{WX_ASK[k]=0;});}
 /* Game times are Gold Coast time (Queensland, UTC+10, no daylight saving), whatever the phone's own clock is set to. */
 const WX_TZ=10;
 function wxStart(g){const m=/^(\d+):(\d+)(am|pm)$/.exec(g.time)||[0,8,0,'am'],d=gameDate(g);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),(+m[1]%12)+(m[3]==='pm'?12:0)-WX_TZ,+m[2]);}
 /* Sunny until the sun sets at the venue, then Clear. The icon is the sun by day, a sun on the horizon around sunrise and sunset, and the moon only once it is dark. */
-const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
+const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),hu:e.hu==null?null:Math.round(e.hu),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
 /* A forecast is only looked for from 14 days before a game (Joseph, 1 Jan 2027). Inside that, it shows as soon as the forecast reaches the game's start, never a made-up one. */
 const WX_DAYS=14;
 const wxOf=g=>{if(g.cancelled||['badminton','basketball','volleyball'].includes(g.sport))return null;
@@ -7313,7 +7313,7 @@ function openWx(g){const w=wxOf(g);if(!w)return;const v=venueOf(g),wet=w.r>=1;
   document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${longDate(g)}, ${g.time} at ${esc(v.name)}</p>
     ${wxSkyCard(w)}
     ${w.hrs?`<div class="wxhours">${w.hrs.map(h=>`<div><small>${h.h}</small>${wxIcon(h).replace('class="i"','class="i sm"')}<b>${h.t}°</b><span class="wxm">${DROP}<span class="sr-only">Rain </span>${wxMm(h.r)} mm</span>${h.wind!=null?`<span class="wxm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${WX_IC.Windy}</svg><span class="sr-only">Wind </span>${h.wind} km/h</span>`:''}</div>`).join('')}</div>`:''}
-    <div class="list">${w.r!=null?`<div class="row" style="cursor:default"><div class="main"><b>Rain</b></div><span${wet?' style="color:var(--alert);font-weight:700"':''}>${wxMm(w.r)} mm</span></div>`:''}${w.wind!=null?`<div class="row" style="cursor:default"><div class="main"><b>Wind</b></div><span>${w.wind} km/h</span></div>`:''}${w.uv!=null?`<div class="row" style="cursor:default"><div class="main"><b>UV index</b></div><span>${w.uv}${w.uv>=8?' · very high':w.uv>=6?' · high':w.uv>=3?' · moderate':' · low'}</span></div>`:''}</div>
+    <div class="list">${w.r!=null?`<div class="row" style="cursor:default"><div class="main"><b>Rain</b></div><span${wet?' style="color:var(--alert);font-weight:700"':''}>${wxMm(w.r)} mm</span></div>`:''}${w.wind!=null?`<div class="row" style="cursor:default"><div class="main"><b>Wind</b></div><span>${w.wind} km/h</span></div>`:''}${w.hu!=null?`<div class="row" style="cursor:default"><div class="main"><b>Humidity</b></div><span>${w.hu}%</span></div>`:''}${w.uv!=null?`<div class="row" style="cursor:default"><div class="main"><b>UV index</b></div><span>${w.uv}${w.uv>=8?' · very high':w.uv>=6?' · high':w.uv>=3?' · moderate':' · low'}</span></div>`:''}</div>
     <p class="hint" style="margin:12px 0 0">For the game's start time at this venue.${w.uv!=null?' UV is for a clear sky.':''} Forecast from MET Norway (met.no), CC BY 4.0.</p>`;
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});wxRain();}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hosttodo]')){e.stopPropagation();stack=[];goTab('notifications');setNFilt('all');const sc=document.getElementById('tab-notifications');if(sc)sc.scrollTop=0;}});
@@ -7662,7 +7662,7 @@ setTimeout(()=>{try{[TRIAL_GAME,9].forEach(id=>{const g=games.find(x=>x.id===id)
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
     g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-night-ten.webp'];/* the night group photo with the pink toy is out of the gallery (Joseph, 1 Jan 2027) *//* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast, on Sundays at Burleigh.';/* no dates, so it never names a hidden game (Joseph, 1 Jan 2027, audit 6: "more generic and shorter") */
-    g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
+    g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, it depends on the game, as the host has set: no money back, or the game price back only if someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
   games.forEach(g=>{
     ['in','wait','maybe','noreply','out'].forEach(k=>{if(Array.isArray(g[k]))g[k]=g[k].filter(n=>n!=='You');});
@@ -10956,12 +10956,7 @@ const VIEWS={
       <div class="tpane hidden" id="gp-about" role="tabpanel">
       ${g.about?`<p style="font-size:var(--text-sm);margin:0 0 8px">${esc(g.about)}</p>`:''}
       ${(g.rules||[]).length?`<h2 class="sec">Group rules ${g.role==='Organiser'?'<button class="link more" data-rules-edit>Edit</button>':''}</h2>${rulesList(g.rules)}<p class="hint" style="margin-top:12px">These show on every game in this group.</p>`:''}
-      ${g.member?`<h2 class="sec">Notifications for this group</h2>
-      <div class="set-group">
-        <div class="toggle"><span>New games<small>One message when a game is posted</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="New games"></button></div>
-        <div class="toggle"><span>Chat messages<small>Off means you still see them in the app</small></span><button type="button" class="switch" role="switch" aria-checked="${g.sport==='tennis'}" aria-label="Chat messages"></button></div>
-        <div class="toggle"><span>Pinned messages<small>When a host pins something. Always on.</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Pinned messages" disabled style="opacity:.6"></button></div>
-      </div>`:''}
+      <!-- No 'Notifications for this group' switches: they saved nothing and Campa sends no new-game or pinned-message alerts (Joseph, 1 Jan 2027, promises Board 4, option A) -->
       <p class="rule">Host: ${g.organiser==='You'?'you':HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser)}${g.role==='Organiser'?' · You host this group':''}</p>
       </div>
       <div style="height:80px"></div>`,
