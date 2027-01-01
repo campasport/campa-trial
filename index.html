@@ -7228,19 +7228,19 @@ const wxLL=g=>{const p=g.place;if(p&&p.lat!=null&&p.lng!=null)return [+p.lat,+p.
 const wxKey=ll=>ll.map(x=>x.toFixed(2)).join(',');
 const WX_DATA={},WX_ASK={},WX_FAIL={};
 function wxLoad(ll){const k=wxKey(ll);if(WX_DATA[k]||WX_ASK[k]||(WX_FAIL[k]&&Date.now()-WX_FAIL[k]<6e5))return;
-  try{const c=JSON.parse(localStorage.getItem('campaWx:'+k)||'null');if(c&&c.until>Date.now()){WX_DATA[k]=c.ts;return;}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('campaWx2:'+k)||'null');if(c&&c.until>Date.now()){WX_DATA[k]=c.ts;return;}}catch(e){}
   WX_ASK[k]=1;const q=k.split(',');
   fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${q[0]}&lon=${q[1]}`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
     const ts=((j.properties||{}).timeseries||[]).map(e=>{const d=e.data||{},i=(d.instant||{}).details||{},n1=d.next_1_hours,n6=d.next_6_hours,n=n1||n6||d.next_12_hours||{};
-      return {at:Date.parse(e.time),t:i.air_temperature,f:i.apparent_air_temperature,w:i.wind_speed,uv:i.ultraviolet_index_clear_sky,cl:i.cloud_area_fraction,s:(n.summary||{}).symbol_code||'',r:n1?n1.details.precipitation_amount:n6?n6.details.precipitation_amount:null,h1:!!n1};});
-    WX_DATA[k]=ts;try{localStorage.setItem('campaWx:'+k,JSON.stringify({until:Date.now()+3*36e5,ts}));}catch(e){}
+      return {at:Date.parse(e.time),t:i.air_temperature,f:i.apparent_air_temperature,w:i.wind_speed,hu:i.relative_humidity,uv:i.ultraviolet_index_clear_sky,cl:i.cloud_area_fraction,s:(n.summary||{}).symbol_code||'',r:n1?n1.details.precipitation_amount:n6?n6.details.precipitation_amount:null,h1:!!n1};});
+    WX_DATA[k]=ts;try{localStorage.setItem('campaWx2:'+k,JSON.stringify({until:Date.now()+3*36e5,ts}));}catch(e){}
     const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render();
   }).catch(()=>{WX_FAIL[k]=Date.now();}).finally(()=>{WX_ASK[k]=0;});}
 /* Game times are Gold Coast time (Queensland, UTC+10, no daylight saving), whatever the phone's own clock is set to. */
 const WX_TZ=10;
 function wxStart(g){const m=/^(\d+):(\d+)(am|pm)$/.exec(g.time)||[0,8,0,'am'],d=gameDate(g);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),(+m[1]%12)+(m[3]==='pm'?12:0)-WX_TZ,+m[2]);}
 /* Sunny until the sun sets at the venue, then Clear. The icon is the sun by day, a sun on the horizon around sunrise and sunset, and the moon only once it is dark. */
-const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
+const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),hu:e.hu==null?null:Math.round(e.hu),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
 /* A forecast is only looked for from 14 days before a game (Joseph, 1 Jan 2027). Inside that, it shows as soon as the forecast reaches the game's start, never a made-up one. */
 const WX_DAYS=14;
 const wxOf=g=>{if(g.cancelled||['badminton','basketball','volleyball'].includes(g.sport))return null;
@@ -7262,7 +7262,7 @@ function openWx(g){const w=wxOf(g);if(!w)return;const v=venueOf(g),wet=w.r>=1;
   document.getElementById('shareBody').innerHTML=`<p style="margin:0 0 12px;color:var(--text-secondary)">${longDate(g)}, ${g.time} at ${esc(v.name)}</p>
     ${wxSkyCard(w)}
     ${w.hrs?`<div class="wxhours">${w.hrs.map(h=>`<div><small>${h.h}</small>${wxIcon(h).replace('class="i"','class="i sm"')}<b>${h.t}°</b><span class="wxm">${DROP}<span class="sr-only">Rain </span>${wxMm(h.r)} mm</span>${h.wind!=null?`<span class="wxm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${WX_IC.Windy}</svg><span class="sr-only">Wind </span>${h.wind} km/h</span>`:''}</div>`).join('')}</div>`:''}
-    <div class="list">${w.r!=null?`<div class="row" style="cursor:default"><div class="main"><b>Rain</b></div><span${wet?' style="color:var(--alert);font-weight:700"':''}>${wxMm(w.r)} mm</span></div>`:''}${w.wind!=null?`<div class="row" style="cursor:default"><div class="main"><b>Wind</b></div><span>${w.wind} km/h</span></div>`:''}${w.uv!=null?`<div class="row" style="cursor:default"><div class="main"><b>UV index</b></div><span>${w.uv}${w.uv>=8?' · very high':w.uv>=6?' · high':w.uv>=3?' · moderate':' · low'}</span></div>`:''}</div>
+    <div class="list">${w.r!=null?`<div class="row" style="cursor:default"><div class="main"><b>Rain</b></div><span${wet?' style="color:var(--alert);font-weight:700"':''}>${wxMm(w.r)} mm</span></div>`:''}${w.wind!=null?`<div class="row" style="cursor:default"><div class="main"><b>Wind</b></div><span>${w.wind} km/h</span></div>`:''}${w.hu!=null?`<div class="row" style="cursor:default"><div class="main"><b>Humidity</b></div><span>${w.hu}%</span></div>`:''}${w.uv!=null?`<div class="row" style="cursor:default"><div class="main"><b>UV index</b></div><span>${w.uv}${w.uv>=8?' · very high':w.uv>=6?' · high':w.uv>=3?' · moderate':' · low'}</span></div>`:''}</div>
     <p class="hint" style="margin:12px 0 0">For the game's start time at this venue.${w.uv!=null?' UV is for a clear sky.':''} Forecast from MET Norway (met.no), CC BY 4.0.</p>`;
   document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');document.getElementById('shareClose').focus({preventScroll:true});wxRain();}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hosttodo]')){e.stopPropagation();stack=[];goTab('notifications');setNFilt('all');const sc=document.getElementById('tab-notifications');if(sc)sc.scrollTop=0;}});
