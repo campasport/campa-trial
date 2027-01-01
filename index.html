@@ -7200,17 +7200,20 @@ function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwiligh
 function wxSkyCard(w){const s=w.sky,u=`background-image:url(img/wx/${s.img}.webp)`;
   return `<div class="wxsky${s.deep?' deep':''}"><div class="wxs-bg" style="${u}"></div>${s.stars?`<div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
     :''}${s.rain?`<canvas class="wxs-rain" data-lv="${s.rain}" aria-hidden="true"></canvas>`:''}${s.flash?'<div class="wxs-flash"></div>':''}<div class="wxs-scrim"></div><div class="wxs-t"><b>${w.t}°</b><span>${w.c}</span>${w.f!=null?`<small>Feels like ${w.f}°</small>`:''}</div></div>`;}
-/* Rain: far drops are small, faint and slow, near ones longer and brighter; each fades along its length, flickers, and comes in bursts. Stops when the sheet closes. */
+/* Rain: four kinds of drop so no two look alike. Far mist is tiny, faint and slow, and some of it is dots not streaks; mid drops are the ones you read as rain; near drops are long, fast and soft; a few very near ones are wide, blurred and barely there. Every drop has its own length, weight, slant, brightness and flicker, fades along its length, and comes in gusts. Stops when the sheet closes. */
 function wxRain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   document.querySelectorAll('#shareBody .wxs-rain').forEach(cv=>{const lv=+cv.dataset.lv-1,x=cv.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
-    cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);const N=[110,200,340][lv],zMax=[.6,.85,1][lv],D=[];
-    const spawn=(p,first)=>{p.z=Math.pow(Math.random(),1.5)*zMax;p.x=Math.random()*1.3-.05;p.y=first?Math.random()*1.3-.2:-.1-Math.random()*.25;
-      p.l=7+p.z*30+Math.random()*7;p.f=Math.random()*6.28;p.fr=9+Math.random()*14;p.w=.5+p.z*.95;p.s=(1.7+p.z*3.1)*(.85+Math.random()*.3);p.o=(.13+p.z*.36)*(.55+Math.random()*.6);p.on=1;};
+    cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);const N=[120,220,380][lv],MIX=[[.62,.93,.995],[.52,.87,.985],[.44,.80,.975]][lv],D=[],R=(a,b)=>a+Math.random()*(b-a);
+    const spawn=(p,first)=>{const r=Math.random(),k=p.k=r<MIX[0]?0:r<MIX[1]?1:r<MIX[2]?2:3;p.x=R(-.05,1.25);p.y=first?R(-.2,1.1):R(-.35,-.1);
+      p.l=[R(2,9),R(9,26),R(26,62),R(50,95)][k];p.w=[R(.35,.7),R(.55,1.25),R(1,2.1),R(2.4,4.2)][k];p.o=[R(.06,.22),R(.1,.42),R(.08,.3),R(.03,.09)][k];p.s=[R(1.1,2),R(2.1,3.7),R(3.8,5.6),R(5.8,7.2)][k];
+      p.sl=R(-.035,.035);p.dot=k===0&&Math.random()<.3;p.c=225+(Math.random()*30|0);p.f=R(0,6.28);p.fr=R(7,22);p.on=1;};
     for(let i=0;i<N;i++){const p={};spawn(p,1);D.push(p);}
     let last=0;const tick=t=>{if(!cv.isConnected||cv.offsetParent===null)return;const dt=Math.min(40,t-last)/1000;last=t;const T=t/1000;x.clearRect(0,0,W,H);x.lineCap='round';
-      const gust=.72+.2*Math.sin(T/3.3)+.14*Math.sin(T/1.27+1),slant=.13+.07*Math.sin(T/5.1);
-      for(const p of D){p.y+=p.s*dt;p.x-=p.s*dt*slant*(H/W);if(p.y>1.15){spawn(p,0);p.on=Math.random()<gust?1:0;}if(!p.on)continue;
-        const px=p.x*W,py=p.y*H,tx=px+p.l*slant,ty=py-p.l,g=x.createLinearGradient(tx,ty,px,py);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,'+(p.o*(.55+.45*Math.sin(T*p.fr+p.f)))+')');
+      const gust=.72+.2*Math.sin(T/3.3)+.14*Math.sin(T/1.27+1),wind=.13+.07*Math.sin(T/5.1);
+      for(const p of D){const slant=wind+p.sl;p.y+=p.s*dt;p.x-=p.s*dt*slant*(H/W);if(p.y>1.2){spawn(p,0);p.on=Math.random()<gust?1:0;}if(!p.on)continue;
+        const px=p.x*W,py=p.y*H,al=p.o*(.55+.45*Math.sin(T*p.fr+p.f)),col='rgba('+p.c+','+(p.c+6>255?255:p.c+6)+',255,';
+        if(p.dot){x.fillStyle=col+al+')';x.beginPath();x.ellipse(px,py,p.w*.8,p.w*1.7,-slant,0,6.28);x.fill();continue;}
+        const tx=px+p.l*slant,ty=py-p.l,g=x.createLinearGradient(tx,ty,px,py);g.addColorStop(0,col+'0)');g.addColorStop(p.k>1?.6:.8,col+al+')');g.addColorStop(1,col+(al*(p.k>1?.25:.6))+')');
         x.strokeStyle=g;x.lineWidth=p.w;x.beginPath();x.moveTo(tx,ty);x.lineTo(px,py);x.stroke();}
       requestAnimationFrame(tick);};requestAnimationFrame(tick);});}
 const wxLL=g=>{const p=g.place;if(p&&p.lat!=null&&p.lng!=null)return [+p.lat,+p.lng];const v=VENUES.find(x=>x.name===g.venue);return WX_LL[g.venue]||(v&&WX_LL[v.area])||WX_GC;};
