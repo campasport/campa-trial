@@ -285,6 +285,9 @@
     },
     /* Delete account (17 Dec 2026): removes the sign-in and everything tied to it. */
     async deleteAccount() {
+      /* Saved cards go too (BACKLOG 496): Stripe deletes the player's customer and every card on it. Not fatal: a player with
+         no saved cards has nothing there, and an older server without campa-cards just says no. */
+      try { await db.functions.invoke("campa-cards", { body: { action: "forget" } }); } catch (e) {}
       const { error } = await db.rpc("delete_my_account");
       if (error) throw rpcErr(error);
       try { await db.auth.signOut({ scope: "local" }); } catch (e) {}
