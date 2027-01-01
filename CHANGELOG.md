@@ -4,18 +4,18 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Forecast sky card: some rain drops are brighter, and drop sizes vary more.
-- Forecast sky card: fog is a new photo of swirling mist, in place of the one that looked like the sea.
 - Payment for this game (ⓘ): now says what really happens. The cost line adds the $1.30 card service fee (none by bank transfer), dropping out follows the host's own choice (Sundays: refund up to 24 hours before, no money back after), and a cancelled game gives Campa credit, the service fee included for card players (BACKLOG 477).
 - Alerts › Trash starts empty: the two sample alerts every player saw are gone. Deleted alerts still stay 30 days, and Empty trash shows once one lands (BACKLOG 478).
 - The group's About no longer names dates, so it never points to a hidden game: "Social tennis around the Gold Coast, on Sundays at Burleigh." (BACKLOG 479).
-- Forecast sky card: the sky photo is now a still picture, cropped so the words sit on open sky and the cloud sits on the right. It no longer drifts. Rain still falls, with more and finer drops, and the stars still twinkle.
+
+## trial-b360 · 1 Jan 2027
+
+- Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A sun-on-the-horizon icon shows around sunrise and sunset.
+- Forecast sky card: the sky photo is now a still picture, cropped so the words sit on open sky and the cloud sits on the right. It no longer drifts.
+- Forecast sky card: rain still falls, and its drops now vary in size, weight, shape and brightness. The night stars still twinkle.
 - Forecast sky card: storms at golden hour and after dark use real photos with lightning in them.
-- Forecast sky card: the clear sky with wisps is now a real, sharp photo with a few thin wisps, in place of the edited one.
-- Forecast sky card: the two mostly clear photos swap places, so the one with less cloud shows for less cloud.
-- Forecast sky card: the clear sky photo with wisps has much less cloud on a clearer blue, so it no longer looks hazy.
-- Forecast sky card: the bluest clear sky is a brighter blue, so it sits with the other clear skies, and a new photo (blue with soft cloud) shows between clear and mostly clear.
-- Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A new sun-on-the-horizon icon shows around sunrise and sunset, and the moon only once it is dark. Golden hour starts a little earlier.
+- Forecast sky card: clear skies are a brighter blue and step by cloud cover: clear, a few thin wisps, a few small clouds, then more cloud.
+- Forecast sky card: fog is a photo of swirling mist.
 
 ## trial-b359 · 1 Jan 2027
 
