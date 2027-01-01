@@ -3641,6 +3641,8 @@ body.plrdrag,body.plrdrag *{-webkit-user-select:none!important;user-select:none!
 .benchrow.zover{background:var(--green-50);box-shadow:0 0 0 2px var(--action)}
 .draftnote{margin:0 0 12px;font-size:var(--text-sm);color:var(--text-secondary)}
 .courtswait{margin:12px 0 0}
+/* Edit courts: the compact card at every width, so names like Sophie B. fit at 390 too (Joseph, 1 Jan 2027, audit 13). */
+.teams.editing .plr{gap:6px;padding-left:6px;padding-right:6px}.teams.editing .plr .avatar{width:28px;height:28px;font-size:9px}
 @media (max-width:374px){.plr,.hmp{gap:6px;padding-right:8px;font-size:13px}.plr:has(.grip){gap:6px;padding-right:6px}.plr .avatar,.hmp .hmav.avatar{width:28px;height:28px;font-size:9px}.courtgrid{column-gap:16px;padding:14px 8px}}
 .teams .court{background:none;border-radius:0;padding:0}
 .teams{overflow:visible}
@@ -5397,7 +5399,7 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="pagehead"><h1 class="page">Community</h1>
       <div class="hdact">
       <button class="icon-btn gfilt hidden" id="gfiltBtn" aria-label="Filter groups" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="gfiltBadge"></span></button>
-      <button class="icon-btn" aria-label="Create a group" id="newGroup"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <button class="icon-btn" aria-label="Create a group" id="newGroup" hidden style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
       </div>
     </div>
     <!-- Groups, People, Messages, Invites (Joseph Spanti, 21 Dec 2026). No sport filter: one sport, one group. -->
@@ -6326,11 +6328,11 @@ const chats={
    joined from a shared link). Old announcement links land in the group's chat. */
 function chatKey(k){if(!k)return k;if(k.startsWith('ann-'))return 'grp-'+k.slice(4);return k;}
 const AREAS=['Gold Coast','Brisbane','Sunshine Coast','Tweed Coast'];
-let me={name:'Joseph S.',first:'Joseph',last:'Spanti',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:['Lou'],
+let me={name:'Joseph S.',first:'Joseph',last:'Spanti',area:'Gold Coast',levels:{tennis:3,padel:2,pickleball:2},utr:'',showLevel:true,blocked:[],/* nobody blocked to start (audit 16) */
   /* No sample bio, play style, goals or times (Joseph Spanti, 31 Dec 2026, BACKLOG 465): real players started with them, and Your profile can't save them. */
   bio:'',radius:'15',style:'',goals:[],
   avail:[],flex:false,
-  info:{tennis:{years:'5 to 10 years',format:'Doubles',hand:'Right'},padel:{years:'Under 1 year',format:'Doubles',hand:'Right'},pickleball:{years:'1 to 2 years',format:'Doubles',hand:'Right'}}};
+  info:{}};/* no sample answers: TRIAL only shows what the player gave (Joseph, 1 Jan 2027, audit 4) */
 /* ---- One level scale for every sport ----
    Five rungs, same labels everywhere, because a filter or a court allocation cannot work
    across sports if each sport counts differently. The labels never change; the one-line
@@ -6460,7 +6462,7 @@ function pfBanHTML(){const k=Object.keys(me.levels)[0]||'tennis';
     <button type="button" class="pf-cam ban" data-pfcam="cover" aria-label="Change your banner photo">${PF_CAM}</button>
     <div class="pf-in"><div class="pf-av"><div class="pf-face">${esc(myIni())}${face(me.name)}</div>
       <button type="button" class="pf-cam face" id="addPhoto" data-pfcam="face" aria-label="${FACE_SRC[me.name]?'Change':'Add'} your profile photo">${PF_CAM}</button></div>
-      <div class="pf-nm"><b>${esc(me.name)}</b><span>${esc(me.area||'')}</span></div></div></div>`;}
+      <div class="pf-nm"><b>${esc(me.name)}</b>${me.areaSet&&me.area?`<span>${esc(me.area)}</span>`:''}</div></div></div>`;}
 /* The banner camera opens the same choices the Cover photo section had. */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-pfcam="cover"]'))return;const k=Object.keys(me.levels)[0]||'tennis';
   shareOpener=document.activeElement;document.getElementById('shareTitle').textContent='Banner photo';shareBackTo(null);
@@ -6484,7 +6486,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pff]');if(
 function profilePreview(){
   const ks=Object.keys(me.levels);
   return `<p class="hint" style="margin:8px 0 12px">This is how hosts and players in your groups see you.</p>
-  <div class="pcard"><div class="pcard-top">${me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()"><span class="shade"></span>`:ks[0]?photo(ks[0]):''}<div class="pcard-name"><div class="avatar xl">${esc(myIni())}${face(me.name)}</div><div><b>${esc(me.name)}</b><span>${esc(me.area)}</span></div></div></div>
+  <div class="pcard"><div class="pcard-top">${me.cover?`<img class="ph loaded" src="${esc(noIll(me.cover))}" alt="" onerror="this.remove()"><span class="shade"></span>`:ks[0]?photo(ks[0]):''}<div class="pcard-name"><div class="avatar xl">${esc(myIni())}${face(me.name)}</div><div><b>${esc(me.name)}</b>${me.areaSet&&me.area?`<span>${esc(me.area)}</span>`:''}</div></div></div>
   <div class="pcard-body">
    ${me.bio?`<p class="pq">${esc(me.bio)}</p>`:''}
    <div class="pchips">${ks.map(k=>`<span class="pchip">${ico(k,'i sm')}${label(k)} <b>${lvlShow(me.levels[k],k)}</b></span>`).join('')}</div>
@@ -7261,7 +7263,16 @@ function openWx(g){const w=wxOf(g);if(!w)return;const v=venueOf(g),wet=w.r>=1;
 document.addEventListener('click',e=>{if(e.target.closest('[data-hosttodo]')){e.stopPropagation();stack=[];goTab('notifications');setNFilt('all');const sc=document.getElementById('tab-notifications');if(sc)sc.scrollTop=0;}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wx]');if(b){e.stopPropagation();const g=games.find(x=>x.id===+b.dataset.wx);if(g){shareOpener=b;openWx(g);}}});
 const NAME_POOL=['Liam','Olivia','Noah','Isla','Jack','Charlotte','Oliver','Amelia','Leo','Mia R','Henry','Grace','Lucas','Chloe','Hudson','Ruby','Archie','Zara','Max','Matilda','Harrison','Evie','Lachie','Sienna','Cooper','Willow','Hamish','Poppy','Finn','Ivy','Riley','Harper'];
-function memberList(g){const set=new Set([g.organiser]);games.filter(x=>x.group===g.name).forEach(x=>[...x.in,...x.maybe].forEach(n=>set.add(n)));if(g.member)set.add('You');
+/* The TRIAL group lists real people only, never made-up names (Joseph, 1 Jan 2027, audit 1): live, everyone signed up to
+   TRIAL (they're all in the group) from the live layer; on the sandbox, the hosts, you and who is in a shown game.
+   The Test game's sample players and hidden games never count. */
+window.refreshGroupMembers=()=>{try{const t=stack[stack.length-1];if(!t||t.type!=='group')return;const g=groups.find(x=>x.name===t.name);if(!g||!g.trialGroup)return;
+  const m=document.querySelector('.gmem');if(m)m.textContent=mem(g.members);const pane=document.getElementById('gp-mem');if(pane){const l=pane.querySelector('.list');if(l)l.innerHTML=rankPeople(memberList(g),groupHosts(g)).slice(0,PEOPLE_MAX).map(n=>memberRow(g,n)).join('');const h=pane.querySelector('h2.sec');if(h)h.innerHTML='Members '+seeAllBtn(memberList(g).length,'memAll');const p=pane.querySelector('p.hint');if(p)p.textContent=mem(g.members)+'. Hosts, you and people you play with are shown first.';}}catch(e){}};
+function groupHosts(g){return [g.organiser,...(g.cohosts||[])].filter(Boolean);}
+function memberList(g){if(g.trialGroup){const hs=groupHosts(g),live=typeof window.__campaMembers==='function'?window.__campaMembers():null;
+    if(live)return [...new Set([...hs,...live])].filter(Boolean);
+    const set=new Set(hs);games.filter(x=>x.group===g.name&&!x.test&&!isLater(x)).forEach(x=>[...x.in,...x.maybe].forEach(n=>set.add(n)));if(g.member)set.add('You');return [...set].filter(n=>n&&n!=='you');}
+  const set=new Set([g.organiser]);games.filter(x=>x.group===g.name).forEach(x=>[...x.in,...x.maybe].forEach(n=>set.add(n)));if(g.member)set.add('You');
   let i=g.name.length%NAME_POOL.length;while(set.size<(g.members||0)&&i<g.name.length%NAME_POOL.length+NAME_POOL.length){set.add(NAME_POOL[i%NAME_POOL.length]);i++;}
   return [...set].filter(n=>n&&n!=='you');}
 /* Venue offers. Each banner carries the venue's own profile picture in its bottom-left
@@ -7513,7 +7524,7 @@ games.forEach(g=>{g.noreply=(g.maybe||[]).filter(n=>n!=='You');g.maybe=[];if(g.m
 if(PILOT){
   const mineG=new Set(groups.filter(g=>g.sport==='tennis'&&g.member).map(g=>g.name)),keepG=new Set([...mineG,...invites.filter(x=>x.sport==='tennis').map(x=>x.group)]);
   for(let k=groups.length-1;k>=0;k--){if(!keepG.has(groups[k].name))groups.splice(k,1);else groups[k].privacy='Private';}
-  for(let k=invites.length-1;k>=0;k--)if(invites[k].sport!=='tennis')invites.splice(k,1);
+  invites.length=0;/* TRIAL has no group invites yet, so the sandbox shows none either (Joseph, 1 Jan 2027, audit 16) */
   for(let k=games.length-1;k>=0;k--){const g=games[k];if(g.sport!=='tennis'||g.one||!mineG.has(g.group))games.splice(k,1);}
   games.forEach(g=>{const p=PAY[g.id];if(p&&(p.mode==='fixed'||p.mode==='split'))PAY[g.id]={mode:'venue',amt:p.mode==='split'?Math.round(p.amt/g.cap*100)/100:p.amt,pending:[]};});
   const w8=games.find(g=>g.id===8);if(w8&&!w8.hosts)w8.hosts=[{n:'You',st:'yes'}];
@@ -7530,6 +7541,8 @@ if(PILOT){
    joined, paid or hosted until they tap In themselves. Without this the demo data would
    show them already in, which is the one thing the trial is meant to find out. */
 const TRIAL_GAME=8;
+/* The sandbox's Sundays take Cameron's late drop-out choice, no money back, as live does (Joseph, 30 Dec 2026; audit 16). Live reads it from the database. */
+setTimeout(()=>{try{[TRIAL_GAME,9].forEach(id=>{const g=games.find(x=>x.id===id);if(g&&g.lateNone==null)g.lateNone=true;});}catch(e){}},0);
 (function trialFreshPlayer(){
   /* Social Tennis Gold Coast runs a game most nights (Joseph, 11 Dec 2026). Sunday at
      Burleigh is the one players can join. The rest of the week is shown so the app looks
@@ -7591,7 +7604,7 @@ const TRIAL_GAME=8;
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
-    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='James D.';g.members=622;g.next='Sun 5:00pm';
+    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast, on Sundays at Burleigh.';/* no dates, so it never names a hidden game (Joseph, 1 Jan 2027, audit 6: "more generic and shorter") */
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
@@ -7708,7 +7721,7 @@ const gSize=(n,k)=>k==='any'||(k==='s'?n<15:k==='m'?n>=15&&n<=30:n>30);
 const gSports=g=>g?[g.sport,...(g.sports||[]).filter(x=>x!==g.sport)]:[];
 /* Third line on a group card (Joseph, 6 Dec 2026): how many games are coming up.
    Opening the group shows them all, soonest first. */
-const gUpcoming=g=>{const n=games.filter(x=>!isLater(x)&&x.group===g.name&&!x.cancelled&&!isPast(x)).length;
+const gUpcoming=g=>{const n=games.filter(x=>!isLater(x)&&!x.test&&x.group===g.name&&!x.cancelled&&!isPast(x)).length;/* the Test game isn't a real upcoming game (audit 16) */
   return n?`${n} upcoming game${n>1?'s':''}`:'No games scheduled';};
 const gSportLabel=g=>{const l=gSports(g).map(label);return l.length<3?l.join(' & '):`${l[0]}, ${l[1]} +${l.length-2}`;};
 const gPass=g=>(gSport==='all'||gSports(g).includes(gSport))&&(gfilt.role==='any'||g.role===gfilt.role)&&(gfilt.privacy==='any'||g.privacy===gfilt.privacy)&&gSize(g.members||0,gfilt.size)&&(!gQuery||(g.name+' '+label(g.sport)+' '+g.about+' '+((commOf(g)||{}).name||'')).toLowerCase().includes(gQuery));
@@ -8153,7 +8166,7 @@ function openPeopleSheet(title,sections){pplOpener=document.activeElement;pplSec
   document.getElementById('pplBg').classList.remove('hidden');document.getElementById('pplPop').classList.remove('hidden');document.getElementById('pplClose').focus({preventScroll:true});}
 function closePeopleSheet(){document.getElementById('pplBg').classList.add('hidden');document.getElementById('pplPop').classList.add('hidden');if(pplOpener&&pplOpener.focus)pplOpener.focus();}
 function seeAllBtn(total,id){return total>PEOPLE_MAX?`<button class="link more" id="${id}">See all ${total}</button>`:'';}
-function memberRow(g,n){return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':esc(n)}</b><span>${n===g.organiser?'Host':'Player'}${LEVEL[n]!=null?' · '+lvlName(LEVEL[n]):''}</span></div></div>`;}
+function memberRow(g,n){return `<div class="row" style="cursor:default"><div class="avatar sm">${ini(n)}${face(n)}</div><div class="main"><b>${n==='You'?'You':esc(n)}</b><span>${groupHosts(g).includes(n)?'Host':'Player'}${LEVEL[n]!=null?' · '+lvlName(LEVEL[n]):''}</span></div></div>`;}
 /* Lists that already sit under a Going or Waitlist heading leave the status tag out (Joseph Spanti, 17 Dec 2026). */
 function person(name,status,host,noTag){
   const tag=noTag?'':status==='in'?'<span class="tag in">'+TICK+'Going</span>':status==='maybe'?'<span class="tag maybe">Maybe</span>':`<span class="tag wait">Waitlist</span>`;
@@ -8990,7 +9003,7 @@ function drawRsvp(g){
          "Going" can beside "6 going". The bar has the width for the venue, so
          it answers when and where without the player scrolling. */
       confirmed=true;
-      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${host?' class="hp"':''}>${host?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
+      info=`<span class="pring">${TICK}</span><span class="ptxt"><b${host?' class="hp"':''}>${host?'Hosting &amp; playing':'Playing'}</b><span>${DAYS[g.day%7]} \u00b7 ${g.time}</span></span>`;/* no suburb: the address is just above, and it cut off on small phones (Joseph, 1 Jan 2027, audit 18) */
       act=link('out',host?"Can't play":"Can't make it");
     } else if(pend){
       /* Waiting on the host. Same construction as the confirmed state, apricot
@@ -9615,7 +9628,9 @@ function reply(v){
       if(v==='out'){dropFx();try{haptic('tap');}catch(e){}}
       leaveGame(g,'in');if(v==='maybe'){g.maybe.push('You');g.mine='maybe';toast('Changed to maybe. Your spot is released.','warn');}else if(!paidNow)toast(g.wait.length?"You've dropped out. Everyone on the waitlist has been told your spot is free.":"You've dropped out. Thanks for letting everyone know.",'warn');render();};
     if(paidNow){dropConfirm(g,go);return;}
-    if(v==='out'){inlineDrop(go,g);return;}
+    /* A held bank transfer spot says how to get the money back, as live does (Joseph, 29 Dec 2026; audit 16). */
+    if(v==='out'){const pr=priceOf(g),hf=String(g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||'the host').split(' ')[0];
+      inlineDrop(go,g,iPending(g)&&pr>0?`Already sent your ${money(pr)}? Message ${esc(hf)} from this game's chat to get it back.`:'');return;}
     go();return;
   }
   if(prev==='offered'&&v==='in'){ // accept the offer
@@ -9782,6 +9797,36 @@ function hmDemo(g){const p=payOf(g),each=dueOf(g),venue=p.mode==='venue';
   const jobs=[];if(check.length){const ns=check.map(n=>n==='You'?'You':n),w=ns.length>2?`${ns.slice(0,2).join(', ')} and ${ns.length-2} more`:ns.join(' and ');
     jobs.push({short:`${check.length} transfer${check.length===1?'':'s'} to check`,html:hmJob(HM_I.bank,`${check.length} transfer${check.length===1?'':'s'} to check`,`${esc(w)} paid by PayID. Confirm once it's in your account.`,'<button type="button" class="btn btn-secondary btn-sm" data-hmgo="check">Check</button>')});}
   return {p,each,venue,payers,paid,check,got,left,pct,jobs};}
+/* The Test game's Hosts: the same sheet as a live game's, on its sample hosts, so the main host can practise it.
+   Nothing is saved (Joseph, 1 Jan 2027, audit 14, replaces "Hosts are set up on the live games"). */
+function hmDemoHosts(g,dir){
+  const L=g._practiceHosts=g._practiceHosts||[g.poster,...(g.hosts||[]).filter(h=>h.st==='yes'&&!h.hide).map(h=>h.n)].filter(Boolean);
+  const av=n=>`<span class="lhav">${esc(String(n).slice(0,1).toUpperCase())}</span>`,role=(n,i)=>i===0?'Made the game':'Co-host';
+  const rows=L.map((n,i)=>`<div class="lhtx">${av(n)}<div class="main"><b>${esc(n)}</b><span>${role(n,i)}</span></div>${i?`<button type="button" class="lhkeb" data-dhk="${esc(n)}" aria-haspopup="dialog" aria-label="More for ${esc(n)}">${LH_I.kebab}</button>`:''}</div>`).join('');
+  const ppl=()=>[...new Set(g.in||[])].filter(n=>n&&n!=='You'&&!L.includes(n));
+  const dot=xs=>xs.map(n=>`<div class="hsrow">${av(n)}<div class="main"><b>${esc(n)}</b><span>Playing</span></div><button type="button" class="btn btn-outline btn-sm hsadd" data-dadd="${esc(n)}" aria-label="Add ${esc(n)} as a co-host">+ Add</button></div>`).join('');
+  const pop=document.getElementById('sharePop');
+  document.getElementById('shareTitle').textContent='Hosts';
+  document.getElementById('shareBody').innerHTML=`<div class="lhosts" data-k="hosts"><p class="hint" style="margin:0 0 12px">Practice only: nothing here is saved.</p>
+    <h2 class="sec" style="margin-top:0">Paid to</h2><div class="lhcard" style="margin-top:0"><div class="lhtx">${av(L[0])}<div class="main"><b>${esc(L[0])}</b><span>Made the game</span></div></div></div>
+    <h2 class="sec" style="margin-top:22px">Hosts</h2><div class="lhcard" style="margin-top:0">${rows}</div>
+    <h2 class="sec" style="margin-top:22px">Add a co-host</h2>
+    <label class="search" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="dhsQ" type="search" autocomplete="off" placeholder="Search by name" aria-label="Search players by name" maxlength="40"></label>
+    <div id="dhsRes"></div></div>`;
+  const res=document.getElementById('dhsRes'),q=document.getElementById('dhsQ');
+  const wire=()=>res.querySelectorAll('[data-dadd]').forEach(b=>b.onclick=()=>{const n=b.dataset.dadd;
+    confirmBox(`Make ${esc(n)} a co-host?`,`They'd be able to manage ${esc(g.title)}'s players and payments. This is the test game, so nothing is saved.`,'Make co-host',()=>{L.push(n);hmDemoHosts(g);toastUndo(`${n} is now a co-host.`,()=>{const i=L.indexOf(n);if(i>0)L.splice(i,1);hmDemoHosts(g);});});});
+  const show=()=>{const t=q.value.trim().toLowerCase(),xs=ppl();const hit=t?xs.filter(n=>n.toLowerCase().includes(t)).slice(0,6):xs.slice(0,3);
+    res.innerHTML=hit.length?`<h3 class="hsl">${t?'Players':'Playing in this game'}</h3>${dot(hit)}`:`<p class="hint" style="margin-top:10px">${t?'No player in this game matches that.':'Players in this game show here.'}</p>`;wire();};
+  q.oninput=show;show();
+  document.querySelectorAll('#shareBody [data-dhk]').forEach(k=>k.onclick=()=>{const n=k.dataset.dhk;
+    document.getElementById('shareTitle').textContent=n;
+    document.getElementById('shareBody').innerHTML=`<button type="button" class="sheetopt" id="dhMsg">Message ${esc(n)}</button><button type="button" class="sheetopt danger" id="dhRm">Remove as co-host</button>`;
+    shareBackTo(()=>hmDemoHosts(g,-1));shareSlide(1);
+    document.getElementById('dhMsg').onclick=()=>toast('On a live game this opens a message with them.');
+    document.getElementById('dhRm').onclick=()=>confirmBox(`Remove ${esc(n)}?`,`They'd stop being a host of ${esc(g.title)}. This is the test game, so nothing is saved.`,'Remove',()=>{const i=L.indexOf(n);if(i>0)L.splice(i,1);hmDemoHosts(g,-1);toast(`${n} removed.`);},true);});
+  shareBackTo(null);
+  document.getElementById('shareBg').classList.remove('hidden');pop.classList.remove('hidden');if(dir)shareSlide(dir);}
 function hmDemoSheet(g,k,f){const m=hmDemo(g);let t,h;
   if(k==='todo'){t=m.check.length?'Confirm payments':'To do';h=m.check.length?`<p class="hmlead">Confirm each one once it's in your account.</p><div class="hmneed">${m.check.map(n=>hmNeedRow('$',`${esc(n)} paid ${money(m.each)}`,(m.p.nr||[]).includes(n)?'PayID · not received, reminder sent':'PayID · check it arrived',`<button type="button" class="btn btn-sm hmok" data-markpaid="${esc(n)}">Confirm</button>`)).join('')}</div>`:'<p class="hmnone">Nothing needs you right now. Refunds people ask for and transfers to check show here.</p>';}
   else if(k==='players'){t='Players';const all=[...m.check,...m.paid],hold=hmHold('d'+g.id,all,Object.fromEntries(all.map(n=>[n,m.paid.includes(n)?'paid':'check']))),rows=hold.sort(all,n=>n);
@@ -9815,7 +9860,7 @@ function hmDemoUnmark(g,n,quiet){const p=payOf(g);p.paid=(p.paid||[]).filter(x=>
 function hmDemoUnpaid(g,n){const p=payOf(g);confirmBox(`Undo ${n}'s payment?`,`${esc(n)} goes back to waiting for you to confirm their transfer. They keep their spot for now, and nothing is sent to them.`,'Undo payment',()=>{p.paid=(p.paid||[]).filter(x=>x!==n);p.pending=[...new Set([...(p.pending||[]),n])];toast(`${n} marked as not paid yet.`);renderDetail();});}
 /* Called after the game page draws: the rows open their pop-ups, and an open pop-up shows the new numbers. */
 function hmDemoBind(g){const box=document.querySelector('#detail [data-hmdemo]');if(!box)return;
-  box.querySelectorAll('[data-hm]').forEach(x=>x.onclick=()=>{if(x.dataset.hm==='hosts'){toast('Hosts are set up on the live games.');return;}hmDemoSheet(g,x.dataset.hm,x.dataset.hmfil);});
+  box.querySelectorAll('[data-hm]').forEach(x=>x.onclick=()=>{if(x.dataset.hm==='hosts'){hmDemoHosts(g);return;}hmDemoSheet(g,x.dataset.hm,x.dataset.hmfil);});
   const pl=box.querySelector('[data-hmpoll]');if(pl)pl.onclick=()=>openPollSheet(g);
   const ma=document.querySelector('#detail [data-hmall]');if(ma)ma.onclick=()=>hmMessageAll(g.id);hmShareBind(box);
   const cx=document.querySelector('#detail [data-hmcancel]');if(cx)cx.onclick=()=>openCancelSheet(g);
@@ -10820,7 +10865,7 @@ const VIEWS={
       <div class="gsum${g.member?' hasme':''}">
         <h1 class="gtitle">${esc(g.name)}</h1>
         <p class="gline"><b>${esc(gSports(g).map(label).join(' & '))}</b> · ${g.privacy==='Private'?(g.member?'Private group':'Private, invite only'):(g.member?'Public group':'Open to join')} · <span class="gmem">${mem(g.members)}</span>${g.member?'<span class="sr-only"> · You\'re a member</span>':''}</p>
-        ${g.organiser||commOf(g)?`<p class="gorg">${g.organiser?`<span class="avatar xs">${ini(g.organiser)}${face(g.organiser)}</span><span>${g.organiser==='You'?'You host this group':'Hosted by '+(HOSTS[g.organiser]?`<button class="link" data-view="host" data-host="${esc(g.organiser)}">${esc(g.organiser)}</button>`:esc(g.organiser))}${commOf(g)?` · Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button>`:''}</span>`:`<span>Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button></span>`}</p>`:''}
+        ${g.organiser||commOf(g)?`<p class="gorg">${g.organiser?`${groupHosts(g).map((n,i,a)=>`<span class="avatar xs" style="position:relative;z-index:${a.length-i}${i?';margin-left:-14px;box-shadow:0 0 0 2px var(--bg-primary)':''}">${ini(n)}${face(n)}</span>`).join('')}<span>${g.organiser==='You'?'You host this group':'Hosted by '+groupHosts(g).map(n=>HOSTS[n]?`<button class="link" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n)).join(' and ')}${commOf(g)?` · Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button>`:''}</span>`:`<span>Part of <button class="link" data-commview="${commOf(g).id}">${esc(commOf(g).name)}</button></span>`}</p>`:''}
       </div>
       <div class="ttabs" role="tablist" aria-label="Group sections"><button role="tab" data-pane="gp-games" aria-selected="true" aria-controls="gp-games">Games</button><button role="tab" data-pane="gp-mem" aria-selected="false" aria-controls="gp-mem">Members</button><button role="tab" data-pane="gp-about" aria-selected="false" aria-controls="gp-about">About</button><button role="tab" data-pane="gp-past" aria-selected="false" aria-controls="gp-past">Past</button></div>
       <div class="tpane" id="gp-games" role="tabpanel">
@@ -10842,7 +10887,7 @@ const VIEWS={
         const past=games.filter(x=>x.group===g.name&&isPast(x)).sort((a,b)=>gameDate(b)-gameDate(a));
         if(!past.length)return emptyState(EI.cal,'No games yet','Finished games collect here, so you can look back at who played.');
         return `<h2 class="sec" style="margin-top:8px">Past games</h2>`+past.map(x=>pastRow(x)).join('');})()}</div>
-      <div class="tpane hidden" id="gp-mem" role="tabpanel">${!g.member&&g.privacy==='Private'?`<p class="hint notice">Members are only shown to people in this group. ${esc(g.organiser)} is the host.</p>`:`<h2 class="sec" style="margin-top:8px">Members ${seeAllBtn(memberList(g).length,'memAll')}</h2><div class="list">${rankPeople(memberList(g),[g.organiser]).slice(0,PEOPLE_MAX).map(n=>memberRow(g,n)).join('')}</div><p class="hint" style="margin:12px 0 0">${mem(g.members)}. Hosts, you and people you play with are shown first.</p>`}</div>
+      <div class="tpane hidden" id="gp-mem" role="tabpanel">${!g.member&&g.privacy==='Private'?`<p class="hint notice">Members are only shown to people in this group. ${esc(g.organiser)} is the host.</p>`:`<h2 class="sec" style="margin-top:8px">Members ${seeAllBtn(memberList(g).length,'memAll')}</h2><div class="list">${rankPeople(memberList(g),groupHosts(g)).slice(0,PEOPLE_MAX).map(n=>memberRow(g,n)).join('')}</div><p class="hint" style="margin:12px 0 0">${mem(g.members)}. Hosts, you and people you play with are shown first.</p>`}</div>
       <div class="tpane hidden" id="gp-about" role="tabpanel">
       ${g.about?`<p style="font-size:var(--text-sm);margin:0 0 8px">${esc(g.about)}</p>`:''}
       ${(g.rules||[]).length?`<h2 class="sec">Group rules ${g.role==='Organiser'?'<button class="link more" data-rules-edit>Edit</button>':''}</h2>${rulesList(g.rules)}<p class="hint" style="margin-top:12px">These show on every game in this group.</p>`:''}
@@ -11616,7 +11661,7 @@ const VIEWS={
         $('arvPick').addEventListener('click',e=>{if(e.target!==inp&&!e.target.closest('.lclr'))inp.focus();});
         inp.value=lab();
         $('arvRange').addEventListener('input',()=>paint(true));
-        $('arvGo').onclick=()=>{const n=count();me.area=t.name;me.areaSub=t.sub;me.radius=String(t.km);
+        $('arvGo').onclick=()=>{const n=count();me.area=t.name;me.areaSet=true;/* only a place the player picked shows under their name (Joseph, 1 Jan 2027, audit 9) */me.areaSub=t.sub;me.radius=String(t.km);
           setAreaLabel(me.area);render();pop();
           setTimeout(()=>toast(n?`Showing games within ${t.km} km of ${t.name}.`:`Location set to ${t.name}. No games there yet.`),120);};
         requestAnimationFrame(()=>{paintMap();paint();});
@@ -11688,7 +11733,7 @@ const VIEWS={
       <p class="hint" style="margin:8px 0 0">Tap a camera to change your banner or your photo.</p>
 
       <h2 class="sec">My sports and levels</h2>
-      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)} · ${i.format||i.pos||'Any format'}${i.years?' · '+i.years:''}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so hosts can match you to the right games.</p>'}</div>
+      <div class="list">${mine.map(k=>{const i=me.info[k]||{};return `<button class="row" data-view="sport" data-sport="${k}"><div class="sicon">${ico(k)}</div><div class="main"><b>${label(k)}</b><span>${lvlName(me.levels[k],k)}</span></div><span class="lvlbadge">${lvlShow(me.levels[k],k)}</span></button>`;}).join('')||'<p class="hint notice">Add a sport so hosts can match you to the right games.</p>'}</div>
       ${`<div class="pkwrap" style="margin-top:16px"><h3 class="fh">Add a sport</h3>${sportPickerHTML({pool:[...mine,...others],selected:mine,attr:'data-view="sport" data-sport',hint:mine.length?'Ticked are yours. Tap another sport to add it and set your level.':'Tap a sport to add it and set your level.',label:'Add a sport'})}<div style="margin-top:8px"><button type="button" class="chip chipadd" style="margin:0" data-pfother="1" aria-label="Add your own sport"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your own</button></div></div>`}
 
       <h2 class="sec">About you</h2>
@@ -11839,7 +11884,7 @@ const VIEWS={
     const lv=lvgLevel(v.ans),nm=lvlName(lv,k);
     return {title:label(k)+' level',html:`<div class="lvgres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></div>
       <h2 class="lvqh">That puts you at ${esc(nm)}</h2><p class="hint" style="margin:0">${esc(lvlDesc(lv,k))}</p>
-      <p class="lvgfine">This is a starting point, not a rating. Your host can adjust it for their group, and you can change it any time.</p>
+      <p class="lvgfine">This is a starting point, not a rating. You can change it any time.</p>
       <div class="vfoot"><button type="button" class="btn btn-primary btn-block" id="lqUse">Use ${esc(nm)}</button><button type="button" class="btn btn-secondary btn-block" id="lqRedo" style="margin-top:10px">Answer again</button></div>
       <button type="button" class="lvqskip" id="lqQuit">Set it myself instead</button>`,
       after(){document.getElementById('lqRedo').onclick=()=>{v.q=0;v.ans=[];route();};
@@ -11890,17 +11935,16 @@ const VIEWS={
       <label class="field"><span>${PT[0]}</span><input id="gpVal" type="${PT[2]}" inputmode="${v.pt==='mobile'?'tel':v.pt==='abn'?'numeric':'email'}" placeholder="${PT[1]}" value="${esc(val)}" autocomplete="off"></label>
       <label class="field"><span>Name on the account</span><input id="gpName" type="text" placeholder="As your bank shows it" value="${esc(nm)}" autocomplete="off"><small class="hint">Must match the name your bank shows when someone looks up this PayID.</small></label>
       <div class="gppreview" id="gpPrev"></div>
-      <div class="set-group" style="margin:0 0 16px"><div class="toggle"><span>Remind people who haven't paid<small>2 hours before the game</small></span><button type="button" class="switch" role="switch" id="gpRemind" aria-checked="${gp.remind}" aria-label="Remind people who haven't paid"></button></div></div>
       ${v.step?'':'<p class="hint" style="margin:0 0 16px">Card, Apple Pay and Google Pay go through Campa. You still get the full $15 from each player, paid out on Mondays.</p>'}
       <div class="vfoot gpfoot"><button type="button" class="btn btn-primary btn-block" id="gpSave">Save PayID</button></div>`,
       after(){const vi=document.getElementById('gpVal'),ni=document.getElementById('gpName'),pv=document.getElementById('gpPrev');
         /* Save stays pale until the PayID and the name are both in (Joseph Spanti, 29 Dec 2026). */
-        const prev=()=>{pv.innerHTML=`Players will see<br><b>Pay ${esc(ni.value.trim()||'your name')} · PayID ${esc(vi.value.trim()||PT[1])}</b><br>Reference: <b>THU-MIXER-MIA</b>, so you can match each payment`;
+        const prev=()=>{pv.innerHTML=`Players will see<br><b>Pay ${esc(ni.value.trim()||'your name')} · ${vi.value.trim()?'PayID '+esc(vi.value.trim()):'your PayID'}</b><br>Reference: <b>the player's name</b>, so you can match each payment`;/* as the live pay sheet sends it, never a made-up code (Joseph, 1 Jan 2027, audit 16) */
           const sb=document.getElementById('gpSave'),d=!(vi.value.trim()&&ni.value.trim());if(sb&&!sb.classList.contains('is-loading')){sb.disabled=d;sb.setAttribute('aria-disabled',String(d));}};
         prev();vi.oninput=prev;ni.oninput=prev;
         document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{v.pt=b.dataset.pt;route();});
         document.getElementById('gpSave').onclick=e=>{const value=vi.value.trim(),name=ni.value.trim();if(!value){toast(`Add your ${PT[0]}.`);vi.focus();return;}if(!name){toast('Add the name on the account.');ni.focus();return;}
-          const b=e.currentTarget;busy(b,'Saving…',()=>{gp.payid={type:v.pt,value,name};gp.remind=document.getElementById('gpRemind').getAttribute('aria-checked')==='true';gp.defBank=true;
+          const b=e.currentTarget;busy(b,'Saving…',()=>{gp.payid={type:v.pt,value,name};gp.defBank=true;
             btnDone(b,'Saved',()=>{stack.pop();stack.push({type:'payments'});route();toast('PayID saved. Players can pay you by bank transfer.');});},600);};}};},
   payments(){return {title:'Payments',html:hubHTML(),after(){wireHub(document.getElementById('subBody'),route);}};},
   hstats(v){
@@ -12345,7 +12389,7 @@ function syncMe(){
   document.querySelectorAll('[data-mycredit]').forEach(x=>{x.textContent=money(creditTotal());});
   const lv=Object.entries(me.levels).map(([k,v])=>`${label(k)} ${lvlName(v)}`).slice(0,2).join(', ');
   document.getElementById('setName').textContent=me.name;
-  document.getElementById('setSub').textContent=`${me.area}${lv?' · '+lv:''}`;
+  document.getElementById('setSub').textContent=[me.areaSet&&me.area,lv].filter(Boolean).join(' · ');/* no place until the player picks one (audit 9) */
   /* Optional profile questions live in Edit profile, not sign-up, so sign-up stays short.
      One gentle nudge here until they have been answered (Joseph, 5 Dec 2026). */
   /* Finish your profile (Joseph, 5 Dec 2026): its own light-green card under the profile
@@ -12727,7 +12771,8 @@ function renderCalendar(){
   const dayBlock=k=>{const dt=at(k),gs=gamesOn(dt);if(!gs.length&&!week)return '';
     return `<p class="dayhead" data-dayk="${k}">${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}${k===dayKey(TODAY_D)?' · Today':''}</p>`
       +(gs.length?gs.filter(g=>isYours(g)).concat(gs.filter(g=>!isYours(g))).map(card).join(''):'');}; /* an empty day keeps its date and nothing else (Joseph Spanti, 23 Dec 2026, option A) */
-  if(daysToShow.some(k=>gamesOn(at(k)).length))html=daysToShow.map(dayBlock).join('');
+  /* The week view keeps every day heading even in a week with no games (Joseph, 1 Jan 2027, audit 15). */
+  if(week||daysToShow.some(k=>gamesOn(at(k)).length))html=daysToShow.map(dayBlock).join('');
   list.innerHTML=html||emptyState(EI.cal,'No games in this period','Try another week, or change the sport in the filter.');
   {const sc=document.getElementById('tab-calendar');if(sc&&!sc._spy){sc._spy=1;sc.addEventListener('scroll',()=>requestAnimationFrame(calSpy),{passive:true});}}
   requestAnimationFrame(calSpy);
@@ -13915,11 +13960,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElemen
 function openShare(o){
   shareOpener=document.activeElement;
   const I={copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',wa:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'};
-  let title,sub,sport,link,hint,what,srcObj;
-  if(o.type==='game'){const g=games.find(x=>x.id===o.id);srcObj=g;title=g.title;sub=`${DAYS[g.day%7]} ${g.time} · ${g.venue} · ${spotsText(g)}`;sport=g.sport;link=gameLink(g);hint='The link opens this game. New people sign up first, then land on it.';what='Share game';}
+  let title,sub,sub2="",sport,link,hint,what,srcObj;
+  if(o.type==='game'){const g=games.find(x=>x.id===o.id);srcObj=g;title=g.title;sub=`${DAYS[g.day%7]} ${g.time} · ${g.venue}`;sub2=spotsText(g);/* spots left on its own line, so it never cuts off (audit 18) */sport=g.sport;link=gameLink(g);hint='The link opens this game. New people sign up first, then land on it.';what='Share game';}
   else{const g=groups.find(x=>x.name===o.name)||invites.find(x=>x.group===o.name)||{sport:'all',members:''};srcObj=g;title=o.name;sub=`${mem(g.members)} · ${g.privacy||''}`;sport=g.sport;link='https://'+LINK_HOST;hint=g.privacy==='Private'?'People who use this link ask to join. A host approves them.':'Anyone with the link can join.';what='Invite people';}
   document.getElementById('shareTitle').textContent=what;
-  document.getElementById('shareBody').innerHTML=`<div class="lpv"><div class="th">${ico(sport)}${picSm(srcObj)}</div><div class="main"><b>${esc(title)}</b><span>${esc(sub)}</span><span>${link.replace('https://','')}</span></div></div>
+  document.getElementById('shareBody').innerHTML=`<div class="lpv"><div class="th">${ico(sport)}${picSm(srcObj)}</div><div class="main"><b>${esc(title)}</b><span>${esc(sub)}${sub2?`<br>${esc(sub2)}`:''}</span><span>${link.replace('https://','')}</span></div></div>
     <div class="shareopts">${[['copy','Copy link'],['wa','WhatsApp'],['sms','Messages'],['mail','Email']].map(([k,l])=>`<button type="button" data-sh="${k}"><span class="ic"><svg class="i" viewBox="0 0 24 24">${I[k]}</svg></span>${l}</button>`).join('')}</div>
     ${o.type==='game'?`<div class="wapreview"><small>What your WhatsApp group sees</small><pre>${esc(waText(srcObj))}</pre></div>`:''}
     <p class="hint">${hint}</p>`;
@@ -14396,7 +14441,7 @@ document.addEventListener('click',e=>{
 document.getElementById('filtBtn').addEventListener('click',openFilt);
 document.getElementById('gfiltBtn').addEventListener('click',openGfilt);
 document.addEventListener('click',e=>{if(!e.target.closest('#memAll'))return;const top=stack[stack.length-1];const g=groups.find(x=>x.name===(top&&top.name));if(!g)return;const all=memberList(g);
-  openPeopleSheet(`${g.name} members`,[{label:'Hosts',items:all.filter(n=>n===g.organiser).map(n=>({name:n,html:memberRow(g,n)}))},{label:'Members',items:all.filter(n=>n!==g.organiser).sort((a,b)=>a==='You'?-1:b==='You'?1:a.localeCompare(b)).map(n=>({name:n,html:memberRow(g,n)}))}]);});
+  openPeopleSheet(`${g.name} members`,[{label:'Hosts',items:groupHosts(g).filter(n=>all.includes(n)).map(n=>({name:n,html:memberRow(g,n)}))},{label:'Members',items:all.filter(n=>!groupHosts(g).includes(n)).sort((a,b)=>a==='You'?-1:b==='You'?1:a.localeCompare(b)).map(n=>({name:n,html:memberRow(g,n)}))}]);});
 document.getElementById('pplClose').addEventListener('click',closePeopleSheet);document.getElementById('pplBg').addEventListener('click',closePeopleSheet);
 document.getElementById('pplQ').addEventListener('input',drawPeople);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('pplPop').classList.contains('hidden'))closePeopleSheet();});
@@ -14493,7 +14538,11 @@ function fxPaint(){if(!window.FX_READY)return;
    const L=P_ST.length-1,binOf=i=>Math.min(29,Math.floor(i/L*30));ps.forEach(p=>bins[binOf(pIx(p))]++);const mx=Math.sqrt(Math.max(1,...bins)),a0=pIx(pMin),b0=pIx(pMax);
    $('fxHist').innerHTML=bins.map((c,i)=>{const lo=i/30*L,hi=(i+1)/30*L;return `<i class="${hi>a0&&(b0>=L||lo<=b0)?'on':''}" style="height:${Math.max(3,Math.round(Math.sqrt(c)/mx*72))}px"></i>`;}).join('');
    const q=f=>ps.length?Math.round(ps[Math.min(ps.length-1,Math.floor(f*ps.length))]):0,lo=q(.25),hi=q(.75);
-   $('fxPriceSum').innerHTML=`<b>${fxRange(pMin,pMax)}</b> · most games on Campa are ${lo?'$'+lo:'free'} to $${hi}`;}
+   /* One price for every game reads "Games on Campa are $15", never "$15 to $15" (Joseph, 1 Jan 2027, audit 12). */
+   $('fxPriceSum').innerHTML=`<b>${fxRange(pMin,pMax)}</b> · ${lo===hi?`games on Campa are ${lo?'$'+lo:'free'}`:`most games on Campa are ${lo?'$'+lo:'free'} to $${hi}`}`;}
+  /* Game types with no games don't show: TRIAL has no 1 on 1 games (audit 12). */
+  {const one=games.some(g=>g.one&&!isLater(g)&&!isPast(g)&&!g.cancelled),t=document.querySelector('[data-gtype="one"]');if(t){t.hidden=!one;t.style.display=one?'':'none';const w=t.parentNode;w.classList.toggle('three',one);w.style.gridTemplateColumns=one?'':'repeat(2,minmax(0,1fr))';}
+   if(!one&&filt.one){filt.one=false;}}
   {const L=P_ST.length-1;$('fxPMin').max=$('fxPMax').max=L;$('fxPMin').value=pIx(pMin);$('fxPMax').value=pIx(pMax);
    $('fxRFill').style.cssText=`left:${pIx(pMin)/L*100}%;right:${100-pIx(pMax)/L*100}%`;$('fxPTop').textContent='$'+P_TOP+'+';}
   $('fxPMin').setAttribute('aria-valuetext',pMin?'$'+pMin:'Free');$('fxPMax').setAttribute('aria-valuetext',pMax>=P_TOP?'$'+P_TOP+' or more':'$'+pMax);
@@ -14722,7 +14771,7 @@ function obRender(){
   if(key==='terms') h=`<h1 id="onbTitle">The short version</h1>
     <p class="lead">Three things you're agreeing to. The full Terms and Privacy Policy are linked below if you want them.</p>
     <ol class="tmrules">
-      <li><span class="tmnum">1</span><span class="tmtxt"><b>You're 18 or over</b><span>${BRAND} is for adults. Juniors play through a parent or guardian's account.</span></span></li>
+      <li><span class="tmnum">1</span><span class="tmtxt"><b>You're 18 or over</b><span>${BRAND} is for adults.</span></span></li>
       <li><span class="tmnum">2</span><span class="tmtxt"><b>Turn up, or say you can't</b><span>Tap Can't make it as soon as you know. Your spot passes on and the game still fills. Repeated no-shows can get you removed from a game by its host.</span></span></li>
       <li><span class="tmnum">3</span><span class="tmtxt"><b>Your data stays yours</b><span>We collect only what\'s needed to run games, and we never sell it. Delete your account any time: your profile goes, and payment records stay only as long as tax law requires.</span></span></li>
     </ol>
@@ -14750,7 +14799,7 @@ function obRender(){
       h=`<div class="lvgres">${obIcon('<path d="m5 13 4 4L19 7"/>')}</div>
       <h1 id="onbTitle">That puts you at ${esc(LEVELS[lv-1])}</h1>
       <p class="lead">${esc(lvlDesc(lv,k))}</p>
-      <p class="lvgfine">This is a starting point, not a rating. Your host can adjust it for their group, and you can change it any time in Settings.</p>
+      <p class="lvgfine">This is a starting point, not a rating. You can change it any time in Settings.</p>
       <div class="onb-foot"><button class="onb-skip" data-ob="lvgredo">Answer again</button>
         <div class="onb-nav"><button class="btn btn-secondary" data-ob="lvgquit">Set it myself</button><button class="btn btn-primary" data-ob="lvgtake">Use ${esc(LEVELS[lv-1])}${obIcon('<path d="m9 18 6-6-6-6"/>')}</button></div></div>`;}
   }
@@ -14780,7 +14829,7 @@ function obRender(){
       <button type="button" class="lvguide" data-ob="lvguide" data-k="${k}">${obIcon('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')}Not sure? Answer three questions</button>
       </div>`;}).join('')}
     <p class="lvnote"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-      Don't overthink it. Your host can adjust it for their group, and nobody else sees that.</p>
+      Don't overthink it. You can change it any time.</p>
     <div class="onb-foot">${next('Continue')}</div>`;}
   /* Date of birth and gender sit on a screen each (Joseph, 9 Dec 2026), after level,
      because by then the person has put work in; asked up front they read as a gate.
@@ -15225,6 +15274,14 @@ const LINK_GAME=(()=>{const q=new URLSearchParams(location.search).get('game')||
 let linkLate=false;
 function openLinkedGame(){if(LINK_GAME==null)return false;
   const g=games.find(x=>x.id===LINK_GAME);linkLate=!g;if(!g){if(window.CampaLive&&CampaLive.late)setTimeout(CampaLive.late,0);return false;}
+  /* A hidden game (Sun 17, the Wednesdays, the Test game for players) never opens from an old link: Home, with a short
+     note. Its hosts, the Campa admin and anyone booked still open it. Live waits for the bookings first, so someone booked
+     isn't turned away before they've loaded (Joseph, 1 Jan 2027, audit 7: "It should not"). */
+  const hid=()=>isLater(g)&&!g.liveHost&&!isHost(g);
+  const shut=()=>{stack=[];goTab('home');toast("That game isn't open yet. Here's what you can join now.",'warn');};
+  if(hid()){if(window.__campaSettledP&&!window.__campaLinkWaited){window.__campaLinkWaited=1;stack=[];goTab('home');
+      window.__campaSettledP.then(()=>{if(stack.length||tab!=='home')return;if(hid())shut();else push({type:'game',id:g.id});});return true;}
+    shut();return true;}
   stack=[];goTab('home');push({type:'game',id:g.id});return true;}
 function closeOnboarding(){clearOverlays();document.getElementById('onb').classList.add('hidden');try{localStorage.setItem('onbDone','1');}catch(e){}}
 document.getElementById('onb').addEventListener('armoved',e=>{const n=e.detail.name;if(ob.areas[0]===n)return;ob.areas=[n];
@@ -15731,7 +15788,7 @@ let tourDropG=null;
 function tourDropOn(){const own=games.find(x=>x.mine==='in'&&!x.test&&!x.preview&&!x.cancelled&&!isPast(x)&&!isHost(x));stack=[];goTab('home');
   if(own){openGame(own.id);return;}const g=tourPayGame();if(!g)return;openGame(g.id);tourDropG=g;
   const paint=()=>{if(!tourDropG)return;const bar=document.getElementById('rsvpBar'),ri=document.getElementById('rInfo'),ra=document.getElementById('rAct'),rs=document.getElementById('rSub');if(!bar||!ri)return;
-    ri.innerHTML=`<span class="pring">${TICK}</span><span class="ptxt"><b>Playing <em class="tegtag">Example</em></b><span>${DAYS[g.day%7]} \u00b7 ${g.time} \u00b7 ${esc(g.venue)}</span></span>`;
+    ri.innerHTML=`<span class="pring">${TICK}</span><span class="ptxt"><b>Playing <em class="tegtag">Example</em></b><span>${DAYS[g.day%7]} \u00b7 ${g.time}</span></span>`;
     ra.innerHTML=`<span class="link">Can\u2019t make it</span>`;if(rs){rs.innerHTML='';rs.classList.add('hidden');}bar.inert=true;bar.classList.add('confirmed');bar.classList.remove('pending');};
   paint();[200,600,1200].forEach(ms=>tourAfter(ms,paint));}
 function tourDropOff(){const g=tourDropG;if(!g)return;tourDropG=null;const bar=document.getElementById('rsvpBar');if(bar){bar.inert=false;bar.classList.remove('confirmed');}if(current&&current.id===g.id)drawRsvp(g);}
@@ -15865,7 +15922,8 @@ const TOUR_STEPS=[
    b:'People shows who you follow, then everyone in your group, then players at your level you might like to meet. Tap Follow to keep someone at the top, or the three dots to message them.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-hosts');tourPplOn();}},
-  {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, t:'Messages keeps your chats together',
+  /* dock:'bottom': the card sits over the tab bar here, so the example message it explains shows in full (Joseph, 1 Jan 2027, audit 17). */
+  {sel:'#tab-groups .ttabs [data-pane="g-msg"]', show:true, dock:'bottom', t:'Messages keeps your chats together',
    b:'Every chat is here, newest first, and an orange dot means you have not read it. To start one, tap a person under People. In a game or group chat, type @ and a name to alert that person. A number on Community tells you something new has arrived.',
    cta:'Next',
    before(){stack=[];goTab('groups');commTab('g-msg');tourMsgEg=true;renderMsgs();}},
@@ -16110,7 +16168,7 @@ function tourPlace(){
     [1,2,3].forEach(n=>panels[n].style.cssText='width:0;height:0');
     ring.classList.add('off');
     /* Only Next, Back and Skip work during the walkthrough (Joseph Spanti, 21 Dec 2026): a clear cover stops taps on the screen. */
-    if(st.show){panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;panels[0].classList.remove('dim');tourDock(card,'tabs');return;}
+    if(st.show){panels[0].style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;panels[0].classList.remove('dim');tourDock(card,st.dock||'tabs');return;}
     tourDock(card,'bottom');return;}
   let vr=el.getBoundingClientRect();const pad=8;
   /* selTo: the highlight runs down to a second part too, like the Manage game card and the stats under it (24 Dec 2026). */
@@ -16174,7 +16232,7 @@ function tourPlace(){
      card meant two things moved on every step, and the card often sat right against
      the hole, hiding the screen the player was meant to be learning. It goes to the
      top only when the bottom would cover the highlighted control. */
-  if(st.show){tourDock(card,'tabs');return;}
+  if(st.show){tourDock(card,st.dock||'tabs');return;}
   const ch=card.offsetHeight||180, below=H-(y+hh), above=y;
   const coversBottom=below<ch+28, coversTop=above<ch+28;
   const where=(coversBottom&&(!coversTop||above>below))?'top':'bottom';
@@ -16202,6 +16260,8 @@ document.addEventListener('click',e=>{
   setTimeout(()=>{if(tourAt===i)tourGo(i+1);},420);
 },true);
 document.getElementById('replayOnb').addEventListener('click',openOnboarding);
+/* Replay sign-up is for the sandbox only: on the live app it would walk a signed-in player back through sign-up (Joseph, 1 Jan 2027, audit 8). */
+if(window.__campaNoConnect){const b=document.getElementById('replayOnb');if(b)b.style.display='none';}
 const tourBtn=document.getElementById('startTour');
 if(tourBtn)tourBtn.addEventListener('click',()=>{stack=[];goTab('home');setTimeout(tourStart,120);});
 
@@ -16294,7 +16354,7 @@ function openGameMenu(){const g=current;if(!g)return;shareOpener=document.active
       else if(testM&&k==='poll')openPollSheet(g);
       else if(testM&&k==='credit')hmDemoSheet(g,'give');
       else if(testM&&['players','pay','drop'].includes(k))hmDemoSheet(g,k);
-      else if(testM&&k==='hosts')toast('Hosts are set up on the live games.');
+      else if(testM&&k==='hosts')hmDemoHosts(g);
       else if(k==='delete')deleteGameDemo(g);
       else if(k==='group')push({type:'group',name:g.group});
       else if(k==='report')openReport('game',null,null,{game:g.id});

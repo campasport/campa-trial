@@ -421,6 +421,7 @@ window.addEventListener("load", function () {
         ids: list.filter((b) => b.status === "in" || holding(b)).map((b) => b.user_id) };
       else delete inAll[g.id];
       peopleIn[g.id] = Object.keys(rows).map((id) => ({ id, name: rows[id], game: ag.title, host: hosts.has(id), can: !!d.host || hosts.has(id) }));
+      hostIdsBy[g.id] = [...hosts].filter(Boolean);
     }
     /* Game and group chats: who can be mentioned with @. Everyone sees who is in a game, so this doesn't depend on being in it. */
     if (g.group_id && ag.group) liveGroup = { id: g.group_id, key: "grp-" + ag.group };
@@ -2735,6 +2736,22 @@ window.addEventListener("load", function () {
      Everyone who signs up is in the group, so Your groups is everyone. Recommended picks out people at your level
      you haven't played with yet. Each person shows once: Following first, then Recommended, then Your groups. */
   let everyone = null, follows = new Set(), followsOn = false, pplBusy = false;
+  const hostIdsBy = {};
+  /* The group's Members tab: everyone signed up to TRIAL, as People shows them, so test accounts stay hidden the same way.
+     Hosts read as on the game pages ("Cameron", "James D."), and only hosts the game pages name, so the hidden Campa
+     admin never shows as a host (Joseph, 1 Jan 2027, audit 1). null until the list has loaded. */
+  const knownName = (p) => { const f = safe(p.first_name), l = safe(p.last_name).slice(0, 1).toUpperCase(), known = typeof FACE_SRC === "object" ? Object.keys(FACE_SRC) : [];
+    const k = known.find((n) => { const [a, b] = n.split(" "); return a === f && (!b || !l || b[0] === l); }); return k || (l ? `${f} ${l}.` : f) || "Player"; };
+  window.__campaMembers = () => {
+    if (!everyone || !who) return null;
+    const hostIds = new Set();
+    LIVE.forEach((e) => {
+      const ag = games.find((x) => x.id === e.app); if (!ag || (typeof isLater === "function" && isLater(ag))) return;
+      const named = [ag.poster, ...(ag.hosts || []).map((h) => h.n)].filter(Boolean);
+      (hostIdsBy[e.gid] || []).forEach((id) => { const p = everyone.find((q) => q.id === id); if (p && named.includes(knownName(p))) hostIds.add(id); });
+    });
+    return everyone.map((p) => p.id === who.id ? "You" : hostIds.has(p.id) ? knownName(p) : dmName(p)).concat(everyone.some((p) => p.id === who.id) ? [] : ["You"]);
+  };
   async function loadPeople() {
     if (pplBusy || !who) return; pplBusy = true;
     try {
@@ -2744,6 +2761,7 @@ window.addEventListener("load", function () {
       if (!p.error && Array.isArray(p.data)) everyone = p.data;
       followsOn = !f.error; if (!f.error) follows = new Set((f.data || []).map((r) => r.followee_id));
       try { renderPeople(); } catch (x) {}
+      try { if (window.refreshGroupMembers) window.refreshGroupMembers(); } catch (x) {}
     } catch (e) {} finally { pplBusy = false; }
   }
   const NIGHTS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
