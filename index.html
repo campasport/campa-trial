@@ -7197,7 +7197,7 @@ const WX_SKY={day:{clear:'01a2',fair:'18a',partly:'02b',cloudy:'03b',light:'04b'
 const WX_PALE=['01a2','01d2','01e','18a','02b','03b','04b','19a','07b','08b','09a','21b'];
 function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>10?'day':el>-1?'golden':el>-6?'blue':'night';
   const k=/thunder/.test(c)?'storms':/heavy/.test(c)?'heavy':/light/.test(c)?'light':/rain|sleet|snow/.test(c)?'showers':c==='fog'?'fog':c==='partlycloudy'?'partly':c==='fair'?'fair':c==='clearsky'?'clear':'cloudy';
-  let img=WX_SKY[light][k];if(img==='01a2'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18a'&&e.cl!=null&&e.cl<25)img='01e';/* clear ladder by cloud cover: 01d2 (under 5%), 01a, then mostly clear 01e (under 25%), 18a */
+  let img=WX_SKY[light][k];if(img==='01a2'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18a'&&e.cl!=null&&e.cl>=25)img='01e';/* clear ladder by cloud cover: 01d2 (under 5%), 01a2, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */
   return {img,light,k,rain:{light:1,showers:2,heavy:3,storms:3}[k]||0,flash:k==='storms',stars:img==='16fm',deep:!WX_PALE.includes(img),speed:wind>=30?'fast':wind<10||k==='clear'||k==='fog'?'slow':''};}
 function wxSkyCard(w){const s=w.sky,u=`background-image:url(img/wx/${s.img}.webp)`;
   return `<div class="wxsky${s.deep?' deep':''}${s.speed?' '+s.speed:''}">${s.stars?`<div class="wxs-bg" style="${u}"></div><div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
