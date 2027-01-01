@@ -3,6 +3,8 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- People shows hosts as the game pages do ("Cameron", with his photo), shows everyone's own photo, and tapping a host opens their host page; Message is in the three dots. The walkthrough says so.
+- The Message pop-up goes straight above the keyboard on iPhone instead of jumping about while the keyboard comes up.
 - Manage game › Hosts names the host when you're not one (the Campa admin on Cameron's game saw "Just you").
 
 - Look and spacing fixes from the audit of 2 Jan 2027 (BACKLOG 497, on the sandbox only, waiting on Joseph's go-live): every sign-up title has its icon, Turn on notifications has Back, two explanations are the small grey hint, Get paid's preview box has a solid outline, numbers in boxes are 20px and Collected 30px, Community group rows' third line is plain grey, one line height for each text size everywhere, and the bottom bar button has 24px sides.

@@ -3008,6 +3008,8 @@ window.addEventListener("load", function () {
       const [p, f] = await Promise.all([db.from("profiles").select(`id,first_name,${LN},tennis_level`).limit(2000), db.from("follows").select("followee_id").limit(600)]);
       if (!who || who.id !== me) return;
       if (!p.error && Array.isArray(p.data)) everyone = p.data;
+      /* Everyone's own photo, for People (Joseph, 2 Jan 2027). Never holds the list up: it draws again once they're in. */
+      if (everyone && window.CampaPhotos) CampaPhotos.learn(everyone.filter((q) => q.id !== me).map((q) => ({ id: q.id, name: dmName(q) }))).then(() => { try { renderPeople(); } catch (x) {} }, () => {});
       followsOn = !f.error; if (!f.error) follows = new Set((f.data || []).map((r) => r.followee_id));
       try { renderPeople(); } catch (x) {}
       try { if (window.refreshGroupMembers) window.refreshGroupMembers(); } catch (x) {}
@@ -3032,6 +3034,8 @@ window.addEventListener("load", function () {
       const x = by[p.id] = by[p.id] || { id: p.id, name: dmName(p), games: [], host: false, can: false, gid: null, shared: false };
       x.level = safe(p.tennis_level).slice(0, 30) || null;
     });
+    /* Hosts read as on the game pages ("Cameron"), so their photo shows and a tap opens their host page (Joseph, 2 Jan 2027). */
+    Object.values(by).forEach((x) => { if (!x.host) return; const p = (everyone || []).find((q) => q.id === x.id); if (p) x.name = knownName(p); });
     Object.values(by).forEach((x) => {
       const days = [...new Set(Object.entries(inAll).filter(([gid, g]) => shownGids.has(gid) && g.ids.includes(x.id)).map(([, g]) => g.day))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
       x.nights = days.map((d) => NIGHTS[d]);
