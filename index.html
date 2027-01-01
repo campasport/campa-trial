@@ -7183,9 +7183,9 @@ WX_IC.Rain=WX_IC.Storms=WX_IC.Showers;
 const wxIcon=w=>`<svg class="i" viewBox="0 0 24 24">${WX_IC[w.ic||w.c]||'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>'}</svg>`;
 const wxMm=r=>r==null?'':r>0&&r<1?r.toFixed(1):String(Math.round(r));
 /* Day or night comes from the sun at the venue, not from the forecast's own label: its long-range blocks cover six hours and can call 4pm "night". */
-function wxCond(code,wind,night){const c=code.replace(/_(day|night|polartwilight)$/,'');
+function wxCond(code,wind,night,cl){const c=code.replace(/_(day|night|polartwilight)$/,'');
   if(/thunder/.test(c))return 'Storms';if(/snow|sleet/.test(c))return 'Snow';if(/showers/.test(c))return 'Showers';if(/rain/.test(c))return 'Rain';
-  if(wind>=30)return 'Windy';if(c==='fog')return 'Fog';if(c==='partlycloudy')return 'Partly cloudy';if(c==='clearsky'||c==='fair')return night?'Clear':'Sunny';return 'Cloudy';}
+  if(wind>=30)return 'Windy';if(c==='fog')return 'Fog';if(c==='partlycloudy')return cl>=60?'Mostly cloudy':'Partly cloudy';if(c==='clearsky'||c==='fair')return night?'Clear':'Sunny';return 'Cloudy';}
 /* The sky behind the Forecast card: a real photo picked from the forecast. The light (day, golden hour, blue hour, night)
    comes from where the sun is at the game's start time at the venue; the weather comes from MET Norway's symbol for that time.
    Rain, the storm flash and the stars are drawn over the photo. Photos: Unsplash, in img/wx. */
@@ -7193,17 +7193,17 @@ function wxSun(ms,lat,lon){const R=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98
   dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),H=((18.697374558+24.06570982441908*d)%24*15+lon)*R-ra;
   return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(H))/R;}
 const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06b',fog:'19h'},
-  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'06c',fog:'19g'},
+  golden:{clear:'07g',fair:'08m',partly:'08bs',cloudy:'09k',light:'10as',showers:'10as',heavy:'11as',storms:'06c',fog:'19g'},
   blue:{clear:'21bs',fair:'21bs',partly:'13bs',cloudy:'14cl',light:'15d',showers:'15d',heavy:'15d',storms:'06d',fog:'19k'},
   night:{clear:'16fm',fair:'16fm',partly:'13bs',cloudy:'14cl',light:'15d',showers:'15d',heavy:'15d',storms:'06d',fog:'19k'}};
 /* Storms: one real cloud photo that gets darker as the storm gets heavier, and a step darker again later in the day (Joseph, 1 Jan 2027). */
 const WX_STORM={day:['06as','06b','06c'],golden:['06b','06c','06d'],blue:['06c','06d','06e'],night:['06c','06d','06e']};
-const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07bs','08bs','09as','21bs','03c'];
+const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07g','08m','08g','08bs','02m','21bs','03c'];
 function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>10?'day':el>-1?'golden':el>-6?'blue':'night';
   const k=/thunder/.test(c)?'storms':/heavy/.test(c)?'heavy':/light/.test(c)?'light':/rain|sleet|snow/.test(c)?'showers':c==='fog'?'fog':c==='partlycloudy'?'partly':c==='fair'?'fair':c==='clearsky'?'clear':'cloudy';
   /* Rain level 1 to 3 from the millimetres for the hour (under 1, 1 to 4, over 4), or the service's light or heavy label when it gives no figure. A storm's level picks its photo and how often it flashes. */
   const mm=e.r==null?null:e.h1===false?e.r/6:e.r,lv=['light','showers','heavy','storms'].includes(k)?(mm==null?(/light/.test(c)?1:/heavy/.test(c)?3:2):mm<1?1:mm<=4?2:3):0;
-  let img=WX_SKY[light][k];if(k==='storms')img=WX_STORM[light][lv-1];if(img==='03bs'&&e.cl!=null&&e.cl<97)img='03c';if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */
+  let img=WX_SKY[light][k];if(k==='storms')img=WX_STORM[light][lv-1];if(img==='03bs'&&e.cl!=null&&e.cl<97)img='03c';if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';if(img==='08m'&&e.cl!=null&&e.cl>=25)img='08g';if(e.cl!=null&&e.cl>=60)img=img==='02bs'?'02m':img==='08bs'?'09m':img;/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud). Golden hour has the same two mostly clear steps (08m, 08g). A partly cloudy sky with 60% cloud or more is Mostly cloudy: 02m by day, 09m at golden hour (Joseph, 1 Jan 2027) */
   return {img,light,k,rain:lv,flash:k==='storms'?lv:0,stars:img==='16fm',fog:k==='fog',deep:!WX_PALE.includes(img)};}
 function wxSkyCard(w){const s=w.sky,u=`background-image:url(img/wx/${s.img}.webp)`;
   return `<div class="wxsky${s.deep?' deep':''}"><div class="wxs-bg" style="${u}"></div>${s.stars?`<div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
@@ -7240,7 +7240,7 @@ function wxLoad(ll){const k=wxKey(ll);if(WX_DATA[k]||WX_ASK[k]||(WX_FAIL[k]&&Dat
 const WX_TZ=10;
 function wxStart(g){const m=/^(\d+):(\d+)(am|pm)$/.exec(g.time)||[0,8,0,'am'],d=gameDate(g);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),(+m[1]%12)+(m[3]==='pm'?12:0)-WX_TZ,+m[2]);}
 /* Sunny until the sun sets at the venue, then Clear. The icon is the sun by day, a sun on the horizon around sunrise and sunset, and the moon only once it is dark. */
-const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),hu:e.hu==null?null:Math.round(e.hu),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
+const wxPt=(e,at,ll)=>{const wind=e.w==null?null:Math.round(e.w*3.6),el=wxSun(at,ll[0],ll[1]),c=wxCond(e.s,wind||0,el<-.83,e.cl);return {t:Math.round(e.t),f:e.f==null?null:Math.round(e.f),wind,uv:e.uv==null?null:Math.round(e.uv),hu:e.hu==null?null:Math.round(e.hu),r:e.r,c,ic:c==='Sunny'||c==='Clear'?(el<-6?'Clear':el<10?'Sunset':'Sunny'):''};};
 /* A forecast is only looked for from 14 days before a game (Joseph, 1 Jan 2027). Inside that, it shows as soon as the forecast reaches the game's start, never a made-up one. */
 const WX_DAYS=14;
 const wxOf=g=>{if(g.cancelled||['badminton','basketball','volleyball'].includes(g.sport))return null;
