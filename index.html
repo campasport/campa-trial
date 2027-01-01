@@ -6650,6 +6650,9 @@ const PASSES_ON=false;
 const wallet={credits:{},cards:[{id:'demo-visa',brand:'Visa',last4:'4417',exp:'08/28'},{id:'demo-mc',brand:'Mastercard',last4:'8210',exp:'03/27'},{id:'demo-amex',brand:'Amex',last4:'1005',exp:'09/26'}],lastPay:'card',
   get card(){const c=this.cards.find(x=>!cardExpired(x));return c?cardName(c):'';},
   set card(v){if(!v)return;const [brand,,last4]=String(v).split(' ');this.cards=[{id:'demo-'+Date.now(),brand,last4:last4||'0000',exp:this.exp||'12/30'},...this.cards];},passes:PASSES_ON?{'Tennis Social':{left:6,of:10}}:{},history:[]};
+/* ?nocards (with ?demo) starts the sandbox with no saved cards and nothing paid before, so the first-time journey shows:
+   the logos under Card, then Save this card for next time (Joseph Spanti, 2 Jan 2027). */
+try{if(new URLSearchParams(location.search).has('nocards')){wallet.cards=[];wallet.lastPay='';}}catch(e){}
 const FEE=0; // players pay exactly the price the host sets; nothing is added at checkout
 /* One service fee on top (agreed 15 Dec 2026; host screens corrected 20 Dec 2026): the host sets a price and keeps all
    of it. Players paying in the app add one service fee, worked out exactly as the live pay sheet does (svcFee in
