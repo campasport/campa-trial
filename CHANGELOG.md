@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- A host's card no longer says "undefined games hosted" when the count isn't known (BACKLOG 488).
+
 - The group's About tab loses the three 'Notifications for this group' switches, which saved nothing (BACKLOG 485). Its late drop-out rule now says it depends on the game, as the host has set, instead of promising money back when the waitlist fills the spot (BACKLOG 486).
 - Forecast pop-up: a Humidity row under Wind (BACKLOG 487).
 
