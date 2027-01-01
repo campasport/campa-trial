@@ -4,14 +4,16 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
+
+## trial-b366 · 2 Jan 2027
+
 - Forecast sky card: when it says Windy, a few leaves and fine dust blow across the photo in gusts (BACKLOG 492).
 - Forecast sky card: rain after dark has three photos, lightest to heaviest, in place of one; fog after dark is greyer and less blue; the clear night has six stars in place of seven; the clearest day shows the sun on the right; at golden hour Mostly cloudy and Cloudy have new photos (BACKLOG 491).
 - Forecast sky card at golden hour: the rain photo follows the millimetres for the hour (under 1, 1 to 4, over 4), lightest to heaviest, with a new darker photo for heavy rain (BACKLOG 490).
 - A host's card no longer says "undefined games hosted" when the count isn't known (BACKLOG 488).
 - Forecast sky card: a new Mostly cloudy step, for a partly cloudy sky with 60% cloud or more, by day and at golden hour. Golden hour now has six cloud steps, each with its own photo: Clear, two Mostly clear, Partly cloudy, Mostly cloudy and Cloudy (BACKLOG 489).
 - Forecast pop-up: a Humidity row under Wind (BACKLOG 487).
-
-- Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
 
 ## trial-b365 · 2 Jan 2027
 
