@@ -5844,7 +5844,7 @@ function groupPhotos(g){
   const add=src=>{if(src&&!seen.has(src)){seen.add(src);out.push(src);}};
   if(g.img)add('img/ev/'+g.img+'.webp');
   (g.morePhotos||[]).forEach(add);
-  games.filter(x=>x.group===g.name).sort((a,b)=>gameDate(b)-gameDate(a)).forEach(x=>{
+  games.filter(x=>x.group===g.name&&!(typeof isLater==='function'&&isLater(x))).sort(/* hidden games add no photos (1 Jan 2027) */(a,b)=>gameDate(b)-gameDate(a)).forEach(x=>{
     const ps=photosOf(x); if(ps&&ps[0])add(ps[0].src);});
   return out.slice(0,6);
 }
@@ -7660,7 +7660,7 @@ setTimeout(()=>{try{[TRIAL_GAME,9].forEach(id=>{const g=games.find(x=>x.id===id)
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
-    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-sunday.webp','img/ev/t-night-ten.webp'];/* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
+    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-night-ten.webp'];/* the night group photo with the pink toy is out of the gallery (Joseph, 1 Jan 2027) *//* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast, on Sundays at Burleigh.';/* no dates, so it never names a hidden game (Joseph, 1 Jan 2027, audit 6: "more generic and shorter") */
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, you get the game price back only if the game was full and someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
