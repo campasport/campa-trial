@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b365 · 2 Jan 2027
+
+- The group's photo gallery gets two new photos: the day group photo on the grass courts and four players on the blue court at night, both shrunk for quick loading (BACKLOG 494).
+- The privacy policy and terms no longer say "Draft for legal review", in Settings and on the public /privacy/ page (BACKLOG 495).
+
 ## trial-b364 · 1 Jan 2027
 
 - The group's photo gallery no longer shows the night group photo with the pink toy, and hidden games add no photos to it (BACKLOG 484).

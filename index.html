@@ -1253,6 +1253,7 @@ img.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;borde
 /* The Campa globe in white on dark Campa green, like the app icon (Joseph Spanti, 31 Dec 2026, option B, BACKLOG 466). */
 /* Sunday 10 Jan's photo sits a little higher, so the boy on the shoulders is only half in view (Joseph Spanti, 31 Dec 2026). */
 img[src*="t-sunday-17"]{object-position:50% 58%}
+img[src*="t-day-group"]{object-position:50% 8%}/* the sky under the photo count, the faces below it (1 Jan 2027) */
 .wcard .wcpic.wclogo{background:var(--green-800,#0E322B)}.wcard .wcpic.wclogo>img{inset:14px;width:36px;height:36px;object-fit:contain}
 .wcard .main b{display:block;font-size:var(--text-md,17px);margin-bottom:2px;text-wrap:balance}
 .wcard .main span{display:block;font-size:var(--text-sm);line-height:1.4;color:var(--text-secondary)}
@@ -7608,7 +7609,7 @@ setTimeout(()=>{try{[TRIAL_GAME,9].forEach(id=>{const g=games.find(x=>x.id===id)
   /* The live Sunday and Wednesday games take every way to pay (DECISIONS 22 Dec 2026), so the demo shows them that way too: card, Apple Pay, Google Pay and PayID (design audit F36, 24 Dec 2026). */
   [TRIAL_GAME,9,2003,2006].forEach(id=>{PAY[id]={mode:'fixed',amt:15,bank:true,paid:[],pending:[]};});PAY[3001].pending=['Olivia N.','Luke P.','Tess J.','Ryan O.','Nina V.','Sean W.'];PAY[3002].pending=['Finn A.','Chloe E.','Jack H.','Maya P.','Oscar L.'];
   groups.forEach(g=>{if(g.name!=='Tennis Social')return;
-    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-night-ten.webp'];/* the night group photo with the pink toy is out of the gallery (Joseph, 1 Jan 2027) *//* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
+    g.name=TG;g.img='t-trio';g.morePhotos=['img/ev/t-day-group.webp','img/ev/t-night-four.webp','img/ev/t-night-ten.webp'];/* Joseph's two photos of 1 Jan 2027: the day group photo sits top right, where its sky takes the photo count, and the four players on the blue court sit bottom right, where nothing covers their faces (Joseph Spanti, 1 Jan 2027) *//* the header shows the first three, and its photo count covers the second, so the busier faces go third (22 Dec 2026) */g.privacy='Public';/* open to join: the link adds people straight in (Joseph, 11 Dec 2026) */g.organiser='Cameron';g.cohosts=['James D.'];/* Cameron first while James is away, as on the game pages (Joseph, 1 Jan 2027, audit 10) */g.trialGroup=true;Object.defineProperty(g,'members',{get(){return memberList(g).length;},set(){},configurable:true,enumerable:true});/* counted, not typed in: no 622 (Joseph, 1 Jan 2027, audit 1) */g.next='Sun 5:00pm';
     g.about='Social tennis around the Gold Coast, on Sundays at Burleigh.';/* no dates, so it never names a hidden game (Joseph, 1 Jan 2027, audit 6: "more generic and shorter") */
     g.rules=['Your spot is yours once you\'ve paid','Drop out 24 hours or more before and you get Campa credit or a refund, as the host has set','With less than 24 hours to go, it depends on the game, as the host has set: no money back, or the game price back only if someone from the waitlist takes your spot','If the night is called off, you get Campa credit, or a refund if you ask','We balance courts by level as best we can'];});
   chats['grp-'+TG]={title:TG,msgs:[{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},{who:'Jo',text:'Count me in, bringing a new can of balls.'}],pinned:{who:'James D.',text:'Sunday is on, 5pm at Burleigh. Tap Pay & play on the game so we know numbers.'},unread:0};
@@ -13843,7 +13844,8 @@ function waText(g){const left=g.cap-g.in.length;return `${g.title}\n${longDate(g
    work from. It is not legal advice and it is not fit to publish: section 8 of the
    project rules puts legal and privacy documents behind both Joseph and a lawyer, and
    the banner at the top of each document says so to anyone who opens it. */
-const DOC_DRAFT_NOTE=`<p class="docnote"><b>Draft for legal review.</b> Written to describe how ${'Campa'} actually works so a lawyer has a starting point. Not final, and not legal advice.</p>`;
+/* No 'Draft for legal review' note on the privacy policy and terms: Campa is live and they read as final (Joseph Spanti, 2 Jan 2027). */
+const DOC_DRAFT_NOTE='';
 const DOCS={
   /* Help pages (Joseph Spanti, 27 Dec 2026, UX writing audit 13, option A): short, in the reading style, a start to refine later. */
   hpay:{title:'How paying and the waitlist work',noDraft:true,body:`<p>Tap Pay &amp; play on a game to take a spot.</p>
