@@ -7185,11 +7185,11 @@ function wxCond(code,wind,night){const c=code.replace(/_(day|night|polartwilight
 function wxSun(ms,lat,lon){const R=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,
   dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),H=((18.697374558+24.06570982441908*d)%24*15+lon)*R-ra;
   return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(H))/R;}
-const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06as',fog:'19as'},
-  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'12c',fog:'19as'},
+const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06as',fog:'19d'},
+  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'12c',fog:'19d'},
   blue:{clear:'21bs',fair:'21bs',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'14as'},
   night:{clear:'16fm',fair:'16fm',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'14as'}};
-const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','19as','07bs','08bs','09as','21bs','12c'];
+const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07bs','08bs','09as','21bs','12c'];
 function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>10?'day':el>-1?'golden':el>-6?'blue':'night';
   const k=/thunder/.test(c)?'storms':/heavy/.test(c)?'heavy':/light/.test(c)?'light':/rain|sleet|snow/.test(c)?'showers':c==='fog'?'fog':c==='partlycloudy'?'partly':c==='fair'?'fair':c==='clearsky'?'clear':'cloudy';
   let img=WX_SKY[light][k];if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */

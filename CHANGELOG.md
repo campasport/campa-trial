@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast sky card: fog is a new photo of swirling mist, in place of the one that looked like the sea.
 - Payment for this game (ⓘ): now says what really happens. The cost line adds the $1.30 card service fee (none by bank transfer), dropping out follows the host's own choice (Sundays: refund up to 24 hours before, no money back after), and a cancelled game gives Campa credit, the service fee included for card players (BACKLOG 477).
 - Alerts › Trash starts empty: the two sample alerts every player saw are gone. Deleted alerts still stay 30 days, and Empty trash shows once one lands (BACKLOG 478).
 - The group's About no longer names dates, so it never points to a hidden game: "Social tennis around the Gold Coast, on Sundays at Burleigh." (BACKLOG 479).
