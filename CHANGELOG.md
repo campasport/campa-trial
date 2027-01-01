@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast sky card: when it says Windy, a few leaves and fine dust blow across the photo in gusts (BACKLOG 492).
 - Forecast sky card: rain after dark has three photos, lightest to heaviest, in place of one; fog after dark is greyer and less blue; the clear night has six stars in place of seven; the clearest day shows the sun on the right; at golden hour Mostly cloudy and Cloudy have new photos (BACKLOG 491).
 - Forecast sky card at golden hour: the rain photo follows the millimetres for the hour (under 1, 1 to 4, over 4), lightest to heaviest, with a new darker photo for heavy rain (BACKLOG 490).
 - A host's card no longer says "undefined games hosted" when the count isn't known (BACKLOG 488).
