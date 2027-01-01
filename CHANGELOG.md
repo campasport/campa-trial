@@ -4,6 +4,15 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b366 · 2 Jan 2027
+
+- The Forecast pop-up shows Humidity under Wind (BACKLOG 487).
+- A host's card no longer says "undefined games hosted" when Campa doesn't know the count (BACKLOG 488).
+- New Mostly cloudy sky card by day and at golden hour, and six golden hour cloud steps, each with its own photo (BACKLOG 489).
+- Golden hour rain follows the millimetres for the hour, with a new darker photo for heavy rain (BACKLOG 490).
+- After dark, rain has three photos by millimetres, fog is greyer, the clear night has six stars, and the clearest day shows the sun on the right (BACKLOG 491).
+- When the card says Windy, a few leaves and fine dust blow across it (BACKLOG 492).
+
 ## trial-b365 · 2 Jan 2027
 
 - The group's photo gallery gets two new photos: the day group photo on the grass courts and four players on the blue court at night, both shrunk for quick loading (BACKLOG 494).
