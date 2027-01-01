@@ -1747,7 +1747,9 @@ window.addEventListener("load", function () {
     const ini = (n) => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
     const hName = (h) => h.user_id === who.id ? "You" : `${h.first_name || "Host"} ${h.last_name ? h.last_name + "." : ""}`.trim();
     const payee = campaPaysCard ? CAMPA_HOST : hostsList.find((h) => h.is_payee);
-    const hostsSub = hostsList.length > 1 ? `${hostsList.map(hName).join(", ")} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : "Just you. Add a co-host for when you're away.";
+    /* One host who isn't you (the Campa admin looking at Cameron's game) is named, never "Just you" (Joseph, 2 Jan 2027). */
+    const soleOther = hostsList.length === 1 && hostsList[0].user_id !== who.id ? hName(hostsList[0]) : "";
+    const hostsSub = hostsList.length > 1 ? `${hostsList.map(hName).join(", ")} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : soleOther ? `${soleOther} · Players pay ${payee ? (payee.user_id === who.id ? "you" : hName(payee)) : hostFirst}` : "Just you. Add a co-host for when you're away.";
     const cardSub = ready ? "On · paid out Mondays" : hostAcct && hostAcct.no_dashboard && hostAcct.details_submitted ? "Being checked" : "Not set up";
     /* The host area as a short summary (Joseph Spanti, 23 Dec 2026, option D): the money card, Message all players,
        then one Settings-style box. Each row opens a pop-up with everything for that part; a player opens their own. */
@@ -1783,7 +1785,7 @@ window.addEventListener("load", function () {
     const polName = { credit: "They get Campa credit", refund: "They get a refund", choice: "Their choice of credit or a refund" }[row.dropout_policy];
     const credTotal = credList.reduce((t, c) => t + (c.balance_cents || 0), 0);
     const credSub = !credList.length ? "Nobody has credit to use" : credList.length === 1 ? `${esc(credList[0].first_name)} ${esc((credList[0].last_name || "").slice(0, 1))}. has ${money(credList[0].balance_cents / 100)} to use` : `${credList.length} players have ${money(credTotal / 100)} to use`;
-    const hNames = hostsList.map(hName), hostsLine = hNames.length > 1 ? hNames.slice(0, -1).join(", ") + " and " + hNames[hNames.length - 1] : "Just you";
+    const hNames = hostsList.map(hName), hostsLine = hNames.length > 1 ? hNames.slice(0, -1).join(", ") + " and " + hNames[hNames.length - 1] : soleOther || "Just you";
     /* Manage game as a Wise-style summary (Joseph Spanti, 23 Dec 2026, W2). Helpers are in index.html. */
     const owed = payers.reduce((t, b) => t + cash(b), 0), jobsN = refunds.length + checking.length;
     const checkAmt = going.filter((b) => !b.paid && b.pay_method === "payid").reduce((t, b) => t + cash(b), 0);

@@ -3,6 +3,7 @@
 One plain-English line per change. `/release` moves "Unreleased" under a build number and date.
 
 ## Unreleased
+- Manage game › Hosts names the host when you're not one (the Campa admin on Cameron's game saw "Just you").
 
 ## trial-b367 · 2 Jan 2027
 
