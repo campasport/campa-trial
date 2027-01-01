@@ -4,6 +4,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast sky card: the clear sky photo with wisps has much less cloud on a clearer blue, so it no longer looks hazy.
 - Forecast sky card: the bluest clear sky is a brighter blue, so it sits with the other clear skies, and a new photo (blue with soft cloud) shows between clear and mostly clear.
 - Forecast: the icons and the words follow the real sunrise and sunset at the venue, so a 5pm summer game says Sunny with a sun, not Clear with a moon. A new sun-on-the-horizon icon shows around sunrise and sunset, and the moon only once it is dark. Golden hour starts a little earlier.
 
