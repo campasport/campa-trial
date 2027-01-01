@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b364 · 1 Jan 2027
+
+- The group's photo gallery no longer shows the night group photo with the pink toy, and hidden games add no photos to it (BACKLOG 484).
+- The group's About tab loses the three 'Notifications for this group' switches, which saved nothing (BACKLOG 485). Its late drop-out rule now says it depends on the game, as the host has set, instead of promising money back when the waitlist fills the spot (BACKLOG 486).
+
 ## trial-b363 · 1 Jan 2027
 
 - Forecast sky card: storms are one real storm cloud that gets darker as the storm gets heavier and later in the day, with a soft flash only when thunder is forecast (about every 12, 7 or 4 seconds). The lightning photos are gone. Rain on every rain card follows the millimetres for the hour (under 1, 1 to 4, over 4). Cloudy after dark has its darkest parts lifted, rain after dark is navy, and a brighter Cloudy shows under 97% cloud (BACKLOG 482).
