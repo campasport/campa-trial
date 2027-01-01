@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Forecast sky card: the sky photo is now a still picture, cropped so the words sit on open sky and the cloud sits on the right. It no longer drifts. Rain still falls, with more and finer drops, and the stars still twinkle.
+- Forecast sky card: storms at golden hour and after dark use real photos with lightning in them.
 - Forecast sky card: the clear sky with wisps is now a real, sharp photo with a few thin wisps, in place of the edited one.
 - Forecast sky card: the two mostly clear photos swap places, so the one with less cloud shows for less cloud.
 - Forecast sky card: the clear sky photo with wisps has much less cloud on a clearer blue, so it no longer looks hazy.
