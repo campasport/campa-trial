@@ -7191,18 +7191,22 @@ function wxCond(code,wind,night){const c=code.replace(/_(day|night|polartwilight
 function wxSun(ms,lat,lon){const R=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,
   dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),H=((18.697374558+24.06570982441908*d)%24*15+lon)*R-ra;
   return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(H))/R;}
-const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06as',fog:'19h'},
-  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'12c',fog:'19g'},
-  blue:{clear:'21bs',fair:'21bs',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'19k'},
-  night:{clear:'16fm',fair:'16fm',partly:'13bs',cloudy:'14as',light:'15cs',showers:'15cs',heavy:'15cs',storms:'17c',fog:'19k'}};
-const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07bs','08bs','09as','21bs','12c'];
+const WX_SKY={day:{clear:'01a3',fair:'18as',partly:'02bs',cloudy:'03bs',light:'04bs',showers:'04as',heavy:'05as',storms:'06b',fog:'19h'},
+  golden:{clear:'07bs',fair:'08bs',partly:'08bs',cloudy:'09as',light:'10as',showers:'10as',heavy:'11as',storms:'06c',fog:'19g'},
+  blue:{clear:'21bs',fair:'21bs',partly:'13bs',cloudy:'14cl',light:'15d',showers:'15d',heavy:'15d',storms:'06d',fog:'19k'},
+  night:{clear:'16fm',fair:'16fm',partly:'13bs',cloudy:'14cl',light:'15d',showers:'15d',heavy:'15d',storms:'06d',fog:'19k'}};
+/* Storms: one real cloud photo that gets darker as the storm gets heavier, and a step darker again later in the day (Joseph, 1 Jan 2027). */
+const WX_STORM={day:['06as','06b','06c'],golden:['06b','06c','06d'],blue:['06c','06d','06e'],night:['06c','06d','06e']};
+const WX_PALE=['01a3','01d2','01es','18as','02bs','03bs','04bs','07bs','08bs','09as','21bs','03c'];
 function wxSky(e,at,ll,wind){const c=(e.s||'').replace(/_(day|night|polartwilight)$/,''),el=wxSun(at,ll[0],ll[1]),light=el>10?'day':el>-1?'golden':el>-6?'blue':'night';
   const k=/thunder/.test(c)?'storms':/heavy/.test(c)?'heavy':/light/.test(c)?'light':/rain|sleet|snow/.test(c)?'showers':c==='fog'?'fog':c==='partlycloudy'?'partly':c==='fair'?'fair':c==='clearsky'?'clear':'cloudy';
-  let img=WX_SKY[light][k];if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */
-  return {img,light,k,rain:{light:1,showers:2,heavy:3,storms:3}[k]||0,flash:k==='storms'&&light==='day',stars:img==='16fm',fog:k==='fog',deep:!WX_PALE.includes(img)};}
+  /* Rain level 1 to 3 from the millimetres for the hour (under 1, 1 to 4, over 4), or the service's light or heavy label when it gives no figure. A storm's level picks its photo and how often it flashes. */
+  const mm=e.r==null?null:e.h1===false?e.r/6:e.r,lv=['light','showers','heavy','storms'].includes(k)?(mm==null?(/light/.test(c)?1:/heavy/.test(c)?3:2):mm<1?1:mm<=4?2:3):0;
+  let img=WX_SKY[light][k];if(k==='storms')img=WX_STORM[light][lv-1];if(img==='03bs'&&e.cl!=null&&e.cl<97)img='03c';if(img==='01a3'&&e.cl!=null&&e.cl<5)img='01d2';if(img==='18as'&&e.cl!=null&&e.cl>=25)img='01es';/* clear ladder by cloud cover: 01d2 (under 5%), 01a3, then mostly clear 18a (under 25%, a few small clouds), 01e (25% or more, more cloud) */
+  return {img,light,k,rain:lv,flash:k==='storms'?lv:0,stars:img==='16fm',fog:k==='fog',deep:!WX_PALE.includes(img)};}
 function wxSkyCard(w){const s=w.sky,u=`background-image:url(img/wx/${s.img}.webp)`;
   return `<div class="wxsky${s.deep?' deep':''}"><div class="wxs-bg" style="${u}"></div>${s.stars?`<div class="wxs-stars">${[[30,22,0],[42,70,1.1],[55,30,2.3],[64,80,.6],[93,72,1.7],[48,48,2.9],[64,16,3.4]].map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join('')}</div>`
-    :''}${s.rain?`<canvas class="wxs-rain" data-lv="${s.rain}" aria-hidden="true"></canvas>`:''}${s.flash?'<div class="wxs-flash"></div>':''}${s.fog?'<i class="wxs-fog a"></i><i class="wxs-fog b"></i>':''}<div class="wxs-scrim"></div><div class="wxs-t"><b>${w.t}°</b><span>${w.c}</span>${w.f!=null?`<small>Feels like ${w.f}°</small>`:''}</div></div>`;}
+    :''}${s.rain?`<canvas class="wxs-rain" data-lv="${s.rain}" aria-hidden="true"></canvas>`:''}${s.flash?`<div class="wxs-flash" style="animation-duration:${[12,7,4][s.flash-1]||9}s"></div>`:''}${s.fog?'<i class="wxs-fog a"></i><i class="wxs-fog b"></i>':''}<div class="wxs-scrim"></div><div class="wxs-t"><b>${w.t}°</b><span>${w.c}</span>${w.f!=null?`<small>Feels like ${w.f}°</small>`:''}</div></div>`;}
 /* Rain: four kinds of drop so no two look alike. Far mist is tiny, faint and slow, and some of it is dots not streaks; mid drops are the ones you read as rain; near drops are long, fast and soft; a few very near ones are wide, blurred and barely there. Every drop has its own length, weight, slant, brightness and flicker, fades along its length, and comes in gusts. Stops when the sheet closes. */
 function wxRain(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   document.querySelectorAll('#shareBody .wxs-rain').forEach(cv=>{const lv=+cv.dataset.lv-1,x=cv.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
