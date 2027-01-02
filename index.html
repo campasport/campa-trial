@@ -17118,7 +17118,12 @@ function holdHome(){
       if(shown(f)&&String(f.isContentEditable?f.textContent:f.value||'').trim())return 'typed';
     try{if(stack.some(x=>FORMS.test(x.type||'')))return 'form';}catch(e){}
     return '';}
-  const tag=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(!r.ok)return '';return r.headers.get('etag')||r.headers.get('last-modified')||'';}catch(e){return '';}};
+  /* The live site (GitHub Pages) answers a tiny HEAD request with the page's ETag. The sandbox (Cloudflare Pages) gives none,
+     so there only, the page itself is fetched and fingerprinted. */
+  const tag=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(!r.ok)return '';
+      const t=r.headers.get('etag')||r.headers.get('last-modified');if(t)return t;
+      const g=await fetch(location.pathname,{cache:'no-store'});if(!g.ok)return '';const b=await g.arrayBuffer();
+      return 'sha:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return '';}};
   let base='',hiddenAt=0,checking=false;
   const start=()=>tag().then(t=>{base=t;});
   if(document.readyState==='complete')setTimeout(start,4000);else addEventListener('load',()=>setTimeout(start,4000));
