@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b378 · 3 Jan 2027
+
+- Pop-ups no longer jump when the keyboard comes up on iPhone: Safari already moves the page to show the box you tap, and Campa was lifting the pop-up on top of that, so it rose a whole keyboard too high with the page showing through, then dropped back. Now Campa waits for Safari to finish and measures once (BACKLOG 509).
+- A swipe down that misses a pop-up no longer reloads all of Campa (pull-to-refresh is off), and Pay & play's small game photo is there as soon as the sheet opens (BACKLOG 509).
+
 ## trial-b377 · 2 Jan 2027
 
 - Campa updates itself: when it comes back to the front after a minute or more away and a new version is live, it reloads quietly on the same screen, unless something is half-done (a pop-up open, something typed, a card payment, signing up), in which case it waits for next time. The pay sheet also asks again for saved cards until the server answers (BACKLOG 506).
