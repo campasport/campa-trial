@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b376 · 2 Jan 2027
+
+- Dragging along the bottom tab bar no longer logs an error on iPhone ("evaluating 'g.h'", seen in Admin hub › Problems): the retired sliding pill's animation no longer runs. Nothing looks different (BACKLOG 505).
+
 ## trial-b375 · 2 Jan 2027
 
 - Hosts have the + at the top of Home again: it opens New game for their group, with the group's hosts, Paid to and ways to pay, and saves to Campa like Duplicate game. Where is it? lists Campa's venues and searches any place or address with Google (BACKLOG 504).
