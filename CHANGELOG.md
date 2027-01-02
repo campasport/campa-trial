@@ -4,10 +4,14 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Hosts have the + at the top of Home again: it opens New game for their group, with the group's hosts, Paid to and ways to pay, and saves to Campa like Duplicate game. Where is it? lists Campa's venues and searches any place or address with Google (BACKLOG 504).
-- New game, Duplicate game and Edit game have one Price per player box, empty on a host's new game: posting with it empty asks for a price, 0 makes a free game (Campa asks once first), and a price shows the card service fee. The Free or Paid cards are gone. Live games get Add photo again, next to Add free stock, and a photo from the phone becomes the game's cover (BACKLOG 504).
 - Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
 - Pay & play as agreed on 1 Jan 2027, with saved cards (BACKLOG 496, on the sandbox only, waiting on the campa-cards and pay-for-game server change and Joseph's go-live). Card and Bank transfer (PayID) each have one short line and their total; the way you paid last is picked next time; Card shows the Visa, Mastercard and Amex logos until a card is saved, then your last card with Edit, which opens Choose a card over the sheet (use another, add one, make one usual or remove it), with Undo. Save this card for next time starts off. A declined card, or an Apple Pay or Google Pay payment that didn't go through, says so right above that way to pay. A game that only takes bank transfer says Bank transfer only, already picked. The PayID box is the same size as the card cost box and a long PayID breaks at the @. Settings has a new Your cards row. Delete account also deletes your saved cards at Stripe. The walkthrough shows the same sheet when signed in.
+
+## trial-b375 · 2 Jan 2027
+
+- Hosts have the + at the top of Home again: it opens New game for their group, with the group's hosts, Paid to and ways to pay, and saves to Campa like Duplicate game. Where is it? lists Campa's venues and searches any place or address with Google (BACKLOG 504).
+- New game, Duplicate game and Edit game have one Price per player box, empty on a host's new game: posting with it empty asks for a price, 0 makes a free game (Campa asks once first), and a price shows the card service fee. The Free or Paid cards are gone. Live games get Add photo again, next to Add free stock, and a photo from the phone becomes the game's cover (BACKLOG 504).
+- The code for players' own games (BACKLOG 470) comes along switched off: it stays off until its database change runs and Joseph says go live.
 
 ## trial-b374 · 2 Jan 2027
 
