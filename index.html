@@ -422,6 +422,9 @@ body .rsvp-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none
   --display:"Mona Sans",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--brand-face:"Mona Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+/* Pull-to-refresh is off: a swipe down that missed a pop-up (swipe down closes every pop-up) landed on the page behind and
+   Safari reloaded all of Campa, back to the opening screen (iPhone simulator, 2 Jan 2027). Campa updates itself instead. */
+html,body{overscroll-behavior-y:none}
 body{margin:0;background:#EEF1EF;font-family:var(--body);line-height:1.5;color:var(--text-primary);display:flex;justify-content:center;padding:24px 12px;min-height:100vh}
 button{font:inherit;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green-500);outline-offset:2px}
@@ -5862,6 +5865,10 @@ const pic=o=>(o&&Array.isArray(o.photos)&&o.photos.length)?`<figure class="pfram
 /* Small boxes (Calendar, lists, map cards, the pay sheet) load a 240px copy of the photo, about 25KB instead of 300KB,
    so they show at once on a phone. A missing copy falls back to the full photo (Joseph Spanti, 24 Dec 2026). */
 const SM_ERR="if(this.dataset.full){this.src=this.dataset.full;this.removeAttribute('data-full')}else this.remove()";
+/* The small photo in Pay & play, Receipt and the share sheet is its own file, first fetched when the sheet opened, so the
+   sheet showed a grey square for about half a second (iPhone simulator, 2 Jan 2027). Opening a game page fetches it
+   ahead, so it is there when Pay & play opens. */
+const smWarm=o=>{try{const m=/src="(img\/ev\/sm\/[\w-]+\.jpg)"/.exec(picSm(o));if(m)new Image().src=m[1];}catch(e){}};
 const picSm=o=>pic(o).replace(/src="img\/ev\/([\w-]+)\.webp"([^>]*?)onerror="this\.remove\(\)"/,(m,f,mid)=>`src="img/ev/sm/${f}.jpg" data-full="img/ev/${f}.webp"${mid}onerror="${SM_ERR}"`);
 /* 1 on 1 games have no cover photo, so wherever a game shows a small picture it is the person's round photo,
    with a thin grey outline (Joseph Spanti, 24 Dec 2026). Groups never have .one, so they keep their photo. */
@@ -10940,7 +10947,7 @@ function route(){setTimeout(fixHeads,0);
     document.getElementById('subBody').innerHTML=`<div class="estate" role="status"><p><b>This ${what} isn't available</b></p><p class="hint" style="margin:8px 0 16px">It may have been removed, or you may no longer have access.</p><button class="btn btn-secondary btn-block" type="button" onclick="pop()">Go back</button></div>`;};
   if(v.type==='game'&&!games.some(g=>g.id===v.id)){gone('Game','game');
     {const b=document.querySelectorAll('#subBody .estate p');if(b[0])b[0].innerHTML='<b>This game was removed</b>';if(b[1])b[1].textContent='The host deleted it, so it can\u2019t be joined. Other games are on Home.';}return;}
-  if(v.type==='game'){current=games.find(g=>g.id===v.id);show('screen-game');renderDetail();document.getElementById('screen-game').scrollTop=0;if(!v.seen){v.seen=1;skeleton('screen-game');}return;}
+  if(v.type==='game'){current=games.find(g=>g.id===v.id);show('screen-game');renderDetail();smWarm(current);document.getElementById('screen-game').scrollTop=0;if(!v.seen){v.seen=1;skeleton('screen-game');}return;}
   if(v.type==='people'){show('screen-people');openPeople(v.which);return;}
   if(v.type==='group'&&!groups.some(g=>g.name===v.name)&&!invites.some(i=>i.group===v.name)){gone('Group','group');return;}
   if(!VIEWS[v.type]){gone('Not found','page');return;}
