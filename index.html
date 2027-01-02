@@ -2611,6 +2611,12 @@ h2.sec + .hint{margin-top:0!important}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .frow input[type=number]{width:64px}
+/* Price per player: one typed box in its row, $ in front, empty to start (Joseph Spanti, 2 Jan 2027). */
+.pxrow{cursor:text}
+.pxrow .pxcur{color:var(--text-tertiary);margin-right:-6px}
+.pxrow input{width:64px;color:var(--text-primary);cursor:text}
+.pxrow input[readonly]{color:var(--text-tertiary)}
+.pxhint{margin:8px 4px 16px}
 /* Focus ring only for keyboard focus or a field being typed in, never after a tap that
    opens a row: that left a half-box outline cut off by the panel opening under it
    (Joseph, 6 Dec 2026). The ring follows the group's rounded corners at the ends. */
@@ -11155,8 +11161,11 @@ const VIEWS={
         <p class="fnote${player||live&&!live.repeats||liveEd?' hidden':''}"><span id="sportNote">${live?'This game repeats every week, so its next week opens by itself once it is over. Turn that off first if you\u2019d rather post each week yourself.':label(grp0.sport||'tennis')+' game. Format and level options follow it.'}</span>${live?'':' · <button type="button" class="link" data-view="book">No court yet?</button>'}</p>
         <div class="fgroup">
           ${frow('people','Spots',`<input name="cap" type="number" min="${liveEd?live.minCap:2}" max="${live?200:40}" inputmode="numeric" value="${v.edit?v.edit.cap:(RACKET[grp0.sport]?4:10)}">`)}
-          <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costBox">${FI('card')}<span class="fl">Price per player</span><span class="fv" id="costVal">Free</span>${foldChev()}</button>
-          <div id="costBox" class="hidden"><div class="fexp" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Price">${[['free','Free','No payment needed.'],['paid','Paid',live?'Set the price each player pays.':'Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div></div>
+          <!-- One price box, empty to start: 0 makes a free game (Joseph Spanti, 2 Jan 2027, replaces Free or Paid and the amount below them). -->
+          <label class="frow pxrow" id="costRow">${FI('card')}<span class="fl">Price per player</span><span class="pxcur" aria-hidden="true">$</span><input name="amt" id="pxIn" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="" aria-label="Price per player, in dollars" aria-describedby="pxHint"${liveEd&&live.priceLocked?' readonly':''}></label>
+        </div>
+        <p class="hint pxhint" id="pxHint"></p>
+        <div id="costBox" class="hidden">
           <div id="costMore" class="hidden">
           <p class="fsub${live&&!player?' hidden':''}">How players pay</p>
           <div class="paychecks${live&&!player?' hidden':''}" role="group" aria-label="How players pay">
@@ -11164,9 +11173,8 @@ const VIEWS={
             <label class="pcheck"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer</b><small>To your PayID. You tick people off. No service fee.</small></span><input type="checkbox" id="pcBank" ${wallet.gp.defBank||!wallet.gp.defApp?'checked':''}></label>
           </div>
           ${player?`<p class="hint" style="margin:0 0 16px" id="pgPayNote">${live&&!live.stripeReady()?'Paid games need card payments set up first. It takes about 5 minutes, all inside Campa. Free games need nothing. <button type="button" class="link" data-view="getpaid">Set up card payments</button>':'Tick one or both. With both, each player picks when they join.'}</p>`:''}
-          <p class="hint${player?' hidden':''}" style="margin:0 0 16px">${liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live&&v.hostNew?'Players pay the same way, and the same host, as your group\u2019s games.':live?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.'}</p>
-          <div class="row2"><label class="field" style="flex:1"><span>Players pay (AUD)</span><input name="amt" type="number" min="0" step="0.5" value="10" inputmode="decimal"></label>
-          <label class="field" style="flex:1" id="splitRow"><span>Or split a total</span><input name="total" type="number" min="0" step="1" placeholder="e.g. 60" inputmode="decimal"></label></div>
+          <p class="hint${player||live?' hidden':''}" style="margin:0 0 16px">${liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live&&v.hostNew?'Players pay the same way, and the same host, as your group\u2019s games.':live?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.'}</p>
+          <input type="hidden" name="total" id="splitRow">
           <div class="takehome" id="takeHome"></div>
           <p class="hint" id="costHint" style="margin:-4px 0 16px"></p>
           <div id="refBox"><p class="fsub">If a player drops out</p>
@@ -11174,7 +11182,6 @@ const VIEWS={
           <div id="refMore"><input type="hidden" name="refHrs" value="24"><input type="hidden" name="refLate" value="fill"></div>
           <p class="hint" style="margin:-4px 0 16px">With less than 24 hours to go, players get the game price back only if someone from the waitlist takes their spot, unless you choose no money back in Manage game, Drop-outs. Players see this before they pay. If you cancel, everyone who paid gets Campa credit and can ask for a refund.</p></div>
           </div></div>
-        </div>
         ${kpHTML()}
         <p class="hint" id="kpCount" role="status"></p>
         <div class="field"><span id="coverLbl">Cover</span>
@@ -11261,17 +11268,22 @@ const VIEWS={
             : '';
           document.getElementById('coverStrip').innerHTML=ps.map((pp,i)=>
             `<div class="pickthumb${i||ps.length<2?'':' cover'}"><img src="${pp.src}" alt=""><button type="button" class="rm" data-cvrm="${i}" aria-label="Remove image ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
+          /* Add free stock on the left, Add photo on the right, on live games too: a photo from the phone saves as the game's cover (Joseph Spanti, 2 Jan 2027). */
           document.getElementById('coverTiles').innerHTML=
-            (live?'':`<button type="button" class="plus" data-ct="photo">Add photo</button>`)+
-            `<button type="button" class="plus" data-ct="stock"${hasIll?'':' disabled'}>Add free stock</button>`;
+            `<button type="button" class="plus" data-ct="stock"${hasIll?'':' disabled'}>Add free stock</button>`+
+            `<button type="button" class="plus" data-ct="photo">Add photo</button>`;
           if(typeof gameCoverChanged==='function')gameCoverChanged();
           document.getElementById('coverHint').textContent=ps.length
-            ?(live?'Shown at the top of the game and on its card.':'Landscape images work best. Use a photo you took or have permission to use.')
+            ?(live?'Add free stock images or a photo from your phone. The first is the cover.':'Landscape images work best. Use a photo you took or have permission to use.')
             :live?`Leave it empty and a ${label(sp).toLowerCase()} image is used.`:`Add up to 5 photos or stock images, in any mix. Leave it empty and a ${label(sp).toLowerCase()} image is used.`;};
         document.getElementById('coverStrip').onclick=e=>{const r=e.target.closest('[data-cvrm]');if(!r)return;
           cover.photos.splice(+r.dataset.cvrm,1);drawCover();};
+        /* Live games keep one photo from the phone, and it's always the cover: only the cover can be a phone photo in the database. */
+        const isPh=x=>/^(data|blob):/.test((x&&x.src)||'');
         reorderStrip(document.getElementById('coverStrip'),(from,to)=>{
-          cover.photos=moveItem(cover.photos,from,to);drawCover();
+          cover.photos=moveItem(cover.photos,from,to);
+          if(live&&cover.photos.some(isPh)&&!isPh(cover.photos[0])){cover.photos=cover.photos.filter(isPh).concat(cover.photos.filter(x=>!isPh(x)));drawCover();toast('Your photo from your phone stays the cover.');return;}
+          drawCover();
           toast(to===0?'That image is now the cover.':'Order updated.');});
         document.getElementById('coverCount').onclick=e=>{if(!e.target.closest('[data-ct="repos"]'))return;
           openCrop(cover.photos,l=>{cover.photos=l;drawCover();});};
@@ -11296,7 +11308,7 @@ const VIEWS={
           if(!/^image\//.test(f.type)){toast('Choose a photo (JPG, PNG or HEIC).');return;}
           if(f.size>15*1024*1024){toast('That photo is over 15 MB. Choose a smaller one.');return;}
           const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-            const url=c.toDataURL('image/jpeg',.82);closePicker();openCrop([url],l=>{cover={...cover,photos:(cover.photos||[]).concat(l).slice(0,5),photo:null,img:null,use:'photo'};drawCover();toast('Photo added.');});};im.onerror=()=>toast('That photo couldn\'t be opened. Try another.');im.src=r.result;};r.readAsDataURL(f);};
+            const url=c.toDataURL('image/jpeg',.82);closePicker();openCrop([url],l=>{cover={...cover,photos:live?l.concat((cover.photos||[]).filter(x=>!isPh(x))).slice(0,5):(cover.photos||[]).concat(l).slice(0,5),photo:null,img:null,use:'photo'};drawCover();toast(live?'Photo added as the cover.':'Photo added.');});};im.onerror=()=>toast('That photo couldn\'t be opened. Try another.');im.src=r.result;};r.readAsDataURL(f);};
         drawCover();const cover0=JSON.stringify(cover.photos);
         /* One place decides what the rest of the form offers, and it is the Sport field.
            Changing the group moves the Sport field to that group's sport, which then
@@ -11331,7 +11343,7 @@ const VIEWS={
           ['repeatUnit','repeatUnit2','repeatUnit3'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=on?'month':'week';});
           const ss=document.getElementById('stopSel');if(ss&&ss.dataset.unit!==(on?'m':'w')){const keep=ss.selectedIndex;ss.dataset.unit=on?'m':'w';ss.innerHTML=opts(on?[['3','After 3 months'],['6','After 6 months'],['12','After 12 months'],['0','Never']]:[['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']]);ss.selectedIndex=keep;}};
         if(rs)rs.onchange=()=>{const on=rs.value!=='none';repeat=on;document.getElementById('repeatMore').classList.toggle('hidden',!on);document.getElementById('repeatNote').classList.toggle('hidden',!on);mUnit();};
-        const costRow=document.getElementById('costRow'),showCost=open=>toggleExp(costRow,document.getElementById('costBox'),open);costRow.onclick=()=>showCost();
+        const costRow=document.getElementById('costRow'),showCost=()=>{};
         /* Hosts: you plus any hosts or session leads of the group. Each one added is asked to confirm. */
         let hosts=v.edit&&v.edit.hosts?v.edit.hosts.map(h=>Object.assign({},h)):[];
         const hostsVal=document.getElementById('hostsVal');
@@ -11347,10 +11359,18 @@ const VIEWS={
         /* Free or Paid, then one or both ways to pay (Joseph, 7 Dec 2026). In the data a game is
            'fixed' when the app takes payment (bank:true if transfers are offered too) and
            'venue' when it is bank transfer only. */
+        /* One price box, empty to start: empty asks for a price, 0 is a free game, anything else is paid (Joseph Spanti, 2 Jan 2027). */
+        let takesCard=true;
+        const pxHint=document.getElementById('pxHint');
+        const baseHint=()=>liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live&&v.hostNew?'Players pay the same way, and the same host, as your group\u2019s games.':live&&!player?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'';
+        amtEl.addEventListener('input',()=>{const c=amtEl.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');if(c!==amtEl.value)amtEl.value=c;});
         const syncCost=()=>{const app=document.getElementById('pcApp'),bank=document.getElementById('pcBank');
+          const raw=amtEl.value.trim(),a=+raw;paidOn=raw!==''&&a>0;
           cost=!paidOn?'free':app.checked?'fixed':'venue';costBank=paidOn&&app.checked&&bank.checked;
+          document.getElementById('costBox').classList.toggle('hidden',!paidOn||!!live&&!player);
+          const bh=baseHint();
+          pxHint.innerHTML=raw===''?esc((bh?bh+' ':'')+'Type 0 for a free game.'):isNaN(a)?'Type a price in dollars, such as 15.':!paidOn?'<b>Free game.</b> Players join without paying.':(live&&!player&&takesCard?`Card players add a ${money2(svcFee(a))} service fee. `:'')+esc(bh);
           document.getElementById('costMore').classList.toggle('hidden',cost==='free');document.getElementById('splitRow').classList.toggle('hidden',cost==='venue'||!!live||player);document.getElementById('refBox').classList.toggle('hidden',cost!=='fixed'||!!live||player);updTH();
-          document.getElementById('costVal').textContent=cost==='free'?'Free':(!app.checked&&!bank.checked)?'Choose how':+amtEl.value?money(+amtEl.value):'Set a price';
           document.getElementById('costHint').textContent=live||player?'':cost==='venue'?'Players count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':cost==='fixed'?(costBank?'Card payers are in straight away. Bank transfer spots stay held until you confirm them.':'Players pay when they join, so nobody counts as In until they have paid.')+' Splitting a total just sets the per-player price.':'';};
         document.querySelectorAll('[data-cost]').forEach(b=>b.onclick=()=>{paidOn=b.dataset.cost!=='free';document.querySelectorAll('[data-cost]').forEach(x=>x.setAttribute('aria-checked',x===b));syncCost();});
         ['pcApp','pcBank'].forEach(id=>{const el=document.getElementById(id);el.onchange=()=>{if(!document.getElementById('pcApp').checked&&!document.getElementById('pcBank').checked){el.checked=true;toast('Pick at least one way to pay.');}syncCost();};});
@@ -11359,13 +11379,18 @@ const VIEWS={
         /* Editing a paid game opened with Cost: Free and $10, and saving ignored the cost
            anyway. It now opens with what the game really charges. */
         const pay0=isEdit?PAY[v.edit.id]:v.dupOf!=null?PAY[v.dupOf]:liveEd?v.liveEdit.pay:v.hostNew&&live&&live.base?PAY[live.base.id]:null;
-        if(pay0&&pay0.mode!=='free'&&!(live&&!pay0.amt)){
-          const btn=document.querySelector('[data-cost="paid"]');
-          if(btn){amtEl.value=String(pay0.mode==='split'?Math.round(pay0.amt/Math.max(v.edit.cap||1,1)*100)/100:pay0.amt||0);
-            document.getElementById('pcApp').checked=live?!!pay0.takesCard:pay0.mode!=='venue';document.getElementById('pcBank').checked=live?!!pay0.takesPayid||!pay0.takesCard:pay0.mode==='venue'||!!pay0.bank;btn.click();
-            const r=pay0.ref||{},fs=document.getElementById('gameForm').elements;
-            if(r.as&&fs.refAs){fs.refAs.value=r.as;fs.refAs.dispatchEvent(new Event('change'));}
-            if(r.hrs&&fs.refHrs)fs.refHrs.value=String(r.hrs);if(r.late&&fs.refLate)fs.refLate.value=r.late;}}
+        /* A copy or an edit opens with the game's own price (0 when free). A host's new game starts empty, so nobody posts $15 by accident. */
+        const free0=(isEdit||v.dupOf!=null)&&!pay0||!!pay0&&(pay0.mode==='free'||!!live&&!pay0.amt);
+        if(pay0&&live)takesCard=pay0.takesCard!=null?!!pay0.takesCard:pay0.mode!=='venue';
+        if(pay0&&!free0){
+          if(!v.hostNew)amtEl.value=String(pay0.mode==='split'?Math.round(pay0.amt/Math.max(v.edit.cap||1,1)*100)/100:pay0.amt||0);
+          document.getElementById('pcApp').checked=live?!!pay0.takesCard:pay0.mode!=='venue';document.getElementById('pcBank').checked=live?!!pay0.takesPayid||!pay0.takesCard:pay0.mode==='venue'||!!pay0.bank;
+          const r=pay0.ref||{},fs=document.getElementById('gameForm').elements;
+          if(r.as&&fs.refAs){fs.refAs.value=r.as;fs.refAs.dispatchEvent(new Event('change'));}
+          if(r.hrs&&fs.refHrs)fs.refHrs.value=String(r.hrs);if(r.late&&fs.refLate)fs.refLate.value=r.late;}
+        else if(free0&&!v.hostNew)amtEl.value='0';
+        syncCost();
+        let freeOk=free0;
         /* ---- Sticky save bar for an existing game ----
            Editing a game runs to well over two screens, so a Save at the very bottom is
            a Save nobody finds. The bar is the same one the group editor uses: it appears
@@ -11418,8 +11443,12 @@ const VIEWS={
         if(!isEdit&&grpSel.value==='__new'&&!document.getElementById('ptGroupRow').closest('.hidden')){const nm=clean(document.getElementById('ptNGName').value);
           if(nm.length<2){fieldError(document.getElementById('ptNGName'),'Name the new group.');return;}
           if(groups.some(g=>g.name.toLowerCase()===nm.toLowerCase())){fieldError(document.getElementById('ptNGName'),'You already have a group with that name.');return;}}
-        if(cost==='fixed'&&!(+f.get('amt')>0)){showCost(true);fieldError(e.target.elements.amt,'Set a price above $0, or choose Free.');return;}
-        if(cost==='venue'&&!(+f.get('amt')>0)){showCost(true);fieldError(e.target.elements.amt,'Set the amount players transfer, or choose Free.');return;}
+        {const raw=amtEl.value.trim();
+          if(raw===''){amtEl.scrollIntoView({block:'center',behavior:'smooth'});fieldError(amtEl,'Set a price. Type 0 for a free game.');return;}
+          if(isNaN(+raw)){amtEl.scrollIntoView({block:'center',behavior:'smooth'});fieldError(amtEl,'Type a price in dollars, such as 15.');return;}}
+        if(cost==='free'&&!freeOk){const gf=e.target;
+          confirmBox('Post as a free game?','Players join without paying. You can set a price later in Edit game.',isEdit||liveEd?'Save as a free game':'Post free game',()=>{freeOk=true;gf.requestSubmit();});
+          const no=document.getElementById('cfNo');no.textContent='Set a price';no.onclick=()=>{closePay();amtEl.focus();};return;}
         if(player&&!live&&!f.get('venuePlace')){const vr=e.target.querySelector('[data-venuepick]');vr.scrollIntoView({block:'center',behavior:'smooth'});fieldError(vr,'Choose where it is.');return;}
         if(isEdit){const n=v.edit.in.length,cap=+f.get('cap');
           if(cap&&cap<n){fieldError(e.target.elements.cap,`${n} people are already in. Set at least ${n} spots, or ask someone to drop out first.`);return;}
