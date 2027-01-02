@@ -4344,6 +4344,11 @@ nav.tabs button{font-size:11px!important;letter-spacing:.01em;line-height:16px}
 .payidbox>div,.payidbox .bkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 0}
 .payidbox>div>span{flex:none;color:inherit}
 .payidbox>div>b,.payidbox .bkrow b{flex:1;min-width:0;text-align:right;font-weight:600;word-break:normal;overflow-wrap:anywhere}
+/* Hold to copy (Joseph Spanti, 2 Jan 2027, replaces the copy buttons): hold the amount, PayID or reference and let go to copy it.
+   The line turns light green once held long enough. The phone's own select and copy menu is off on these lines, so the two don't clash. */
+.payidbox [data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:copy;margin:0 -8px;padding:3px 8px;border-radius:8px;transition:background .2s}
+.payidbox [data-hold].held{background:var(--green-100)}
+.payidbox [data-hold]:focus-visible{outline:2px solid var(--focus);outline-offset:0}
 .payidbox .copybtn{width:44px;height:44px;margin:-12px -12px -12px -12px}
 #payBody .payidbox + .hint{text-align:left}
 /* Filter sheets: the options scroll and Show and Reset stay pinned at the bottom, so the
@@ -5731,7 +5736,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202701022200"></script>
-<script src="campa-live.js?v=202701022200"></script>
+<script src="campa-live.js?v=202701022300"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -6881,6 +6886,19 @@ function toastTop(t){try{const ph=t.offsetParent||t.parentElement,box=ph.getBoun
 function toast(m,kind){const t=document.getElementById('toast');t.classList.toggle('warn',kind==='warn');t.innerHTML='<span class="ticon"><svg class="i sm" viewBox="0 0 24 24">'+(kind==='warn'?'<path d="M18 6 6 18M6 6l12 12"/>':'<path d="M20 6 9 17l-5-5"/>')+'</svg></span><span class="tmsg"></span><button type="button" class="tx" aria-label="Close"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';t.querySelector('.tmsg').textContent=m;
   /* The X closes it from the keyboard too; a tap is handled with the swipe, which slides it away (Joseph Spanti, 23 Dec 2026). */
   t.querySelector('.tx').onclick=e=>{if(!e.detail){clearTimeout(t._h);t.classList.remove('show');}};t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+/* Hold to copy (2 Jan 2027): rows with data-hold="value" data-what="PayID". Held for 0.45s the row turns light green; letting go copies
+   (the copy happens on release because iPhone only allows copying inside a tap). Moving the finger cancels, so scrolling never copies. */
+function holdCopy(box){if(!box)return;box.querySelectorAll('[data-hold]').forEach(r=>{let t=0,ready=false,x=0,y=0;
+  const off=()=>{clearTimeout(t);t=0;ready=false;r.classList.remove('held');};
+  const copy=()=>{const v=r.dataset.hold;try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).catch(()=>{});else{const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}}catch(e){}
+    r.classList.add('held');setTimeout(()=>r.classList.remove('held'),450);try{haptic('tap');}catch(e){}toast(r.dataset.what+' copied.');};
+  r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label',r.dataset.what+', '+r.textContent.replace(r.dataset.what,'').trim()+'. Hold to copy');
+  r.addEventListener('pointerdown',e=>{if(e.button>0)return;off();x=e.clientX;y=e.clientY;t=setTimeout(()=>{ready=true;r.classList.add('held');},450);});
+  r.addEventListener('pointermove',e=>{if(t&&!ready&&Math.hypot(e.clientX-x,e.clientY-y)>10)off();});
+  r.addEventListener('pointerup',()=>{const go=ready;off();if(go)copy();});
+  r.addEventListener('pointercancel',off);r.addEventListener('pointerleave',()=>{if(!ready)off();});
+  r.addEventListener('contextmenu',e=>e.preventDefault());
+  r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();copy();}});});}
 function toastUndo(m,undo){toast(m);const t=document.getElementById('toast');const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='Undo';
   b.onclick=()=>{t.classList.remove('show');undo();};t.insertBefore(b,t.querySelector('.tx'));clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),5000);}
 function spotsText(g){if(g.preview)return 'Preview only';const left=g.cap-g.in.length-(g.offered?1:0);return g.cancelled?'Cancelled':left>0?`${left<=5?'Only ':''}${left} spot${left>1?'s':''} left`:g.wait.length?`Full · ${g.wait.length} waiting`:'Full';}
@@ -13589,7 +13607,7 @@ function openPay(g,mode){
     <div id="payRest" class="hidden" role="radiogroup" aria-label="Pay the rest with"></div>
     <div id="payCard" class="hidden">${cardFields(true)}</div>
     <div id="payId" class="hidden">${(()=>{const org=(groups.find(x=>x.name===g.group)||{}).organiser||'Host';const pid=(org==='You'?'joseph':org.toLowerCase().replace(/[^a-z0-9]+/g,''))+'.'+g.group.toLowerCase().split(' ')[0]+'@payid.example';
-      return `<div class="bankbox payidbox"><div><span>Amount</span><b>${money(dueOf(g))}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-copy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div class="bkrow"><span>Name</span><b>${esc(org==='You'?'Joseph Spanti':org)}</b></div><div class="bkrow"><span>Reference</span><b>CA${1000+g.id}</b><button type="button" class="copybtn" data-copy="CA${1000+g.id}" aria-label="Copy reference">${COPY_I}</button></div></div>
+      return `<div class="bankbox payidbox"><div data-hold="${Number(dueOf(g)).toFixed(2)}" data-what="Amount"><span>Amount</span><b>${money(dueOf(g))}</b></div><div class="bkrow" data-hold="${esc(pid)}" data-what="PayID"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b></div><div class="bkrow"><span>Name</span><b>${esc(org==='You'?'Joseph Spanti':org)}</b></div><div class="bkrow" data-hold="CA${1000+g.id}" data-what="Reference"><span>Reference</span><b>CA${1000+g.id}</b></div></div>
       <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent it. Your spot is held while ${org==='You'?'you confirm':esc(org)+' confirms'} the transfer.</p>`;})()}</div>
     <div class="paylines" id="payLines"></div>`;
   /* The action is pinned, not scrolled. The method list plus the card fields plus the
@@ -13621,6 +13639,7 @@ function openPay(g,mode){
     document.getElementById('payGo').textContent=usePass?'Use 1 pass':due===0?'Play with credit':pm==='payid'?`I've sent ${money(due)}`:`Pay ${money(due)} and join`;
     return {due,usePass,useCredit};};
   b.querySelectorAll('[data-pm]').forEach(x=>x.onclick=()=>{pm=x.dataset.pm;b.querySelectorAll('[data-pm]').forEach(y=>y.setAttribute('aria-checked',y===x));draw();});
+  holdCopy(b.querySelector('.payidbox'));
   b.querySelectorAll('[data-copy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.copy);}catch(e){}x.innerHTML=TICK_SM;x.classList.add('done');haptic('tap');toast(x.getAttribute('aria-label').replace('Copy','Copied')+'.');setTimeout(()=>{x.innerHTML=COPY_I;x.classList.remove('done');},1600);});
   draw();cardFormat(document.getElementById('payCard'));
   document.getElementById('payGo').onclick=e=>{const r=draw();
@@ -13781,9 +13800,9 @@ function demoLivePay(g,p){
     go.textContent=covered?'Play with credit':!pm?'Choose a way to pay':pm==='payid'?`I've sent ${m(r)}`:bad?'Choose another card':fail==='card'?`Try ${m(r+fee(r))} again`:`Pay ${m(r+fee(r))} and join`;
     go.disabled=!covered&&!pm;
     if(!covered&&pm==='payid'){const ref=`${(typeof me!=='undefined'&&me.first)||''} ${(typeof me!=='undefined'&&me.last)||''}`.trim()||(typeof me!=='undefined'&&me.name)||'Your name';
-      box.innerHTML=`<div class="bankbox payidbox"><div><span>Amount</span><b>${m(r)}</b></div><div class="bkrow"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b><button type="button" class="copybtn" data-lcopy="${esc(pid)}" aria-label="Copy PayID">${COPY_I}</button></div><div class="bkrow"><span>Reference</span><b>${esc(ref)}</b><button type="button" class="copybtn" data-lcopy="${esc(ref)}" aria-label="Copy reference">${COPY_I}</button></div></div>
-        <p class="hint" style="margin:8px 0 0">Pay in your bank app, then tap I've sent ${m(r)} below. ${esc(org)} confirms your spot once the money arrives.</p>`;
-      box.querySelectorAll('[data-lcopy]').forEach(x=>x.onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.lcopy);}catch(e){}x.classList.add('done');toast(x.getAttribute('aria-label')==='Copy reference'?'Reference copied.':'PayID copied.');});}
+      box.innerHTML=`<div class="bankbox payidbox"><div data-hold="${(r/100).toFixed(2)}" data-what="Amount"><span>Amount</span><b>${m(r)}</b></div><div class="bkrow" data-hold="${esc(pid)}" data-what="PayID"><span>PayID</span><b>${esc(pid).replace('@','<wbr>@')}</b></div><div class="bkrow" data-hold="${esc(ref)}" data-what="Reference"><span>Reference</span><b>${esc(ref)}</b></div></div>
+        <p class="hint" style="margin:8px 0 0">Hold the amount, PayID or reference to copy it. Pay in your bank app, then tap I've sent ${m(r)} below. ${esc(org)} confirms your spot once the money arrives.</p>`;
+      holdCopy(box);}
     b.querySelectorAll('[data-lpm]').forEach(x=>x.onclick=()=>{if(fullCr&&rest()===0)useCredit=false;pm=x.dataset.lpm;if(pm!==fail)fail='';draw();const y=b.querySelector(`[data-lpm="${pm}"]`);if(y){y.focus({preventScroll:true});if(pm==='payid')requestAnimationFrame(()=>payScrollTo(y));}});
     const ed=document.getElementById('lpEdit');if(ed)ed.onclick=()=>cardChooser(chooser);
     const w=b.querySelector('.paywarn');if(w)requestAnimationFrame(()=>{const a=w.getBoundingClientRect(),q=b.getBoundingClientRect();if(a.top<q.top||a.bottom>q.bottom-90)b.scrollTop+=a.top-q.top-12;});
