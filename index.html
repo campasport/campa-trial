@@ -5753,7 +5753,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202701022200"></script>
-<script src="campa-live.js?v=202701030100"></script>
+<script src="campa-live.js?v=202701031000"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -13896,6 +13896,8 @@ function payRowsHTML(o){const bad=o.c&&cardExpired(o.c),cardOn=o.pm==='card'&&!o
 /* The wallet's warning, above the Apple Pay or Google Pay button. */
 const walWarnHTML=n=>`<div class="paywarn" role="alert"><b>${n} didn\u2019t go through</b>You haven\u2019t been charged. Try again, or pay another way.</div>`;
 function demoLivePay(g,p){
+  /* Back from a new card added in Choose a card opens Choose a card again (Joseph, 3 Jan 2027). */
+  const reChoose=!!(p&&p.chooser);if(reChoose){p={...p};delete p.chooser;}
   /* All sums in cents, with the live sheet's own fee formula. */
   const fee=c=>c>0?Math.round(c*0.0665+30):0,m=c=>money(c/100);
   const price=Math.round(dueOf(g)*100),myCredit=Math.round(creditFor(g)*100);
@@ -13953,7 +13955,7 @@ function demoLivePay(g,p){
     const w=b.querySelector('.paywarn');if(w)requestAnimationFrame(()=>{const a=w.getBoundingClientRect(),q=b.getBoundingClientRect();if(a.top<q.top||a.bottom>q.bottom-90)b.scrollTop+=a.top-q.top-12;});
     requestAnimationFrame(payMore);};
   const chooser={cur:()=>{const c=card();return c&&c.id;},here,pick:c=>{cardId=c?c.id:null;pm='card';fail='';draw();},
-    add:()=>{pm='card';newCard();},changed:()=>{if(cardId&&!Cards.all().some(c=>c.id===cardId))cardId=null;draw();}};
+    add:()=>{pm='card';newCard(true);},changed:()=>{if(cardId&&!Cards.all().some(c=>c.id===cardId))cardId=null;draw();}};
   /* What joining does to the demo's own data. paidC is what came off the card or wallet, credC what came off credit. */
   const joinIn=(how,paid,paidC,credC)=>{
     if(credC>0)wallet.credits[g.group]=Math.max(0,Math.round((creditFor(g)-credC/100)*100)/100);
@@ -13962,7 +13964,8 @@ function demoLivePay(g,p){
     if(!g.in.includes('You'))g.in.push('You');g.wait=(g.wait||[]).filter(x=>x!=='You');if(g.in.length>=g.cap)g.spotOpen=false;g.mine='in';g.chargeFailed=false;
     if(!inTour()&&(how==='card'||how==='payid')&&!only)Cards.setLast(how);};
   const done=(btn,label,msg)=>btnDone(btn,label,()=>{closePay();render();try{replyFx('in');}catch(e){}toast(msg);});
-  const newCard=()=>{const r=rest();demoCardStep(g,p,{base:r,fee:fee(r),cred:price-r,join:joinIn,done,back:()=>demoLivePay(g,p)});};
+  /* fromChooser: added from Choose a card, so Back goes back to Choose a card (Joseph, 3 Jan 2027). */
+  const newCard=fromChooser=>{const r=rest();demoCardStep(g,p,{base:r,fee:fee(r),cred:price-r,join:joinIn,done,back:()=>demoLivePay(g,fromChooser?{...(p||{}),chooser:true}:p)});};
   const crb=document.getElementById('lpCredit');if(crb)crb.onclick=()=>{useCredit=!useCredit;if(fullCr&&useCredit&&pm!=='payid')pm=null;else if(!useCredit&&!pm)pm=remembered();draw();};
   /* The walkthrough picks a way to pay on its locked example without scrolling the sheet. */
   demoLivePay.pick=k=>{if(!(k==='card'&&takesCard||k==='payid'&&takesPayid))return false;pm=k;if(fullCr)useCredit=false;draw();return true;};
@@ -13985,6 +13988,7 @@ function demoLivePay(g,p){
   draw();
   document.getElementById('payBg').classList.remove('hidden');
   pop.classList.remove('hidden');pop.focus({preventScroll:true});
+  if(reChoose&&Cards.all().length)cardChooser(chooser,-1);
 }
 /* The card step, as the live sheet's second screen: the amount with its fee, then the card boxes. Back (top left) goes to the ways to pay. */
 function demoCardStep(g,p,o){

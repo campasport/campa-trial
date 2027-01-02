@@ -4,6 +4,8 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+- Pay & play: after + Add a new card in Choose a card, Back on the card step goes back to Choose a card, not to the start of Pay & play (BACKLOG 510, on the sandbox only).
+- Pop-ups no longer jump when the keyboard comes up on iPhone (BACKLOG 509). Safari already moves the page to show the box you tap, and Campa was lifting the pop-up on top of that, so it rose a whole keyboard too high with the page showing through underneath, then dropped back. Now, on iPhone, Campa waits for Safari to finish and measures once: the game chat and Change your email stay put, and sign-in's Back and Continue still sit on the keyboard. Also: a swipe down that misses a pop-up no longer reloads all of Campa (pull-to-refresh is off), and the game's small photo in Pay & play is there as soon as the sheet opens instead of a grey square for half a second.
 - Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
 
 ## trial-b378 · 3 Jan 2027

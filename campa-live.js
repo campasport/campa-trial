@@ -893,8 +893,9 @@ window.addEventListener("load", function () {
       };
     } });
 
-  async function openLivePay(g) {
-    payOpener = document.activeElement;
+  async function openLivePay(g, opt) {
+    opt = opt || {};
+    if (!opt.chooser) payOpener = document.activeElement;
     /* The sheet draws straight away (Joseph, 15 Dec 2026): credit and the PayID are already
        loaded with the game, so nothing waits on the server here. Saved cards come in a moment later if they weren't ready. */
     const price = row.price_cents, t = document.getElementById("payTitle"), b = document.getElementById("payBody"), f = document.getElementById("payFoot"), pop = document.getElementById("payPop");
@@ -1003,14 +1004,15 @@ window.addEventListener("load", function () {
     const chooser = {
       cur: () => { const c = card(); return c && c.id; }, here,
       pick: (c) => { cardId = c ? c.id : null; pm = "card"; fail = ""; draw(); },
-      add: () => { pm = "card"; draw(); newCardPay(); },
+      add: () => { pm = "card"; draw(); newCardPay(true); },
       changed: () => { if (cardId && !Cards.all().some((c) => c.id === cardId)) cardId = null; draw(); },
     };
     const crb = document.getElementById("lpCredit"); if (crb) crb.onclick = () => { useCredit = !useCredit; if (fullCr && useCredit && pm !== "payid") pm = null; else if (!useCredit && !pm) pm = remembered(); draw(); };
     /* A spot held by a card that was declined is let go before paying another way. */
     const letGo = async () => { if (L.card && L.card.live && !L.card.paying && !L.card.done) await releaseCard(); };
     /* A new card: hold the spot, then Stripe's card boxes on the next screen, with Save this card for next time. */
-    async function newCardPay() {
+    /* fromChooser: + Add a new card in Choose a card, so Back on the card step goes back to Choose a card (Joseph, 3 Jan 2027). */
+    async function newCardPay(fromChooser) {
       go.disabled = true; go.textContent = "Holding your spot…";
       try {
         const [out] = await Promise.all([
@@ -1021,7 +1023,7 @@ window.addEventListener("load", function () {
         if (out.url) { location.href = out.url; return; }   // older server: Stripe's page
         if (!out.client_secret) throw new Error("generic");
         fail = "";
-        await cardStep(g, out, "card");
+        await cardStep(g, out, "card", fromChooser);
       } catch (e) { go.disabled = false; await draw(); showErr(word(e)); }
     }
     /* A saved card pays straight away, on Campa's own Stripe account. Stripe asks the bank for a check (3D Secure) in its
@@ -1225,10 +1227,12 @@ window.addEventListener("load", function () {
       setTimeout(() => { const l = document.getElementById("lpQuickLoad"); if (!answered && l) { const t = l.querySelector(".lpload span:last-child"); if (t) t.textContent = `Still loading ${walName}. A slow connection can take a little longer.`; } }, 10000);
       setTimeout(() => { if (!answered && mine.isConnected) { answered = true; quickOff(); } }, 30000);
     }
-    draw();
+    const drawn = draw();
     if (wal) quickWallet();
     document.getElementById("payBg").classList.remove("hidden");
     pop.classList.remove("hidden"); pop.focus({ preventScroll: true });
+    /* Back from a new card added in Choose a card: Choose a card again, over Pay & play. */
+    if (opt.chooser) Promise.resolve(drawn).then(() => { if (here() && Cards.all().length) cardChooser(chooser, -1); });
   }
 
   /* ------------------------------------------------------------- In-app card payment
@@ -1288,7 +1292,7 @@ window.addEventListener("load", function () {
      real form so nothing jumps. A grey outline alone wasn't clear enough for paying (Joseph Spanti, 22 Dec 2026). */
   const payLoad = (t, small) => `<div class="lpload${small ? " sm" : ""}" role="status"><span class="lbspin" aria-hidden="true"></span><span>${esc(t)}</span></div>`;
   const CARD_SKEL = `<div id="lpSkel">${payLoad("Loading the secure card form")}</div>`;
-  async function cardStep(g, out, via) {
+  async function cardStep(g, out, via, fromChooser) {
     const b = document.getElementById("payBody"), f = document.getElementById("payFoot");
     const amt = out.amount, cr = out.credit_used || 0;
     const fee = out.fee != null ? out.fee : 0, base = out.base != null ? out.base : amt;
@@ -1304,7 +1308,8 @@ window.addEventListener("load", function () {
     const go = document.getElementById("lpGo"), er = document.getElementById("lpErr"), x = document.getElementById("payClose");
     const showErr = (m) => { er.textContent = m; er.hidden = false; };
     /* Back top left, Close top right (Joseph Spanti, 26 Dec 2026, design 2 option A). Back lets go of the held spot and
-       shows the ways to pay again. Close asks first; tapping outside and Escape do nothing while the card step is open. */
+       shows the ways to pay again, or Choose a card if the card was added from there (Joseph, 3 Jan 2027: "can it go back to
+       the last view?"). Close asks first; tapping outside and Escape do nothing while the card step is open. */
     payBackTo(async () => {
       if (L.card.paying || L.card.leaving) return;
       /* Letting go of the spot takes a few seconds, so say so: Back fades and Pay turns pale with
@@ -1317,7 +1322,7 @@ window.addEventListener("load", function () {
       await releaseCard();
       if (x) x.disabled = false;
       if (bk) bk.disabled = false; payBackTo(null);
-      openLivePay(g);
+      openLivePay(g, { chooser: !!fromChooser });
     });
     payGuard = () => {
       if (L.card.paying) return false;
