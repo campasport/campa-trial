@@ -839,7 +839,8 @@ window.addEventListener("load", function () {
   /* Saved cards (Joseph Spanti, 1 Jan 2027, BACKLOG 496). Stripe keeps each player's cards on a Stripe customer made the
      first time they tick Save this card for next time; campa-cards lists them, removes one and sets the usual one.
      Campa only ever sees the brand, the last 4 digits and the expiry. Until campa-cards answers, the app behaves as
-     before: no saved cards and no Save box (L.cardsOn), so the app can go live before or after the server. */
+     before: no saved cards and no Save box (L.cardsOn), so the app can go live before or after the server. Each time the
+     pay sheet opens it asks again until it has an answer, so an app left open doesn't need a reload (2 Jan 2027). */
   let cardCache = null, cardAsk = null;
   const lastKey = () => "campaLastPay:" + ((who && who.id) || "");
   function cardsFetch() {
@@ -901,7 +902,7 @@ window.addEventListener("load", function () {
        admin is never shown to players (Joseph Spanti, 25 Dec 2026). */
     const org = (g && g.poster ? String(g.poster).split(" ")[0] : "") || hostFirst;
     t.textContent = "Pay & play"; pop._game = g;
-    if (row.accepts_card) { loadStripe().catch(() => {}); if (cardCache === null && !cardAsk) cardsFetch().then(() => { if (here() && !(L.card && L.card.paying)) draw(); }, () => {}); }
+    if (row.accepts_card) { loadStripe().catch(() => {}); if (!L.cardsOn && !cardAsk) cardsFetch().then(() => { if (here() && !(L.card && L.card.paying)) draw(); }, () => {}); }
     const ua = navigator.userAgent || "";
     let apple = false; try { apple = !!(window.ApplePaySession && ApplePaySession.canMakePayments && ApplePaySession.canMakePayments()); } catch (e) {}
     const google = !apple && /Android/i.test(ua);

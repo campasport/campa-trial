@@ -5750,7 +5750,7 @@ window.SPLASH_PHOTO='img/splash.webp';
 })();
 </script>
 <script src="campa-auth.js?v=202701022200"></script>
-<script src="campa-live.js?v=202701022300"></script>
+<script src="campa-live.js?v=202701030100"></script>
 <script src="campa-photos.js?v=202612271900"></script>
 <script src="campa-push.js?v=202612291200"></script>
 <script>
@@ -17070,7 +17070,9 @@ function holdHome(){
   /* 6 seconds the first time, about 3 after that: just long enough for the logo, tagline and Loading
      to rise into place (Joseph, 22 Dec 2026). Still waits longer while things load. */
   let seen=false;try{seen=localStorage.getItem('campaOpened')==='1';}catch(e){}
-  const t0=performance.now(),MIN=matchMedia('(prefers-reduced-motion: reduce)').matches?1400:seen?3000:6000,MAX=10000;
+  /* Campa refreshing itself for a new version (see campaUpdates below): no minimum, only until the screen has loaded. */
+  let resumed=false;try{const r=JSON.parse(sessionStorage.getItem('campaResume')||'null');resumed=!!(r&&Date.now()-r.t<60000);}catch(e){}
+  const t0=performance.now(),MIN=resumed?0:matchMedia('(prefers-reduced-motion: reduce)').matches?1400:seen?3000:6000,MAX=10000;
   let done=false,full=false;
   /* The photos the next screen needs: every onboarding slide, or whatever is on screen and just below it. */
   const onb=document.getElementById('onb'),pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -17091,6 +17093,65 @@ function holdHome(){
       setTimeout(()=>sp.classList.add('gone'),500);
       const f=document.querySelector('#onb:not(.hidden) h1');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}},wait);};
   ready.then(hide,hide);setTimeout(hide,Math.max(2500,MAX-performance.now()));
+})();
+</script>
+<script>
+/* Campa updates itself (Joseph Spanti, 2 Jan 2027, option A: "A please"). On the home screen the phone keeps Campa running
+   for hours or days, so a new version only reached people who closed it. Now, whenever Campa comes back to the front after
+   at least a minute away, it asks the site whether a new version is out (one small request, the page's ETag). If one is and
+   nothing is half-done (a pop-up or sheet open, something typed, a card payment under way, signing up, the walkthrough, a
+   form such as New game), it reloads quietly on the same screen: the same tab, the same game and the same scroll. If
+   something is half-done it leaves it and tries again next time Campa comes back. The opening screen only shows for as long
+   as the reload takes. */
+(function(){
+  const AWAY=60000;
+  const shown=el=>!!el&&el.isConnected&&el.getClientRects().length>0&&!el.closest('.hidden')&&getComputedStyle(el).visibility!=='hidden';
+  const FORMS=/^(edit|new|create|getpaid|deleteacct|lvquiz|mobile|location|payments)/;
+  function busy(){
+    const sp=document.getElementById('splash');if(sp&&!sp.classList.contains('gone'))return 'splash';
+    const onb=document.getElementById('onb');if(onb&&!onb.classList.contains('hidden')&&onb.children.length)return 'signup';
+    try{if(inTour())return 'tour';}catch(e){}
+    if(window.CampaLive&&CampaLive.card&&CampaLive.card.paying)return 'paying';
+    const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return 'typing';
+    for(const el of document.querySelectorAll('[id$="Bg"],[id$="Pop"],[id$="Wrap"],[role="dialog"],[aria-modal="true"]'))if(el.id!=='splashBg'&&shown(el))return 'open:'+(el.id||el.className);
+    for(const f of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=button]):not([type=submit]),textarea,[contenteditable="true"]'))
+      if(shown(f)&&String(f.isContentEditable?f.textContent:f.value||'').trim())return 'typed';
+    try{if(stack.some(x=>FORMS.test(x.type||'')))return 'form';}catch(e){}
+    return '';}
+  const tag=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(!r.ok)return '';return r.headers.get('etag')||r.headers.get('last-modified')||'';}catch(e){return '';}};
+  let base='',hiddenAt=0,checking=false;
+  const start=()=>tag().then(t=>{base=t;});
+  if(document.readyState==='complete')setTimeout(start,4000);else addEventListener('load',()=>setTimeout(start,4000));
+  function where(){let game=null,sc=0;try{const top=stack.length?stack[stack.length-1]:null;
+      const g=stack.find(x=>x.type==='game');if(g&&current&&!document.getElementById('screen-game').classList.contains('hidden'))game=g.id;
+      else if(g&&top&&top.type==='game')game=g.id;}catch(e){}
+    const v=document.querySelector('.screen:not(.hidden)');if(v)sc=v.scrollTop;
+    let t='home';try{t=tab;}catch(e){}
+    return {t:Date.now(),tab:t,game,scroll:sc,screen:v?v.id:''};}
+  async function check(){
+    if(checking||!base)return;checking=true;
+    try{const now=await tag();if(!now||now===base)return;
+      const why=busy();if(why){window.__campaUpdateWaiting=why;return;}
+      try{sessionStorage.setItem('campaResume',JSON.stringify(where()));}catch(e){return;}
+      const qs=location.search.slice(1).split('&').filter(x=>x&&!/^(game|paid)(=|$)/.test(x)).join('&');
+      location.replace(location.pathname+(qs?'?'+qs:''));
+    }finally{checking=false;}}
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
+    if(hiddenAt&&Date.now()-hiddenAt>=AWAY)check();hiddenAt=0;});
+  window.campaUpdates={check:()=>check(),busy,where,base:()=>base};
+  /* Back after a refresh: the same tab, game and scroll, once the live games are in. */
+  let r=null;try{r=JSON.parse(sessionStorage.getItem('campaResume')||'null');sessionStorage.removeItem('campaResume');}catch(e){}
+  if(!r||Date.now()-r.t>60000)return;
+  const back=()=>{try{
+      const onb=document.getElementById('onb');if(onb&&!onb.classList.contains('hidden')&&onb.children.length)return;
+      if(r.tab&&r.tab!==tab)goTab(r.tab);
+      if(r.game!=null&&games.some(x=>x.id===r.game)){stack=[];tab=r.tab||'home';push({type:'game',id:r.game});}
+      if(r.scroll)[0,120,400].forEach(ms=>setTimeout(()=>{const v=document.querySelector('.screen:not(.hidden)');if(v&&(!r.screen||v.id===r.screen))v.scrollTop=r.scroll;},ms));
+    }catch(e){}};
+  const go=()=>setTimeout(back,0);
+  if(window.__campaSettledP&&window.__campaSettledP.then)window.__campaSettledP.then(go,go);
+  else if(document.readyState==='complete')setTimeout(back,300);else addEventListener('load',()=>setTimeout(back,300));
 })();
 </script>
 <script>
