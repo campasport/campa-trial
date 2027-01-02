@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b372 · 2 Jan 2027
+
+- Forecast sky card: while the sky photo loads, the card is the grey loading outline with bars where the temperature and words go, not a dark green block (BACKLOG 502).
+
 ## trial-b371 · 2 Jan 2027
 
 - Forecast sky card: when it rains and the wind is 30 km/h or more, the rain slants hard in gusts and a few leaves blow through (BACKLOG 501).
