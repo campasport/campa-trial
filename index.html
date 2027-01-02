@@ -13237,7 +13237,10 @@ function lgFrame(){const e=lgEls();if(!e){LG.raf=0;return;}const dt=1/60,k=LG.dr
   if(!LG.drag&&LG.tl>0&&Math.abs(LG.x-LG.tx)<2&&Math.abs(LG.v)<60)LG.tl=0;
   if(settled&&!LG.drag){LG.x=LG.tx;LG.w=LG.tw;LG.lift=0;e.lens.style.opacity=0;e.pill.style.opacity=1;e.pill.style.transform=`translate(${LG.x}px,${g.y}px)`;LG.raf=0;return;}
   LG.raf=requestAnimationFrame(lgFrame);}
-function lgKick(){if(!LG.raf)LG.raf=requestAnimationFrame(lgFrame);}
+/* The sliding pill is retired (placeTabPill returns early), so LG.geo is never measured. Dragging along the bar still
+   called this and the lens frame read g.h of nothing: "undefined is not an object (evaluating 'g.h')" in Admin hub ›
+   Problems on iPhone (2 Jan 2027). No measured pill, no lens animation; the drag still switches tabs on release. */
+function lgKick(){if(!LG.geo)return;if(!LG.raf)LG.raf=requestAnimationFrame(lgFrame);}
 function placeTabPill(animate){/* pill retired, see the .tabpill rule */ return;
   const e=lgEls();if(!e)return;const ico=e.nav.querySelector('button[aria-current="page"]');if(!ico)return;
   const g=lgGeom(ico);if(!(g.w>0&&g.h>0)){LG.ready=false;return;}LG.geo=g;LG.tx=g.x;LG.tw=g.w;
