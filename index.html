@@ -17118,14 +17118,24 @@ function holdHome(){
       if(shown(f)&&String(f.isContentEditable?f.textContent:f.value||'').trim())return 'typed';
     try{if(stack.some(x=>FORMS.test(x.type||'')))return 'form';}catch(e){}
     return '';}
-  /* The live site (GitHub Pages) answers a tiny HEAD request with the page's ETag. The sandbox (Cloudflare Pages) gives none,
-     so there only, the page itself is fetched and fingerprinted. */
+  /* What version is this? The live site (GitHub Pages) gives each page an ETag, "<time>-<size>" in hex; its servers can
+     differ by a few seconds for the same page, so only a different size or a time more than 2 minutes later counts as new.
+     The sandbox (Cloudflare Pages) gives none, so there the page itself is fingerprinted. The version this page was loaded
+     from is read from the phone's own copy (force-cache), so it is the page on screen, not whatever the server has now. */
+  const sha=async b=>'sha:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const page=()=>{const qs=location.search.slice(1).split('&').filter(x=>x&&!/^(game|paid)(=|$)/.test(x)).join('&');return location.pathname+(qs?'?'+qs:'');};
+  const idOf=async r=>{const t=r.headers.get('etag')||r.headers.get('last-modified');if(t)return t;return sha(await r.arrayBuffer());};
+  const mine=async()=>{try{const r=await fetch(location.pathname+location.search,{cache:'force-cache'});return r.ok?await idOf(r):'';}catch(e){return '';}};
   const tag=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(!r.ok)return '';
       const t=r.headers.get('etag')||r.headers.get('last-modified');if(t)return t;
-      const g=await fetch(location.pathname,{cache:'no-store'});if(!g.ok)return '';const b=await g.arrayBuffer();
-      return 'sha:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return '';}};
+      const g=await fetch(location.pathname,{cache:'no-store'});return g.ok?await idOf(g):'';}catch(e){return '';}};
+  const newer=(was,now)=>{if(!was||!now||was===now)return false;
+    const e1=/^(?:W\/)?"?([0-9a-f]+)-([0-9a-f]+)"?$/i.exec(was),e2=/^(?:W\/)?"?([0-9a-f]+)-([0-9a-f]+)"?$/i.exec(now);
+    if(e1&&e2)return e1[2]!==e2[2]||parseInt(e2[1],16)-parseInt(e1[1],16)>120;
+    const d1=Date.parse(was),d2=Date.parse(now);if(!isNaN(d1)&&!isNaN(d2))return d2-d1>120000;
+    return true;};
   let base='',hiddenAt=0,checking=false;
-  const start=()=>tag().then(t=>{base=t;});
+  const start=()=>mine().then(t=>{base=t;});
   if(document.readyState==='complete')setTimeout(start,4000);else addEventListener('load',()=>setTimeout(start,4000));
   function where(){let game=null,sc=0;try{const top=stack.length?stack[stack.length-1]:null;
       const g=stack.find(x=>x.type==='game');if(g&&current&&!document.getElementById('screen-game').classList.contains('hidden'))game=g.id;
@@ -17135,11 +17145,12 @@ function holdHome(){
     return {t:Date.now(),tab:t,game,scroll:sc,screen:v?v.id:''};}
   async function check(){
     if(checking||!base)return;checking=true;
-    try{const now=await tag();if(!now||now===base)return;
+    try{const now=await tag();if(!newer(base,now))return;
       const why=busy();if(why){window.__campaUpdateWaiting=why;return;}
       try{sessionStorage.setItem('campaResume',JSON.stringify(where()));}catch(e){return;}
-      const qs=location.search.slice(1).split('&').filter(x=>x&&!/^(game|paid)(=|$)/.test(x)).join('&');
-      location.replace(location.pathname+(qs?'?'+qs:''));
+      /* Fetch the new page into the phone's copy first, so the reload can't land on the old one. */
+      const to=page();try{await fetch(to,{cache:'reload'});}catch(e){}
+      location.replace(to);
     }finally{checking=false;}}
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
