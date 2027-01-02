@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b374 · 2 Jan 2027
+
+- A host's page has three dots at the top right with the same menu as People (Message, Follow or Unfollow, Report, Block), and its Follow button is the real follow (BACKLOG 503).
+- Tapping a host's photo in Hosted by opens their page, and a host's page says Host, never Organiser (BACKLOG 503).
+
 ## trial-b373 · 2 Jan 2027
 
 - Pay & play as agreed on 1 Jan 2027 (BACKLOG 496): Card and Bank transfer (PayID) each have one short line and their total, Card shows the Visa, Mastercard and Amex logos, the way you paid last is picked next time, the PayID details sit in the card cost box one line each, with no copy icons: holding the amount, PayID or reference copies it, a warning sits above a declined card or Apple Pay / Google Pay, and a bank-transfer-only game says so. Saved cards (Save this card for next time, Choose a card, Settings › Your cards) are built in and switch on by themselves once the campa-cards server change is deployed; until then card payments work as before.
