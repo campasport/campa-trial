@@ -3349,6 +3349,9 @@ h3{font-family:var(--display);font-size:var(--text-md);font-weight:700;line-heig
 /* min-width:0 lets the message box shrink on a 320px phone. Without it the send button was
    pushed 30px off the right edge. 16px text stops iPhone zooming the page on focus. */
 .composer input{box-sizing:border-box;height:44px;padding:0 16px;min-width:0;flex:1 1 0;font-size:var(--text-md)}
+/* The chat box is one line that grows to five as you type, like a messaging app (Joseph, 2 Jan 2027, option A). */
+.composer textarea{flex:1 1 0;min-width:0;box-sizing:border-box;border:1px solid var(--border-control);border-radius:22px;padding:10px 16px;font:inherit;font-size:var(--text-md);line-height:22px;height:44px;max-height:132px;resize:none;overflow-y:hidden;background:var(--bg-primary);color:var(--text-primary);display:block}
+.composer:has(textarea){align-items:flex-end}
 #sheetTitle > .chhead:hover{background:var(--bg-tertiary)}
 /* Ring drawn inside the pill: the header clips anything outside it. */
 #sheetTitle > .chhead:focus-visible{outline-offset:-2px}
@@ -5611,7 +5614,7 @@ window.SPLASH_PHOTO='img/splash.webp';
       <button class="icon-btn" id="csClose" aria-label="Close search"><svg class="i sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="chatgate hidden" id="sheetGate"><span id="sheetGateTxt"></span><button type="button" class="btn btn-primary btn-md" id="sheetGateBtn"></button></div>
-    <form class="composer hidden" id="sheetComposer"><input id="sheetIn" aria-label="Message. Type @ to mention someone" placeholder="Message" maxlength="1000" autocomplete="off"><button aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
+    <form class="composer hidden" id="sheetComposer"><textarea id="sheetIn" rows="1" aria-label="Message. Type @ to mention someone" placeholder="Message" maxlength="1000" autocomplete="off" enterkeyhint="send"></textarea><button aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
   </div>
   <div class="pickwrap" id="pickWrap" hidden role="dialog" aria-modal="true" aria-label="Add photos">
     <div class="pickhead"><button type="button" class="picklink" id="pickCancel">Cancel</button><b>Add photos</b><button type="button" class="picklink on" id="pickNext">Next</button></div>
@@ -12578,16 +12581,10 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
     if(touch&&ph&&!ph.classList.contains('kbup')&&t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')&&t.closest('.share-pop,.sheet')){
       guessUntil=Date.now()+900;ph.style.setProperty('--kb',guessKb()+'px');ph.classList.add('kbup');}
     q();setTimeout(q,350);setTimeout(q,950);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
-function openMsgPop(key,title){shareOpener=document.activeElement;
-  document.getElementById('shareTitle').textContent='Message '+title;
-  document.getElementById('shareBody').innerHTML=`<p class="mpnote">Just the two of you</p><textarea class="mptext" id="mpText" maxlength="1000" aria-label="Message to ${esc(title)}" placeholder="Write a message"></textarea><button type="button" class="btn btn-primary btn-block" id="mpSend" disabled>Send</button>`;
-  const i=document.getElementById('mpText'),b=document.getElementById('mpSend');
-  i.oninput=()=>{b.disabled=!i.value.trim();};
-  b.onclick=async()=>{const t=i.value.trim();if(!t||b.disabled)return;b.disabled=true;i.readOnly=true;b.textContent='Sending\u2026';
-    const ok=await sendDM(key,title,t);
-    if(ok){if(i.isConnected)closeShare();toast('Message sent. Find it in Community, under Messages.');return;}
-    i.readOnly=false;b.textContent='Send';b.disabled=!i.value.trim();};   /* it didn't send: what they wrote stays put */
-  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');i.focus({preventScroll:true});}
+/* Message opens the chat with that person straight away, the same screen as every chat, with the box on the keyboard
+   (Joseph, 2 Jan 2027, option A, replaces the pop-up with a big box). Opened from the tap itself, so the phone's keyboard comes up. */
+function openMsgPop(key,title){if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();
+  openDM(key,title);const i=document.getElementById('sheetIn');if(i){sheetInFit();i.focus({preventScroll:true});}}
 
 function placeSheet(){
   const sh=document.getElementById('sheet'), bg=document.getElementById('sheetBg');
@@ -13440,13 +13437,17 @@ function closeMsgMenu(){const mm=document.getElementById('msgMenu');mm.classList
   document.getElementById('sheet').addEventListener('click',e=>{if(e.target.closest('#replyX')){replyTo=null;renderReplyBar();}});
 })();
 document.getElementById('sheetComposer').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('sheetIn');const t=i.value.trim();if(!t||!sheetKey)return;
-  if(realDM(sheetKey)){if(window.__campaDmSend){i.value='';window.__campaDmSend(sheetKey,t);i.focus();}return;}
+  if(realDM(sheetKey)){if(window.__campaDmSend){i.value='';sheetInFit();window.__campaDmSend(sheetKey,t);i.focus();}return;}
   const names=mentionNames(),txt=fixMentions(t,names),hit=[...new Set(findMentions(txt,names).map(x=>x.n))],re=replyTo;
-  replyTo=null;i.value='';document.getElementById('mentionPop').classList.add('hidden');
+  replyTo=null;i.value='';sheetInFit();document.getElementById('mentionPop').classList.add('hidden');
   if(realChat(sheetKey)){window.__campaChat.send(sheetKey,txt,{reply:re,names:hit});i.focus();return;}
   chats[sheetKey].msgs.push(re?{who:'You',text:txt,reply:re}:{who:'You',text:txt});mentionToast(hit);
   showChat(sheetKey);i.focus();});
-document.getElementById('sheetIn').addEventListener('input',mentionPop);
+function sheetInFit(){const i=document.getElementById('sheetIn');if(!i||i.tagName!=='TEXTAREA')return;i.style.height='44px';const h=Math.min(132,i.scrollHeight+2);i.style.height=h+'px';i.style.overflowY=i.scrollHeight>132?'auto':'hidden';}
+window.sheetInFit=sheetInFit;
+document.getElementById('sheetIn').addEventListener('input',()=>{mentionPop();sheetInFit();});
+/* Return sends, as its key says; Shift and Return starts a new line. While the @ list is open, Return is left to it. */
+document.getElementById('sheetIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&document.getElementById('mentionPop').classList.contains('hidden')){e.preventDefault();document.getElementById('sheetComposer').requestSubmit();}});
 document.getElementById('sheetIn').addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('mentionPop').classList.contains('hidden')){e.stopPropagation();document.getElementById('mentionPop').classList.add('hidden');}});
 document.getElementById('mentionPop').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;const i=document.getElementById('sheetIn');const pos=i.selectionStart;const before=i.value.slice(0,pos).replace(/@([A-Za-z\u00c0-\u024f'\u2019-]*)$/,()=>'@'+b.dataset.mn+' ');i.value=before+i.value.slice(pos);i.focus();i.setSelectionRange(before.length,before.length);mentionPop();});
 document.getElementById('vAgenda').addEventListener('click',()=>{calView='agenda';calSel=null;renderCalendar();});
