@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b377 · 2 Jan 2027
+
+- Campa updates itself: when it comes back to the front after a minute or more away and a new version is live, it reloads quietly on the same screen, unless something is half-done (a pop-up open, something typed, a card payment, signing up), in which case it waits for next time. The pay sheet also asks again for saved cards until the server answers (BACKLOG 506).
+
 ## trial-b376 · 2 Jan 2027
 
 - Dragging along the bottom tab bar no longer logs an error on iPhone ("evaluating 'g.h'", seen in Admin hub › Problems): the retired sliding pill's animation no longer runs. Nothing looks different (BACKLOG 505).
