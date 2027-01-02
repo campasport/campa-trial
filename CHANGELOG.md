@@ -4,6 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b375 · 2 Jan 2027
+
+- Hosts have the + at the top of Home again: it opens New game for their group, with the group's hosts, Paid to and ways to pay, and saves to Campa like Duplicate game. Where is it? lists Campa's venues and searches any place or address with Google (BACKLOG 504).
+- New game, Duplicate game and Edit game have one Price per player box, empty on a host's new game: posting with it empty asks for a price, 0 makes a free game (Campa asks once first), and a price shows the card service fee. The Free or Paid cards are gone. Live games get Add photo again, next to Add free stock, and a photo from the phone becomes the game's cover (BACKLOG 504).
+- The code for players' own games (BACKLOG 470) comes along switched off: it stays off until its database change runs and Joseph says go live.
+
 ## trial-b374 · 2 Jan 2027
 
 - A host's page has three dots at the top right with the same menu as People (Message, Follow or Unfollow, Report, Block), and its Follow button is the real follow (BACKLOG 503).

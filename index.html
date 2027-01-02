@@ -993,6 +993,10 @@ nav.tabs .ico{position:relative}
 .cxbar .i{flex:none;width:20px;height:20px;stroke:currentColor}
 .cxbar b{display:block;font:600 14px/20px var(--body);color:var(--red-700)}.cxbar small{display:block;font:400 13px/18px var(--body)}
 .detail-head>.cxbar:not(:last-child){margin-bottom:0}.detail-head>.cxbar+div{margin-top:-12px}
+/* A player's own game waiting for the Campa admin, or hidden by him (Joseph Spanti, 1 Jan 2027, BACKLOG 470): the same
+   strip in apricot, only for its host and the Campa admin. The admin's strip has Show it and Hide it. */
+.cxbar.rvbar{background:var(--apricot-50);color:var(--apricot-900)}.cxbar.rvbar b{color:var(--apricot-800)}
+.cxbar.rvbar>span{flex:1}.rvbar .rvact{display:flex;gap:8px;flex:none}
 .urgent-card{background:#FBEDEA;border-radius:var(--radius-3xl);padding:16px 16px;margin-bottom:12px;border:1px solid #F1C9C1}
 .urgent-card b{color:var(--alert)}
 
@@ -1377,20 +1381,20 @@ img[src*="t-day-group"]{object-position:50% 8%}/* the sky under the photo count,
 /* Pay & play and saved cards (Joseph Spanti, 1 Jan 2027, BACKLOG 496), as MAIN (main-b190 to main-b195). */
 #cardBack{grid-column:1;justify-self:start}
 .clogo{width:34px;height:22px;flex:none;display:block}.clogos{display:flex;gap:6px;margin-top:6px}.clogos .clogo{width:31px;height:20px}
-.payonly{margin:20px 0 0;font-size:var(--text-md);font-weight:600;color:var(--text-strong)}.payonly small{display:block;margin-top:2px;font-size:var(--text-sm);font-weight:400;color:var(--text-tertiary)}.payonly+.paymethods{margin-top:10px!important}
+.payonly{margin:20px 0 0;font-size:var(--text-md);font-weight:600;color:var(--text-strong);line-height:24px}.payonly small{display:block;margin-top:2px;font-size:var(--text-sm);font-weight:400;color:var(--text-tertiary);line-height:20px}.payonly+.paymethods{margin-top:10px!important}
 #cardPop .paymethods{margin:12px 0 8px}#cardPop .paymethods button{padding:12px 16px}
-.paywarn{border:1px solid var(--apricot-300);background:var(--apricot-50);border-radius:var(--radius-xl);padding:12px 16px;font-size:var(--text-sm);line-height:1.45;color:var(--text-primary);text-align:left}.paywarn b{display:block}.lpwal>.paywarn{margin:0 0 12px}
+.paywarn{border:1px solid var(--apricot-300);background:var(--apricot-50);border-radius:var(--radius-xl);padding:12px 16px;font-size:var(--text-sm);line-height:20px;color:var(--text-primary);text-align:left}.paywarn b{display:block}.lpwal>.paywarn{margin:0 0 12px}
 .cardbox{border:1px solid var(--sel-border);box-shadow:inset 0 0 0 1px var(--sel-border);background:var(--sel-bg);border-radius:var(--radius-xl)}
 :is(#payPop,#cardPop) .cardbox>[role=radio]{border:0;background:none;box-shadow:none}
-.carduse{display:flex;align-items:center;gap:12px;margin:0 16px;padding:10px 0 12px;border-top:1px solid var(--green-200);font-size:var(--text-sm)}.carduse b{flex:1;min-width:0;font-weight:600;color:var(--text-primary)}.carduse b.bad{color:var(--apricot-800,var(--apricot-900))}
+.carduse{display:flex;align-items:center;gap:12px;margin:0 16px;padding:10px 0 12px;border-top:1px solid var(--green-200);font-size:var(--text-sm);line-height:20px}.carduse b{flex:1;min-width:0;font-weight:600;color:var(--text-primary)}.carduse b.bad{color:var(--apricot-800,var(--apricot-900))}
 :is(#payPop,#cardPop) .carduse button{width:auto;flex:none;justify-content:center;padding:0 16px;border:1px solid var(--border-primary);border-radius:999px;background:var(--bg-primary);min-height:36px;align-items:center}:is(#payPop,#cardPop) .carduse button::after,:is(#payPop,#cardPop) .cardrow .lhkeb::after{display:none}
 .cardrow{display:flex;align-items:center;gap:4px}.cardrow>[role=radio]{flex:1;min-width:0}
 :is(#payPop,#cardPop) .cardrow .lhkeb{width:44px;height:44px;margin:0 -12px 0 0;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%;flex:none}
 :is(#payPop,#cardPop) .paymethods button.exp{opacity:1}:is(#payPop,#cardPop) .paymethods button.exp b{color:var(--text-tertiary)}:is(#payPop,#cardPop) .paymethods button.exp small{color:var(--apricot-700)}:is(#payPop,#cardPop) .paymethods button.exp::after{display:none}
-.cardadd{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:1.5px dashed var(--green-300);border-radius:var(--radius-xl);background:none;font:inherit;font-size:var(--text-md);font-weight:600;color:var(--text-brand);cursor:pointer}
+.cardadd{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:1.5px dashed var(--green-300);border-radius:var(--radius-xl);background:none;font:inherit;font-size:var(--text-md);font-weight:600;color:var(--text-brand);cursor:pointer;line-height:24px}
 .cardadd:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .lpsave{margin:4px 0 12px}
-@media (max-width:374px){:is(#payPop,#cardPop) .paymethods button{padding-left:10px;padding-right:12px;gap:10px}:is(#payPop,#cardPop) .paymethods .pmt b{font-size:15px}:is(#payPop,#cardPop) .paymethods .pmt small{font-size:13px}:is(#payPop,#cardPop) .paymethods .pmamt{padding-left:0}.cardrow{gap:0}.carduse{margin:0 12px 0 10px}}
+@media (max-width:374px){:is(#payPop,#cardPop) .paymethods button{padding-left:10px;padding-right:12px;gap:10px}:is(#payPop,#cardPop) .paymethods .pmt b{font-size:15px;line-height:20px}:is(#payPop,#cardPop) .paymethods .pmt small{font-size:13px;line-height:18px}:is(#payPop,#cardPop) .paymethods .pmamt{padding-left:0}.cardrow{gap:0}.carduse{margin:0 12px 0 10px}}
 /* Choose a card is its own sheet over Pay & play, which stays underneath, dimmed (Joseph Spanti, 1 Jan 2027). */
 #cardBg{z-index:20}#cardPop{z-index:21}
 #shareBg.overpay{z-index:60}#sharePop.overpay{z-index:61}
@@ -2081,6 +2085,8 @@ h1.hasic{display:flex;align-items:center;gap:12px}
 .vslist .vsown b{color:var(--fg-brand)}
 .vshead{margin:8px 0 0;font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);line-height:18px}
 .vsnote{margin:12px 0 4px!important;text-align:left!important}
+/* Google asks for its name on place results shown without its map (player games, 1 Jan 2027). */
+.vsgoogle{margin:6px 0 0;font-size:var(--text-xs);color:var(--text-tertiary);text-align:right;line-height:18px}
 .arlabel{text-align:center;margin:0 0 6px;font-size:var(--text-md);color:var(--text-secondary);line-height:24px}
 /* Location field and suggestions, the same as MAIN (Joseph Spanti, 24 Dec 2026, F24). */
 .arvf{position:relative}
@@ -2605,6 +2611,12 @@ h2.sec + .hint{margin-top:0!important}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .frow input[type=number]{width:64px}
+/* Price per player: one typed box in its row, $ in front, empty to start (Joseph Spanti, 2 Jan 2027). */
+.pxrow{cursor:text}
+.pxrow .pxcur{color:var(--text-tertiary);margin-right:-6px}
+.pxrow input{width:64px;color:var(--text-primary);cursor:text}
+.pxrow input[readonly]{color:var(--text-tertiary)}
+.pxhint{margin:8px 4px 16px}
 /* Focus ring only for keyboard focus or a field being typed in, never after a tap that
    opens a row: that left a half-box outline cut off by the panel opening under it
    (Joseph, 6 Dec 2026). The ring follows the group's rounded corners at the ends. */
@@ -5357,8 +5369,8 @@ window.SPLASH_PHOTO='img/splash.webp';
     <div class="pagehead"><h1 class="page">Home</h1>
       <div class="hdact">
       <button class="icon-btn hfilt" id="filtBtn" aria-label="Sort and filter" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="badge hidden" id="filtBadge"></span></button>
-      <!-- Hidden for the trial: a blank New game only saved on that phone. Hosts make games with Duplicate game and Repeat every week (Joseph Spanti, 31 Dec 2026, BACKLOG 465). -->
-      <button class="icon-btn" aria-label="Create" id="createBtn" hidden style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <!-- Players post their own games from the + (Joseph Spanti, 1 Jan 2027, BACKLOG 470): it opens New game straight away, a tennis game of their own with no group. Replaces the hidden + of 31 Dec 2026. -->
+      <button class="icon-btn" aria-label="Post a game" id="createBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
       </div>
     </div>
     <!-- trial: no tab row, no sport filter. One sport, one group. -->
@@ -6121,7 +6133,54 @@ const PLACE_SAMPLES=[
 function venueRowHTML(cur,name,place){const v=VENUES.find(x=>x.area===cur);const label=place&&place.name?place.name:v?v.name:cur&&cur!=='Other'?cur:'Search for a venue';
   return `<button type="button" class="frow vpickrow" data-venuepick="${name||'venue'}">${FI('pin')}<span class="fl">Venue</span><span class="fv" data-vlabel>${esc(label)}</span>${foldChev()}</button>
     <input type="hidden" name="${name||'venue'}" value="${esc(cur||'')}"><input type="hidden" name="${name||'venue'}Place" value="${place&&place.name?esc(JSON.stringify(place)):''}">`;}
-function openVenueSearch(row){const form=row.closest('form')||document;const nm=row.dataset.venuepick;
+/* Where a player's own game is (Joseph Spanti, 1 Jan 2027, BACKLOG 470, option C): Campa's list of places first, then
+   anywhere Google's place search finds, a home court, beach or park included. A place new to Campa waits for the Campa
+   admin's OK the first time, then joins the list. Google's results carry its logo, as Google asks when there's no map.
+   The sandbox can't reach Google (the key only works on the live address), so there a typed place stands in for it. */
+const PG_WAIT_MSG='Posted. Campa checks a host\u2019s first game before anyone else sees it. You\u2019ll get an alert when it\u2019s up.';
+/* Cards show the suburb alone, as the group's games do: "Burleigh Waters", not "Burleigh Waters QLD 4220". */
+const placeSuburb=a=>String(a||'').replace(/\s+(ACT|NSW|NT|QLD|SA|TAS|VIC|WA)(\s+\d{4})?$/,'').trim();
+const PG_PLACES_DEMO=[{id:1,name:'GCA Tennis',street:'111 Christine Avenue',area:'Burleigh Waters QLD 4220'}];
+function openPlaceSearch(row){const form=row.closest('form')||document;
+  const hid=form.querySelector('input[name="venue"]'),hidP=form.querySelector('input[name="venuePlace"]');
+  /* A host's new group game (Joseph Spanti, 2 Jan 2027): the same search, with Campa's venues first. No check by Campa: hosts are set up by Campa. */
+  const hn=!!row.dataset.hostnew,live=!!window.__campaLiveOn,lp=live&&window.CampaLive&&CampaLive.places&&CampaLive.places(),PL=hn?(lp&&lp.length?lp:PG_PLACES_DEMO):lp||PG_PLACES_DEMO;
+  shareOpener=row;document.getElementById('shareTitle').textContent='Where is it?';
+  document.getElementById('shareBody').innerHTML=`<label class="search" style="margin:0 0 8px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="vsQ" type="search" placeholder="Search a place or address" aria-label="Search a place or address" autocomplete="off" enterkeyhint="search" aria-controls="vsList"></label>
+    <div class="list vslist" id="vsList" role="listbox" aria-label="Places"></div><p class="hint vsnote" id="vsNote">${hn?'Pick a venue on Campa, or search any place or address.':'A place new to Campa is checked by Campa the first time, then anyone can pick it.'}</p>`;
+  const q=document.getElementById('vsQ'),list=document.getElementById('vsList'),note=document.getElementById('vsNote');
+  const PIN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+  let gHits=[],gLib=null,gTok=null,gNo=0,gOff=false,tmr=0;
+  const rowH=(p,k,i)=>`<button type="button" class="row vsrow" role="option" data-${k}="${i}">${PIN}<span class="main"><b>${esc(p.name)}</b><span>${esc([p.street,p.area].filter(Boolean).join(', '))}</span></span></button>`;
+  const draw=()=>{const t=q.value.trim().toLowerCase();
+    const mine=(t?PL.filter(p=>(p.name+' '+p.street+' '+p.area).toLowerCase().includes(t)):PL).slice(0,6);
+    let h=(mine.length?'<p class="vshead">On Campa</p>':'')+mine.map(p=>rowH(p,'vs',PL.indexOf(p))).join('');
+    if(t&&gHits.length)h+='<p class="vshead">New to Campa</p>'+gHits.map((p,i)=>rowH(p,'vg',i)).join('')+'<p class="vsgoogle">Results from <b>Google</b></p>';
+    else if(t&&!live&&t.length>=2)h+=`<p class="vshead">New to Campa</p><button type="button" class="row vsrow" role="option" data-vown="1">${PIN}<span class="main"><b>${esc(q.value.trim())}</b><span>On the live app, Google\u2019s place search finds it</span></span></button>`;
+    list.innerHTML=h||(t?'<p class="hint" style="margin:8px 0">No place found. Try the street or suburb.</p>':'');};
+  const google_=async t=>{if(!live||gOff||t.length<3){gHits=[];draw();return;}const no=++gNo;
+    try{if(!gLib){await loadGmaps();gLib=await google.maps.importLibrary('places');gTok=new gLib.AutocompleteSessionToken();}
+      const r=await gLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:t,sessionToken:gTok,includedRegionCodes:['au'],language:'en-AU'});
+      if(no!==gNo)return;gHits=(r.suggestions||[]).map(s=>s.placePrediction).filter(Boolean).slice(0,5).map(pp=>({pp,name:pp.mainText?pp.mainText.text:String(pp.text||''),street:pp.secondaryText?pp.secondaryText.text:''}));
+    }catch(e){gOff=true;gHits=[];note.textContent='Google\u2019s place search isn\u2019t working right now. Pick a place on Campa, or email hello@playcampa.com to add one.';}
+    draw();};
+  draw();q.oninput=()=>{draw();clearTimeout(tmr);tmr=setTimeout(()=>google_(q.value.trim()),250);};
+  const use=p=>{hid.value=p.area||p.name;hidP.value=JSON.stringify(p);
+    row.querySelector('[data-vlabel]').textContent=p.name;row.querySelector('[data-vlabel]').classList.add('set');
+    hid.dispatchEvent(new Event('input',{bubbles:true}));hid.dispatchEvent(new Event('change',{bubbles:true}));closeShare();
+    toast(p.id||hn?'Place set.':'Place set. Campa checks a new place before the game shows.');};
+  list.onclick=async e=>{const r=e.target.closest('[data-vs],[data-vg],[data-vown]');if(!r)return;
+    if(r.dataset.vs!=null){const p=PL[+r.dataset.vs];use({id:p.id,name:p.name,street:p.street||'',area:p.area||''});return;}
+    if(r.dataset.vown){const nm=q.value.trim().slice(0,80);use({gid:'sandbox-'+nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:nm,street:'',area:'',demo:true});return;}
+    const g=gHits[+r.dataset.vg];if(!g)return;r.classList.add('is-loading');
+    try{const pl=g.pp.toPlace();await pl.fetchFields({fields:['displayName','formattedAddress','location','addressComponents']});
+      const c=k=>{const x=(pl.addressComponents||[]).find(a=>(a.types||[]).includes(k));return x?(k==='administrative_area_level_1'?x.shortText:x.longText)||'':'';};
+      const street=[c('street_number'),c('route')].filter(Boolean).join(' '),area=[c('locality')||c('sublocality'),c('administrative_area_level_1'),c('postal_code')].filter(Boolean).join(' ');
+      const loc=pl.location;gTok=new gLib.AutocompleteSessionToken();
+      use({gid:pl.id||g.pp.placeId,name:String(pl.displayName||g.name).slice(0,80),street:(street||String(pl.formattedAddress||'').split(',')[0]).slice(0,120),area:area.slice(0,120),lat:loc?loc.lat():undefined,lng:loc?loc.lng():undefined});
+    }catch(err){r.classList.remove('is-loading');toast('That place didn\u2019t load. Try again.','warn');}};
+  document.getElementById('shareBg').classList.remove('hidden');document.getElementById('sharePop').classList.remove('hidden');setTimeout(()=>q.focus(),250);}
+function openVenueSearch(row){if(row.dataset.player||row.dataset.hostnew)return openPlaceSearch(row);const form=row.closest('form')||document;const nm=row.dataset.venuepick;
   const hid=form.querySelector(`input[name="${nm}"]`),hidP=form.querySelector(`input[name="${nm}Place"]`);
   shareOpener=row;document.getElementById('shareTitle').textContent='Where is it?';
   document.getElementById('shareBody').innerHTML=`<label class="search" style="margin:0 0 8px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="vsQ" type="search" placeholder="Search venue or address" aria-label="Search venue or address" autocomplete="off" enterkeyhint="search" aria-controls="vsList"></label>
@@ -7237,7 +7296,7 @@ function isYours(g){return !g.cancelled&&(['in','wait','maybe','offered'].includ
 const LATER=new Set([2003,2006,9]);
 /* True while the walkthrough shows the test game as an example game (see tourMockOn). */
 let tourMock=false;
-const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine))||(g.test&&(!testOk()||tourMock));   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
+const isLater=g=>(LATER.has(g.id)&&!['in','wait','maybe','offered'].includes(g.mine)&&!(g.player&&(g.liveHost||g._admin)))||(g.test&&(!testOk()||tourMock));   /* the second week is hidden from hosts too, to keep it simple (21 Dec 2026); anyone booked still sees theirs */
 /* The test game shows only to the main host of a live game (Cameron), the Campa admin and the demo address, never
    to co-hosts or players (Joseph Spanti, 29 Dec 2026; was every host of a live game). */
 const testOk=()=>(!(window.CampaAuth&&CampaAuth.live)&&/[?&]demo\b/.test(location.search))||!!window.campaAdmin||games.some(x=>x.liveMain);
@@ -8880,12 +8939,21 @@ function syncAlertBar(g){
   pin();if(!hd._abRO&&window.ResizeObserver){hd._abRO=new ResizeObserver(pin);hd._abRO.observe(hd);}}
 /* Cancelled strip under the top bar (Joseph Spanti, 23 Dec 2026). The reason, then what happens
    to your money. */
+function syncReviewBar(g){const hd=document.querySelector('#screen-game .detail-head');if(!hd)return;hd.querySelectorAll('.rvbar').forEach(x=>x.remove());
+  if(!g.player||!['waiting','hidden'].includes(g.review)||g.cancelled)return;
+  const admin=!!g._admin,host=g.poster==='You'||!!g.liveHost;if(!admin&&!host)return;
+  const wait=g.review==='waiting',txt=admin?(wait?['Waiting for your OK','Players can\u2019t see it until you show it.']:['Hidden','Players can\u2019t see it.'])
+    :(wait?['Waiting for Campa','Campa checks a host\u2019s first game. Only you can see it until then.']:['Not showing','Campa has hidden this game. Email hello@playcampa.com if you have a question.']);
+  hd.insertAdjacentHTML('beforeend',`<div class="cxbar rvbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>${txt[0]}</b><small>${txt[1]}</small></span>${admin?`<span class="rvact">${wait?'<button type="button" class="btn btn-secondary btn-sm" data-rv="0">Hide it</button>':''}<button type="button" class="btn btn-primary btn-sm" data-rv="1">Show it</button></span>`:''}</div>`);
+  hd.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const show=b.dataset.rv==='1';
+    const go=()=>{if(window.CampaLive&&CampaLive.adminShow)CampaLive.adminShow(g,show);else{g.review=show?'ok':'hidden';toast(show?'Game shown. The host has been told.':'Game hidden. The host has been told.');renderDetail();renderHome();}};
+    if(show)go();else confirmBox('Hide this game?','Players can\u2019t find or join it. The host is told it isn\u2019t showing.','Hide it',go,true);});}
 function syncCancelBar(g){const hd=document.querySelector('#screen-game .detail-head');if(!hd)return;hd.querySelectorAll('.cxbar').forEach(x=>x.remove());
   if(!g.cancelled)return;const paid=g.mine==='in'&&!iPending(g)&&payOf(g).mode!=='free';
   hd.insertAdjacentHTML('beforeend',`<div class="cxbar" role="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><span><b>Cancelled${g.cancelReason?': '+esc(g.cancelReason):''}</b><small>${paid?'You got Campa credit, or ask for a refund.':payOf(g).mode==='free'?'Everyone who replied has been told.':'Everyone who paid got Campa credit.'}</small></span></div>`);}
 function renderDetail(){setTimeout(fixHeads,0);
   const g=current; if(!g) return;
-  syncAlertBar(g);syncCancelBar(g);
+  syncAlertBar(g);syncCancelBar(g);syncReviewBar(g);
   document.querySelector('#screen-game .detail-head .title').textContent=g.title;
   /* The header title stays hidden until the big title under the photo scrolls out of view,
      so the name isn't shown twice at the top (Joseph, 7 Dec 2026). */
@@ -8920,8 +8988,8 @@ function renderDetail(){setTimeout(fixHeads,0);
       const o=isMe?'You':g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o&&!h.hide);
       if(o&&co.length){const yes=camFirst([o,...co.filter(h=>h.st==='yes').map(h=>h.n)]),pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
-        return `<div class="orgline cohost"><span class="avstack">${yes.map((n,i)=>HOSTS[n]?`<button type="button" class="avatar sm avbtn" data-view="host" data-host="${esc(n)}" aria-label="${esc(n)}, host page" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</button>`:`<span class="avatar sm" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
-      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Hosted'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You host this game'):`${g.one?'Posted':'Hosted'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
+        return `<div class="orgline cohost"><span class="avstack">${yes.map((n,i)=>HOSTS[n]?`<button type="button" class="avatar sm avbtn" data-view="host" data-host="${esc(n)}" aria-label="${esc(n)}, host page" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</button>`:`<span class="avatar sm" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span>${g.group?`<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button>`:''}</span></div>`;}
+      return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Hosted'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You host this game'):`${g.one?'Posted':'Hosted'} by <b>${o}</b>`}</span>`}${g.group?`<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button>`:''}</span>${HOSTS[o]?``:''}</div>`:'';})()}
     
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
          (Joseph, 7 Dec 2026), so they're reachable at short notice. -->
@@ -10860,7 +10928,7 @@ const NAV_UP=['map','location'];
 /* On the live app a game can't be posted from scratch: it would only be saved on that phone (Joseph Spanti, 31 Dec 2026,
    BACKLOG 465). Every way to a blank New game opens the Create menu instead (New group, New community). Hosts make later
    weeks with Duplicate game, and Edit game still opens the same form, filled in. */
-function push(v){if(v.type==='create-game'&&window.__campaLiveOn&&!v.edit&&v.dupOf==null&&!v.liveDup&&!v.liveEdit){openCreateMenu();return;}
+function push(v){if(v.type==='create-game'&&window.__campaLiveOn&&!v.edit&&v.dupOf==null&&!v.liveDup&&!v.liveEdit&&!v.player&&!v.hostNew){openCreateMenu();return;}
   if(v.type==='game'){const x=games.find(y=>y.id===v.id);if(x)x._cvisit=(x._cvisit||0)+1;}navFx(NAV_UP.includes(v.type)?'up':'push',()=>{stack.push(v);route();});}
 function pop(){{const t0=stack[stack.length-1];if(t0&&t0.type==='editcourts'&&teamEdit){leaveCourtEdit(false);if(window.__onCourtEditEnd)window.__onCourtEditEnd(current,false);}}const top=stack[stack.length-1];navFx(top&&NAV_UP.includes(top.type)?'down':'pop',()=>{stack.pop();route();});}
 function route(){setTimeout(fixHeads,0);
@@ -11058,9 +11126,14 @@ const VIEWS={
        what a live game can save. The group, hosts and ways to pay stay as they are on the game being copied. */
     /* Edit game on a live game (Joseph Spanti, 23 Dec 2026, TRIAL, option A): this same page again, filled in from the game,
        with the group and venue fixed, saving through the live app instead of posting a copy. */
-    const live=v.liveDup||v.liveEdit||null, liveEd=!!v.liveEdit;
+    /* A player's own game (Joseph Spanti, 1 Jan 2027, BACKLOG 470): the same page with no Group row, tennis only, at a place
+       on Campa's list or anywhere Google's place search finds. On the sandbox it saves on this phone only, as a demo. */
+    const player=!!v.player;
+    const live=v.liveDup||v.liveEdit||v.liveNew||null, liveEd=!!v.liveEdit;
     const myGroups=groups.filter(g=>g.member&&(g.role==='Organiser'||g.organiser==='You'));
-    const all=groups.filter(g=>g.member); const pool=live?groups.filter(g=>g.name===v.edit.group):myGroups.length?myGroups:all;
+    const all=groups.filter(g=>g.member); /* Edit game and Duplicate game on a player's own game: no group, and the place stays fixed (it was checked). */
+    const pg=!!(live&&v.edit&&v.edit.player);
+    const pool=player||pg?[{name:''}]:live?groups.filter(g=>g.name===v.edit.group):myGroups.length?myGroups:all;
     if(!pool.length)return {title:'New game',html:`<div class="estate"><p><b>Join a group first</b></p><p class="hint" style="margin:8px 0 16px">Games are posted to a group, so its members hear about them. Join one, or start your own.</p><button class="btn btn-primary btn-block" type="button" onclick="stack.pop();push({type:'create-group'})">Start a group</button></div>`};
     const pre=v.groupname||pool[0].name; const grp0=groups.find(g=>g.name===pre)||{};
     const d0=new Date(AY,AM,AD); const dates=[...Array(28)].map((_,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);return d;});
@@ -11070,11 +11143,12 @@ const VIEWS={
     const k0=v.dKnow||(v.edit?knowOf(v.edit):{sum:'',pts:[]});
     return {title:isEdit||liveEd?'Edit game':'New game',html:`
       ${liveEd?'<p class="gplead">Changes show for everyone straight away. If you change the day or time, everyone booked in gets an alert.</p>':''}
+      ${player?'<p class="gplead">Your own game, with you as host. Anyone on Campa can find it and join.</p>':''}
       ${isEdit||liveEd||PILOT?'':`<div class="seg2" role="group" aria-label="What are you posting"><button type="button" aria-pressed="true">Group game</button><button type="button" aria-pressed="false" onclick="stack.pop();push({type:'lfg'})">1 on 1</button></div>`}
       <form id="gameForm" novalidate>
         <label class="field req"><span>Game title</span><input name="title" aria-required="true" autocomplete="off" placeholder="e.g. Wednesday doubles" value="${esc(v.dTitle!=null?v.dTitle:v.edit?v.edit.title:'')}"></label>
         <div class="fgroup">
-          ${live?`<div class="frow fixed">${FI('users')}<span class="fl">Group</span><span class="fv">${esc(pre)}</span></div><input type="hidden" name="sport" id="gameSport" value="${esc(v.edit.sport)}"><input type="hidden" name="group" value="${esc(pre)}">`:`${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
+          ${player||pg?`<div class="frow fixed">${FI('sports')}<span class="fl">Sport</span><span class="fv">Tennis</span></div><input type="hidden" name="sport" id="gameSport" value="tennis"><input type="hidden" name="group" value="">`:live?`<div class="frow fixed">${FI('users')}<span class="fl">Group</span><span class="fv">${esc(pre)}</span></div><input type="hidden" name="sport" id="gameSport" value="${esc(v.edit.sport)}"><input type="hidden" name="group" value="${esc(pre)}">`:`${frow('sports','Sport',`<select name="sport" id="gameSport">${sportOpts(v.edit?v.edit.sport:((groups.find(g=>g.name===pre)||{}).sport||'tennis'))}</select>`)}
           ${isEdit?frow('users','Group',`<select name="group">${opts(pool.map(g=>[g.name,g.name]),pre)}</select>`):`
           <label class="frow" id="ptGroupRow">${FI('users')}<span class="fl" id="ptGroupLbl">Group</span><select name="group" id="ptGroup">${opts(pool.map(g=>[g.name,g.name]).concat([['__new','+ New group']]),pre)}</select></label>
           <div class="ptnew hidden" id="ptNewGroup"><label class="field req"><span>New group name</span><input id="ptNGName" maxlength="40" autocomplete="off" aria-required="true" placeholder="e.g. Runaway Bay Social"></label><p class="hint" style="margin:-4px 0 0">Created when you post, with you as host. You can add a photo and invite people after.</p></div>`}`}
@@ -11082,22 +11156,25 @@ const VIEWS={
           <div class="mcal fexp hidden" id="dateCal" role="group" aria-labelledby="calLbl"></div>
           ${frow('clock','Starts',`<select name="time" id="gfStart">${startOpts(v.edit?to24(v.edit.time):'18:00')}</select>`)}
           ${frow('timer','Finishes',`<select name="dur" id="gfFinish">${finishOpts(v.edit?to24(v.edit.time):'18:00',v.edit&&v.edit.dur||90)}</select>`)}
-          ${liveEd?`<div class="frow fixed">${FI('pin')}<span class="fl">Venue</span><span class="fv">${esc(v.edit.place&&v.edit.place.name||venueOf(v.edit).name||v.edit.venue)}</span></div><input type="hidden" name="venue" value="${esc(v.edit.venue||'')}">`:venueRowHTML(v.edit?v.edit.venue:'Burleigh Heads','venue',v.edit&&v.edit.place)}
+          ${liveEd||pg?`<div class="frow fixed">${FI('pin')}<span class="fl">Venue</span><span class="fv">${esc(v.edit.place&&v.edit.place.name||venueOf(v.edit).name||v.edit.venue)}</span></div><input type="hidden" name="venue" value="${esc(v.edit.venue||'')}">`:player?venueRowHTML('','venue'):venueRowHTML(v.edit?v.edit.venue:'Burleigh Heads','venue',v.edit&&v.edit.place)}
         </div>
-        <p class="fnote${live&&!live.repeats||liveEd?' hidden':''}"><span id="sportNote">${live?'This game repeats every week, so its next week opens by itself once it is over. Turn that off first if you\u2019d rather post each week yourself.':label(grp0.sport||'tennis')+' game. Format and level options follow it.'}</span>${live?'':' · <button type="button" class="link" data-view="book">No court yet?</button>'}</p>
+        <p class="fnote${player||live&&!live.repeats||liveEd?' hidden':''}"><span id="sportNote">${live?'This game repeats every week, so its next week opens by itself once it is over. Turn that off first if you\u2019d rather post each week yourself.':label(grp0.sport||'tennis')+' game. Format and level options follow it.'}</span>${live?'':' · <button type="button" class="link" data-view="book">No court yet?</button>'}</p>
         <div class="fgroup">
           ${frow('people','Spots',`<input name="cap" type="number" min="${liveEd?live.minCap:2}" max="${live?200:40}" inputmode="numeric" value="${v.edit?v.edit.cap:(RACKET[grp0.sport]?4:10)}">`)}
-          <button type="button" class="frow" id="costRow" aria-expanded="false" aria-controls="costBox">${FI('card')}<span class="fl">Price per player</span><span class="fv" id="costVal">Free</span>${foldChev()}</button>
-          <div id="costBox" class="hidden"><div class="fexp" id="costPanel"><div class="field" style="margin:0"><div class="costcards" role="radiogroup" aria-label="Price">${[['free','Free','No payment needed.'],['paid','Paid',live?'Set the price each player pays.':'Set the price players pay, then choose how they pay you.']].map(([k,l,d],i)=>`<button type="button" role="radio" data-cost="${k}" aria-checked="${i===0}"><span class="cc-radio" aria-hidden="true"></span><span class="cc-txt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div></div>
+          <!-- One price box, empty to start: 0 makes a free game (Joseph Spanti, 2 Jan 2027, replaces Free or Paid and the amount below them). -->
+          <label class="frow pxrow" id="costRow">${FI('card')}<span class="fl">Price per player</span><span class="pxcur" aria-hidden="true">$</span><input name="amt" id="pxIn" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="" aria-label="Price per player, in dollars" aria-describedby="pxHint"${liveEd&&live.priceLocked?' readonly':''}></label>
+        </div>
+        <p class="hint pxhint" id="pxHint"></p>
+        <div id="costBox" class="hidden">
           <div id="costMore" class="hidden">
-          <p class="fsub${live?' hidden':''}">How players pay</p>
-          <div class="paychecks${live?' hidden':''}" role="group" aria-label="How players pay">
-            <label class="pcheck"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payment</b><small>Card, Apple Pay or Google Pay when they join. Players add a small service fee.</small></span><input type="checkbox" id="pcApp" ${wallet.gp.defApp?'checked':''}></label>
+          <p class="fsub${live&&!player?' hidden':''}">How players pay</p>
+          <div class="paychecks${live&&!player?' hidden':''}" role="group" aria-label="How players pay">
+            <label class="pcheck"><span class="sicon">${FI('card')}</span><span class="ctxt"><b>In-app payment</b><small>${player?'Card, Apple Pay or Google Pay. Campa holds it until the game is played, then pays you on the Monday. Players add a small service fee.':'Card, Apple Pay or Google Pay when they join. Players add a small service fee.'}</small></span><input type="checkbox" id="pcApp" ${player||wallet.gp.defApp?'checked':''}></label>
             <label class="pcheck"><span class="sicon">${BANK_I}</span><span class="ctxt"><b>Bank transfer</b><small>To your PayID. You tick people off. No service fee.</small></span><input type="checkbox" id="pcBank" ${wallet.gp.defBank||!wallet.gp.defApp?'checked':''}></label>
           </div>
-          <p class="hint" style="margin:0 0 16px">${liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.'}</p>
-          <div class="row2"><label class="field" style="flex:1"><span>Players pay (AUD)</span><input name="amt" type="number" min="0" step="0.5" value="10" inputmode="decimal"></label>
-          <label class="field" style="flex:1" id="splitRow"><span>Or split a total</span><input name="total" type="number" min="0" step="1" placeholder="e.g. 60" inputmode="decimal"></label></div>
+          ${player?`<p class="hint" style="margin:0 0 16px" id="pgPayNote">${live&&!live.stripeReady()?'Paid games need card payments set up first. It takes about 5 minutes, all inside Campa. Free games need nothing. <button type="button" class="link" data-view="getpaid">Set up card payments</button>':'Tick one or both. With both, each player picks when they join.'}</p>`:''}
+          <p class="hint${player||live?' hidden':''}" style="margin:0 0 16px">${liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live&&v.hostNew?'Players pay the same way, and the same host, as your group\u2019s games.':live?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'Tick one or both. With both, each player picks when they join. Your usual choice is set in Payments, under Get paid.'}</p>
+          <input type="hidden" name="total" id="splitRow">
           <div class="takehome" id="takeHome"></div>
           <p class="hint" id="costHint" style="margin:-4px 0 16px"></p>
           <div id="refBox"><p class="fsub">If a player drops out</p>
@@ -11105,7 +11182,6 @@ const VIEWS={
           <div id="refMore"><input type="hidden" name="refHrs" value="24"><input type="hidden" name="refLate" value="fill"></div>
           <p class="hint" style="margin:-4px 0 16px">With less than 24 hours to go, players get the game price back only if someone from the waitlist takes their spot, unless you choose no money back in Manage game, Drop-outs. Players see this before they pay. If you cancel, everyone who paid gets Campa credit and can ask for a refund.</p></div>
           </div></div>
-        </div>
         ${kpHTML()}
         <p class="hint" id="kpCount" role="status"></p>
         <div class="field"><span id="coverLbl">Cover</span>
@@ -11117,14 +11193,14 @@ const VIEWS={
           <small class="hint" id="coverHint"></small></div>
         <div class="fgroup">
           ${live?'':frow('grid','Format',`<select name="format" id="fmtSel">${opts(fmtOpts(grp0.sport||'tennis'),v.edit?v.edit.format:undefined)}</select>`)}
-          ${frow('level','Level',`<select name="level">${opts((live&&!levelOpts().some(o=>o[0]===v.edit.level)?[[v.edit.level,bandText(v.edit)]]:[]).concat(levelOpts(grp0.sport||'tennis')),v.edit?v.edit.level:'All levels')}</select>`)}
+          ${frow('level','Level',`<select name="level">${opts((live&&v.edit&&!levelOpts().some(o=>o[0]===v.edit.level)?[[v.edit.level,bandText(v.edit)]]:[]).concat(levelOpts(grp0.sport||'tennis')),v.edit?v.edit.level:'All levels')}</select>`)}
           ${frow('vibe','Vibe',`<div class="seg2 vibeseg" role="radiogroup" aria-label="Vibe">${VIBES.map(([k,t,d])=>`<button type="button" role="radio" data-vibe="${k}" aria-checked="${(v.edit?vibeOf(v.edit):'mixed')===k}">${t}</button>`).join('')}</div><input type="hidden" name="vibe" value="${v.edit?vibeOf(v.edit):'mixed'}"><small class="hint vibehint">${vibeDesc(v.edit?vibeOf(v.edit):'mixed')}</small>`)}
         </div>
         ${nightFormHTML(v.edit&&v.edit.night)}
         <div class="fgroup">
-          ${live?`<div class="frow fixed">${FI('star')}<span class="fl">Hosts</span><span class="fv">${esc(live.hosts||'You')}</span></div>`:`<button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>`}
+          ${live||player?`<div class="frow fixed">${FI('star')}<span class="fl">Hosts</span><span class="fv">${esc(live&&live.hosts||'You')}</span></div>`:`<button type="button" class="frow" id="hostsRow">${FI('star')}<span class="fl">Hosts</span><span class="fv" id="hostsVal">You</span>${foldChev()}</button>`}
         </div>
-        ${isEdit||live?'':`<div class="fgroup">
+        ${isEdit||live||player?'':`<div class="fgroup">
           ${frow('repeat','Repeat',`<select name="repeat" id="repeatSel">${opts([['none','Never'],['1','Every week'],['2','Every 2 weeks'],['m','Every month']],'none')}</select>`)}
           <div id="repeatMore" class="hidden">
           ${frow('stop','Stop repeating',`<select name="stop" id="stopSel">${opts([['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']],'0')}</select>`)}
@@ -11132,7 +11208,7 @@ const VIEWS={
           </div>
         </div>
         <p class="fnote hidden" id="repeatNote"><span id="repeatWhen"></span>Each <span id="repeatUnit">week</span>'s invite goes out at 9am on the day you choose. Players can't see or reply to a <span id="repeatUnit3">week</span> until then. You can edit or cancel any single <span id="repeatUnit2">week</span>.</p>`}
-        ${live?'':`<div class="fgroup">
+        ${live||player?'':`<div class="fgroup">
           ${frow('min','Needs at least',`<select name="minp">${opts([['0','No minimum'],['2','2 players'],['4','4 players'],['6','6 players'],['8','8 players'],['10','10 players']],v.edit&&v.edit.minp!=null&&!isNaN(v.edit.minp)?String(v.edit.minp):(RACKET[grp0.sport]?'4':'0'))}</select>`)}
         </div>
         <p class="fnote">Campa doesn't cancel games by itself yet. If you're short 2 hours before, cancel it in Manage game and everyone is told.</p>`}
@@ -11147,7 +11223,8 @@ const VIEWS={
         /* A live game's main text and items are kept together in 1,500 letters, well over 150 words. */
         const kpOver=()=>{const o=live?kpText(K.read()).length-1500:0;document.getElementById('kpCount').textContent=o>0?`${o} letter${o===1?'':'s'} too long. Shorten the main text or an item.`:'';return o>0;};
         const K=kpWire(k0,()=>{kpOver();document.getElementById('gameForm').dispatchEvent(new Event('input'));});
-        if(live){const gf=document.getElementById('gameForm');gf.addEventListener('input',kpOver);const vp=gf.querySelector('[data-venuepick]');if(vp)vp.dataset.real='1';kpOver();}
+        if(live){const gf=document.getElementById('gameForm');gf.addEventListener('input',kpOver);const vp=gf.querySelector('[data-venuepick]');if(vp)vp.dataset[player?'player':v.hostNew?'hostnew':'real']='1';kpOver();}
+        else if(player){const vp=document.querySelector('#gameForm [data-venuepick]');if(vp)vp.dataset.player='1';}
         /* What was typed is still there after a look at another screen, such as No court yet. */
         if(!isEdit){const GF=document.getElementById('gameForm'),keep=()=>{v.dTitle=GF.elements.title.value;v.dKnow=K.read();};GF.addEventListener('input',keep);}
         const grpSel=document.querySelector('#gameForm [name=group]');
@@ -11191,17 +11268,22 @@ const VIEWS={
             : '';
           document.getElementById('coverStrip').innerHTML=ps.map((pp,i)=>
             `<div class="pickthumb${i||ps.length<2?'':' cover'}"><img src="${pp.src}" alt=""><button type="button" class="rm" data-cvrm="${i}" aria-label="Remove image ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
+          /* Add free stock on the left, Add photo on the right, on live games too: a photo from the phone saves as the game's cover (Joseph Spanti, 2 Jan 2027). */
           document.getElementById('coverTiles').innerHTML=
-            (live?'':`<button type="button" class="plus" data-ct="photo">Add photo</button>`)+
-            `<button type="button" class="plus" data-ct="stock"${hasIll?'':' disabled'}>Add free stock</button>`;
+            `<button type="button" class="plus" data-ct="stock"${hasIll?'':' disabled'}>Add free stock</button>`+
+            `<button type="button" class="plus" data-ct="photo">Add photo</button>`;
           if(typeof gameCoverChanged==='function')gameCoverChanged();
           document.getElementById('coverHint').textContent=ps.length
-            ?(live?'Shown at the top of the game and on its card.':'Landscape images work best. Use a photo you took or have permission to use.')
+            ?(live?'Add free stock images or a photo from your phone. The first is the cover.':'Landscape images work best. Use a photo you took or have permission to use.')
             :live?`Leave it empty and a ${label(sp).toLowerCase()} image is used.`:`Add up to 5 photos or stock images, in any mix. Leave it empty and a ${label(sp).toLowerCase()} image is used.`;};
         document.getElementById('coverStrip').onclick=e=>{const r=e.target.closest('[data-cvrm]');if(!r)return;
           cover.photos.splice(+r.dataset.cvrm,1);drawCover();};
+        /* Live games keep one photo from the phone, and it's always the cover: only the cover can be a phone photo in the database. */
+        const isPh=x=>/^(data|blob):/.test((x&&x.src)||'');
         reorderStrip(document.getElementById('coverStrip'),(from,to)=>{
-          cover.photos=moveItem(cover.photos,from,to);drawCover();
+          cover.photos=moveItem(cover.photos,from,to);
+          if(live&&cover.photos.some(isPh)&&!isPh(cover.photos[0])){cover.photos=cover.photos.filter(isPh).concat(cover.photos.filter(x=>!isPh(x)));drawCover();toast('Your photo from your phone stays the cover.');return;}
+          drawCover();
           toast(to===0?'That image is now the cover.':'Order updated.');});
         document.getElementById('coverCount').onclick=e=>{if(!e.target.closest('[data-ct="repos"]'))return;
           openCrop(cover.photos,l=>{cover.photos=l;drawCover();});};
@@ -11226,7 +11308,7 @@ const VIEWS={
           if(!/^image\//.test(f.type)){toast('Choose a photo (JPG, PNG or HEIC).');return;}
           if(f.size>15*1024*1024){toast('That photo is over 15 MB. Choose a smaller one.');return;}
           const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-            const url=c.toDataURL('image/jpeg',.82);closePicker();openCrop([url],l=>{cover={...cover,photos:(cover.photos||[]).concat(l).slice(0,5),photo:null,img:null,use:'photo'};drawCover();toast('Photo added.');});};im.onerror=()=>toast('That photo couldn\'t be opened. Try another.');im.src=r.result;};r.readAsDataURL(f);};
+            const url=c.toDataURL('image/jpeg',.82);closePicker();openCrop([url],l=>{cover={...cover,photos:live?l.concat((cover.photos||[]).filter(x=>!isPh(x))).slice(0,5):(cover.photos||[]).concat(l).slice(0,5),photo:null,img:null,use:'photo'};drawCover();toast(live?'Photo added as the cover.':'Photo added.');});};im.onerror=()=>toast('That photo couldn\'t be opened. Try another.');im.src=r.result;};r.readAsDataURL(f);};
         drawCover();const cover0=JSON.stringify(cover.photos);
         /* One place decides what the rest of the form offers, and it is the Sport field.
            Changing the group moves the Sport field to that group's sport, which then
@@ -11261,7 +11343,7 @@ const VIEWS={
           ['repeatUnit','repeatUnit2','repeatUnit3'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=on?'month':'week';});
           const ss=document.getElementById('stopSel');if(ss&&ss.dataset.unit!==(on?'m':'w')){const keep=ss.selectedIndex;ss.dataset.unit=on?'m':'w';ss.innerHTML=opts(on?[['3','After 3 months'],['6','After 6 months'],['12','After 12 months'],['0','Never']]:[['4','After 4 weeks'],['8','After 8 weeks'],['12','After 12 weeks'],['0','Never']]);ss.selectedIndex=keep;}};
         if(rs)rs.onchange=()=>{const on=rs.value!=='none';repeat=on;document.getElementById('repeatMore').classList.toggle('hidden',!on);document.getElementById('repeatNote').classList.toggle('hidden',!on);mUnit();};
-        const costRow=document.getElementById('costRow'),showCost=open=>toggleExp(costRow,document.getElementById('costBox'),open);costRow.onclick=()=>showCost();
+        const costRow=document.getElementById('costRow'),showCost=()=>{};
         /* Hosts: you plus any hosts or session leads of the group. Each one added is asked to confirm. */
         let hosts=v.edit&&v.edit.hosts?v.edit.hosts.map(h=>Object.assign({},h)):[];
         const hostsVal=document.getElementById('hostsVal');
@@ -11277,25 +11359,38 @@ const VIEWS={
         /* Free or Paid, then one or both ways to pay (Joseph, 7 Dec 2026). In the data a game is
            'fixed' when the app takes payment (bank:true if transfers are offered too) and
            'venue' when it is bank transfer only. */
+        /* One price box, empty to start: empty asks for a price, 0 is a free game, anything else is paid (Joseph Spanti, 2 Jan 2027). */
+        let takesCard=true;
+        const pxHint=document.getElementById('pxHint');
+        const baseHint=()=>liveEd?(live.priceLocked?'Someone has already paid, so the price can\u2019t change now.':'Players pay the same way, and the same host, as now.'):live&&v.hostNew?'Players pay the same way, and the same host, as your group\u2019s games.':live&&!player?'Players pay the same way, and pay the same host, as the game you\u2019re copying.':'';
+        amtEl.addEventListener('input',()=>{const c=amtEl.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');if(c!==amtEl.value)amtEl.value=c;});
         const syncCost=()=>{const app=document.getElementById('pcApp'),bank=document.getElementById('pcBank');
+          const raw=amtEl.value.trim(),a=+raw;paidOn=raw!==''&&a>0;
           cost=!paidOn?'free':app.checked?'fixed':'venue';costBank=paidOn&&app.checked&&bank.checked;
-          document.getElementById('costMore').classList.toggle('hidden',cost==='free');document.getElementById('splitRow').classList.toggle('hidden',cost==='venue'||!!live);document.getElementById('refBox').classList.toggle('hidden',cost!=='fixed'||!!live);updTH();
-          document.getElementById('costVal').textContent=cost==='free'?'Free':(!app.checked&&!bank.checked)?'Choose how':+amtEl.value?money(+amtEl.value):'Set a price';
-          document.getElementById('costHint').textContent=live?'':cost==='venue'?'Players count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':cost==='fixed'?(costBank?'Card payers are in straight away. Bank transfer spots stay held until you confirm them.':'Players pay when they join, so nobody counts as In until they have paid.')+' Splitting a total just sets the per-player price.':'';};
+          document.getElementById('costBox').classList.toggle('hidden',!paidOn||!!live&&!player);
+          const bh=baseHint();
+          pxHint.innerHTML=raw===''?esc((bh?bh+' ':'')+'Type 0 for a free game.'):isNaN(a)?'Type a price in dollars, such as 15.':!paidOn?'<b>Free game.</b> Players join without paying.':(live&&!player&&takesCard?`Card players add a ${money2(svcFee(a))} service fee. `:'')+esc(bh);
+          document.getElementById('costMore').classList.toggle('hidden',cost==='free');document.getElementById('splitRow').classList.toggle('hidden',cost==='venue'||!!live||player);document.getElementById('refBox').classList.toggle('hidden',cost!=='fixed'||!!live||player);updTH();
+          document.getElementById('costHint').textContent=live||player?'':cost==='venue'?'Players count as In once you confirm their transfer. Unconfirmed spots are released after 24 hours.':cost==='fixed'?(costBank?'Card payers are in straight away. Bank transfer spots stay held until you confirm them.':'Players pay when they join, so nobody counts as In until they have paid.')+' Splitting a total just sets the per-player price.':'';};
         document.querySelectorAll('[data-cost]').forEach(b=>b.onclick=()=>{paidOn=b.dataset.cost!=='free';document.querySelectorAll('[data-cost]').forEach(x=>x.setAttribute('aria-checked',x===b));syncCost();});
         ['pcApp','pcBank'].forEach(id=>{const el=document.getElementById(id);el.onchange=()=>{if(!document.getElementById('pcApp').checked&&!document.getElementById('pcBank').checked){el.checked=true;toast('Pick at least one way to pay.');}syncCost();};});
         amtEl.addEventListener('input',syncCost);
         document.getElementById('refAs').onchange=e=>document.getElementById('refMore').classList.toggle('hidden',e.target.value==='none');
         /* Editing a paid game opened with Cost: Free and $10, and saving ignored the cost
            anyway. It now opens with what the game really charges. */
-        const pay0=isEdit?PAY[v.edit.id]:v.dupOf!=null?PAY[v.dupOf]:liveEd?v.liveEdit.pay:null;
-        if(pay0&&pay0.mode!=='free'&&!(live&&!pay0.amt)){
-          const btn=document.querySelector('[data-cost="paid"]');
-          if(btn){amtEl.value=String(pay0.mode==='split'?Math.round(pay0.amt/Math.max(v.edit.cap||1,1)*100)/100:pay0.amt||0);
-            document.getElementById('pcApp').checked=live?!!pay0.takesCard:pay0.mode!=='venue';document.getElementById('pcBank').checked=live?!!pay0.takesPayid||!pay0.takesCard:pay0.mode==='venue'||!!pay0.bank;btn.click();
-            const r=pay0.ref||{},fs=document.getElementById('gameForm').elements;
-            if(r.as&&fs.refAs){fs.refAs.value=r.as;fs.refAs.dispatchEvent(new Event('change'));}
-            if(r.hrs&&fs.refHrs)fs.refHrs.value=String(r.hrs);if(r.late&&fs.refLate)fs.refLate.value=r.late;}}
+        const pay0=isEdit?PAY[v.edit.id]:v.dupOf!=null?PAY[v.dupOf]:liveEd?v.liveEdit.pay:v.hostNew&&live&&live.base?PAY[live.base.id]:null;
+        /* A copy or an edit opens with the game's own price (0 when free). A host's new game starts empty, so nobody posts $15 by accident. */
+        const free0=(isEdit||v.dupOf!=null)&&!pay0||!!pay0&&(pay0.mode==='free'||!!live&&!pay0.amt);
+        if(pay0&&live)takesCard=pay0.takesCard!=null?!!pay0.takesCard:pay0.mode!=='venue';
+        if(pay0&&!free0){
+          if(!v.hostNew)amtEl.value=String(pay0.mode==='split'?Math.round(pay0.amt/Math.max(v.edit.cap||1,1)*100)/100:pay0.amt||0);
+          document.getElementById('pcApp').checked=live?!!pay0.takesCard:pay0.mode!=='venue';document.getElementById('pcBank').checked=live?!!pay0.takesPayid||!pay0.takesCard:pay0.mode==='venue'||!!pay0.bank;
+          const r=pay0.ref||{},fs=document.getElementById('gameForm').elements;
+          if(r.as&&fs.refAs){fs.refAs.value=r.as;fs.refAs.dispatchEvent(new Event('change'));}
+          if(r.hrs&&fs.refHrs)fs.refHrs.value=String(r.hrs);if(r.late&&fs.refLate)fs.refLate.value=r.late;}
+        else if(free0&&!v.hostNew)amtEl.value='0';
+        syncCost();
+        let freeOk=free0;
         /* ---- Sticky save bar for an existing game ----
            Editing a game runs to well over two screens, so a Save at the very bottom is
            a Save nobody finds. The bar is the same one the group editor uses: it appears
@@ -11348,8 +11443,13 @@ const VIEWS={
         if(!isEdit&&grpSel.value==='__new'&&!document.getElementById('ptGroupRow').closest('.hidden')){const nm=clean(document.getElementById('ptNGName').value);
           if(nm.length<2){fieldError(document.getElementById('ptNGName'),'Name the new group.');return;}
           if(groups.some(g=>g.name.toLowerCase()===nm.toLowerCase())){fieldError(document.getElementById('ptNGName'),'You already have a group with that name.');return;}}
-        if(cost==='fixed'&&!(+f.get('amt')>0)){showCost(true);fieldError(e.target.elements.amt,'Set a price above $0, or choose Free.');return;}
-        if(cost==='venue'&&!(+f.get('amt')>0)){showCost(true);fieldError(e.target.elements.amt,'Set the amount players transfer, or choose Free.');return;}
+        {const raw=amtEl.value.trim();
+          if(raw===''){amtEl.scrollIntoView({block:'center',behavior:'smooth'});fieldError(amtEl,'Set a price. Type 0 for a free game.');return;}
+          if(isNaN(+raw)){amtEl.scrollIntoView({block:'center',behavior:'smooth'});fieldError(amtEl,'Type a price in dollars, such as 15.');return;}}
+        if(cost==='free'&&!freeOk){const gf=e.target;
+          confirmBox('Post as a free game?','Players join without paying. You can set a price later in Edit game.',isEdit||liveEd?'Save as a free game':'Post free game',()=>{freeOk=true;gf.requestSubmit();});
+          const no=document.getElementById('cfNo');no.textContent='Set a price';no.onclick=()=>{closePay();amtEl.focus();};return;}
+        if(player&&!live&&!f.get('venuePlace')){const vr=e.target.querySelector('[data-venuepick]');vr.scrollIntoView({block:'center',behavior:'smooth'});fieldError(vr,'Choose where it is.');return;}
         if(isEdit){const n=v.edit.in.length,cap=+f.get('cap');
           if(cap&&cap<n){fieldError(e.target.elements.cap,`${n} people are already in. Set at least ${n} spots, or ask someone to drop out first.`);return;}
           const pp=PAY[v.edit.id]||{mode:'free'},others=[...(pp.paid||[]),...(pp.pending||[])].filter(x=>x!=='You');
@@ -11366,7 +11466,16 @@ const VIEWS={
           if(kpOver()){document.getElementById('kpCount').scrollIntoView({block:'center',behavior:'smooth'});toast(W.bad_description,'warn');return;}
           const at=new Date(`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}T${f.get('time')}:00+10:00`);
           if(!(at>Date.now())||di>TODAY+56){toggleExp(dateRow,dateCal,true);dateRow.scrollIntoView({block:'center',behavior:'smooth'});toast(at>Date.now()?W.too_far:W.bad_time,'warn');return;}
+          /* A host's new game keeps its own Things to know: left empty, the database would fill it from the group's game. */
+          if(v.hostNew&&!know.sum&&!know.pts.length){const ks=document.getElementById('kpSum');ks.scrollIntoView({block:'center',behavior:'smooth'});fieldError(ks,'Write a line about the game, so players know what it is.');return;}
           let pl=null;try{pl=JSON.parse(f.get('venuePlace')||'null');}catch(_){}
+          /* A player's own game: where it is comes from Campa's list or Google's place search, and the host picks how players pay. */
+          if(player){const card=cost!=='free'&&document.getElementById('pcApp').checked,bank=cost!=='free'&&document.getElementById('pcBank').checked;
+            if(!pl||!(pl.id||pl.gid)){const vr=e.target.querySelector('[data-venuepick]');vr.scrollIntoView({block:'center',behavior:'smooth'});fieldError(vr,'Choose where it is.');return;}
+            if(cost!=='free'&&!card&&!bank){showCost(true);fieldError(document.getElementById('pcApp'),'Tick how players pay.');return;}
+            live.post({title,startsAt:at.toISOString(),cap,cents:Math.round(amt*100),desc:kpText(know),card,bank,placeRef:pl,
+              place:{name:pl.name,street:pl.street||'',area:pl.area||''},level:f.get('level'),vibe:f.get('vibe'),dur:+f.get('dur'),photos:JSON.stringify(cover.photos)===cover0?null:cover.photos,night});
+            return;}
           (liveEd?live.save:live.post)({title,startsAt:at.toISOString(),cap,cents:Math.round(amt*100),desc:kpText(know),
             place:{name:pl?pl.name:venueOf({venue:f.get('venue')}).name,street:pl?pl.street||'':venueOf({venue:f.get('venue')}).street,area:f.get('venue')},
             level:f.get('level'),vibe:f.get('vibe'),dur:+f.get('dur'),photos:JSON.stringify(cover.photos)===cover0?null:cover.photos,night});
@@ -11382,6 +11491,10 @@ const VIEWS={
         const grp=groups.find(x=>x.name===ptGroup)||{};
         const base={sport:(f.get('sport')||grp.sport),photos:cover.use==='photo'&&cover.photos&&cover.photos.length?cover.photos:null,photo:cover.use==='photo'?cover.photo:null,img:cover.use==='photo'?cover.img:null,ill:cover.use==='ill'?cover.ill:null,hosts:hosts.length?hosts:undefined,title,day:di%7,week:Math.floor(di/7),time:t,venue:f.get('venue'),place:(()=>{try{return JSON.parse(f.get('venuePlace')||'null');}catch(_){return null;}})(),level:f.get('level'),vibe:f.get('vibe')||'social',cap:Math.max(2,+f.get('cap')||4),group:grp.name,desc:kpText(know),notes:isEdit&&v.edit.notes&&!Array.isArray(v.edit.notes)?v.edit.notes:[],dur:+f.get('dur'),format:f.get('format'),cutoff:0,minp:+f.get('minp')};
         if(night)base.night=night;
+        /* The sandbox's own game: no group, waiting for Campa's check, and the host isn't booked in (hosts play free with I'm playing). */
+        if(player){if(!base.place||!base.place.name){const vr=e.target.querySelector('[data-venuepick]');fieldError(vr,'Choose where it is.');return;}
+          const pn=base.place.name,ps=base.place.street||'';
+          Object.assign(base,{group:'',player:true,review:'waiting',poster:'You',hosts:[{n:'You',st:'yes'}],venue:placeSuburb(base.place.area)||pn,place:{custom:true,name:pn,street:ps,address:ps?`${pn}, ${ps}`:pn}});}
         if(isEdit){Object.assign(v.edit,base);
           const pp=PAY[v.edit.id]||{mode:'free'},was=pp.mode==='split'?'fixed':pp.mode,wasAmt=pp.mode==='split'?dueOf(v.edit):pp.amt||0,amt=Math.max(0,+f.get('amt')||0);
           if(cost!==was||Math.abs(amt-wasAmt)>0.001)PAY[v.edit.id]=cost==='free'?{mode:'free'}:{mode:cost,amt,bank:costBank||undefined,paid:(pp.paid||[]).filter(x=>x==='You'),pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
@@ -11389,7 +11502,7 @@ const VIEWS={
           /* More spots than before: the waitlist moves up, as it would for a drop-out. */
           while(v.edit.wait.length&&v.edit.in.length<v.edit.cap)offerNext(v.edit);
           toast('Game updated. Players who replied have been told.');stack.pop();route();return;}
-        const g=Object.assign({id:nextId++,in:['You'],maybe:[],wait:[],mine:'in',series:repeat},base);
+        const g=Object.assign({id:nextId++,in:['You'],maybe:[],wait:[],mine:'in',series:repeat},base,player?{in:[],mine:null,series:false}:{});
         PAY[g.id]=cost==='free'?{mode:'free'}:{mode:cost,amt:Math.max(0,+f.get('amt')||0),bank:costBank||undefined,paid:['You'],pending:[],ref:cost==='fixed'?{as:f.get('refAs'),hrs:+f.get('refHrs'),late:f.get('refLate')}:undefined};
         const monthly=repeat&&f.get('repeat')==='m',step=repeat&&!monthly?+f.get('repeat'):0,count=repeat?(+f.get('stop')||12):1,inv=repeat?+f.get('invite'):0;
         if(inv)g.inviteDays=inv;
@@ -11397,6 +11510,7 @@ const VIEWS={
         const pend=hosts.filter(h=>h.st==='pending');if(pend.length)setTimeout(()=>{games.filter(x=>x.id===g.id||x.seriesOf===g.id).forEach(x=>(x.hosts||[]).forEach(h=>{if(pend.some(p=>p.n===h.n))h.st='yes';}));toast(`${pend[0].n} accepted. They can now help run this game.`);if(current&&(current.id===g.id||current.seriesOf===g.id))renderDetail();renderHome();},5000);
         const sched=games.filter(x=>(x.id===g.id||x.seriesOf===g.id)&&isSched(x)).length;
         renderHome(); stack.pop(); push({type:'game',id:g.id});
+        if(player){toast(PG_WAIT_MSG);return;}
         toast(!repeat?'Game posted. Share it to your group.':sched?`Posted. ${count-sched} ${monthly?'month':'week'}${count-sched===1?' is':'s are'} open now; the rest go out ${inv} day${inv>1?'s':''} before each game.`:`Posted for the next ${count} ${monthly?'months':step===2?'fortnights':'weeks'}. Share it to your group.`);
         setTimeout(()=>openShare({type:'game',id:g.id}),500);};}};
   },
@@ -14815,7 +14929,27 @@ window.FX_READY=true;renderFilt();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('filtPop').classList.contains('hidden'))closeFilt();});
 
 /* The + on Home opens Create: New group and New community (Joseph Spanti, 24 Dec 2026, audit F35; 31 Dec 2026, BACKLOG 465). */
-document.getElementById('createBtn').addEventListener('click',()=>openCreateMenu());
+/* The + on Home opens New game for a game of your own (Joseph Spanti, 1 Jan 2027, BACKLOG 470). Games only: groups and
+   communities come later. In the live app the game saves to Campa through CampaLive.playerNew. */
+function newPlayerGame(){
+  /* Hosts post a new game for their group from the + (Joseph Spanti, 2 Jan 2027): the full New game page, saved through
+     the same step as Duplicate game, so the group, hosts, Paid to and ways to pay are the group's. */
+  const hn=window.__campaLiveOn&&window.CampaLive&&CampaLive.hostNew?CampaLive.hostNew():(!window.__campaLiveOn&&/[?&]hostplus\b/.test(location.search)?hostNewDemo():null);
+  if(hn){openHostNew(hn);return;}
+  const ln=window.__campaLiveOn&&window.CampaLive&&CampaLive.playerNew?CampaLive.playerNew():null;
+  if(window.__campaLiveOn&&!ln){toast('One moment, Campa is still loading.');return;}
+  push({type:'create-game',player:true,liveNew:ln});}
+function openHostNew(hn){const b=hn.base,t=TODAY+1;
+  push({type:'create-game',hostNew:true,groupname:b.group,dTitle:'',dKnow:knowOf(b),liveNew:hn,
+    edit:Object.assign({},b,{id:undefined,title:'',in:[],maybe:[],wait:[],noreply:[],mine:null,hosts:undefined,night:undefined,photos:null,photo:null,img:null,ill:null,day:t%7,week:Math.floor(t/7),series:false,cancelled:false})});}
+/* The sandbox has no database: ?demo&hostplus shows the host's + on Social Tennis Gold Coast's Sunday game, and Post only says what it would do. */
+function hostNewDemo(){const b=games.find(g=>g.group==='Social Tennis Gold Coast'&&!g.test&&!g.player&&!g.one);if(!b)return null;
+  return {hostNew:true,base:b,hosts:'Cameron, James D.',repeats:false,
+    words:{bad_title:'Give the game a title of 2 to 60 letters.',bad_spots:'Set between 2 and 200 spots.',bad_price:'Set a price between $0 and $200.',bad_description:'Things to know is too long.',too_far:'Pick a day in the next 8 weeks.',bad_time:'Pick a day and time that hasn\u2019t passed.'},
+    post:()=>{toast('On the live app this posts your game to '+b.group+'.');}};}
+/* In the live app the + waits until Campa knows players' games are switched on (campa-live.js, pgCheck). */
+if(window.CampaAuth&&CampaAuth.live){const b=document.getElementById('createBtn');b.hidden=true;b.style.display='none';}
+document.getElementById('createBtn').addEventListener('click',newPlayerGame);
 document.getElementById('newGroup').addEventListener('click',openCreateMenu);
 document.getElementById('rsvpBar').addEventListener('click',e=>{const b=e.target.closest('[data-v]');
   if(!b)return;
@@ -16135,6 +16269,8 @@ function tourSheetShut(){tourDemoStop();if(teamEdit)try{leaveCourtEdit(false);}c
   if(!tourSheetOn)return;tourSheetOn=false;
   try{if(!document.getElementById('sharePop').classList.contains('hidden'))closeShare();}catch(e){}
   try{if(!document.getElementById('sheet').classList.contains('hidden'))closeSheet();}catch(e){}}
+/* Players' own games show in the walkthrough only where the + is on (the demo, or the live app once switched on). */
+const pgLive=()=>!(window.CampaAuth&&CampaAuth.live)||!!(window.CampaLive&&CampaLive.playerGamesOn);
 const TOUR_STEPS=[
   /* Rewritten 12 Dec 2026 (Joseph): explain the three layers (Community, Groups, Games), that
      Home is for finding games (list, filters and the map) and that groups are the other way
@@ -16147,10 +16283,10 @@ const TOUR_STEPS=[
   {t:'How games are hosted',
    html(){const gs=tourNext2(),rows=[['community','A club or venue',0,true,'optional'],['group',tourGroup(),1,true,null]];
      if(!gs.length)rows.push(['game','Sunday Social Tennis',2,true,null]);gs.forEach((g,i)=>rows.push(['game',g.title,2,i===gs.length-1,longDate(g)]));return tourTree(rows);},
-   b:'Every game belongs to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.',
+   b:()=>(pgLive()?'Most games belong':'Every game belongs')+' to a group, run by a host, club or venue. Join a group once and you see all its games. Some groups also sit inside a community, like a club that runs several groups.'+(pgLive()?' Players can post their own games too.':''),
    cta:'Next'},
   {sel:'#tabs [data-tab="home"]', show:true, t:'Home is for finding games',
-   b:'Every game you can join, soonest first. Tap one to see the details, who is playing and how to pay. The filter button picks a day, your level or the closest games.',
+   b:()=>'Every game you can join, soonest first. Tap one to see the details, who is playing and how to pay. The filter button picks a day, your level or the closest games.'+(pgLive()?' The + posts a game of your own.':''),
    cta:'Next',
    before(){stack=[];goTab('home');const h=document.querySelector('.ttabs [data-pane="h-games"]');if(h&&h.getAttribute('aria-selected')!=='true')h.click();}},
   /* Green means it's yours (Joseph Spanti, 20 Dec 2026). Points at your own green card, or turns a game card green as an example when you have none yet. */
@@ -16255,10 +16391,10 @@ const TOUR_STEPS=[
      (Joseph Spanti, 24 Dec 2026). */
   /* The Practise on your test game step is gone: the walkthrough shows nothing called TEST (Joseph Spanti, 29 Dec 2026).
      The host steps run on the test game shown as an example game (tourMockOn). */
-  /* TRIAL hosts don't post games from scratch: Campa sets up the first one and hosts duplicate it (Joseph Spanti, 24 Dec 2026). */
+  /* Campa sets up a group's first game; hosts duplicate it, or start a new one from the + on Home (Joseph Spanti, 2 Jan 2027, replaces no games from scratch of 24 Dec 2026). */
   /* Opens inside the TEST game the step before lit up on Home, so the order feels natural (Joseph Spanti, 24 Dec 2026). */
   {host:true, demoOnly:true, sel:'#detail .dtitle', selTo:'#detail .orgline', t:'Your first game is set up for you',
-   b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post.',
+   b:'Campa posts the first game in your group for you. Open it, check the details, then share the link to the WhatsApp group. Each week after that, Duplicate game in the three dots copies it to the next week, ready to check and post. For a new game of your own, the + at the top of Home opens New game for your group.',
    cta:'Next',
    before(){tourOpenTest('#detail .dtitle');}},
   /* First where hosts tap, then the Get paid screen itself (Joseph Spanti, 24 Dec 2026). */
@@ -16599,14 +16735,14 @@ function menuMore(){const b=document.getElementById('shareBody'),pop=document.ge
 function openGameMenu(){const g=current;if(!g)return;shareOpener=document.activeElement;const host=isHost(g),liveM=window.CampaLive&&CampaLive.hostMenu?CampaLive.hostMenu(g):null;
   /* TEST ONLY games show the same host menu as a live game, matching the host area (Joseph Spanti, 23 Dec 2026). */
   const testM=!liveM&&host&&g.test?HM_MENU(g,{poll:true,del:gameEmpty(g),repeat:!!g.repeatDemo}):null,M=liveM||testM,HMK={msg:'msg',players:'ppl',pay:'pay',credit:'credit',drop:'drop',hosts:'hosts'};
-  const I={share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',photos:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',guest:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',attend:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',nudge:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',pay:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',players:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',hosts:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',cancel:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',delete:'<path d="M10.3 3.9 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/>',report:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',group:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',poll:'<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>'};
+  const I={adminshow:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',adminhide:'<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7"/><path d="M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/>',share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',photos:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',guest:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',attend:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',nudge:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',pay:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',players:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',hosts:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',cancel:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',delete:'<path d="M10.3 3.9 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/>',report:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',group:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',poll:'<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>'};
   /* Repeat every week is a switch in the menu, the same as in Manage game on the page (Joseph Spanti, 30 Dec 2026, option A). */
   const rOn=liveM&&CampaLive.repeatOn?CampaLive.repeatOn():!!g.repeatDemo;
   const opt=(k,l,danger)=>k==='repeat'?`<button type="button" class="sheetopt gmrep" data-gmo="repeat" role="switch" aria-checked="${rOn}">${HM_I.repeat.replace('class="i srowic"','class="i"')}<span class="gmrl">${l}</span><span class="lsw" aria-hidden="true"><i></i></span></button>`:`<button type="button" class="sheetopt${danger?' danger':''}" data-gmo="${k}">${M&&HMK[k]?HM_I[HMK[k]].replace('class="i srowic"','class="i"'):`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`}${l}</button>`;
   document.getElementById('shareTitle').textContent=host||liveM?'Manage game':'Game options';
   document.getElementById('shareBody').innerHTML=M?M.map(([k,l,red])=>opt(k,l,red)).join(''):host
     ?(isSched(g)?opt('send','Send invite now'):'')+(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('edit','Edit game')+opt('msg','Message all players')+opt('poll',g.poll?'Edit poll':'Add a poll')+((g.noreply||[]).length?opt('nudge',`Remind ${g.noreply.length} who ${g.noreply.length===1?"hasn't":"haven't"} replied`):'')+opt('guest','Add a guest')+opt('attend','Attendance')+opt('dup','Duplicate game')+(g.cancelled?'':opt('cancel','Cancel game',true))+(gameEmpty(g)?opt('delete','Delete game',true):'')
-    :(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+opt('group','Go to group')+opt('report','Report game',true);
+    :(canAddPhotos(g)?opt('photos','Add photos'):'')+opt('share','Share game')+(g.group?opt('group','Go to group'):'')+opt('report','Report game',true);
   document.querySelectorAll('#shareBody [data-gmo]').forEach(b=>b.onclick=()=>{const k=b.dataset.gmo;if(k==='repeat'){gmRepeat(b,g,!!liveM);return;}closeShare();
     setTimeout(()=>{if(k==='share')openShare({type:'game',id:g.id});
       else if(liveM)CampaLive.hostDo(k,g);
