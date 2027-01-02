@@ -4,9 +4,12 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
-- Dragging along the bottom tab bar no longer logs an error on iPhone ("evaluating 'g.h'", seen in Admin hub › Problems): the retired sliding pill's animation no longer runs. Nothing looks different (BACKLOG 505).
 - Campa updates itself: when it comes back to the front after a minute or more away and a new version is live, it reloads quietly on the same screen, unless something is half-done (a pop-up open, something typed, a card payment, signing up), in which case it waits for next time. The pay sheet also asks again for saved cards until the server answers (BACKLOG 506, on the sandbox only).
 - Players post their own games (BACKLOG 470, on the sandbox only, waiting on the database change and Joseph's go-live). The + on Home is back and opens New game for a tennis game of your own, with no group: where it is comes from Campa's places or Google's place search, and paid games take card (held by Campa until the game is played, paid out the Monday after) and/or bank transfer to your PayID. A host's first game, and any new place, waits for the Campa admin, with a Waiting for Campa strip on its page; the admin has Show it and Hide it on the page and in the menu. Get paid's card set-up is open to every host. Non-hosts have Report game in the game's menu. The walkthrough's Home and hosting steps mention it.
+
+## trial-b376 · 2 Jan 2027
+
+- Dragging along the bottom tab bar no longer logs an error on iPhone ("evaluating 'g.h'", seen in Admin hub › Problems): the retired sliding pill's animation no longer runs. Nothing looks different (BACKLOG 505).
 
 ## trial-b375 · 2 Jan 2027
 
