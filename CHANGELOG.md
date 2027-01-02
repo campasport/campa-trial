@@ -4,6 +4,11 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b370 · 2 Jan 2027
+
+- Message opens the chat with that person straight away (People, Manage game › Players, Send note to host), and the chat box in every chat grows as you type, up to five lines; Return sends (BACKLOG 500).
+- Filter › Skill level: the bars are a lighter grey with a thicker, lighter outline.
+
 ## trial-b369 · 2 Jan 2027
 
 - Forecast sky card: a fine lightning bolt comes with each storm flash, from the cloud to the bottom of the card, drawn fresh each time (BACKLOG 499).
