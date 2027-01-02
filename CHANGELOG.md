@@ -6,7 +6,7 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## trial-b373 · 2 Jan 2027
 
-- Pay & play as agreed on 1 Jan 2027 (BACKLOG 496): Card and Bank transfer (PayID) each have one short line and their total, Card shows the Visa, Mastercard and Amex logos, the way you paid last is picked next time, the PayID details sit in the card cost box one line each, a warning sits above a declined card or Apple Pay / Google Pay, and a bank-transfer-only game says so. Saved cards (Save this card for next time, Choose a card, Settings › Your cards) are built in and switch on by themselves once the campa-cards server change is deployed; until then card payments work as before.
+- Pay & play as agreed on 1 Jan 2027 (BACKLOG 496): Card and Bank transfer (PayID) each have one short line and their total, Card shows the Visa, Mastercard and Amex logos, the way you paid last is picked next time, the PayID details sit in the card cost box one line each, with a copy button on the reference as well as the PayID, a warning sits above a declined card or Apple Pay / Google Pay, and a bank-transfer-only game says so. Saved cards (Save this card for next time, Choose a card, Settings › Your cards) are built in and switch on by themselves once the campa-cards server change is deployed; until then card payments work as before.
 
 ## trial-b372 · 2 Jan 2027
 
