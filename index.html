@@ -3383,6 +3383,8 @@ h3{font-family:var(--display);font-size:var(--text-md);font-weight:700;line-heig
 /* The chat box is one line that grows to five as you type, like a messaging app (Joseph, 2 Jan 2027, option A). */
 .composer textarea{flex:1 1 0;min-width:0;box-sizing:border-box;border:1px solid var(--border-control);border-radius:22px;padding:10px 16px;font:inherit;font-size:var(--text-md);line-height:22px;height:44px;max-height:132px;resize:none;overflow-y:hidden;background:var(--bg-primary);color:var(--text-primary);display:block}
 .composer:has(textarea){align-items:flex-end}
+.avstack .avbtn{border:0;padding:0;margin:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.avstack .avbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #sheetTitle > .chhead:hover{background:var(--bg-tertiary)}
 /* Ring drawn inside the pill: the header clips anything outside it. */
 #sheetTitle > .chhead:focus-visible{outline-offset:-2px}
@@ -8918,7 +8920,7 @@ function renderDetail(){setTimeout(fixHeads,0);
       const o=isMe?'You':g.poster||(groups.find(x=>x.name===g.group)||{}).organiser||(invites.find(x=>x.group===g.group)||{}).from;const co=(g.hosts||[]).filter(h=>h.n!==o&&!h.hide);
       if(o&&co.length){const yes=camFirst([o,...co.filter(h=>h.st==='yes').map(h=>h.n)]),pend=co.filter(h=>h.st==='pending').map(h=>h.n);const nm=n=>n==='You'?'you':HOSTS[n]?`<button class="orgname hostname" data-view="host" data-host="${esc(n)}">${esc(n)}</button>`:esc(n);
         const names=yes.length>1?yes.slice(0,-1).map(nm).join(', ')+' and '+nm(yes[yes.length-1]):nm(yes[0]);
-        return `<div class="orgline cohost"><span class="avstack">${yes.map((n,i)=>`<span class="avatar sm" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
+        return `<div class="orgline cohost"><span class="avstack">${yes.map((n,i)=>HOSTS[n]?`<button type="button" class="avatar sm avbtn" data-view="host" data-host="${esc(n)}" aria-label="${esc(n)}, host page" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</button>`:`<span class="avatar sm" style="position:relative;z-index:${yes.length-i}">${ini(n)}${face(n)}</span>`).join('')}</span><span class="orgtext"><span>Hosted by <b>${names.replace(/^you/,'You')}</b>${pend.length?`<small class="pendnote">${pend.map(esc).join(', ')} invited, waiting to confirm</small>`:''}</span><button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span></div>`;}
       return o?`<div class="orgline${HOSTS[o]?' tappable':''}" ${HOSTS[o]?`data-view="host" data-host="${o}"`:''}><span class="avatar sm">${ini(o)}${face(o)}</span><span class="orgtext">${HOSTS[o]?`<button class="orgname" data-view="host" data-host="${o}">${g.one?'Posted':'Hosted'} by <b>${o}</b></button>`:`<span>${o==='You'?(g.one?'You posted this game':'You host this game'):`${g.one?'Posted':'Hosted'} by <b>${o}</b>`}</span>`}<button class="link orggroup" data-group="${esc(g.group)}">${esc(g.group)}</button></span>${HOSTS[o]?``:''}</div>`:'';})()}
     
     <!-- Alerts and the two urgent notes sit straight under the title while you're playing
@@ -12024,7 +12026,7 @@ const VIEWS={
       <div class="hmerow"><span class="hme${h.venue?' isvenue':''}"><span class="avatar">${ini(n)}${face(n)}</span></span><span id="hostFollow">${px&&px.canFollow?`<button type="button" class="btn btn-outline btn-sm followbtn" data-pfol="${esc(px.id)}" data-pname="${esc(px.name)}" aria-pressed="${!!px.follow}" aria-label="${px.follow?'Unfollow':'Follow'} ${esc(px.name)}">${followLabel(!!px.follow)}</button>`:followBtn(n)}</span></div>
       <div class="hsum">
         <h1 class="gtitle">${esc(n)}</h1>
-        <p class="gline"><b>${h.venue?'Venue':h.role||'Host'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
+        <p class="gline"><b>${h.venue?'Venue':h.role&&!/^organi[sz]er$/i.test(h.role)?h.role:'Host'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
       </div>
       ${h.hosted!=null?`<div class="pstats"><div><b>${h.hosted}</b><span>Games run</span></div><div><b>${h.regulars}</b><span>Regulars</span></div><div><b>${h.fill}%</b><span>Games filled</span></div></div>
       <div class="drule" style="margin:16px 0"></div>`:''}
@@ -12617,7 +12619,8 @@ function personActs(x,o={}){const no=isBlocked(x.id),who=` data-ctname="${esc(x.
     {t:'Report',s:'Tell Campa about a problem',ic:PM_I('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'),attr:` data-ctreport="${esc(x.id)}"${who}`},
     {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}];}
 /* A host's page uses the same person as People, so Follow and the menu are the real ones. */
-function hostPerson(n){try{const all=peopleList().map(pplPrep);return all.find(y=>y.host&&y.name===n)||all.find(y=>y.name===n)||null;}catch(e){return null;}}
+function hostPerson(n){try{const all=peopleList().map(pplPrep);return all.find(y=>y.host&&y.name===n)||all.find(y=>y.name===n)||(!liveMsgs()&&HOSTS[n]?pplPrep({id:n,name:n,games:[],host:true,can:false}):null);}catch(e){return null;}}
+/* Each host's photo in Hosted by opens their page (Joseph, 2 Jan 2027). */
 /* The three-dot menu beside everyone in People (Joseph Spanti, 21 Dec 2026, BOTH): the same sheet as a player's in Payments. */
 const PM_I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const LH_WARN='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
