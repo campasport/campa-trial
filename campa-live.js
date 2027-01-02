@@ -242,11 +242,16 @@ window.addEventListener("load", function () {
   /* Players' own games switch on by themselves once the 1 Jan 2027 database change has been run (its places list is
      there to read), so releasing dev before then can't show a + that fails or open card set-up on the old server code. */
   let pgOn = null;
+  /* The + shows for players once their own games are on, and for hosts of a group game now (Joseph Spanti, 2 Jan 2027). */
+  function plusShow() {
+    const on = !!pgOn || !!hostBase(), b = document.getElementById("createBtn");
+    if (b) { b.hidden = !on; b.style.display = on ? "" : "none"; }
+  }
   function pgCheck() {
     pgOn = false;
     db.from("places").select("id").limit(1).then((r) => {
       pgOn = !!(r && !r.error); L.playerGamesOn = pgOn;
-      const b = document.getElementById("createBtn"); if (b) { b.hidden = !pgOn; b.style.display = pgOn ? "" : "none"; }
+      plusShow();
       if (pgOn) loadPlaces();
     }, () => { pgOn = false; });
   }
@@ -337,6 +342,7 @@ window.addEventListener("load", function () {
     const mine = list.find((b) => who && b.user_id === who.id);
     const wasHost = !!ag.liveHost;
     ag.liveHost = !!d.host; // kept per game, so a host still sees their own later games (21 Dec 2026)
+    if (wasHost !== !!d.host) setTimeout(plusShow, 0);
     ag.liveMain = !!(who && g.host_id === who.id); // the game's main host: only they (and the Campa admin) see the test game (29 Dec 2026)
     if (wasHost !== ag.liveHost && typeof window.trialWelcome === "function") { try { window.trialWelcome(); } catch (e) {} } // a host's welcome alert shows their own night (24 Dec 2026)
     if (wasHost !== ag.liveHost && typeof renderNeedsYou === "function") { try { renderNeedsYou(); if (typeof updateNBadge === "function") updateNBadge(); } catch (e) {} } // host alerts are drawn before we know who hosts (21 Dec 2026)
@@ -594,6 +600,7 @@ window.addEventListener("load", function () {
       const k = set.findIndex((e) => e.app === keep);
       if (k >= 0 && all[k]) { try { applyGame(all[k]); } catch (x) {} }
     } finally { switchTo(keep); syncingAll = false; }
+    try { plusShow(); } catch (x) {}
     /* A different live game was opened while they were all reloading: load that one now. It used to stay on "One moment,
        loading this game…" until it was opened again (22 Dec 2026). */
     try { if (current && isLiveApp(current.id) && current.id !== APP_ID && !document.getElementById("screen-game").classList.contains("hidden")) window.renderDetail(); } catch (x) {}
@@ -2478,6 +2485,23 @@ window.addEventListener("load", function () {
   }
   L.places = () => { loadPlaces(); return placesList || []; };
   const stripeReady = () => !!(hostAcct && hostAcct.stripe_account_id && hostAcct.charges_enabled && hostAcct.payouts_enabled && hostAcct.funds_flow === "held");
+  /* A host's new game from the + (Joseph Spanti, 2 Jan 2027): the database copies the settings of a group game this person
+     hosts (group, hosts, Paid to, ways to pay, drop-out rules) through host_duplicate_game, and everything else comes from
+     the New game page. The group's latest showing game is used, never a hidden or cancelled one. */
+  function hostBase() {
+    if (!copiesOn || !who) return null;
+    const hid = (g) => typeof LATER !== "undefined" && LATER.has(g.id);
+    const c = games.filter((g) => g.liveHost && !g.player && !g.cancelled && !g.test && g.group && !hid(g) && LIVE.some((e) => e.app === g.id));
+    if (!c.length) return null;
+    c.sort((a, b) => ((b.week || 0) * 7 + (b.day || 0)) - ((a.week || 0) * 7 + (a.day || 0)) || b.id - a.id);
+    return c[0];
+  }
+  L.hostNew = () => {
+    const b = hostBase(); if (!b) return null;
+    const e = LIVE.find((x) => x.app === b.id);
+    const hs = [...new Set([b.poster, ...(b.hosts || []).filter((h) => h && !h.hide && h.st !== "pending").map((h) => h.n)].filter(Boolean))];
+    return { words: WORDS, hostNew: true, base: b, hosts: hs.length ? hs.join(", ") : "You", repeats: false, post: (f) => postCopy({ id: e.gid }, [], f, true) };
+  };
   L.playerNew = () => { if (!pgOn) return null; loadPlaces(); return { words: WORDS, hosts: "You", player: true, stripeReady, post: postPlayerGame }; };
   async function postPlayerGame(f) {
     const p = f.placeRef || {};
@@ -2522,12 +2546,15 @@ window.addEventListener("load", function () {
     } catch (err) { toast(word(err), "warn"); }
   };
   /* Post game: the database makes the copy, with its hosts and nobody in it, then the app adds it and opens it. */
-  async function postCopy(src, hosts, f) {
+  /* fresh: a host's new game from the + (2 Jan 2027). Nothing of the group's game shows unless the host kept it: no cover
+     chosen means a tennis photo, not the group game's. */
+  async function postCopy(src, hosts, f, fresh) {
     let nightLater = false;
     const det = { place: { name: f.place.name.slice(0, 120), street: f.place.street.slice(0, 120), area: f.place.area.slice(0, 120) }, level: f.level, vibe: f.vibe, dur: f.dur };
     if (f.photos) det.photos = campaOnly(f.photos);
+    else if (fresh) det.photos = [{ src: "img/ev/st-tennis-7.webp" }];
     /* The copy keeps a phone cover: a new one from this phone, or the same file if it's in this host's own folder (25 Dec 2026). */
-    const ph0 = f.photos && f.photos[0], srcAg = games.find((x) => x.id === APP_ID) || {};
+    const ph0 = f.photos && f.photos[0], srcAg = fresh ? {} : games.find((x) => x.id === APP_ID) || {};
     const cover = ph0 && /^(data|blob):/.test(ph0.src || "") ? ph0
       : ph0 && srcAg._coverUrl && ph0.src === srcAg._coverUrl && who && String(srcAg._coverPath || "").indexOf(who.id + "/") === 0 ? srcAg._coverPath : undefined;
     let coverLater = false;
@@ -2555,7 +2582,7 @@ window.addEventListener("load", function () {
       stack.pop(); push({ type: "game", id: app });
       toast(nightLater ? "Game posted. How the night runs didn't save: set it in Edit game." : coverLater ? "Game posted. The cover from your phone didn't save: add it in Edit game." : "Game posted. Share it to your group.", nightLater || coverLater ? "warn" : undefined);
       setTimeout(() => { if (current && current.id === app) openShare({ type: "game", id: app }); }, 500);
-    } catch (e) { toast(word(e), "warn"); }
+    } catch (e) { toast(fresh && /already_copied/.test((e && e.message) || "") ? "Your group already has a game at that day and time. Pick another time." : word(e), "warn"); }
   }
   /* Hosts, option A (Joseph Spanti, 24 Dec 2026, BOTH): two jobs, two sections. Paid to shows who players pay, with Edit
      and a warning when they have no PayID; Hosts lists who can run the game, with Remove in each row's three-dot menu;
