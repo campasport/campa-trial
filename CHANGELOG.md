@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b369 · 2 Jan 2027
+
+- Forecast sky card: a fine lightning bolt comes with each storm flash, from the cloud to the bottom of the card, drawn fresh each time (BACKLOG 499).
+
 ## trial-b368 · 2 Jan 2027
 
 - People shows hosts as the game pages do ("Cameron", with his photo), shows everyone's own photo, and tapping a host opens their host page; Message is in the three dots. The walkthrough says so (BACKLOG 498).
