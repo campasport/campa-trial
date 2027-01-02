@@ -4,6 +4,10 @@ One plain-English line per change. `/release` moves "Unreleased" under a build n
 
 ## Unreleased
 
+## trial-b379 · 3 Jan 2027
+
+- Pay & play: after + Add a new card in Choose a card, Back on the card step goes back to Choose a card, not to the start of Pay & play (BACKLOG 510).
+
 ## trial-b378 · 3 Jan 2027
 
 - Pop-ups no longer jump when the keyboard comes up on iPhone: Safari already moves the page to show the box you tap, and Campa was lifting the pop-up on top of that, so it rose a whole keyboard too high with the page showing through, then dropped back. Now Campa waits for Safari to finish and measures once (BACKLOG 509).
