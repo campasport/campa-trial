@@ -4978,7 +4978,8 @@ h2.sec :is(.more,.hint,small,button,a),.fh :is(.more,.hint,small,button,a){text-
 /* Skill level bars: unselected grey, selected in the selected-tab style */
 .fxbars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end}
 .fxbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
-.fxbar span{display:block;border-radius:8px;background:var(--grey-100,#eceeef);border:1px solid var(--grey-300,#c5c7c7)}
+/* Lighter fill and a thicker, lighter outline (Joseph, 2 Jan 2027). */
+.fxbar span{display:block;border-radius:8px;background:#F0F2F3;border:2px solid #C4C6C6}
 .fxbar b{font:500 12px var(--body);color:var(--text-tertiary);line-height:18px}
 .fxbar[aria-pressed="true"] span{background:var(--bg-brand-soft);border:2px solid var(--bg-brand-solid)}
 .fxbar[aria-pressed="true"] b{color:var(--text-primary);font-weight:600}
