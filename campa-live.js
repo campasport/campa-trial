@@ -3101,7 +3101,7 @@ window.addEventListener("load", function () {
     if (bad) {
       c.msgs = c.msgs.filter((x) => x !== m);
       const i = document.getElementById("sheetIn");
-      if (!title && dmOpenKey() === key) { showChat(key, true); if (!i.value) i.value = text; }
+      if (!title && dmOpenKey() === key) { showChat(key, true); if (!i.value) { i.value = text; if (window.sheetInFit) sheetInFit(); } }
       updateMsgBadge(); toast(word(bad), "warn"); return false;
     }
     m.sending = false; updateMsgBadge();
@@ -3238,7 +3238,7 @@ window.addEventListener("load", function () {
       c.msgs = c.msgs.filter((x) => x !== m);
       if (out.error || !out.data) {
         const i = document.getElementById("sheetIn");
-        if (openChat() === key) { if (!o.quiet && !i.value) { i.value = text; if (o.reply && !replyTo) replyTo = o.reply; } showChat(key, true); } else updateMsgBadge();
+        if (openChat() === key) { if (!o.quiet && !i.value) { i.value = text; if (window.sheetInFit) sheetInFit(); if (o.reply && !replyTo) replyTo = o.reply; } showChat(key, true); } else updateMsgBadge();
         toast(word(out.error), "warn"); return null;
       }
       putRow(out.data); chatRead[at.id] = Math.max(chatRead[at.id] || 0, out.data.id);
