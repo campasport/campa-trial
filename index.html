@@ -12100,10 +12100,10 @@ const VIEWS={
           cardMenu(c,k,cs[0]===c,()=>Cards.usual(c).then(()=>{show();cardsRowSync();toast(`${cardName(c)} is your usual card.`);},oops),
             ()=>confirmBox(`Remove ${cardName(c)}?`,CARD_GONE,'Remove card',()=>Cards.remove(c).then(()=>{show();cardsRowSync();toast('Card removed.');},oops),true));});};
       Cards.load().then(show,()=>{if(box.isConnected)box.innerHTML=`<p class="hint notice">Couldn\u2019t load your cards. Check your connection and try again.</p>`;});}};},
-  host(v){const n=v.host,h=HOSTS[n]||{area:'Gold Coast',role:'Organiser'},gr=hostGroups(n),gs=hostGames(n),hin=[...new Set(gs.map(x=>x.group))].map(x=>groups.find(y=>y.name===x)).filter(Boolean);
-    return {title:n,html:`
+  host(v){const n=v.host,px=hostPerson(n),h=HOSTS[n]||{area:'Gold Coast',role:'Organiser'},gr=hostGroups(n),gs=hostGames(n),hin=[...new Set(gs.map(x=>x.group))].map(x=>groups.find(y=>y.name===x)).filter(Boolean);
+    return {title:n,action:px?`<button type="button" class="icon-btn" id="hostMore" data-hostmore="${esc(n)}" aria-label="More for ${esc(n)}" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>`:'',html:`
       <div class="hcover hero-bleed">${hostCover(n)}</div>
-      <div class="hmerow"><span class="hme${h.venue?' isvenue':''}"><span class="avatar">${ini(n)}${face(n)}</span></span><span id="hostFollow">${followBtn(n)}</span></div>
+      <div class="hmerow"><span class="hme${h.venue?' isvenue':''}"><span class="avatar">${ini(n)}${face(n)}</span></span><span id="hostFollow">${px&&px.canFollow?`<button type="button" class="btn btn-outline btn-sm followbtn" data-pfol="${esc(px.id)}" data-pname="${esc(px.name)}" aria-pressed="${!!px.follow}" aria-label="${px.follow?'Unfollow':'Follow'} ${esc(px.name)}">${followLabel(!!px.follow)}</button>`:followBtn(n)}</span></div>
       <div class="hsum">
         <h1 class="gtitle">${esc(n)}</h1>
         <p class="gline"><b>${h.venue?'Venue':h.role||'Host'}</b> · ${esc(h.area)} · ${[...new Set((gr.length?gr:hin).flatMap(x=>gSports(x).map(label)))].join(', ')||'No groups yet'}${h.since?` · ${h.venue?'Hosting since':'Since'} ${h.since}`:''}</p>
@@ -12680,18 +12680,26 @@ function renderPeople(){const el=document.getElementById('pplList');if(!el||wind
   const h=!all.length?emptyState(EI.users,'No people yet','When you join a game, the people in it show up here.'):!list.length?`<p class="hint notice" role="status">No one matches \u201c${esc(q)}\u201d.</p>`:[['f','Following'],['g','Your groups'],['r','Recommended']].map(([k,t])=>{const xs=list.filter(x=>x.sec===k);return xs.length?`<h2 class="sec pplsec">${t}</h2><div class="list">${xs.map(row).join('')}</div>`:'';}).join('')+`${all.some(x=>!x.can&&!pplChat(x))?'<p class="hint">You can message the hosts of your games, and anyone who has messaged you.</p>':''}`;
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
 document.getElementById('cpq').addEventListener('input',renderPeople);
+/* The three dots at the top right of a host's page, and its Follow button (Joseph, 2 Jan 2027). */
+document.getElementById('screen-sub').addEventListener('click',e=>{const m=e.target.closest('[data-hostmore]');
+  if(m){const x=hostPerson(m.dataset.hostmore);if(x)personMenu(x.name,personActs(x,{games:false}),m);return;}
+  const fb=e.target.closest('#subBody [data-pfol]');if(fb){const x=peopleList().map(pplPrep).find(y=>String(y.id)===fb.dataset.pfol);if(x){fb.disabled=true;pplFollow(x,fb.getAttribute('aria-pressed')!=='true');}}});
 function pplMessage(x){if(x.gid&&window.__campaDmGame)window.__campaDmGame(x.id,x.gid);
   pplChat(x)?openDM('dm-'+x.id,x.name):openMsgPop('dm-'+x.id,x.name);}
 document.getElementById('pplList').addEventListener('click',e=>{const fb=e.target.closest('[data-pfol]');if(fb){const x=peopleList().map(pplPrep).find(y=>String(y.id)===fb.dataset.pfol);if(x){fb.disabled=true;pplFollow(x,fb.getAttribute('aria-pressed')!=='true');}return;}
   const k=e.target.closest('[data-pkeb]'),b=k||e.target.closest('[data-pperson]');if(!b)return;
   const x=peopleList().map(pplPrep).find(y=>String(y.id)===(k?k.dataset.pkeb:b.dataset.pperson));if(!x)return;
   if(!k)return;
-  const no=isBlocked(x.id),who=` data-ctname="${esc(x.name)}"`;
-  personMenu(x.name,[...(!no&&(x.can||pplChat(x))?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
+  personMenu(x.name,personActs(x),k);});
+/* One menu for a person, used beside everyone in People and on a host's page (Joseph, 2 Jan 2027). o.games:false leaves out View game. */
+function personActs(x,o={}){const no=isBlocked(x.id),who=` data-ctname="${esc(x.name)}"`;
+  return [...(!no&&(x.can||pplChat(x))?[{t:'Message',s:pplChat(x)?'Open your chat':'Just the two of you',ic:LH_I.msg,go:()=>pplMessage(x)}]:[]),
     ...(x.canFollow&&!no?[{t:x.follow?'Unfollow':'Follow',s:x.follow?'Move them back out of Following':'Show them at the top, under Following',ic:PM_I(x.follow?'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'),go:()=>pplFollow(x,!x.follow)}]:[]),
-    ...x.games.map(g=>({t:'View game',s:esc(g.title),ic:PM_I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),go:()=>openGame(g.id)})),
+    ...(o.games===false?[]:x.games).map(g=>({t:'View game',s:esc(g.title),ic:PM_I('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),go:()=>openGame(g.id)})),
     {t:'Report',s:'Tell Campa about a problem',ic:PM_I('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'),attr:` data-ctreport="${esc(x.id)}"${who}`},
-    {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}],k);});
+    {t:no?'Unblock':'Block',s:no?'You can message each other again':'You won\'t be able to message each other',ic:PM_I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),attr:` data-ctblock="${esc(x.id)}"${who}`,red:!no}];}
+/* A host's page uses the same person as People, so Follow and the menu are the real ones. */
+function hostPerson(n){try{const all=peopleList().map(pplPrep);return all.find(y=>y.host&&y.name===n)||all.find(y=>y.name===n)||null;}catch(e){return null;}}
 /* The three-dot menu beside everyone in People (Joseph Spanti, 21 Dec 2026, BOTH): the same sheet as a player's in Payments. */
 const PM_I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const LH_WARN='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
