@@ -12761,17 +12761,26 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
 /* Keyboard: measure how much of the app it covers and lift the open pop-up or chat sheet by
    that much. Only while a text box inside one has focus (Joseph Spanti, 23 Dec 2026, BOTH). */
 (function(){const vv=window.visualViewport;if(!vv)return;let raf=0;
-  /* The Message pop-up jumped about while the keyboard came up: it slid up, iPhone scrolled the page to show the box,
-     then the pop-up rose once the keyboard had finished (Joseph's iPhone, 2 Jan 2027). Now a pop-up or chat sheet goes
-     straight to where the keyboard will be, from the last keyboard this phone measured (or a fair guess the first time),
-     so iPhone has nothing to scroll, and the real size settles it a moment later. */
-  let guessUntil=0;const KBK='campa_kb_h',touch=matchMedia('(pointer:coarse)').matches;
+  /* The keyboard made pop-ups jump (Joseph's iPhone, 2 Jan 2027). iPhone Safari moves the page itself to show the box, about a
+     tenth of a second after the keyboard shrinks the view, so any lift Campa added before or during that came on top: the pop-up
+     rose a whole keyboard too high with the page showing through, then dropped back. So on iPhone and iPad Campa adds nothing
+     until the view and the page have stopped moving, then measures once: a box low on the screen needs no lift (Safari has
+     brought it up), while sign-in's Back and Continue still ride the keyboard. Other phones keep the first-time guess, from the
+     last keyboard they measured, but only until the keyboard has arrived; a phone whose browser moves the page itself is
+     remembered and never guessed for again. */
+  let guessUntil=0,focusH=0,kbSig='',kbMoved=0,kbWait=0;const KBK='campa_kb_h',KBM='campa_kb_mode',touch=matchMedia('(pointer:coarse)').matches;
+  const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const kbMode=()=>{if(IOS)return 'page';try{return localStorage.getItem(KBM)||'';}catch(e){return '';}};
   const guessKb=()=>{const v=+(localStorage.getItem(KBK)||0);return v>120&&v<innerHeight*.7?v:Math.round(innerHeight*.42);};
   const fit=()=>{raf=0;const ph=document.querySelector('.phone');if(!ph)return;const a=document.activeElement;
     const typing=a&&a.matches&&a.matches('input,textarea,[contenteditable="true"]')&&a.closest('.share-pop,.sheet,.onb');
+    if(IOS){const sg=[innerHeight,Math.round(vv.height),Math.round(vv.offsetTop),Math.round(scrollY)].join();const now=performance.now();
+      if(sg!==kbSig){kbSig=sg;kbMoved=now;}if(now-kbMoved<120){clearTimeout(kbWait);kbWait=setTimeout(q,130);return;}}
     const kb=typing?Math.max(0,Math.round(ph.getBoundingClientRect().bottom-(vv.offsetTop+vv.height))):0;
-    if(typing&&kb<60&&Date.now()<guessUntil)return;   /* the keyboard is still on its way: keep the guess */
-    if(kb>120)try{localStorage.setItem(KBK,String(kb+Math.round(vv.offsetTop)));}catch(e){}
+    const arrived=focusH>0&&vv.height<focusH-120;   /* the visible area has shrunk: the keyboard is up */
+    if(typing&&kb<60&&!arrived&&Date.now()<guessUntil)return;   /* the keyboard is still on its way: keep the guess */
+    if(kb>120)try{localStorage.setItem(KBK,String(kb+Math.round(vv.offsetTop)));localStorage.setItem(KBM,'lift');}catch(e){}
+    else if(typing&&arrived)try{localStorage.setItem(KBM,'page');}catch(e){}   /* the browser moved the page itself */
     ph.style.setProperty('--kb',kb+'px');ph.classList.toggle('kbup',kb>0);
     if(kb>0&&a.closest('.onb'))requestAnimationFrame(()=>showField(a));};
   /* Sign-up and sign-in: the box you're typing in stays in view, above the Back and Continue bar that rides
@@ -12782,9 +12791,10 @@ async function sendDM(key,title,t){if(realDM(key))return window.__campaDmSend?aw
     const ir=a.getBoundingClientRect();   /* the box itself first; its label too when there's room */
     if(r.bottom>bottom)o.scrollTop+=Math.min(r.bottom-bottom,Math.max(r.top-top,ir.bottom-bottom));else if(r.top<top)o.scrollTop-=Math.min(top-r.top,bottom-ir.bottom);};
   const q=()=>{if(!raf)raf=requestAnimationFrame(fit);};
-  vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
+  vv.addEventListener('resize',q);vv.addEventListener('scroll',q);if(IOS)addEventListener('scroll',q,{passive:true});
   document.addEventListener('focusin',e=>{const t=e.target,ph=document.querySelector('.phone');
-    if(touch&&ph&&!ph.classList.contains('kbup')&&t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')&&t.closest('.share-pop,.sheet')){
+    if(!(ph&&ph.classList.contains('kbup')))focusH=vv.height;
+    if(touch&&ph&&kbMode()!=='page'&&!ph.classList.contains('kbup')&&t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')&&t.closest('.share-pop,.sheet')){
       guessUntil=Date.now()+900;ph.style.setProperty('--kb',guessKb()+'px');ph.classList.add('kbup');}
     q();setTimeout(q,350);setTimeout(q,950);});document.addEventListener('focusout',()=>setTimeout(q,60));})();
 /* Message opens the chat with that person straight away, the same screen as every chat, with the box on the keyboard
